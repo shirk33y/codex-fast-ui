@@ -8,90 +8,110 @@ codex app-server (external process, stdio/unix-socket)
     | JSON-RPC 2.0: thread/start, thread/turn, item.started/updated/completed,
     |              approval requests (server-initiated)
     |
-[Rust bridge backend]  (Axum, owns app-server subprocess)
-    |  - spawns codex app-server
-    |  - speaks JSON-RPC over stdio
-    |  - exposes /stream (SSE of ThreadItem events)
-    |  - exposes POST /command, POST /approve, POST /input
+[Dioxus fullstack server functions]
+    |  - own the app-server subprocess
+    |  - speak JSON-RPC over stdio/unix-socket
+    |  - expose typed commands to the UI
+    |  - stream ThreadItem updates to the client
     |
-    | SSE + HTTP
+    | Dioxus fullstack streams + server functions
     |
-[WASM client]  (Leptos or Dioxus, compiled to browser)
-    |  - use_event_stream subscribes to /stream
-    |  - use_thread_cache hydrates from IndexedDB, invalidates on events
-    |  - use_thread_store holds Vec<ThreadItem> (single source of truth)
-    |  - components render via fine-grained signals
-    |  - shiki Web Worker for markdown highlighting
+[Dioxus client]
+    |  - Dioxus signals hold the thread store
+    |  - Dioxus Primitives provide VirtualList, Dialog, Collapsible, ScrollArea
+    |  - dioxus-client-storage / web-sys IndexedDB hydrates instantly
+    |  - markdown and diff rendering are delegated to libraries/workers
     |
-[Browser DOM]  styled with Tailwind v4
+[DOM / WebView / future Dioxus Native] styled with Tailwind
 ```
 
-## Why a bridge backend
+## Why Dioxus fullstack
 
-App-server has no browser-friendly transport. Options: stdio (default, JSONL),
-unix-socket (websocket-over-it, local), ws:// (explicitly experimental and
-unsupported). Browser cannot do stdio/unix-socket, and the ws transport is not
-trustworthy. So a thin Rust backend (Axum) owns the subprocess and exposes
-standard HTTP/SSE that the browser can consume. This also lets us reuse
-`codex-app-server-protocol` as a cargo dep for type-safe types on both sides.
+App-server does not expose a stable browser-friendly transport. It supports
+stdio, unix-socket, and experimental websocket transport. A web app still needs
+a trusted local process that owns the app-server subprocess and translates its
+JSON-RPC stream into UI events.
+
+With Dioxus, that process does not need to be a separate Axum bridge service.
+Dioxus Fullstack server functions are Axum-backed and can host the bridge logic
+inside the same project. This gives one codebase and one dev workflow across
+web, desktop, and mobile.
+
+## Runtime targets
+
+- **Web**: Dioxus web target, useful for fast iteration and browser testing.
+- **Desktop**: Dioxus desktop target, initial native-shell target.
+- **Mobile**: Dioxus iOS/Android targets, initial webview-backed shipping path.
+- **Future native**: Dioxus Native / Blitz can be tested later once the HTML
+  renderer is mature enough for our component set.
 
 ## Data flow: one item update
 
-1. App-server emits `item.updated` with a full `ThreadItem` snapshot (keyed by id).
-2. Bridge backend forwards it as an SSE event.
-3. Client `use_event_stream` receives it, calls `store.apply(item)`.
-4. `use_thread_store` replaces the entry by id, signals change.
-5. Only the component for that id re-renders (fine-grained reactivity).
-6. `use_thread_cache` persists the new snapshot to IndexedDB (id-keyed).
+1. App-server emits `item.updated` with a full `ThreadItem` snapshot keyed by id.
+2. The Dioxus server function stream forwards it to the client.
+3. `use_event_stream` receives it and calls `store.apply(item)`.
+4. `use_thread_store` replaces the item by id.
+5. Dioxus reactivity updates only the affected renderer.
+6. `use_thread_cache` persists the snapshot to IndexedDB.
 
-This is idempotent: replaying an old event leaves the store correct because
-it just replaces by id. On reconnect, call `thread/read` to reconcile any
-missed events.
+The merge is idempotent: event replay is safe because updates replace by id.
+On reconnect, call `thread/read` and reconcile the authoritative state.
 
-## Approval flow (bidirectional)
+## Approval flow
 
-App-server sends server-initiated JSON-RPC requests (not just notifications)
-for approvals and user input. SSE is one-way, so:
+App-server can send server-initiated JSON-RPC requests for permissions and
+user input. The UI treats these as queued approval events:
 
 1. App-server sends `permissionsRequestApproval` or `requestUserInput`.
-2. Bridge forwards as SSE event to client.
-3. Client `use_approval_queue` shows modal.
-4. User clicks approve/deny -> POST /approve -> bridge sends JSON-RPC response
-   back to app-server.
+2. Server bridge code forwards the request to the Dioxus client stream.
+3. `use_approval_queue` shows a dialog.
+4. User chooses an action.
+5. A Dioxus server function sends the JSON-RPC response back to app-server.
 
 ## Caching strategy
 
-- **Store**: `Vec<ThreadItem>` in memory, indexed by id for O(1) lookup/update.
-- **Cache**: IndexedDB, one object store per thread, key = item id.
-- **Hydrate**: on app load, read last-known items from IndexedDB, paint
-  instantly before connecting SSE.
-- **Invalidate**: SSE events replace by id. No TTL, no heuristic — pure
-  event-driven invalidation.
-- **Reconcile**: on reconnect, `thread/read` fetches authoritative state,
-  diff-merges into cache.
+- **Memory**: Dioxus signal store keyed by item id.
+- **Browser cache**: IndexedDB, one object store per thread or one store keyed
+  by `(thread_id, item_id)`.
+- **Hydrate**: read IndexedDB first and paint immediately.
+- **Invalidate**: SSE/stream events replace cached items by id. No TTL.
+- **Reconcile**: on reconnect, `thread/read` fetches authoritative state and
+  merges into memory + IndexedDB.
 
-## Markdown streaming
+Aggressive browser cache is a good fit here. Codex thread history is mostly
+append/update-by-id, and correctness can be restored through event replay plus
+reconcile. This gives instant navigation while keeping the app-server source of
+truth.
 
-Highlighting is CPU-heavy. Running it on the main thread per token chunk
-causes jank. Pattern (proven by opencode):
+## Markdown and diffs
 
-1. `use_markdown(raw_signal)` returns `highlighted_signal`.
-2. Raw text posted to a Shiki Web Worker.
-3. Worker runs highlighting, returns HTML.
-4. A coalescing queue drops stale requests when a new chunk arrives before
-   the previous finished highlighting.
-5. Component renders `div inner_html=highlighted`.
+We do not build markdown or diff engines.
+
+- Markdown: use a ready library first (`comrak` is already used by
+  `kalosm-chat`), then move syntax highlighting to a worker if streaming causes
+  jank.
+- Diffs: use a ready diff renderer and adapt its output into Codex styling.
+- Code blocks: style as HTML, not terminal emulation.
 
 ## Component layering
 
-See [component-inventory.md](component-inventory.md) for the full 28-item list.
-Layers: infrastructure hooks (6), app shell (5), ThreadItem renderers (17),
-overlays/shared (4).
+See `component-inventory.md` for the full list. The important layers are:
 
-## What we do NOT build
+- infrastructure hooks / state modules
+- app shell
+- ThreadItem renderers
+- shared primitives and overlays
 
-- Markdown rendering engine -> Shiki (worker).
-- Diff rendering -> ready-made lib (diff-sitter or similar).
-- JSON-RPC protocol types -> `codex-app-server-protocol` crate.
-- Virtualization -> leptos_virtual_scroller (Leptos) or equivalent.
-  We build the adapter, not the scroller.
+## Reused code
+
+Reusable from Codex:
+
+- protocol types from `codex-app-server-protocol`
+- app-server process and JSON-RPC behavior
+- event model (`item.started`, `item.updated`, `item.completed`)
+
+Not reusable directly:
+
+- TUI rendering code. Codex CLI history rendering is coupled to ratatui
+  (`display_lines(width) -> Vec<Line>` style APIs). HTML rendering should be
+  rebuilt from the protocol model, not adapted from terminal spans.

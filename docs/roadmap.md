@@ -1,78 +1,97 @@
 # Roadmap and estimates
 
-## Phase 0 — Decision and scaffold (1-2 days)
+## Phase 0 - Dioxus scaffold (1-2 days)
 
-- Choose framework (Leptos recommended — see framework-decision.md).
-- Fork wasm-knowledge-chatbot-rs, strip GraphRAG dead weight.
-- Add codex-app-server-protocol crate as dep.
-- Wire Trunk + Tailwind v4.
-- Stub Layer 1 hooks with real signal shapes.
-- Deliverable: trunk serve runs, empty thread list, connects to nothing yet.
+- Start from `kalosm-chat` patterns or fork it directly.
+- Strip kalosm/fusor inference code.
+- Add `codex-app-server-protocol`.
+- Keep Dioxus 0.7, web + desktop targets first.
+- Enable built-in Tailwind.
+- Add initial contexts for thread store, cache, stream, approvals, and command
+  dispatch.
+- Deliverable: `dx serve --platform web` and `dx serve --platform desktop`
+  show an empty Codex thread shell.
 
-## Phase 1 — Bridge backend (1 week)
+## Phase 1 - App-server bridge in server functions (3-5 days)
 
-- Axum backend that spawns codex app-server subprocess.
-- JSON-RPC over stdio to app-server.
-- Expose /stream (SSE of ThreadItem events).
-- Expose POST /command, POST /approve, POST /input.
-- Deliverable: can send a prompt via curl, see events stream back.
+- Spawn `codex app-server` from Dioxus server-side code.
+- Speak JSON-RPC over stdio or unix-socket.
+- Model request/response routing for server-initiated approvals.
+- Expose typed server functions for prompt submit, interrupt, approval, and
+  thread read.
+- Expose a Dioxus stream of `ThreadItem` events.
+- Deliverable: send a prompt, receive raw ThreadItem events in the UI.
 
-## Phase 2 — Infrastructure hooks (2-3 weeks)
+This replaces the earlier standalone Axum bridge phase.
 
-This is where the real risk lives.
+## Phase 2 - State, cache, and streaming hooks (1-2 weeks)
 
-- use_thread_store: Vec keyed by id, apply/replace logic.
-- use_thread_cache: IndexedDB, hydrate on load, persist on change.
-  Copy pattern from wasm-typst-studio-rs image_storage.rs.
-- use_event_stream: SSE subscription, dispatch, reconnect + thread/read.
-- use_markdown: shiki worker + coalescing queue.
-- use_approval_queue: pending approvals, POST-back.
-- use_thread_command: turn, interrupt.
-- Deliverable: items flow from app-server into store, cached, markdown renders.
+- `use_thread_store`: signal store keyed by item id.
+- `use_thread_cache`: IndexedDB hydration + persist-on-update.
+- `use_event_stream`: subscribe, apply item events, reconnect, reconcile.
+- `use_thread_command`: submit prompt, interrupt turn, retry.
+- `use_approval_queue`: queue app-server approval/user-input requests.
+- `use_markdown`: start with `comrak`, move highlighting to worker if needed.
+- Deliverable: cached threads paint instantly, then reconcile from app-server.
 
-## Phase 3 — Core renderers (1-2 weeks)
+## Phase 3 - Core renderers and virtualized thread (1-2 weeks)
 
-- ThreadList with virtualization (leptos_virtual_scroller).
-- AgentMessageView (uses use_markdown).
-- UserMessageView.
-- CommandExecView.
-- FileChangeView (wrap diff lib).
-- ReasoningView.
-- Composer (input + submit).
-- Deliverable: usable 1:1 chat with tools. Feels instant.
+- `ThreadList` using official Dioxus `VirtualList`.
+- `AgentMessageView`.
+- `UserMessageView`.
+- `ReasoningView`.
+- `CommandExecView`.
+- `FileChangeView` wrapping a diff library.
+- `Composer`.
+- `ApprovalDialog`.
+- Deliverable: usable Codex chat loop with streaming messages, tool output,
+  approvals, and cached navigation.
 
-## Phase 4 — Remaining renderers (1 week)
+## Phase 4 - Remaining ThreadItem renderers (1 week)
 
-- McpToolCallView, DynamicToolCallView, WebSearchView, SleepView.
-- CollabAgentToolCallView, SubAgentActivityView.
-- ImageViewView, ImageGenerationView.
-- ContextCompactionView, HookPromptView, ReviewModeView.
-- StatusDot, CollapseToggle, SessionHeader.
-- Most are thin shells. Fast once patterns established.
+- `McpToolCallView`.
+- `DynamicToolCallView`.
+- `WebSearchView`.
+- `SleepView`.
+- `CollabAgentToolCallView`.
+- `SubAgentActivityView`.
+- `ImageViewView`.
+- `ImageGenerationView`.
+- `ContextCompactionView`.
+- `HookPromptView`.
+- `ReviewModeView`.
+- Deliverable: all current `ThreadItem` variants render without fallback UI.
 
-## Phase 5 — Polish and parity (1-2 weeks)
+## Phase 5 - Mobile and desktop hardening (1-2 weeks)
 
-- Approval modal (all approval types).
-- Codex CLI visual conventions: live prefixes, separators, status dots,
-  session headers, item grouping/ordering.
-- Translate style.rs color conventions to Tailwind theme tokens.
-- Sidebar, Header, connection indicator.
-- Deliverable: faithful 1:1 port of codex CLI look, in HTML.
+- Desktop smoke target: Linux first, then macOS/Windows if needed.
+- Mobile smoke target: Android first, then iOS.
+- Verify keyboard behavior, scroll anchoring, viewport resizing, safe areas,
+  copy/select, and file/path affordances.
+- Measure initial load, cached load, streaming latency, and long-thread scroll.
+- Deliverable: one-command dev flows for web, desktop, Android, and iOS.
 
-## Total estimate
+## Phase 6 - Visual parity and polish (1-2 weeks)
 
-| Scope | Effort |
-|---|---|
-| MVP (phases 0-3) | 6-10 weeks |
-| Full ThreadItem parity (phases 0-5) | 8-12 weeks |
-| Full TUI feature parity (plans, goals, guardian, MCP inventory, hooks, tokens, replay) | 3-4 months additional |
+- Match Codex CLI render semantics closely, but express them as HTML.
+- Keep Codex-like grouping, status transitions, tool collapse behavior, and
+  reasoning display.
+- Add richer styling only after 1:1 parity is understandable.
+- Polish empty states, error states, reconnection states, and mobile gestures.
+- Deliverable: fast HTML Codex renderer that feels native to desktop/mobile.
 
-Estimates assume one focused developer. Forking the chatbot base saves
-2-3 weeks vs starting from scratch.
+## Risk register
 
-## What "1:1 with codex CLI" means realistically
+- **Dioxus mobile maturity**: start with web + desktop, smoke mobile early.
+- **Virtualized variable-height messages**: use official `VirtualList` and test
+  long tool outputs early.
+- **Markdown highlighting jank**: begin simple, move syntax highlighting to a
+  worker when stream pressure proves it necessary.
+- **App-server approval routing**: model request ids carefully; add regression
+  tests around queued approvals.
+- **Cache correctness**: always reconcile after reconnect and app startup.
 
-A faithful visual port (colors, prefixes, icons, block layout), not pixel-
-perfect. TUI is a character grid with proportional layout; HTML is flow
-layout. Micro-differences in spacing and alignment are expected and
-acceptable. The goal is recognizable fidelity, not identical rendering.
+## Rough total
+
+5-8 weeks for a serious first version. Faster for a demo; slower if native
+mobile polish becomes the quality bar.

@@ -1,82 +1,101 @@
 # Component inventory
 
-~28 components organized in 4 layers. Count is by responsibility, not file.
-The 18 ThreadItem variants collapse to 17 render components (EnteredReviewMode
-and ExitedReviewMode share one).
+Estimated scope: about 34 responsibilities. The visual component count is not
+the scary part; most renderers are thin status shells around `ThreadItem`
+variants. The hard parts are streaming state, cache correctness, variable
+height virtualization, approvals, and mobile input/scroll behavior.
 
-## Layer 1 — Infrastructure hooks (6)
+## Layer 1 - State modules / hooks (6)
 
-Not visual, but the core of the system. Where real complexity lives.
+1. `use_thread_store` - central Dioxus signal store keyed by item id.
+2. `use_thread_cache` - IndexedDB hydrate/persist/reconcile.
+3. `use_event_stream` - Dioxus stream subscription, reconnect, replay.
+4. `use_thread_command` - prompt submit, interrupt, retry, thread read.
+5. `use_approval_queue` - permission/user-input requests and responses.
+6. `use_markdown` - markdown render pipeline; worker-backed if needed.
 
-1. **use_thread_store** — central signal store: Vec of ThreadItem keyed by id.
-   Fed by SSE, single source of truth. apply(item) replaces by id.
-2. **use_thread_cache** — IndexedDB-backed cache. Hydrates store on load,
-   persists on change. Aggressive cache, invalidated only by events.
-3. **use_event_stream** — SSE/WS subscription. Dispatches item.started/
-   updated/completed into store. Handles reconnect + thread/read reconcile.
-4. **use_markdown** — shiki-worker hook. Takes Signal of raw text, returns
-   Signal of highlighted HTML. Coalesces fast streams.
-5. **use_approval_queue** — pending server-initiated approval requests.
-   Resolves via POST back.
-6. **use_thread_command** — sends thread/turn, interrupts to app-server.
+Keep complex logic here. Views should read signals and emit events, React-hook
+style, without running protocol logic inline.
 
-## Layer 2 — App shell (5)
+## Layer 2 - App shell (6)
 
-7. **App** — root, provides contexts (store, cache, stream, approval queue).
-8. **ThreadList** — virtualized scroll over the store. Perf-critical.
-   Uses leptos_virtual_scroller adapter.
-9. **Composer** — input box, attachment/image handling, submit.
-10. **Sidebar** — thread list, session switcher.
-11. **Header** — model, status, connection indicator.
+7. `App` - root providers and route shell.
+8. `MainLayout` - sidebar + thread + composer responsive layout.
+9. `Sidebar` - sessions, search/filter later.
+10. `Header` - model/session/status controls.
+11. `ThreadList` - official Dioxus `VirtualList` adapter.
+12. `Composer` - prompt input, submit, attachments later.
 
-## Layer 3 — ThreadItem renderers (17)
+## Layer 3 - ThreadItem renderers (17)
 
-### Messages (streaming hot path)
-12. **UserMessageView** — user prompt bubble.
-13. **AgentMessageView** — markdown via use_markdown. The streaming hot path.
-14. **ReasoningView** — collapsible. Summary always shown, full expands.
-15. **PlanView** — proposed plan text.
+Messages:
 
-### Tool calls (collapsible, status-driven)
-16. **CommandExecView** — command + output + exit code.
-17. **FileChangeView** — per-file diff list. Wraps diff lib, iterates changes.
-18. **McpToolCallView** — MCP tool name, server, JSON args.
-19. **DynamicToolCallView** — namespace tool call.
-20. **WebSearchView** — query + action.
-21. **SleepView** — duration timer.
-22. **CollabAgentToolCallView** — sub-agent spawn/fork status.
-23. **SubAgentActivityView** — sub-agent activity feed.
+13. `UserMessageView` - user prompt.
+14. `AgentMessageView` - streaming markdown hot path.
+15. `ReasoningView` - collapsible summary/content.
+16. `PlanView` - plan text/status.
 
-### Media
-24. **ImageViewView** — inline image display.
-25. **ImageGenerationView** — generated image + revised prompt.
+Tool calls:
 
-### Lifecycle and notices
-26. **ContextCompactionView** — compaction notice.
-27. **HookPromptView** — hook prompt fragments.
-28. **ReviewModeView** — handles EnteredReviewMode + ExitedReviewMode
-   (one component, status-driven).
+17. `CommandExecView` - command, stdout/stderr, exit code, status.
+18. `FileChangeView` - diff library wrapper.
+19. `McpToolCallView` - MCP tool name, server, args/result.
+20. `DynamicToolCallView` - namespace tool call.
+21. `WebSearchView` - query/action/result summary.
+22. `SleepView` - duration/timer status.
+23. `CollabAgentToolCallView` - sub-agent spawn/fork status.
+24. `SubAgentActivityView` - sub-agent activity feed.
 
-## Layer 4 — Overlays and shared (4)
+Media:
 
-29. **ApprovalModal** — renders pending approval from use_approval_queue.
-   POSTs decision back.
-30. **StatusDot** — shared status indicator (running/ok/fail/declined).
-   Reused across all tool views.
-31. **CollapseToggle** — shared expand/collapse control. Reused by all
-   collapsible tool views.
-32. **SessionHeader** — thread/session metadata header.
+25. `ImageViewView` - inline image display.
+26. `ImageGenerationView` - generated image + prompt metadata.
 
-## Effort distribution
+Lifecycle and notices:
 
-Most components are thin shells (StatusDot + CollapseToggle + label). The
-five that need real design effort:
+27. `ContextCompactionView` - compaction notice.
+28. `HookPromptView` - hook prompt fragments.
+29. `ReviewModeView` - entered/exited review mode.
 
-- AgentMessageView (markdown + worker + streaming)
-- ReasoningView (collapse + summary/content split)
-- CommandExecView (output streaming + truncation)
-- FileChangeView (diff lib integration)
-- ApprovalModal (bidirectional flow + all approval types)
+## Layer 4 - Shared primitives / overlays (5)
 
-The other ~12 tool/lifecycle renderers are status-diff shells, mostly the
-same pattern. Budget 1-2h each.
+30. `ApprovalDialog` - wraps Dioxus Dialog primitive.
+31. `StatusDot` - running/ok/fail/declined/pending.
+32. `CollapseToggle` - wraps Collapsible trigger.
+33. `ToolHeader` - shared title/status/actions row for tool renderers.
+34. `CodeBlock` - shared code block chrome around markdown/diff output.
+
+## Dioxus primitive mapping
+
+| Need | Dioxus primitive |
+|---|---|
+| Long thread rendering | `VirtualList` |
+| Tool collapse | `Collapsible` |
+| Approval modal | `Dialog` / `AlertDialog` |
+| Thread viewport | `ScrollArea` |
+| Composer tooltip/actions | `Tooltip`, `Toolbar` |
+| Status/progress | `Progress`, `Toast` |
+| Mode tabs later | `Tabs` |
+| Options menus later | `DropdownMenu`, `Popover` |
+
+## High-effort components
+
+- `ThreadList`: variable-height virtualization and scroll anchoring.
+- `AgentMessageView`: streaming markdown, code blocks, worker handoff.
+- `CommandExecView`: live output, truncation, copy/open affordances.
+- `FileChangeView`: diff renderer integration.
+- `ApprovalDialog`: request-id routing and multiple approval types.
+- `Composer`: mobile keyboard, multiline sizing, submit ergonomics.
+
+## Low-effort renderers
+
+Most tool/lifecycle renderers are the same pattern:
+
+- shared `ToolHeader`
+- status indicator
+- optional collapse body
+- structured metadata
+- markdown/diff/code output delegated to library components
+
+Once `CommandExecView` and `FileChangeView` set the pattern, the remaining
+tool renderers should be 1-2 hours each.
