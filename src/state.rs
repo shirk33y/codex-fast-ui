@@ -1,5 +1,6 @@
 use crate::types::*;
 use dioxus::prelude::*;
+use std::collections::HashMap;
 
 pub fn use_session_data() -> Resource<Result<Vec<Turn>, String>> {
     use_resource(|| async move { load_session_file().await })
@@ -59,6 +60,8 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     let mut current_items: Vec<ThreadItem> = Vec::new();
     let mut current_turn_id: Option<String> = None;
     let mut last_user_text: Option<String> = None;
+    // Pending function_call outputs keyed by call_id — merged with preceding call
+    let mut pending_outputs: HashMap<String, serde_json::Value> = HashMap::new();
 
     for record in records {
         match record.record_type.as_str() {
@@ -74,7 +77,6 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
                         let raw_text = record.payload["message"].as_str()
                             .or_else(|| record.payload["text"].as_str())
                             .map(String::from);
-                        // Filter injected context messages
                         last_user_text = raw_text.and_then(|t| {
                             if is_injected_user_msg(&t) { None } else { Some(t) }
                         });
@@ -89,8 +91,44 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
                 }
             }
             "response_item" => {
-                if let Some(item) = map_payload_to_item(&record.payload) {
-                    current_items.push(item);
+                let item_type = record.payload["type"].as_str().unwrap_or("");
+                match item_type {
+                    "function_call_output" => {
+                        // Store output by call_id for merging with the call
+                        let call_id = record.payload["call_id"].as_str().unwrap_or("").to_string();
+                        pending_outputs.insert(call_id, record.payload.clone());
+                    }
+                    _ => {
+                        if let Some(mut item) = map_payload_to_item(&record.payload) {
+                            // Check if this is a function_call with a pending output
+                            if let ThreadItem::CommandExecution { ref id, .. } = item {
+                                if let Some(output_payload) = pending_outputs.remove(id) {
+                                    // Merge output into this item
+                                    if let ThreadItem::CommandExecution {
+                                        ref mut output,
+                                        ref mut status,
+                                        ref mut exit_code,
+                                        duration_ms: _,
+                                        ..
+                                    } = item
+                                    {
+                                        *status = "completed".to_string();
+                                        *output = output_payload["output"].as_str().map(String::from);
+                                        // Try to map exit_code from output
+                                        if let Some(code) = output_payload["output"].as_str()
+                                            .and_then(|s| s.trim().rsplit("exit code: ").nth(1))
+                                            .and_then(|s| s.split('\n').next())
+                                            .and_then(|s| s.trim().split(' ').next())
+                                            .and_then(|s| s.parse::<i32>().ok())
+                                        {
+                                            *exit_code = Some(code);
+                                        }
+                                    }
+                                }
+                            }
+                            current_items.push(item);
+                        }
+                    }
                 }
             }
             "session_meta" | "compacted" => {}
@@ -129,21 +167,20 @@ fn is_injected_user_msg(text: &str) -> bool {
 
 fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
     let item_type = payload["type"].as_str()?;
+
     let item = match item_type {
         "message" => {
             let role = payload["role"].as_str().unwrap_or("assistant");
+            // Skip developer/system/system instructions
             if role == "developer" || role == "system" { return None; }
+            // Skip user messages — they are handled via event_msg.user_message
+            if role == "user" { return None; }
             let text = extract_text(payload);
             if text.trim().is_empty() { return None; }
-            if role == "user" {
-                if is_injected_user_msg(&text) { return None; }
-                ThreadItem::UserMessage {
-                    id: payload["id"].as_str().unwrap_or("").to_string(), text,
-                }
-            } else {
-                ThreadItem::AgentMessage {
-                    id: payload["id"].as_str().unwrap_or("").to_string(), text, phase: None,
-                }
+            ThreadItem::AgentMessage {
+                id: payload["id"].as_str().unwrap_or("").to_string(),
+                text,
+                phase: None,
             }
         }
         "reasoning" => ThreadItem::Reasoning {
@@ -162,12 +199,6 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
             command: payload["arguments"]["cmd"].as_str().unwrap_or("").to_string(),
             cwd: payload["arguments"]["cwd"].as_str().map(String::from),
             status: "running".to_string(), output: None, exit_code: None, duration_ms: None,
-        },
-        "function_call_output" => ThreadItem::CommandExecution {
-            id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
-            command: String::new(), cwd: None, status: "completed".to_string(),
-            output: payload["output"].as_str().map(String::from),
-            exit_code: None, duration_ms: None,
         },
         "custom_tool_call" => ThreadItem::DynamicToolCall {
             id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
@@ -194,13 +225,9 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                     return None;
                 }
                 let role = payload["role"].as_str().unwrap_or("assistant");
-                match role {
-                    "user" => ThreadItem::UserMessage {
-                        id: payload["id"].as_str().unwrap_or("").to_string(), text,
-                    },
-                    _ => ThreadItem::AgentMessage {
-                        id: payload["id"].as_str().unwrap_or("").to_string(), text, phase: None,
-                    },
+                if role == "user" { return None; }
+                ThreadItem::AgentMessage {
+                    id: payload["id"].as_str().unwrap_or("").to_string(), text, phase: None,
                 }
             } else {
                 ThreadItem::Raw {
