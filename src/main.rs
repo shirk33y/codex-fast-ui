@@ -45,10 +45,6 @@ fn main() {
 
 fn app() -> Element {
     rsx! {
-        document::Link {
-            rel: "stylesheet",
-            href: "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.2/dist/index.global.min.js",
-        }
         document::Style {
             dangerous_inner_html: STYLE_CSS,
         }

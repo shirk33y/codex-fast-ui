@@ -1,34 +1,21 @@
 use crate::types::*;
 use dioxus::prelude::*;
 
-/// Load session data from embedded JSON transcripts.
+/// Load session data from JSON transcripts.
 pub fn use_session_data() -> Resource<Result<Vec<Turn>, String>> {
-    use_resource(|| async move {
-        load_session_file().await
-    })
+    use_resource(|| async move { load_session_file().await })
 }
 
 async fn load_session_file() -> Result<Vec<Turn>, String> {
-    // Try loading from a JSON/JSONL file.
-    // For desktop, read from filesystem paths.
-    // For web, this won't work, but we keep the same interface.
-
-    let json_data = try_load_file("codex-dioxus-ui-session.json")
-        .or_else(|| try_load_file("codex-dioxus-ui-session.jsonl"))
-        .ok_or_else(|| {
-            "No session file found. Copy a codex session .json or .jsonl to the project root.".to_string()
-        })?;
-
+    let json_data = fetch_file().await?;
     if json_data.trim().is_empty() {
         return Err("Session file is empty.".to_string());
     }
 
-    // Try parsing as JSON array (jsonl format wrapped as array) or SessionFile
     if let Ok(session) = serde_json::from_str::<SessionFile>(&json_data) {
         return Ok(group_turns(&session.records));
     }
 
-    // Try parsing as JSONL (one JSON object per line)
     let records: Vec<SessionRecord> = json_data
         .lines()
         .filter_map(|line| {
@@ -42,22 +29,62 @@ async fn load_session_file() -> Result<Vec<Turn>, String> {
         return Ok(group_turns(&records));
     }
 
-    Err("Could not parse session file. Expected JSON or JSONL format.".to_string())
+    Err("Could not parse session file. Expected JSON or JSONL.".to_string())
 }
 
-fn try_load_file(name: &str) -> Option<String> {
-    // Try multiple paths
-    for path in &[name, &format!("../{}", name), &format!(".agents/{}", name)] {
-        if let Ok(data) = std::fs::read_to_string(path) {
+#[cfg(not(target_arch = "wasm32"))]
+async fn fetch_file() -> Result<String, String> {
+    let names = [
+        "codex-dioxus-ui-session.json",
+        "../codex-dioxus-ui-session.json",
+        ".agents/codex-dioxus-ui-session.json",
+        "../.agents/codex-dioxus-ui-session.json",
+    ];
+    for name in &names {
+        if let Ok(data) = std::fs::read_to_string(name) {
             if !data.trim().is_empty() {
-                return Some(data);
+                return Ok(data);
             }
         }
     }
-    None
+    Err("No session file found. Copy a codex session .json to the project root.".to_string())
 }
 
-/// Group raw session records into conversation turns.
+#[cfg(target_arch = "wasm32")]
+async fn fetch_file() -> Result<String, String> {
+    use wasm_bindgen::prelude::*;
+    use wasm_bindgen_futures::JsFuture;
+
+    let window = web_sys::window().ok_or("No window")?;
+    let init = web_sys::RequestInit::new();
+    init.set_method("GET");
+    let request = web_sys::Request::new_with_str_and_init(
+        "/codex-dioxus-ui-session.json",
+        &init,
+    ).map_err(|e| format!("Request creation failed: {:?}", e))?;
+
+    let resp_promise = window.fetch_with_request(&request);
+    let resp_value = JsFuture::from(resp_promise)
+        .await
+        .map_err(|e| format!("Fetch failed: {:?}", e))?;
+    let resp: web_sys::Response = resp_value
+        .dyn_into()
+        .map_err(|_| "Response is not a Response object".to_string())?;
+
+    if !resp.ok() {
+        return Err(format!("HTTP {}", resp.status()));
+    }
+
+    let text_promise = resp.text().map_err(|e| format!("text() failed: {:?}", e))?;
+    let text_value = JsFuture::from(text_promise)
+        .await
+        .map_err(|e| format!("text() future failed: {:?}", e))?;
+    let text = text_value
+        .as_string()
+        .ok_or("Response text is not a string")?;
+    Ok(text)
+}
+
 fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     let mut turns: Vec<Turn> = Vec::new();
     let mut current_items: Vec<ThreadItem> = Vec::new();
@@ -67,7 +94,6 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     for record in records {
         match record.record_type.as_str() {
             "turn_context" => {
-                // Flush previous turn
                 if !current_items.is_empty() || last_user_text.is_some() {
                     turns.push(Turn {
                         user_message: last_user_text.take(),
@@ -93,7 +119,7 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
                             .or_else(|| record.payload["text"].as_str())
                             .map(String::from);
                     }
-                    "token_count" => {} // Skip telemetry
+                    "token_count" => {}
                     _ => {
                         if let Some(item) = map_event_to_item(event_type, &record.payload) {
                             current_items.push(item);
@@ -115,7 +141,6 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
         }
     }
 
-    // Flush last turn
     if !current_items.is_empty() || last_user_text.is_some() {
         turns.push(Turn {
             user_message: last_user_text.take(),
@@ -127,23 +152,31 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     turns
 }
 
+/// Map a response_item payload to a ThreadItem.
+/// Returns None for messages that should be hidden (developer/system role, empty).
 fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
     let item_type = payload["type"].as_str()?;
 
-    Some(match item_type {
+    // Delegate to type-specific mapper
+    let item = match item_type {
         "message" => {
             let role = payload["role"].as_str().unwrap_or("assistant");
+            // Hide developer/system messages — they are system instructions, not conversation
+            if role == "developer" || role == "system" {
+                return None;
+            }
             let text = extract_text(payload);
-            match role {
-                "user" => ThreadItem::UserMessage {
+            if role == "user" {
+                ThreadItem::UserMessage {
                     id: payload["id"].as_str().unwrap_or("").to_string(),
                     text,
-                },
-                _ => ThreadItem::AgentMessage {
+                }
+            } else {
+                ThreadItem::AgentMessage {
                     id: payload["id"].as_str().unwrap_or("").to_string(),
                     text,
                     phase: None,
-                },
+                }
             }
         }
         "reasoning" => ThreadItem::Reasoning {
@@ -155,13 +188,10 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
             content: payload["content"]
                 .as_array()
                 .map(|a| {
-                    a.iter()
-                        .filter_map(|v| {
-                            v.as_str()
-                                .map(String::from)
-                                .or_else(|| v["text"].as_str().map(String::from))
-                        })
-                        .collect()
+                    a.iter().filter_map(|v| {
+                        v.as_str().map(String::from)
+                            .or_else(|| v["text"].as_str().map(String::from))
+                    }).collect()
                 })
                 .unwrap_or_default(),
         },
@@ -230,7 +260,9 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                 }
             }
         }
-    })
+    };
+
+    Some(item)
 }
 
 fn map_event_to_item(event_type: &str, payload: &serde_json::Value) -> Option<ThreadItem> {
@@ -287,13 +319,12 @@ fn extract_text_from_content(content: &serde_json::Value) -> String {
     match content {
         serde_json::Value::Array(arr) => extract_text_from_content_array(arr),
         serde_json::Value::String(s) => s.clone(),
-        serde_json::Value::Object(obj) => {
-            obj.get("text")
-                .and_then(|v| v.as_str())
-                .or_else(|| obj.get("value").and_then(|v| v.as_str()))
-                .unwrap_or("")
-                .to_string()
-        }
+        serde_json::Value::Object(obj) => obj
+            .get("text")
+            .and_then(|v| v.as_str())
+            .or_else(|| obj.get("value").and_then(|v| v.as_str()))
+            .unwrap_or("")
+            .to_string(),
         _ => String::new(),
     }
 }
