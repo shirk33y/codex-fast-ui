@@ -122,3 +122,32 @@
     border-right: 0;
   }
 }
+
+/* Knight Rider text spinner (CSS-only) */
+.knight-rider-active {
+  background: linear-gradient(
+    90deg,
+    var(--knight-color) 0%,
+    transparent 20%,
+    transparent 80%,
+    var(--knight-color) 100%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: knight-rider 1.5s ease-in-out infinite;
+}
+
+@keyframes knight-rider {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.knight-rider-inactive {
+  color: hsl(0 0% 40%);
+}
