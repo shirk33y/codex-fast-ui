@@ -7,7 +7,13 @@
     "doc": "docs"
   },
   "scripts": {
+    "app-server:health": "scripts/app-server.sh health",
+    "app-server:start": "scripts/app-server.sh start",
+    "app-server:stop": "scripts/app-server.sh stop",
+    "check": "scripts/check.sh",
     "dev": "scripts/dev.sh",
+    "hooks:install": "scripts/install-hooks.sh",
+    "smoke:runtime": "node scripts/browser-smoke.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

@@ -1,4 +1,4 @@
-use crate::types::{ThreadItem, ItemKind};
+use crate::types::ThreadItem;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RunStatusKind {
@@ -20,11 +20,11 @@ pub struct RunStatus {
 /// Extracts tool command and derives dynamic status from ThreadItem enum
 pub fn derive_run_status(thread_item: &ThreadItem) -> Option<RunStatus> {
     match thread_item {
-        ThreadItem::CommandExecution { 
-            command, 
-            status, 
-            duration_ms, 
-            .. 
+        ThreadItem::CommandExecution {
+            command,
+            status,
+            duration_ms,
+            ..
         } => {
             let (kind, label) = match status.as_str() {
                 "running" => (
@@ -41,7 +41,7 @@ pub fn derive_run_status(thread_item: &ThreadItem) -> Option<RunStatus> {
                 ),
                 _ => return None,
             };
-            
+
             Some(RunStatus {
                 kind,
                 label,
@@ -62,11 +62,11 @@ pub fn derive_run_status(thread_item: &ThreadItem) -> Option<RunStatus> {
                 "failed" | "error" => (RunStatusKind::Error, "Failed:"),
                 _ => return None,
             };
-            
+
             Some(RunStatus {
                 kind,
                 label: format!("{} {}", prefix, truncate_command(&label)),
-                duration_ms: *duration_ms,
+                duration_ms: duration_ms.map(|d| d as u64),
             })
         }
         ThreadItem::DynamicToolCall {
@@ -86,22 +86,26 @@ pub fn derive_run_status(thread_item: &ThreadItem) -> Option<RunStatus> {
                 "failed" | "error" => (RunStatusKind::Error, "Failed:"),
                 _ => return None,
             };
-            
+
             Some(RunStatus {
                 kind,
                 label: format!("{} {}", prefix, truncate_command(&label)),
-                duration_ms: *duration_ms,
+                duration_ms: duration_ms.map(|d| d as u64),
             })
         }
-        ThreadItem::WebSearch { query, .. } => {
-            Some(RunStatus {
-                kind: RunStatusKind::Ran,
-                label: format!("Searched: {}", truncate_command(query)),
-                duration_ms: None,
-            })
-        }
-        ThreadItem::Reasoning { summary, content, .. } => {
-            let text = summary.iter().chain(content.iter()).cloned().collect::<Vec<_>>().join("\n");
+        ThreadItem::WebSearch { query, .. } => Some(RunStatus {
+            kind: RunStatusKind::Ran,
+            label: format!("Searched: {}", truncate_command(query)),
+            duration_ms: None,
+        }),
+        ThreadItem::Reasoning {
+            summary, content, ..
+        } => {
+            let text = if summary.is_empty() {
+                content.join("\n")
+            } else {
+                summary.join("\n")
+            };
             if !text.is_empty() {
                 Some(RunStatus {
                     kind: RunStatusKind::Thought,
@@ -112,13 +116,11 @@ pub fn derive_run_status(thread_item: &ThreadItem) -> Option<RunStatus> {
                 None
             }
         }
-        ThreadItem::Plan { text, .. } => {
-            Some(RunStatus {
-                kind: RunStatusKind::Thought,
-                label: truncate_command(text),
-                duration_ms: None,
-            })
-        }
+        ThreadItem::Plan { text, .. } => Some(RunStatus {
+            kind: RunStatusKind::Thought,
+            label: truncate_command(text),
+            duration_ms: None,
+        }),
         _ => None,
     }
 }

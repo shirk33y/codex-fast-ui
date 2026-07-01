@@ -57,26 +57,29 @@ fn AppContent() -> Element {
                 cached_threads.set(load_thread_cache());
             }
 
-            let current_selection = selected_thread_id.peek().clone();
-            if current_selection.is_none() {
-                let cached_threads_snapshot = cached_threads.peek().clone();
-                let selected = choose_selected_thread_id(
+            let current_selection_is_none = { selected_thread_id.peek().is_none() };
+            if current_selection_is_none {
+                let cached_threads_snapshot = { cached_threads.peek().clone() };
+                let thread_list_snapshot = thread_list
+                    .as_ref()
+                    .and_then(|result| result.as_ref().ok())
+                    .map(|response| response.conversations.as_slice());
+                if let Some(thread_id) = choose_selected_thread_id(
                     initial_thread_id.clone(),
                     &cached_threads_snapshot,
-                    thread_list
-                        .as_ref()
-                        .and_then(|result| result.as_ref().ok())
-                        .map(|response| response.conversations.as_slice()),
-                );
-                if let Some(thread_id) = selected {
+                    thread_list_snapshot,
+                ) {
                     selected_thread_id.set(Some(thread_id));
                 }
             }
 
             if let Some(Ok(list)) = &thread_list {
-                if cached_threads.peek().as_slice() != list.conversations.as_slice() {
-                    cached_threads.set(list.conversations.clone());
-                    save_thread_cache(&list.conversations);
+                let conversations = list.conversations.clone();
+                let cache_differs =
+                    { cached_threads.peek().as_slice() != conversations.as_slice() };
+                if cache_differs {
+                    cached_threads.set(conversations.clone());
+                    save_thread_cache(&conversations);
                 }
             }
         }

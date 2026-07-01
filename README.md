@@ -66,9 +66,24 @@ npm run dev
 ```
 
 `npm run dev` starts one clean localhost Dioxus web server on port 8766 with
-regular hot reload enabled. It first stops stale `dx serve` processes from this
-repo so the browser does not keep talking to an old bundle. Override the bind
-target with `CODEX_FAST_UI_ADDR` or `CODEX_FAST_UI_PORT`.
+hot reload disabled to avoid stale bundle reuse. It also starts a local
+Codex app-server on `ws://127.0.0.1:4500` if one is not already healthy, and
+stops it on exit if the launcher started it. It first stops stale `dx serve`
+processes from this repo so the browser does not keep talking to an old bundle.
+Override the bind target with `CODEX_FAST_UI_ADDR` or `CODEX_FAST_UI_PORT`,
+and the app-server target with `CODEX_APP_SERVER_ADDR` or
+`CODEX_APP_SERVER_PORT`.
+
+## Verification
+
+```sh
+npm run check
+npm run hooks:install
+```
+
+`npm run check` runs Rust formatting checks, clippy, unit tests, and a
+Playwright browser smoke test against a freshly started dev server. The
+pre-commit hook installed by `npm run hooks:install` runs the same command.
 
 ## v1: JSON transcript renderer
 

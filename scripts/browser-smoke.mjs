@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+import { chromium } from "playwright";
+import { access } from "node:fs/promises";
+
+const url = process.env.CODEX_FAST_UI_URL ?? "http://127.0.0.1:8766/";
+const errors = [];
+const responseFailures = [];
+const browserCandidates = [
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  "/usr/bin/chromium-browser",
+  "/usr/bin/chromium",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chrome",
+  "/var/lib/flatpak/exports/bin/com.google.Chrome",
+  "/var/lib/flatpak/exports/bin/org.chromium.Chromium",
+].filter(Boolean);
+
+async function firstExisting(paths) {
+  for (const path of paths) {
+    try {
+      await access(path);
+      return path;
+    } catch {
+      // Try the next browser candidate.
+    }
+  }
+  return undefined;
+}
+
+const executablePath = await firstExisting(browserCandidates);
+const browser = await chromium.launch({
+  executablePath,
+  args: ["--no-sandbox"],
+});
+const page = await browser.newPage();
+
+await page.addInitScript(() => {
+  const errors = [];
+  const push = (kind, value) => {
+    errors.push(`${kind}: ${value}`);
+    globalThis.__codexClientErrors = errors;
+  };
+
+  globalThis.__codexClientErrors = errors;
+
+  window.addEventListener("error", (event) => {
+    push("window error", event.error?.stack ?? event.message ?? "unknown");
+  });
+
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason = event.reason;
+    push(
+      "unhandled rejection",
+      reason?.stack ?? reason?.message ?? String(reason ?? "unknown"),
+    );
+  });
+
+  const originalError = console.error.bind(console);
+  console.error = (...args) => {
+    push("console error", args.map((arg) => String(arg)).join(" "));
+    originalError(...args);
+  };
+});
+
+page.on("console", (message) => {
+  if (message.type() === "error") {
+    errors.push(`console error: ${message.text()}`);
+  }
+});
+
+page.on("pageerror", (error) => {
+  errors.push(`page error: ${error.stack ?? error.message}`);
+});
+
+page.on("requestfailed", (request) => {
+  const failure = request.failure();
+  responseFailures.push(
+    `request failed: ${request.method()} ${request.url()}${failure ? ` (${failure.errorText})` : ""}`,
+  );
+});
+
+page.on("response", async (response) => {
+  if (response.status() >= 500) {
+    let body = "";
+    try {
+      body = await response.text();
+    } catch {
+      // Ignore unreadable bodies; the status code is already enough signal.
+    }
+    responseFailures.push(
+      `response ${response.status()}: ${response.url()}${body ? `\n${body.slice(0, 500)}` : ""}`,
+    );
+  }
+});
+
+try {
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 15_000 });
+  await page.waitForTimeout(5_000);
+
+  const bodyText = await page.evaluate(() => document.body?.innerText ?? "");
+  const clientErrors = await page.evaluate(
+    () => globalThis.__codexClientErrors ?? [],
+  );
+  if (
+    /panicked at|AlreadyBorrowed|RuntimeError|unreachable executed|error running server function|WebSocket open failed|Connection refused/i.test(
+      bodyText,
+    )
+  ) {
+    errors.push(`panic text rendered in body: ${bodyText.slice(0, 500)}`);
+  }
+  for (const clientError of clientErrors) {
+    errors.push(`client error: ${clientError}`);
+  }
+
+  const bodyLength = bodyText.trim().length;
+  if (bodyLength === 0) {
+    errors.push("body rendered no text after app load");
+  }
+} catch (error) {
+  errors.push(`navigation failed: ${error.stack ?? error.message}`);
+} finally {
+  const close = browser.close();
+  const timeout = new Promise((_, reject) => {
+    setTimeout(() => reject(new Error("browser close timed out")), 5_000);
+  });
+  await Promise.race([close, timeout]).catch((error) => {
+    errors.push(`browser shutdown failed: ${error.message}`);
+    browser.process()?.kill("SIGKILL");
+  });
+}
+
+if (responseFailures.length > 0) {
+  errors.push(...responseFailures);
+}
+
+if (errors.length > 0) {
+  console.error(errors.join("\n\n"));
+  process.exit(1);
+}
+
+console.log(`runtime smoke ok: ${url}`);
