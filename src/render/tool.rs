@@ -41,7 +41,7 @@ pub fn ToolHeader(title: String, status: String, duration_ms: Option<i64>) -> El
     }
 }
 
-/// Command execution renderer (function_call + output).
+/// Command execution — Thinking-like collapsible block.
 #[component]
 pub fn CommandExecView(
     command: String,
@@ -50,41 +50,72 @@ pub fn CommandExecView(
     exit_code: Option<i32>,
     duration_ms: Option<i64>,
 ) -> Element {
-    let is_output = command.is_empty() && output.is_some();
-    let title = if is_output {
-        "Tool output".to_string()
-    } else {
-        let truncated: String = command.chars().take(60).collect();
-        format!("exec {}", truncated)
+    let has_output = output.as_deref().map(|s| !s.trim().is_empty()).unwrap_or(false);
+    let truncated_cmd: String = command.chars().take(80).collect();
+    let dot = match status.as_str() {
+        "running" | "in_progress" => "bg-[#facc15]",
+        "completed" | "success" => "bg-[#6ee7b7]",
+        "failed" | "error" => "bg-[#fca5a5]",
+        _ => "bg-[#8b8b8b]",
     };
+    let dur = duration_ms.map(|ms| {
+        let s = ms / 1000;
+        if s >= 60 { format!("{}m {}s", s/60, s%60) } else { format!("{}s", s) }
+    });
 
     rsx! {
-        article { class: "py-2 px-4",
-            details { class: "group open:bg-[#262626] rounded-lg transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b] hover:text-[#ececec] hover:bg-[#262626] transition-colors",
-                    ToolHeader { title: title.clone(), status: status.clone(), duration_ms }
-                }
-                div { class: "px-3 pb-3",
-                    if is_output {
-                        if let Some(out) = output {
-                            pre { class: "mt-2 max-h-80 overflow-auto rounded bg-[#171717] p-3 font-mono text-xs leading-5 text-[#b4b4b4]",
-                                "{out}"
-                            }
+        article { class: "py-1 px-4",
+            details { class: "group rounded-lg transition-colors",
+                summary { class: "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#b4b4b4] hover:text-[#ececec] hover:bg-[#262626] transition-colors list-none [-webkit-details-marker]:hidden",
+                    // Chevron
+                    svg {
+                        class: "size-4 shrink-0 transition-transform group-open:rotate-90 text-[#8b8b8b]",
+                        view_box: "0 0 20 20",
+                        fill: "currentColor",
+                        path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
+                    }
+                    // Status dot
+                    span { class: "inline-block size-2 shrink-0 rounded-full {dot}" }
+                    // Collapsed: "Ran: cmd"
+                    if !command.is_empty() {
+                        span { class: "group-open:hidden truncate",
+                            span { class: "text-[#b4b4b4]", "Ran: " }
+                            span { class: "text-[#b4b4b4]/70", "{truncated_cmd}" }
                         }
+                        // Expanded: "Ran command"
+                        span { class: "hidden group-open:inline text-[#b4b4b4]", "Ran command" }
                     } else {
-                        div { class: "mt-2 rounded bg-[#171717] p-3 font-mono text-xs text-[#b4b4b4]",
-                            span { class: "text-[#8b8b8b]", "$ " }
-                            "{command}"
+                        span { class: "text-[#b4b4b4]", "Tool output" }
+                    }
+                    // Duration
+                    if let Some(d) = dur {
+                        span { class: "ml-auto text-xs text-[#8b8b8b]", {d} }
+                    }
+                }
+                // Expanded body: terminal command + output
+                div { class: "px-3 pb-3 space-y-2",
+                    if !command.is_empty() {
+                        div { class: "rounded bg-[#171717] px-3 py-2 font-mono text-xs leading-5 text-[#b4b4b4]",
+                            span { class: "text-[#6ee7b7] select-none", "$ " }
+                            span { "{command}" }
                         }
+                    }
+                    if has_output {
                         if let Some(out) = output {
-                            pre { class: "mt-1 max-h-80 overflow-auto rounded bg-[#171717] p-3 font-mono text-xs leading-5 text-[#b4b4b4]",
+                            pre { class: "max-h-80 overflow-auto rounded bg-[#171717]/80 p-3 font-mono text-xs leading-5 text-[#b4b4b4] whitespace-pre-wrap",
                                 "{out}"
                             }
                         }
-                        if let Some(code) = exit_code {
-                            div { class: "mt-1 text-xs text-[#8b8b8b]",
-                                "Exit code: {code}"
-                            }
+                    }
+                    if let Some(code) = exit_code {
+                        div { class: "text-xs text-[#8b8b8b]",
+                            "Exit code: {code}"
+                        }
+                    }
+                    if !has_output && exit_code.is_none() && status == "running" {
+                        div { class: "flex items-center gap-2 px-1 py-1",
+                            span { class: "inline-block size-2 rounded-full bg-[#facc15] animate-pulse" }
+                            span { class: "text-xs text-[#8b8b8b]", "Running..." }
                         }
                     }
                 }

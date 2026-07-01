@@ -60,8 +60,18 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     let mut current_items: Vec<ThreadItem> = Vec::new();
     let mut current_turn_id: Option<String> = None;
     let mut last_user_text: Option<String> = None;
-    // Pending function_call outputs keyed by call_id — merged with preceding call
-    let mut pending_outputs: HashMap<String, serde_json::Value> = HashMap::new();
+
+    // First pass: collect all function_call_outputs keyed by call_id.
+    // Outputs appear AFTER the call in the log, so we index them ahead.
+    let output_map: HashMap<&str, &serde_json::Value> = records.iter()
+        .filter(|r| {
+            r.record_type == "response_item"
+                && r.payload.get("type").and_then(|v| v.as_str()) == Some("function_call_output")
+        })
+        .filter_map(|r| {
+            r.payload["call_id"].as_str().map(|id| (id, &r.payload))
+        })
+        .collect();
 
     for record in records {
         match record.record_type.as_str() {
@@ -92,43 +102,25 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
             }
             "response_item" => {
                 let item_type = record.payload["type"].as_str().unwrap_or("");
-                match item_type {
-                    "function_call_output" => {
-                        // Store output by call_id for merging with the call
-                        let call_id = record.payload["call_id"].as_str().unwrap_or("").to_string();
-                        pending_outputs.insert(call_id, record.payload.clone());
-                    }
-                    _ => {
-                        if let Some(mut item) = map_payload_to_item(&record.payload) {
-                            // Check if this is a function_call with a pending output
-                            if let ThreadItem::CommandExecution { ref id, .. } = item {
-                                if let Some(output_payload) = pending_outputs.remove(id) {
-                                    // Merge output into this item
-                                    if let ThreadItem::CommandExecution {
-                                        ref mut output,
-                                        ref mut status,
-                                        ref mut exit_code,
-                                        duration_ms: _,
-                                        ..
-                                    } = item
-                                    {
-                                        *status = "completed".to_string();
-                                        *output = output_payload["output"].as_str().map(String::from);
-                                        // Try to map exit_code from output
-                                        if let Some(code) = output_payload["output"].as_str()
-                                            .and_then(|s| s.trim().rsplit("exit code: ").nth(1))
-                                            .and_then(|s| s.split('\n').next())
-                                            .and_then(|s| s.trim().split(' ').next())
-                                            .and_then(|s| s.parse::<i32>().ok())
-                                        {
-                                            *exit_code = Some(code);
-                                        }
-                                    }
-                                }
+                // Skip function_call_output — merged into the call via output_map
+                if item_type == "function_call_output" { continue; }
+                if let Some(mut item) = map_payload_to_item(&record.payload) {
+                    // If this is a function_call with a matching output, merge it
+                    if let ThreadItem::CommandExecution { ref id, ref mut output, ref mut status, ref mut exit_code, duration_ms: _, .. } = item {
+                        if let Some(out_payload) = output_map.get(id.as_str()) {
+                            *status = "completed".to_string();
+                            *output = out_payload["output"].as_str().map(String::from);
+                            if let Some(code) = out_payload["output"].as_str()
+                                .and_then(|s| s.trim().rsplit("exit code: ").nth(1))
+                                .and_then(|s| s.split('\n').next())
+                                .and_then(|s| s.trim().split(' ').next())
+                                .and_then(|s| s.parse::<i32>().ok())
+                            {
+                                *exit_code = Some(code);
                             }
-                            current_items.push(item);
                         }
                     }
+                    current_items.push(item);
                 }
             }
             "session_meta" | "compacted" => {}
@@ -194,11 +186,15 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                 }).collect()
             }).unwrap_or_default(),
         },
-        "function_call" => ThreadItem::CommandExecution {
-            id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
-            command: payload["arguments"]["cmd"].as_str().unwrap_or("").to_string(),
-            cwd: payload["arguments"]["cwd"].as_str().map(String::from),
-            status: "running".to_string(), output: None, exit_code: None, duration_ms: None,
+        "function_call" => {
+            let args_str = payload["arguments"].as_str().unwrap_or("{}");
+            let args: serde_json::Value = serde_json::from_str(args_str).unwrap_or(serde_json::Value::Object(Default::default()));
+            ThreadItem::CommandExecution {
+                id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
+                command: args["cmd"].as_str().unwrap_or("").to_string(),
+                cwd: args["cwd"].as_str().map(String::from),
+                status: "running".to_string(), output: None, exit_code: None, duration_ms: None,
+            }
         },
         "custom_tool_call" => ThreadItem::DynamicToolCall {
             id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
