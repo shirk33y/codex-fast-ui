@@ -1,4 +1,8 @@
 use dioxus_native::prelude::*;
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
+
+static MARKDOWN_CACHE: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
 
 /// User message bubble (right-aligned, ChatGPT-style).
 #[component]
@@ -21,7 +25,7 @@ pub fn AgentMessageView(text: String, _phase: Option<String>) -> Element {
     if text.trim().is_empty() {
         return rsx! {};
     }
-    let html = render_markdown(&text);
+    let html = render_markdown_cached(&text);
 
     rsx! {
         article { class: "py-1 px-4",
@@ -54,4 +58,26 @@ pub fn render_markdown(text: &str) -> String {
     };
 
     comrak::markdown_to_html_with_plugins(text, &options, &comrak::options::Plugins::default())
+}
+
+pub fn render_markdown_cached(text: &str) -> String {
+    let cache = MARKDOWN_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some(html) = cache.lock().ok().and_then(|guard| guard.get(text).cloned()) {
+        return html;
+    }
+
+    let html = render_markdown(text);
+    if let Ok(mut guard) = cache.lock() {
+        guard.insert(text.to_string(), html.clone());
+    }
+    html
+}
+
+#[cfg(test)]
+pub(crate) fn clear_markdown_cache_for_tests() {
+    if let Some(cache) = MARKDOWN_CACHE.get() {
+        if let Ok(mut guard) = cache.lock() {
+            guard.clear();
+        }
+    }
 }

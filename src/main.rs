@@ -212,3 +212,5 @@ mod hooks_test;
 #[cfg(test)]
 #[path = "main_test.rs"]
 mod main_test;
+#[cfg(test)]
+mod perf_test;

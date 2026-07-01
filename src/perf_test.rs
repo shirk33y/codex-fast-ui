@@ -1,0 +1,389 @@
+use crate::render::{
+    clear_markdown_cache_for_tests, render_item, render_markdown, render_markdown_cached,
+};
+use crate::state::group_turns;
+use crate::types::{SessionRecord, ThreadItem, Turn};
+use serde_json::json;
+use std::time::{Duration, Instant};
+
+#[derive(Debug)]
+struct Metric {
+    label: &'static str,
+    count: usize,
+    bytes: usize,
+    total: Duration,
+    min: Duration,
+    p50: Duration,
+    p95: Duration,
+    max: Duration,
+}
+
+impl Metric {
+    fn from_samples(label: &'static str, samples: &[Duration], bytes: usize) -> Self {
+        let mut sorted = samples.to_vec();
+        sorted.sort_unstable();
+        let total_nanos: u128 = sorted.iter().map(Duration::as_nanos).sum();
+        let count = sorted.len();
+        Self {
+            label,
+            count,
+            bytes,
+            total: Duration::from_nanos(total_nanos as u64),
+            min: *sorted.first().unwrap_or(&Duration::ZERO),
+            p50: percentile(&sorted, 50),
+            p95: percentile(&sorted, 95),
+            max: *sorted.last().unwrap_or(&Duration::ZERO),
+        }
+    }
+
+    fn avg(&self) -> Duration {
+        if self.count == 0 {
+            Duration::ZERO
+        } else {
+            self.total / self.count as u32
+        }
+    }
+
+    fn line(&self) -> String {
+        format!(
+            "{:<24} n={:<4} bytes={:<7} total={:>6}ms avg={:>6}us min={:>6}us p50={:>6}us p95={:>6}us max={:>6}us",
+            self.label,
+            self.count,
+            self.bytes,
+            self.total.as_millis(),
+            self.avg().as_micros(),
+            self.min.as_micros(),
+            self.p50.as_micros(),
+            self.p95.as_micros(),
+            self.max.as_micros(),
+        )
+    }
+}
+
+fn percentile(samples: &[Duration], pct: usize) -> Duration {
+    if samples.is_empty() {
+        return Duration::ZERO;
+    }
+    let idx = ((samples.len() - 1) * pct) / 100;
+    samples[idx]
+}
+
+fn measure<'a, T, F>(label: &'static str, samples: &'a [T], mut f: F) -> Metric
+where
+    F: FnMut(&T) -> usize,
+{
+    let mut durations = Vec::with_capacity(samples.len());
+    let mut bytes = 0usize;
+    for sample in samples {
+        let start = Instant::now();
+        bytes += f(sample);
+        durations.push(start.elapsed());
+    }
+    Metric::from_samples(label, &durations, bytes)
+}
+
+fn markdown_sample(idx: usize) -> String {
+    format!(
+        "# Heading {idx}\n\n- alpha\n- beta\n- gamma\n\n| name | value |\n|---|---:|\n| rows | {} |\n| cols | {} |\n\n```rust\nfn sample_{idx}() -> usize {{ {value} }}\n```\n\nParagraph {idx} with **bold** text and a [link](https://example.com/{idx}).",
+        idx + 3,
+        idx + 5,
+        value = idx * 7 + 11
+    )
+}
+
+fn markdown_corpus() -> Vec<String> {
+    (0..64).map(markdown_sample).collect()
+}
+
+fn sample_items() -> Vec<ThreadItem> {
+    vec![
+        ThreadItem::UserMessage {
+            id: "u1".into(),
+            text: "run status".into(),
+        },
+        ThreadItem::AgentMessage {
+            id: "a1".into(),
+            text: markdown_sample(1),
+            phase: None,
+        },
+        ThreadItem::Reasoning {
+            id: "r1".into(),
+            summary: vec!["summ".into()],
+            content: vec!["content".into()],
+        },
+        ThreadItem::Plan {
+            id: "p1".into(),
+            text: "1. do thing\n2. do next thing".into(),
+        },
+        ThreadItem::CommandExecution {
+            id: "c1".into(),
+            command: "cargo check".into(),
+            cwd: Some("/workspace".into()),
+            status: "completed".into(),
+            output: Some("ok".into()),
+            exit_code: Some(0),
+            duration_ms: Some(12),
+        },
+        ThreadItem::FileChange {
+            id: "f1".into(),
+            status: "Edited 2 files".into(),
+            entries: vec![],
+        },
+        ThreadItem::McpToolCall {
+            id: "m1".into(),
+            server: "files".into(),
+            tool: "read".into(),
+            status: "completed".into(),
+            result: Some("ok".into()),
+            error: None,
+            duration_ms: Some(5),
+        },
+        ThreadItem::DynamicToolCall {
+            id: "d1".into(),
+            namespace: Some("fs".into()),
+            tool: "copy".into(),
+            status: "completed".into(),
+            success: Some(true),
+            duration_ms: Some(7),
+        },
+        ThreadItem::WebSearch {
+            id: "w1".into(),
+            query: "dioxus native clipboard".into(),
+        },
+        ThreadItem::Sleep {
+            id: "s1".into(),
+            duration_ms: 1000,
+        },
+        ThreadItem::ImageView {
+            id: "i1".into(),
+            path: "/tmp/example.png".into(),
+        },
+        ThreadItem::ImageGeneration {
+            id: "ig1".into(),
+            status: "done".into(),
+            revised_prompt: Some("better image".into()),
+            result: "generated.png".into(),
+        },
+        ThreadItem::CollabAgentToolCall {
+            id: "ca1".into(),
+            tool: "handoff".into(),
+            status: "running".into(),
+        },
+        ThreadItem::SubAgentActivity {
+            id: "sa1".into(),
+            kind: "spawn".into(),
+        },
+        ThreadItem::ContextCompaction { id: "cc1".into() },
+        ThreadItem::EnteredReviewMode {
+            id: "er1".into(),
+            review: "review".into(),
+        },
+        ThreadItem::ExitedReviewMode {
+            id: "xr1".into(),
+            review: "review".into(),
+        },
+        ThreadItem::Raw {
+            id: Some("raw1".into()),
+            label: "raw".into(),
+            data: json!({"kind":"raw"}),
+        },
+    ]
+}
+
+fn item_payload_size(item: &ThreadItem) -> usize {
+    match item {
+        ThreadItem::UserMessage { text, .. } => text.len(),
+        ThreadItem::AgentMessage { text, phase, .. } => {
+            text.len() + phase.as_deref().unwrap_or("").len()
+        }
+        ThreadItem::Reasoning {
+            summary, content, ..
+        } => {
+            summary.iter().map(String::len).sum::<usize>()
+                + content.iter().map(String::len).sum::<usize>()
+        }
+        ThreadItem::Plan { text, .. } => text.len(),
+        ThreadItem::CommandExecution {
+            command,
+            cwd,
+            status,
+            output,
+            ..
+        } => {
+            command.len()
+                + cwd.as_deref().unwrap_or("").len()
+                + status.len()
+                + output.as_deref().unwrap_or("").len()
+        }
+        ThreadItem::FileChange {
+            status, entries, ..
+        } => {
+            status.len()
+                + entries
+                    .iter()
+                    .map(|entry| entry.path.len() + entry.change_type.len())
+                    .sum::<usize>()
+        }
+        ThreadItem::McpToolCall {
+            server,
+            tool,
+            status,
+            result,
+            error,
+            ..
+        } => {
+            server.len()
+                + tool.len()
+                + status.len()
+                + result.as_deref().unwrap_or("").len()
+                + error.as_deref().unwrap_or("").len()
+        }
+        ThreadItem::DynamicToolCall {
+            namespace,
+            tool,
+            status,
+            ..
+        } => namespace.as_deref().unwrap_or("").len() + tool.len() + status.len(),
+        ThreadItem::WebSearch { query, .. } => query.len(),
+        ThreadItem::Sleep { .. } => 8,
+        ThreadItem::ImageView { path, .. } => path.len(),
+        ThreadItem::ImageGeneration {
+            status,
+            revised_prompt,
+            result,
+            ..
+        } => status.len() + revised_prompt.as_deref().unwrap_or("").len() + result.len(),
+        ThreadItem::CollabAgentToolCall { tool, status, .. } => tool.len() + status.len(),
+        ThreadItem::SubAgentActivity { kind, .. } => kind.len(),
+        ThreadItem::ContextCompaction { .. } => 1,
+        ThreadItem::EnteredReviewMode { review, .. }
+        | ThreadItem::ExitedReviewMode { review, .. } => review.len(),
+        ThreadItem::Raw { label, data, .. } => label.len() + data.to_string().len(),
+    }
+}
+
+fn sample_turns() -> Vec<Turn> {
+    (0..128)
+        .map(|idx| Turn {
+            user_message: if idx % 3 == 0 {
+                Some(format!("user message {idx}"))
+            } else {
+                None
+            },
+            items: if idx % 5 == 0 {
+                Vec::new()
+            } else {
+                sample_items()
+            },
+            turn_id: Some(format!("turn-{idx}")),
+            work_duration_ms: Some((idx * 13) as i64),
+        })
+        .collect()
+}
+
+fn sample_records() -> Vec<SessionRecord> {
+    let mut records = Vec::new();
+    for idx in 0..96 {
+        records.push(SessionRecord {
+            record_type: "turn_context".into(),
+            timestamp: None,
+            payload: json!({"turn_id": format!("turn-{idx}")}),
+        });
+        records.push(SessionRecord {
+            record_type: "event_msg".into(),
+            timestamp: None,
+            payload: json!({"type": "user_message", "message": format!("question {idx}")}),
+        });
+        records.push(SessionRecord {
+            record_type: "response_item".into(),
+            timestamp: None,
+            payload: json!({
+                "type": "message",
+                "role": "assistant",
+                "id": format!("msg-{idx}"),
+                "content": [{"type": "output_text", "text": markdown_sample(idx)}]
+            }),
+        });
+        records.push(SessionRecord {
+            record_type: "event_msg".into(),
+            timestamp: None,
+            payload: json!({"type": "task_complete", "turn_id": format!("turn-{idx}"), "duration_ms": idx * 17}),
+        });
+    }
+    records
+}
+
+#[test]
+fn perf_report_many_metrics() {
+    clear_markdown_cache_for_tests();
+
+    let markdown = markdown_corpus();
+    let items = sample_items();
+    let turns = sample_turns();
+    let records = sample_records();
+    let repeats = vec![0usize; 32];
+
+    let uncached = measure("markdown_uncached", &markdown, |text| {
+        render_markdown(text).len()
+    });
+
+    for text in &markdown {
+        let _ = render_markdown_cached(text);
+    }
+
+    let cached = measure("markdown_cached", &markdown, |text| {
+        render_markdown_cached(text).len()
+    });
+
+    let item_render = measure("thread_item_render", &repeats, |_| {
+        let mut bytes = 0usize;
+        for item in &items {
+            let _ = render_item(item);
+            bytes += item_payload_size(item);
+        }
+        bytes
+    });
+
+    let turn_filter = measure("turn_filter", &repeats, |_| {
+        turns
+            .iter()
+            .filter(|turn| turn.user_message.is_some() || !turn.items.is_empty())
+            .count()
+    });
+
+    let turn_grouping = measure("session_group_turns", &repeats, |_| {
+        group_turns(&records).len()
+    });
+
+    let frame_render = measure("conversation_frame", &repeats, |_| {
+        let mut bytes = 0usize;
+        for turn in &turns {
+            if let Some(text) = &turn.user_message {
+                let _ = render_markdown_cached(text);
+                bytes += text.len();
+            }
+            if turn.user_message.is_some() || !turn.items.is_empty() {
+                for item in &turn.items {
+                    let _ = render_item(item);
+                    bytes += item_payload_size(item);
+                }
+            }
+        }
+        bytes
+    });
+
+    eprintln!("{}", uncached.line());
+    eprintln!("{}", cached.line());
+    eprintln!("{}", item_render.line());
+    eprintln!("{}", turn_filter.line());
+    eprintln!("{}", turn_grouping.line());
+    eprintln!("{}", frame_render.line());
+
+    assert!(
+        cached.total <= uncached.total,
+        "markdown cache did not improve total time"
+    );
+    assert!(turn_grouping.bytes > 0, "expected grouped turns");
+    assert!(item_render.count > 0, "expected items to render");
+    assert!(frame_render.count > 0, "expected frame render samples");
+}

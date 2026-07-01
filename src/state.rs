@@ -76,7 +76,7 @@ async fn fetch_file() -> Result<String, String> {
     Ok(text)
 }
 
-fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
+pub(crate) fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     let mut turns: Vec<Turn> = Vec::new();
     let mut current_items: Vec<ThreadItem> = Vec::new();
     let mut current_turn_id: Option<String> = None;
