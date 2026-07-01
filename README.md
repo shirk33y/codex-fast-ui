@@ -1,74 +1,86 @@
-# codex-fast-ui
+# Codex Fast UI
 
-Alternative HTML renderer for the OpenAI Codex App Server. Targets "instant,
-everything smooth" UX across web, desktop, and mobile: aggressive client
-caching, fine-grained updates, streaming markdown, virtualized history.
+A fast, native Dioxus-based UI for Codex conversations.
 
-## Goal
+## Architecture
 
-A Dioxus UI that talks to `codex app-server` (JSON-RPC 2.0) and renders the
-18 `ThreadItem` variants as styled HTML + Tailwind, not as a terminal. Forks
-no codex code: codex runs as an external process; we consume its versioned
-protocol.
+- **Framework**: Dioxus 0.7 (web + desktop targets)
+- **Styling**: Tailwind CSS v4 (ChatGPT-neutral dark palette)
+- **Markdown**: comrak + syntect for rendering and syntax highlighting
+- **UI Primitives**: dioxus-primitives (VirtualList, Collapsible, Dialog, etc.)
 
-## Status
+## Project Structure
 
-Research + planning. Framework chosen: Dioxus 0.7 because mobile + desktop
-from one codebase is now a core goal. See
-[docs/framework-decision.md](docs/framework-decision.md).
+```
+src/
+  main.rs          — App entry point and root component
+  types.rs         — ThreadItem enum (matches Codex protocol v2)
+  state.rs         — Session loading, turn grouping, record parsing
+  render/
+    mod.rs         — ThreadItem dispatcher
+    message.rs     — User/agent message renderers + markdown
+    reasoning.rs   — Thinking/plan blocks
+    tool.rs        — Tool call/output renderers
+    lifecycle.rs   — Lifecycle event renderers
+  components/
+    mod.rs         — Component exports
+    shell.rs       — AppShell layout, TurnView, Composer
+    sidebar.rs     — Conversation list sidebar
+```
 
-## Key design decisions
+## ThreadItem Variants (18)
 
-- **No fork of codex.** `codex app-server` is an external process; protocol is
-  the only coupling. Reuse `codex-app-server-protocol` crate for type-safe
-  18 `ThreadItem` variants + events + approval types.
-- **Dioxus, not Leptos + Tauri.** Leptos still wins for web-only, but Dioxus
-  owns the cross-platform path: web, desktop, iOS, Android, and future native
-  renderer experiments.
-- **HTML, not terminal.** No xterm.js, no ttyd, no webatui grid. Tailwind v4,
-  styled components, fine-grained reactivity.
-- **Aggressive cache.** IndexedDB-backed `ThreadItem` store, hydrated on load,
-  invalidated only on SSE events keyed by item id. Idempotent replay.
-- **Streaming markdown off main thread when needed.** Start with a ready
-  markdown library; move syntax highlighting to a worker if stream pressure
-  causes jank.
-- **Virtualized history.** Only visible items render. Critical for long-lived
-  agent threads.
+| Variant | Component | Status |
+|---|---|---|
+| UserMessage | `UserMessageView` | ✅ |
+| AgentMessage | `AgentMessageView` | ✅ |
+| Reasoning | `ReasoningView` | ✅ |
+| Plan | `PlanView` | ✅ |
+| CommandExecution | `CommandExecView` | ✅ |
+| FileChange | `FileChangeView` | ✅ |
+| McpToolCall | `McpToolCallView` | ✅ |
+| DynamicToolCall | `DynamicToolCallView` | ✅ |
+| WebSearch | `WebSearchView` | ✅ |
+| Sleep | `SleepView` | ✅ |
+| ImageView | `ImageView` | ✅ |
+| ImageGeneration | `ImageGenerationView` | ✅ |
+| CollabAgentToolCall | `CollabAgentView` | ✅ |
+| SubAgentActivity | `SubAgentActivityView` | ✅ |
+| ContextCompaction | `ContextCompactionView` | ✅ |
+| EnteredReviewMode | `ReviewModeView` | ✅ |
+| ExitedReviewMode | `ReviewModeView` | ✅ |
+| Raw | `RawFallbackView` | ✅ |
 
-## Docs
+## Running
 
-- [Framework decision: Dioxus 0.7](docs/framework-decision.md)
-- [Architecture](docs/architecture.md)
-- [Component inventory](docs/component-inventory.md)
-- [Research: fork candidates analyzed](docs/research.md)
-- [Roadmap and estimates](docs/roadmap.md)
-- [Tailwind cloning workflow](docs/tailwind-cloning.md)
+### Desktop
 
-## Stack (provisional)
+```sh
+dx serve --platform desktop
+```
 
-| Layer | Choice |
-|---|---|
-| Agent + protocol | `codex app-server` external + `codex-app-server-protocol` crate |
-| UI framework | Dioxus 0.7.9 |
-| Styling | Tailwind CSS v4 + Dioxus components/primitives |
-| Client cache | IndexedDB via dioxus-client-storage or web-sys |
-| Transport | Dioxus server functions + streams |
-| Markdown | Ready library first; worker-backed highlighting if needed |
-| Diff rendering | Ready-made lib, out of scope to build |
-| Build | dx |
+### Web
 
-## Why not alternatives
+```sh
+dx serve --platform web
+```
 
-- ttyd / xterm.js — terminal look, not HTML. Rejected.
-- webatui — renders ratatui widget grid to HTML, not free-flow components.
-  Loses Tailwind flexibility.
-- Fork codex TUI — render layer is welded to ratatui Vec Line, no
-  render-backend abstraction. Would be a rewrite, not reuse.
-- htmx — simplest, but no virtualization exists and cleanUpElement hangs
-  on large DOM. Wrong fit for fastest.
-- Leptos + Tauri — best if web-only plus desktop shell were enough; weaker fit
-  for mobile + desktop as a primary product shape.
+## v1: JSON transcript renderer
 
-## License
+First version loads a pre-exported Codex session JSON file and renders it.
+No live connection to Codex app-server yet.
 
-TBD.
+Session file is loaded from `codex-dioxus-ui-session.json` (or `.jsonl`) in the cwd.
+Copy a Codex session file:
+
+```sh
+cp ~/.codex/sessions/2026/06/30/rollout-*.jsonl .
+```
+
+## Design
+
+- Dark mode default, ChatGPT-neutral palette (#212121/#ececec)
+- All border-radius ≤ 4px
+- Minimal, ultra-fast, no decorative chrome
+- Virtualized thread rendering (future: dioxus-primitives VirtualList)
+- Aggressive browser caching with SSE invalidation (future)

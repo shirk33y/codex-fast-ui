@@ -1,0 +1,60 @@
+use serde::{Deserialize, Serialize};
+
+/// Raw session record from the JSON transcript file.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SessionFile {
+    pub title: Option<String>,
+    pub thread_id: Option<String>,
+    pub records: Vec<SessionRecord>,
+}
+
+/// A record in the session file.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SessionRecord {
+    #[serde(rename = "type")]
+    pub record_type: String,
+    pub timestamp: Option<String>,
+    pub payload: serde_json::Value,
+}
+
+/// A parsed conversation turn: user message + agent response items.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Turn {
+    pub user_message: Option<String>,
+    pub items: Vec<ThreadItem>,
+    pub turn_id: Option<String>,
+}
+
+/// Canonical thread item types matching Codex protocol v2.
+#[derive(Debug, Clone, PartialEq)]
+#[allow(dead_code)]
+pub enum ThreadItem {
+    UserMessage { id: String, text: String },
+    AgentMessage { id: String, text: String, phase: Option<String> },
+    Reasoning { id: String, summary: Vec<String>, content: Vec<String> },
+    Plan { id: String, text: String },
+    CommandExecution {
+        id: String, command: String, cwd: Option<String>,
+        status: String, output: Option<String>, exit_code: Option<i32>,
+        duration_ms: Option<i64>,
+    },
+    FileChange { id: String, status: String },
+    McpToolCall {
+        id: String, server: String, tool: String, status: String,
+        result: Option<String>, error: Option<String>, duration_ms: Option<i64>,
+    },
+    DynamicToolCall {
+        id: String, namespace: Option<String>, tool: String,
+        status: String, success: Option<bool>, duration_ms: Option<i64>,
+    },
+    WebSearch { id: String, query: String },
+    Sleep { id: String, duration_ms: u64 },
+    ImageView { id: String, path: String },
+    ImageGeneration { id: String, status: String, revised_prompt: Option<String>, result: String },
+    CollabAgentToolCall { id: String, tool: String, status: String },
+    SubAgentActivity { id: String, kind: String },
+    ContextCompaction { id: String },
+    EnteredReviewMode { id: String, review: String },
+    ExitedReviewMode { id: String, review: String },
+    Raw { id: Option<String>, label: String, data: serde_json::Value },
+}

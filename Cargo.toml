@@ -1,0 +1,21 @@
+[package]
+name = "codex-fast-ui"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dioxus = { version = "0.7", features = ["router"] }
+comrak = "0.52"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+getrandom = { version = "0.3", features = ["wasm_js"] }
+tracing = "0.1"
+
+[features]
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1

@@ -10,3 +10,4 @@ extracted/
 .agents/*.jsonl
 .agents/*.html
 .agents/*.report.json
+codex-dioxus-ui-session.json
