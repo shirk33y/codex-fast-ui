@@ -1,6 +1,7 @@
 mod app_server;
 mod components;
 mod render;
+mod hooks;
 mod state;
 mod types;
 
@@ -183,3 +184,6 @@ fn push_thread_id_to_url(thread_id: Option<&str>) {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn push_thread_id_to_url(_thread_id: Option<&str>) {}
+
+#[cfg(test)]
+mod hooks_test;

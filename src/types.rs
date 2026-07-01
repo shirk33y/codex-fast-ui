@@ -148,3 +148,30 @@ pub enum ThreadItem {
         data: serde_json::Value,
     },
 }
+
+/// Item type for run status derivation (matches simple-codex-client pattern)
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Item {
+    pub kind: ItemKind,
+    pub duration_ms: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum ItemKind {
+    ToolCall {
+        name: String,
+        input: serde_json::Value,
+        state: String,
+        output: Option<String>,
+    },
+    Thought {
+        state: String,
+        content: Option<String>,
+    },
+    UserMessage {
+        text: String,
+    },
+    AssistantMessage {
+        text: String,
+    },
+}

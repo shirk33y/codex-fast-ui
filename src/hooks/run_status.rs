@@ -1,0 +1,133 @@
+use crate::types::{ThreadItem, ItemKind};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RunStatusKind {
+    Running,
+    Ran,
+    Thinking,
+    Thought,
+    Error,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct RunStatus {
+    pub kind: RunStatusKind,
+    pub label: String,
+    pub duration_ms: Option<u64>,
+}
+
+/// Port of simple-codex-client's deriveRunStatus
+/// Extracts tool command and derives dynamic status from ThreadItem enum
+pub fn derive_run_status(thread_item: &ThreadItem) -> Option<RunStatus> {
+    match thread_item {
+        ThreadItem::CommandExecution { 
+            command, 
+            status, 
+            duration_ms, 
+            .. 
+        } => {
+            let (kind, label) = match status.as_str() {
+                "running" => (
+                    RunStatusKind::Running,
+                    format!("Running: {}", truncate_command(command)),
+                ),
+                "completed" | "success" => (
+                    RunStatusKind::Ran,
+                    format!("Ran: {}", truncate_command(command)),
+                ),
+                "failed" | "error" => (
+                    RunStatusKind::Error,
+                    format!("Failed: {}", truncate_command(command)),
+                ),
+                _ => return None,
+            };
+            
+            Some(RunStatus {
+                kind,
+                label,
+                duration_ms: duration_ms.map(|d| d as u64),
+            })
+        }
+        ThreadItem::McpToolCall {
+            server,
+            tool,
+            status,
+            duration_ms,
+            ..
+        } => {
+            let label = format!("{}:{}", server, tool);
+            let (kind, prefix) = match status.as_str() {
+                "running" => (RunStatusKind::Running, "Running:"),
+                "completed" | "success" => (RunStatusKind::Ran, "Ran:"),
+                "failed" | "error" => (RunStatusKind::Error, "Failed:"),
+                _ => return None,
+            };
+            
+            Some(RunStatus {
+                kind,
+                label: format!("{} {}", prefix, truncate_command(&label)),
+                duration_ms: *duration_ms,
+            })
+        }
+        ThreadItem::DynamicToolCall {
+            namespace,
+            tool,
+            status,
+            duration_ms,
+            ..
+        } => {
+            let label = match namespace {
+                Some(ns) => format!("{}:{}", ns, tool),
+                None => tool.clone(),
+            };
+            let (kind, prefix) = match status.as_str() {
+                "running" => (RunStatusKind::Running, "Running:"),
+                "completed" | "success" => (RunStatusKind::Ran, "Ran:"),
+                "failed" | "error" => (RunStatusKind::Error, "Failed:"),
+                _ => return None,
+            };
+            
+            Some(RunStatus {
+                kind,
+                label: format!("{} {}", prefix, truncate_command(&label)),
+                duration_ms: *duration_ms,
+            })
+        }
+        ThreadItem::WebSearch { query, .. } => {
+            Some(RunStatus {
+                kind: RunStatusKind::Ran,
+                label: format!("Searched: {}", truncate_command(query)),
+                duration_ms: None,
+            })
+        }
+        ThreadItem::Reasoning { summary, content, .. } => {
+            let text = summary.iter().chain(content.iter()).cloned().collect::<Vec<_>>().join("\n");
+            if !text.is_empty() {
+                Some(RunStatus {
+                    kind: RunStatusKind::Thought,
+                    label: truncate_command(&text),
+                    duration_ms: None,
+                })
+            } else {
+                None
+            }
+        }
+        ThreadItem::Plan { text, .. } => {
+            Some(RunStatus {
+                kind: RunStatusKind::Thought,
+                label: truncate_command(text),
+                duration_ms: None,
+            })
+        }
+        _ => None,
+    }
+}
+
+/// Truncate long commands to 80 chars max
+fn truncate_command(command: &str) -> String {
+    if command.len() > 80 {
+        format!("{}...", &command[..77])
+    } else {
+        command.to_string()
+    }
+}
