@@ -42,6 +42,7 @@ from one codebase is now a core goal. See
 - [Component inventory](docs/component-inventory.md)
 - [Research: fork candidates analyzed](docs/research.md)
 - [Roadmap and estimates](docs/roadmap.md)
+- [Tailwind cloning workflow](docs/tailwind-cloning.md)
 
 ## Stack (provisional)
 
