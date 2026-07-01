@@ -1,0 +1,18 @@
+import {
+  n as e
+} from "./rolldown-runtime-Czos8NxU.js";
+import {
+  n as t,
+  r as n
+} from "./chunk-AGHRB4JF-DJZonIPK.js";
+
+function r(e, t) {
+  e.accDescr && t.setAccDescription?.(e.accDescr), e.accTitle && t.setAccTitle?.(e.accTitle), e.title && t.setDiagramTitle?.(e.title)
+}
+var i = e((() => {
+  n(), t(r, `populateCommonDb`)
+}));
+export {
+  r as n, i as t
+};
+//# sourceMappingURL=chunk-4BX2VUAB-fqlOQUw2.js.map

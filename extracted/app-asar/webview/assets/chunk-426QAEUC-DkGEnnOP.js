@@ -1,0 +1,27 @@
+import {
+  n as e
+} from "./rolldown-runtime-Czos8NxU.js";
+import {
+  n as t,
+  t as n
+} from "./src-CTe_6Jg1.js";
+import {
+  n as r,
+  r as i
+} from "./chunk-AGHRB4JF-DVNPU_Qo.js";
+import {
+  A as a,
+  b as o
+} from "./chunk-ICPOFSXX-CeJdw7BH.js";
+var s, c = e((() => {
+  a(), i(), n(), s = r(e => {
+    let {
+      securityLevel: n
+    } = o(), r = t(`body`);
+    return n === `sandbox` && (r = t((t(`#i${e}`).node()?.contentDocument ?? document).body)), r.select(`#${e}`)
+  }, `selectSvgElement`)
+}));
+export {
+  s as n, c as t
+};
+//# sourceMappingURL=chunk-426QAEUC-DkGEnnOP.js.map

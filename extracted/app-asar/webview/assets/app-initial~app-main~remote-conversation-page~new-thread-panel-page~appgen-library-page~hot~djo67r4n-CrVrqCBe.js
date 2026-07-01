@@ -1,0 +1,28949 @@
+const __vite__mapDeps = (i, m = __vite__mapDeps, d = (m.f || (m.f = ["./composer-external-footer-BnOdOmQM.js", "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~projects-index-page~app~iy8s9c2d-BUvvfhQQ.js", "./rolldown-runtime-Czos8NxU.js", "./app-initial~app-main~remote-conversation-page~hotkey-window-thread-page~automations-page~th~bnlvjk3w-ClqKjb2h.js", "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~new-thread-panel-page~o~kg2pu5rs-N3llppXI.js", "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~new-thread-panel-page~o~ko8xg8gw-DEdbMp8p.js", "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~pull-requests-page~new-~ozr5a6hk-DZC70s11.js", "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~new-thread-panel-page~o~ko8xg8gw-Dlqz5rpw.css", "./app-initial~app-main~worktree-init-v2-page~appgen-settings-page~page~appgen-page~remote-con~di269h6j-DHWk0JvV.js", "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~pull-requests-page~new-~o4ivuipr-BWGR4LZw.js", "./app-initial~app-main~worktree-init-v2-page~appgen-settings-page~appgen-publication-terms-ro~g0k1g2bt-B6jrUW_u.js", "./app-initial~app-main~worktree-init-v2-page~appgen-publication-terms-route~remote-conversati~miz7p5nt-CsT6xjQV.js", "./app-initial~app-main~remote-conversation-page~pull-requests-page~plugin-detail-page~new-thr~ny8xzqbh-ClcWSvU7.js", "./app-initial~app-main~worktree-init-v2-page~appgen-page~remote-conversation-page~pull-reques~l0drf339-C-9b569O.js", "./app-initial~app-main~remote-conversation-page~pull-requests-page~new-thread-panel-page~proj~jolrh1c9-UBdbdM9i.js", "./app-initial~app-main~worktree-init-v2-page~appgen-publication-terms-route~remote-conversati~cldi24d6-B1D9-E0F.js", "./app-initial~app-main~worktree-init-v2-page~appgen-page~remote-conversation-page~pull-reques~nkffpfmw-D-g_ABJu.js", "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~new-thread-panel-page~o~kg2pu5rs-VB3xvGLa.css", "./app-initial~app-main~onboarding-page-CgNc-Bk2.js", "./app-initial~app-main~onboarding-page~mermaid-diagram~xychartDiagram-PRI3JC2R~timeline-defin~dcen2xty-ZWKQ4q6W.js", "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~onboarding-page~hotkey-~h422e2ym-Dd6oN7BA.js", "./app-initial~app-main~agent-settings-D9wGrgBN.js", "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~onboarding-page~appgen-~n1rtl5kd-C_XgdDHQ.js", "./app-initial~app-main~remote-conversation-page~onboarding-page~settings-page~hotkey-window-t~hw2afr7f-DWOAvpOn.js", "./app-initial~app-main~remote-conversation-page~onboarding-page~hotkey-window-thread-page~bro~cpd0gmdw-wUhQKbLV.js", "./app-initial~app-main~onboarding-page-IPvMcdBI.css", "./app-initial~app-main~remote-conversation-page~projects-index-page-px21igmO.js", "./app-initial~app-main~projects-index-page~local-conversation-page-HgUkvfGN.js", "./app-initial~app-main~remote-conversation-page~pull-requests-page~projects-index-page~hotkey~ek7ayrmo-CFM_IGPy.js", "./app-initial~app-main~onboarding-page~select-workspace-page-BQtGPtqt.js", "./app-initial~app-main~remote-conversation-page~projects-index-page~hotkey-window-thread-page~n4ikpxgm-MU61VBEm.js", "./app-initial~app-main~appgen-page~remote-conversation-page~projects-index-page~appgen-librar~clc2xu64-CruLP2Hm.js", "./app-initial~app-main~remote-conversation-page~projects-index-page-Bj9zvK4d.css", "./app-initial~app-main~automations-page-Bc0ZtIBr.js", "./app-initial~app-main~page-CMEx4JDW.js", "./app-initial~app-main~home-ambient-suggestions-content-C1TXIiPK.js", "./app-initial~app-main~appgen-publication-terms-route~plugin-detail-page~skills-settings~plug~bpqstr7s-XDX4n0xi.js", "./app-initial~app-main~login-route~codex-mobile-page~remote-connections-settings-CsI-U3JO.js", "./app-initial~app-main~appgen-settings-page~appgen-page~appgen-library-page-hS325QiU.js", "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~appgen-library-page~hot~fjhbmao5-BWbJojtu.js", "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~appgen-library-page~hot~fjhbmao5-D3jrmUOb.css", "./app-initial~app-main~pets-settings~appearance-settings~general-settings-DKOJ5iv-.js", "./app-initial~app-main~remote-conversation-page~onboarding-page~hotkey-window-thread-page~app~c482ypdv-D1zCejbw.js", "./app-initial~app-main~pets-settings~appearance-settings~general-settings-H4NGgmRi.css", "./app-initial~app-main~hotkey-window-thread-page~automations-page~local-conversation-page-CnYocBk6.js", "./app-initial~app-main~pets-settings-CPYQX7qb.js", "./app-initial~app-main~pet-install-modal-host~avatar-overlay-page~avatar-overlay-native-page~~s9e72i2g-DsW4BsRC.js", "./app-initial~app-main~local-conversation-page-D-F_r9ay.js", "./app-initial~app-main~debug-window-page~agent-settings~debug-modal-Baq5IrGF.js", "./app-initial~app-main~remote-conversation-page~pull-requests-page~hotkey-window-thread-page~~b9vznyj4-Cs4hWsvd.js", "./app-initial~app-main~remote-conversation-page~hotkey-window-thread-page~keyboard-shortcuts-~n7jwlpf0-BaxBxQFI.js", "./app-initial~app-main~remote-conversation-page~hotkey-window-thread-page~thread-app-shell-ch~ecjwgenq-_p4PfxvN.js", "./app-initial~app-main~remote-conversation-page~local-conversation-page-Dj0nNLPv.js", "./app-initial~app-main~remote-conversation-page~hotkey-window-detail-layout~local-conversation-page-BnkJ2KOs.js", "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~onboarding-page~appgen-~mhwq036p-DS9KwK15.js", "./app-initial~app-main~personalization-settings~appearance-settings~general-settings-Qj6SXl5X.js", "./app-initial~app-main~remote-conversation-page~hotkey-window-worktree-init-page~hotkey-windo~kjl2gxhu-DXs0ueRP.js", "./app-initial~app-main~appgen-library-page-BfbI4bIH.js", "./app-initial~app-main~select-workspace-page-DMB-jExv.js", "./app-initial~app-main~remote-conversation-page~projects-index-page~hotkey-window-thread-page~o5l7nhuo-DnNHJk2m.js", "./app-initial~app-main~new-thread-panel-page-mHfWlM6S.js", "./app-initial~app-main~first-run~new-thread-panel-page-BZcGQjmi.js", "./app-initial~app-main~onboarding-page~pending-request-item-panel~home-ambient-suggestions-content-B1ROILfQ.js", "./app-initial~app-main~onboarding-page~pending-request-item-panel-B2KHEzKZ.js", "./app-initial~app-main~remote-conversation-page~thread-app-shell-chrome~local-conversation-page-BYNuwa4z.js", "./app-initial~app-main~onboarding-page~profile-CFRY9Eda.js", "./app-initial~app-main~settings-page~open-source-licenses-page~skills-settings~plugins-settin~cxbtmbfc-Bhanoo2P.js", "./app-initial~app-main~remote-conversation-page~appgen-library-page~local-conversation-page-DAngUxdy.js", "./app-initial~app-main~appgen-page~remote-conversation-page~projects-index-page~appgen-librar~i4jkvfhy-C3t3vyRs.js", "./app-initial~app-main~worktree-init-v2-page~hotkey-window-worktree-init-page~local-conversation-page-BwSKiuwm.js", "./app-initial~app-main~automations-page-DPOLxV_j.css", "./composer-footer-branch-switcher-Cl5csgcW.js", "./git-branch-switcher-BtVZYs2f.js", "./use-git-recent-branches-BVnl1r0u.js", "./local-remote-dropdown-BT-TSjGN.js", "./git-submodule-paths-query-BqRPUZJD.js", "./use-codex-worktrees-DzKC3qS4.js", "./dock-BXG1fB9e.js", "./worktree-environment-dropdown-BwnkHMlh.js", "./star-DXYFsF9O.js", "./above-composer-suggestions-EVJBi7fI.js", "./at-mention-list-BoBEtdsA.js", "./pending-request-item-panel-DnKsF6y0.js", "./apps-availability-DJmuUmI_.js", "./setup-codex-wizard-step-view-BVC1Ci2i.js", "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~appgen-library-page~hot~mubih9a1-DOO64ycY.js", "./permission-request-model-FfJwWzP9.js", "./onboarding-plugin-suggestions-CPl54WAy.js", "./plugins-page-selectors-C14o5Dw0.js", "./plugin-detail-page-utils-DeDVCX5Q.js", "./browser-use-elevated-risk-learn-more-url-Bdqa5sCw.js", "./queued-message-list-B8Ie-nMz.js", "./review-mode-content-Bx3AaAoJ.js", "./thread-browser-panel-tabs-BBhz5qN_.js"]))) => i.map(i => d[i]);
+import {
+  n as e,
+  s as t
+} from "./rolldown-runtime-Czos8NxU.js";
+import {
+  $s as n,
+  Ao as r,
+  As as i,
+  Bn as a,
+  C as o,
+  Ci as s,
+  D as c,
+  Di as l,
+  Dt as u,
+  E as d,
+  Eo as f,
+  Fi as p,
+  Fn as m,
+  G as h,
+  Go as g,
+  Gs as _,
+  Gt as v,
+  Ji as y,
+  Jo as b,
+  Js as x,
+  Jt as S,
+  Ko as C,
+  Kt as w,
+  Ms as T,
+  N as E,
+  Ni as D,
+  No as O,
+  O as k,
+  Oi as A,
+  Pn as j,
+  Rs as M,
+  S as N,
+  Si as P,
+  So as F,
+  T as I,
+  Ti as L,
+  Vo as R,
+  Wo as ee,
+  Xn as te,
+  Xs as ne,
+  Xt as z,
+  Ys as B,
+  Zn as re,
+  Zs as V,
+  _ as H,
+  _c as U,
+  _n as ie,
+  a as ae,
+  ac as W,
+  ar as oe,
+  c as G,
+  ca as se,
+  cc as ce,
+  d as K,
+  ec as le,
+  f as ue,
+  fn as de,
+  gc as q,
+  gn as fe,
+  h as pe,
+  hc as me,
+  hn as he,
+  i as ge,
+  ic as _e,
+  ir as ve,
+  it as ye,
+  ji as be,
+  jo as xe,
+  js as Se,
+  l as Ce,
+  lc as J,
+  m as we,
+  mo as Te,
+  nr as Ee,
+  nt as De,
+  o as Oe,
+  oc as ke,
+  p as Ae,
+  qo as je,
+  qs as Me,
+  qt as Ne,
+  rc as Pe,
+  s as Fe,
+  so as Ie,
+  ta as Le,
+  tc as Re,
+  tr as ze,
+  u as Be,
+  uo as Ve,
+  v as He,
+  vi as Ue,
+  vo as We,
+  w as Ge,
+  xi as Ke,
+  y as qe,
+  zs as Je
+} from "./app-initial~app-main~remote-conversation-page~hotkey-window-thread-page~automations-page~th~bnlvjk3w-ClqKjb2h.js";
+import {
+  $a as Ye,
+  $o as Xe,
+  $p as Ze,
+  $u as Qe,
+  Aa as $e,
+  Ac as et,
+  Ai as tt,
+  Am as nt,
+  B as rt,
+  Ba as it,
+  Bg as at,
+  Bo as ot,
+  Ca as st,
+  Cc as ct,
+  Cf as lt,
+  Co as ut,
+  Da as dt,
+  Dm as ft,
+  Do as pt,
+  Em as mt,
+  Eo as ht,
+  Fc as gt,
+  Fr as _t,
+  Fu as vt,
+  Ga as yt,
+  Gc as bt,
+  Go as xt,
+  Hc as St,
+  Hf as Ct,
+  Hg as wt,
+  Ia as Tt,
+  Ic as Et,
+  Ir as Dt,
+  Ja as Ot,
+  Jo as kt,
+  K as At,
+  Ka as jt,
+  Ko as Mt,
+  Kp as Nt,
+  Ku as Pt,
+  La as Ft,
+  Ma as It,
+  Mc as Lt,
+  Ms as Rt,
+  Na as zt,
+  Nc as Bt,
+  Nu as Vt,
+  Oa as Ht,
+  Oc as Ut,
+  Om as Wt,
+  Oo as Gt,
+  Ou as Kt,
+  Pa as qt,
+  Pc as Jt,
+  Ps as Yt,
+  Qo as Xt,
+  Qp as Zt,
+  Qu as Qt,
+  Ra as $t,
+  Rf as en,
+  Sf as tn,
+  So as nn,
+  Ta as rn,
+  Ti as an,
+  Tm as on,
+  Ua as sn,
+  Uf as cn,
+  Uo as ln,
+  Ur as un,
+  V as dn,
+  Vc as fn,
+  Vf as pn,
+  Vg as mn,
+  Wa as hn,
+  Wo as gn,
+  Wr as _n,
+  Wu as vn,
+  Xf as yn,
+  Xi as bn,
+  Xp as xn,
+  Xu as Sn,
+  Yf as Cn,
+  Zi as wn,
+  Zu as Tn,
+  aa as En,
+  ac as Dn,
+  af as On,
+  ao as kn,
+  as as An,
+  at as jn,
+  bc as Mn,
+  bo as Nn,
+  co as Pn,
+  cs as Fn,
+  do as In,
+  ds as Ln,
+  ed as Rn,
+  es as zn,
+  fo as Bn,
+  go as Vn,
+  ic as Hn,
+  id as Un,
+  io as Wn,
+  is as Gn,
+  it as Kn,
+  ja as qn,
+  jc as Jn,
+  jm as Yn,
+  js as Xn,
+  ka as Zn,
+  kc as Qn,
+  ki as $n,
+  ko as er,
+  ku as tr,
+  lc as nr,
+  lo as rr,
+  n as ir,
+  nd as ar,
+  ns as or,
+  nt as sr,
+  o as cr,
+  oc as lr,
+  oo as ur,
+  os as dr,
+  po as fr,
+  q as pr,
+  qa as mr,
+  qc as hr,
+  qo as gr,
+  qp as _r,
+  qu as vr,
+  rd as yr,
+  rm as br,
+  ro as xr,
+  rs as Sr,
+  rt as Cr,
+  s as wr,
+  sa as Tr,
+  sf as Er,
+  so as Dr,
+  ss as Or,
+  td as kr,
+  ti as Ar,
+  ts as jr,
+  uc as Mr,
+  uo as Nr,
+  us as Pr,
+  vf as Fr,
+  vo as Ir,
+  wa as Lr,
+  wi as Rr,
+  wo as zr,
+  xf as Br,
+  xo as Vr,
+  yc as Hr,
+  yo as Ur,
+  za as Wr,
+  zf as Gr,
+  zg as Kr,
+  zo as qr,
+  zu as Jr
+} from "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~new-thread-panel-page~o~kg2pu5rs-N3llppXI.js";
+import {
+  $ as Yr,
+  $c as Xr,
+  $i as Zr,
+  $n as Qr,
+  $o as $r,
+  A as ei,
+  Ac as ti,
+  Ad as ni,
+  Af as ri,
+  Ai as ii,
+  Al as ai,
+  An as oi,
+  Ba as si,
+  Bd as ci,
+  Bi as li,
+  Bl as ui,
+  Ca as di,
+  Cc as fi,
+  Cd as pi,
+  Ci as mi,
+  Cl as hi,
+  Cn as gi,
+  Cs as _i,
+  D as vi,
+  Da as yi,
+  Dd as bi,
+  Df as xi,
+  Di as Si,
+  Dl as Ci,
+  Dm as wi,
+  Do as Ti,
+  Dp as Ei,
+  Dt as Di,
+  E as Oi,
+  Ec as ki,
+  Ed as Ai,
+  Ei as ji,
+  El as Mi,
+  Em as Ni,
+  En as Pi,
+  Eo as Fi,
+  Ep as Ii,
+  Es as Li,
+  Et as Ri,
+  Eu as zi,
+  Fc as Bi,
+  Fd as Vi,
+  Fr as Hi,
+  G as Ui,
+  Gi as Wi,
+  Gl as Gi,
+  Gn as Ki,
+  Hc as qi,
+  Hl as Ji,
+  Hm as Yi,
+  Ic as Xi,
+  Id as Zi,
+  If as Qi,
+  Il as $i,
+  J as ea,
+  Ja as ta,
+  Jd as na,
+  Jl as ra,
+  Jn as ia,
+  Jo as aa,
+  Ju as oa,
+  K as sa,
+  Ka as ca,
+  Kc as la,
+  Kd as ua,
+  Ki as da,
+  Km as fa,
+  Kn as pa,
+  Ko as ma,
+  Lc as ha,
+  Ld as ga,
+  Lf as _a,
+  Li as va,
+  Ll as ya,
+  M as ba,
+  Ml as xa,
+  Mm as Sa,
+  Mn as Ca,
+  Mr as wa,
+  Mu as Ta,
+  N as Ea,
+  Nc as Da,
+  Nf as Oa,
+  Ni as ka,
+  Nl as Aa,
+  Np as ja,
+  O as Ma,
+  Od as Na,
+  Of as Pa,
+  Ol as Fa,
+  Om as Ia,
+  Op as La,
+  P as Ra,
+  Pd as za,
+  Pf as Ba,
+  Pi as Va,
+  Pl as Ha,
+  Pr as Ua,
+  Q as Wa,
+  Qc as Ga,
+  Qd as Ka,
+  Qi as qa,
+  Ql as Ja,
+  Qn as Ya,
+  Qu as Xa,
+  Rc as Za,
+  Rd as Qa,
+  Rf as $a,
+  Ri as eo,
+  Rl as to,
+  Rm as no,
+  Ro as ro,
+  S as io,
+  Sc as ao,
+  Sd as oo,
+  Si as so,
+  Sl as co,
+  So as lo,
+  Ta as uo,
+  Td as fo,
+  Tf as po,
+  Ti as mo,
+  Tl as ho,
+  Tm as go,
+  Tn as _o,
+  To as vo,
+  Tp as yo,
+  Ts as bo,
+  Uc as xo,
+  Ul as So,
+  Um as Co,
+  Ur as wo,
+  Va as To,
+  Vl as Eo,
+  Wd as Do,
+  Wo as Oo,
+  X as ko,
+  Xa as Ao,
+  Xc as jo,
+  Xd as Mo,
+  Xl as No,
+  Xm as Po,
+  Xn as Fo,
+  Xo as Io,
+  Xu as Lo,
+  Y as Ro,
+  Ya as zo,
+  Yl as Bo,
+  Yo as Vo,
+  Z as Ho,
+  Za as Uo,
+  Zc as Wo,
+  Zl as Go,
+  Zu as Ko,
+  _ as qo,
+  _a as Jo,
+  _f as Yo,
+  _o as Xo,
+  _r as Zo,
+  _s as Qo,
+  a as $o,
+  ai as es,
+  ap as ts,
+  as as ns,
+  au as rs,
+  b as is,
+  ba as as,
+  bd as os,
+  bl as ss,
+  bo as cs,
+  cl as ls,
+  co as us,
+  cp as ds,
+  di as fs,
+  do as ps,
+  dt as ms,
+  ef as hs,
+  ei as gs,
+  el as _s,
+  eo as vs,
+  er as ys,
+  es as bs,
+  et as xs,
+  f as Ss,
+  fa as Cs,
+  fh as ws,
+  fi as Ts,
+  fo as Es,
+  fr as Ds,
+  ft as Os,
+  g as ks,
+  gf as As,
+  gh as js,
+  gl as Ms,
+  go as Ns,
+  gp as Ps,
+  gs as Fs,
+  h as Is,
+  hh as Ls,
+  hl as Rs,
+  ho as zs,
+  hs as Bs,
+  ht as Vs,
+  i as Hs,
+  ic as Us,
+  if as Ws,
+  ih as Gs,
+  ip as Ks,
+  is as qs,
+  iu as Js,
+  j as Ys,
+  ji as Xs,
+  jl as Zs,
+  jm as Qs,
+  jn as $s,
+  jp as ec,
+  jr as tc,
+  k as nc,
+  kc as rc,
+  kf as ic,
+  kl as ac,
+  kn as oc,
+  kp as sc,
+  lf as cc,
+  lp as lc,
+  lr as uc,
+  ls as dc,
+  m as fc,
+  mf as pc,
+  mh as Y,
+  ml as mc,
+  mp as hc,
+  mr as gc,
+  mt as _c,
+  mu as vc,
+  n as yc,
+  nd as bc,
+  nf as xc,
+  nl as Sc,
+  no as Cc,
+  ns as wc,
+  o as Tc,
+  oh as Ec,
+  oi as Dc,
+  oo as Oc,
+  op as kc,
+  p as Ac,
+  pa as jc,
+  ph as Mc,
+  pi as Nc,
+  pl as Pc,
+  po as Fc,
+  pr as Ic,
+  pt as Lc,
+  q as Rc,
+  qa as zc,
+  qc as Bc,
+  qi as Vc,
+  qm as Hc,
+  qn as Uc,
+  qr as Wc,
+  r as Gc,
+  rf as Kc,
+  ri as qc,
+  rl as Jc,
+  rs as Yc,
+  ru as Xc,
+  s as Zc,
+  sc as Qc,
+  si as $c,
+  sl as el,
+  so as tl,
+  sp as nl,
+  t as rl,
+  td as il,
+  ti as al,
+  tl as ol,
+  tr as sl,
+  u as cl,
+  up as ll,
+  ur as ul,
+  us as dl,
+  v as fl,
+  va as pl,
+  vf as ml,
+  vl as hl,
+  vo as gl,
+  vr as _l,
+  vs as vl,
+  vt as yl,
+  wd as bl,
+  wl as xl,
+  wn as Sl,
+  wo as Cl,
+  wp as wl,
+  ws as Tl,
+  x as El,
+  xa as Dl,
+  xc as Ol,
+  xd as kl,
+  xl as Al,
+  xo as jl,
+  xp as Ml,
+  y as Nl,
+  ya as Pl,
+  yf as Fl,
+  yl as Il,
+  yo as Ll,
+  yp as Rl,
+  yt as zl,
+  zc as Bl,
+  zd as Vl,
+  zi as Hl,
+  zl as Ul,
+  zm as Wl,
+  zo as Gl,
+  zu as Kl
+} from "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~new-thread-panel-page~o~ko8xg8gw-DEdbMp8p.js";
+import {
+  $ as ql,
+  $_ as Jl,
+  $d as Yl,
+  $l as Xl,
+  $p as Zl,
+  $s as Ql,
+  $v as $l,
+  A as eu,
+  Ag as tu,
+  Ah as nu,
+  Ap as ru,
+  Ay as iu,
+  B as au,
+  Bf as ou,
+  Bl as su,
+  C as cu,
+  C_ as lu,
+  Cc as uu,
+  Cg as du,
+  Ch as fu,
+  Cs as pu,
+  Dg as mu,
+  Dh as hu,
+  Eg as gu,
+  Eh as _u,
+  Ey as vu,
+  Fa as yu,
+  Fc as bu,
+  Fh as xu,
+  Fl as Su,
+  Fy as Cu,
+  Gd as wu,
+  Gh as Tu,
+  Gr as Eu,
+  Gs as Du,
+  Hf as Ou,
+  Hl as ku,
+  Hv as Au,
+  Id as ju,
+  Ih as Mu,
+  It as Nu,
+  Iv as Pu,
+  Iy as Fu,
+  J_ as Iu,
+  Jh as Lu,
+  Jp as Ru,
+  Js as zu,
+  Jt as Bu,
+  K_ as Vu,
+  Kh as Hu,
+  Kp as Uu,
+  Kr as Wu,
+  Ll as Gu,
+  Lt as Ku,
+  Mc as qu,
+  Mg as Ju,
+  Mi as Yu,
+  Mt as Xu,
+  Mu as Zu,
+  N as Qu,
+  Na as $u,
+  Ng as ed,
+  Nl as td,
+  Nr as nd,
+  Nu as rd,
+  Ny as id,
+  O_ as ad,
+  Oc as od,
+  Og as sd,
+  Oh as cd,
+  Op as ld,
+  Pi as ud,
+  Pl as dd,
+  Pr as fd,
+  Q as pd,
+  Qd as md,
+  Qh as hd,
+  Qo as gd,
+  Qp as _d,
+  Qs as vd,
+  Rh as yd,
+  Rl as bd,
+  Rr as xd,
+  Rv as Sd,
+  S_ as Cd,
+  Sg as wd,
+  Sh as Td,
+  Sr as Ed,
+  St as Dd,
+  T_ as Od,
+  Tg as kd,
+  Tt as Ad,
+  Uf as jd,
+  Ur as Md,
+  Uv as Nd,
+  Vc as Pd,
+  Vf as Fd,
+  Vv as Id,
+  Vy as Ld,
+  Wd as Rd,
+  Ws as zd,
+  Xn as Bd,
+  Xo as Vd,
+  Xs as Hd,
+  Xt as Ud,
+  Ys as Wd,
+  Yt as Gd,
+  Z as Kd,
+  Z_ as qd,
+  Zo as Jd,
+  Zs as Yd,
+  _a as Xd,
+  _g as Zd,
+  _h as Qd,
+  _o as $d,
+  _p as ef,
+  a as tf,
+  am as nf,
+  an as rf,
+  ap as af,
+  at as of,
+  ay as sf,
+  ba as cf,
+  bh as lf,
+  cm as uf,
+  cn as df,
+  cp as ff,
+  ct as pf,
+  dg as mf,
+  em as hf,
+  et as gf,
+  eu as _f,
+  ey as vf,
+  fa as yf,
+  fg as bf,
+  ft as xf,
+  g as Sf,
+  gg as Cf,
+  gh as wf,
+  gl as Tf,
+  gm as Ef,
+  gp as Df,
+  gy as Of,
+  ha as kf,
+  hg as Af,
+  hl as jf,
+  hy as Mf,
+  in as Nf,
+  ir as Pf,
+  it as Ff,
+  j as If,
+  jg as Lf,
+  jt as Rf,
+  ju as zf,
+  k_ as Bf,
+  kc as Vf,
+  kg as Hf,
+  kh as Uf,
+  kp as Wf,
+  kt as Gf,
+  ln as Kf,
+  ly as qf,
+  mg as Jf,
+  mt as Yf,
+  n as Xf,
+  nl as Zf,
+  nm as Qf,
+  nn as $f,
+  nr as ep,
+  nv as tp,
+  ny as np,
+  om as rp,
+  on as ip,
+  op as ap,
+  pg as op,
+  ph as sp,
+  pm as cp,
+  pt as lp,
+  q as up,
+  q_ as dp,
+  qh as fp,
+  qp as pp,
+  r as mp,
+  rl as hp,
+  rn as gp,
+  rt as _p,
+  ry as vp,
+  sm as yp,
+  sn as bp,
+  sp as xp,
+  sy as Sp,
+  t as Cp,
+  tn as wp,
+  tr as Tp,
+  tv as Ep,
+  ty as Dp,
+  ug as Op,
+  um as kp,
+  un as Ap,
+  up as jp,
+  ut as Mp,
+  uy as Np,
+  v as Pp,
+  vg as Fp,
+  vo as Ip,
+  vp as Lp,
+  vs as Rp,
+  wg as zp,
+  wt as Bp,
+  x as Vp,
+  x_ as Hp,
+  xa as Up,
+  xc as Wp,
+  xr as Gp,
+  y_ as Kp,
+  ya as qp,
+  yg as Jp,
+  yh as Yp,
+  yp as Xp,
+  zc as Zp,
+  zy as X
+} from "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~projects-index-page~app~iy8s9c2d-BUvvfhQQ.js";
+import {
+  Bt as Qp,
+  C as $p,
+  D as em,
+  M as tm,
+  N as nm,
+  O as rm,
+  P as im,
+  Qt as am,
+  Sn as om,
+  Vt as sm,
+  Wt as cm,
+  X as lm,
+  Y as um,
+  Yt as dm,
+  _ as fm,
+  at as pm,
+  bn as mm,
+  ct as hm,
+  dn as gm,
+  f as _m,
+  gn as vm,
+  in as ym,
+  l as bm,
+  nn as xm,
+  on as Sm,
+  p as Cm,
+  qt as wm,
+  r as Tm,
+  rn as Em,
+  u as Dm,
+  un as Om,
+  v as km,
+  x as Am,
+  xn as jm,
+  y as Mm,
+  yn as Nm,
+  zt as Pm
+} from "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~pull-requests-page~new-~ozr5a6hk-DZC70s11.js";
+import {
+  $d as Fm,
+  $f as Im,
+  $n as Lm,
+  $r as Rm,
+  $s as zm,
+  Ac as Bm,
+  Am as Vm,
+  Ap as Hm,
+  As as Um,
+  Au as Wm,
+  Ba as Gm,
+  Bf as Km,
+  Bi as qm,
+  Bs as Jm,
+  Cc as Ym,
+  Cm as Xm,
+  Co as Zm,
+  Cp as Qm,
+  Dm as $m,
+  Dp as eh,
+  Ds as th,
+  Du as nh,
+  Em as rh,
+  Ep as ih,
+  Eu as ah,
+  Fm as oh,
+  Gf as sh,
+  Gr as ch,
+  Hf as lh,
+  Hs as uh,
+  Id as dh,
+  Is as fh,
+  Jf as ph,
+  Jr as mh,
+  Kf as hh,
+  Kr as gh,
+  Kt as _h,
+  La as vh,
+  Ld as yh,
+  Lo as bh,
+  Mc as xh,
+  Mm as Sh,
+  Mp as Ch,
+  Ms as wh,
+  Mu as Th,
+  Na as Eh,
+  Nm as Dh,
+  Np as Oh,
+  Ns as kh,
+  Os as Ah,
+  Ou as jh,
+  Pm as Mh,
+  Pp as Nh,
+  Qd as Ph,
+  Qf as Fh,
+  Qn as Ih,
+  Qr as Lh,
+  Ra as Rh,
+  Rl as zh,
+  Ro as Bh,
+  Sc as Vh,
+  Sm as Hh,
+  So as Uh,
+  Sp as Wh,
+  Tp as Gh,
+  Tu as Kh,
+  Uf as qh,
+  Vf as Jh,
+  Vs as Yh,
+  Wf as Xh,
+  Ws as Zh,
+  Xa as Qh,
+  Xf as $h,
+  Xn as eg,
+  Xp as tg,
+  Xr as ng,
+  Xt as rg,
+  Ya as ig,
+  Yf as ag,
+  Yn as og,
+  Yp as sg,
+  Yr as cg,
+  Ys as lg,
+  Zf as ug,
+  Zn as dg,
+  Zr as fg,
+  Zs as pg,
+  Zt as mg,
+  _c as hg,
+  _i as gg,
+  _o as _g,
+  _t as vg,
+  ad as yg,
+  ar as bg,
+  au as xg,
+  bd as Sg,
+  bf as Cg,
+  bp as wg,
+  cc as Tg,
+  cd as Eg,
+  cf as Dg,
+  cm as Og,
+  cr as kg,
+  cs as Ag,
+  dd as jg,
+  dn as Mg,
+  do as Ng,
+  dp as Pg,
+  dr as Fg,
+  du as Ig,
+  ec as Lg,
+  ef as Rg,
+  ei as zg,
+  en as Bg,
+  ep as Vg,
+  fd as Hg,
+  fo as Ug,
+  fp as Wg,
+  fr as Gg,
+  fu as Kg,
+  gc as qg,
+  gi as Jg,
+  gn as Yg,
+  go as Xg,
+  gp as Zg,
+  gt as Qg,
+  hd as $g,
+  hp as e_,
+  id as t_,
+  im as n_,
+  ip as r_,
+  ir as i_,
+  ja as a_,
+  jc as o_,
+  jm as s_,
+  jp as c_,
+  js as l_,
+  kp as u_,
+  ks as d_,
+  ku as f_,
+  ld as p_,
+  lf as m_,
+  lp as h_,
+  lr as g_,
+  md as __,
+  mp as v_,
+  np as y_,
+  nr as b_,
+  nu as x_,
+  od as S_,
+  op as C_,
+  or as w_,
+  pd as T_,
+  po as E_,
+  pp as D_,
+  pr as O_,
+  pu as k_,
+  qf as A_,
+  qr as j_,
+  qt as M_,
+  rc as N_,
+  rm as P_,
+  rp as F_,
+  rr as I_,
+  sd as L_,
+  sm as R_,
+  sr as z_,
+  ss as B_,
+  tc as V_,
+  tf as H_,
+  ti as U_,
+  tn as W_,
+  tp as G_,
+  tr as K_,
+  tu as q_,
+  ud as J_,
+  un as Y_,
+  uo as X_,
+  ur as Z_,
+  uu as Q_,
+  vn as $_,
+  vo as ev,
+  vs as tv,
+  wc as nv,
+  wm as rv,
+  wp as iv,
+  wu as av,
+  xc as ov,
+  xd as sv,
+  xp as cv,
+  yc as lv,
+  yf as uv,
+  yo as dv,
+  ys as fv,
+  zi as pv,
+  zl as mv,
+  zs as hv
+} from "./app-initial~app-main~onboarding-page-CgNc-Bk2.js";
+import {
+  T as gv,
+  _ as _v,
+  g as vv,
+  w as yv
+} from "./app-initial~app-main~projects-index-page~local-conversation-page-HgUkvfGN.js";
+import {
+  a as bv,
+  i as xv
+} from "./app-initial~app-main~worktree-init-v2-page~appgen-page~remote-conversation-page~pull-reques~l0drf339-C-9b569O.js";
+import {
+  C as Sv,
+  j as Cv,
+  m as wv,
+  p as Tv,
+  w as Ev
+} from "./app-initial~app-main~onboarding-page~select-workspace-page-BQtGPtqt.js";
+import {
+  n as Dv,
+  t as Ov
+} from "./app-initial~app-main~worktree-init-v2-page~appgen-publication-terms-route~remote-conversati~cldi24d6-B1D9-E0F.js";
+import {
+  b as kv,
+  h as Av,
+  m as jv,
+  y as Mv
+} from "./app-initial~app-main~worktree-init-v2-page~appgen-settings-page~page~appgen-page~remote-con~di269h6j-DHWk0JvV.js";
+import {
+  r as Nv,
+  t as Pv
+} from "./app-initial~app-main~remote-conversation-page~pull-requests-page~new-thread-panel-page~proj~jolrh1c9-UBdbdM9i.js";
+import {
+  G as Fv,
+  I as Iv,
+  J as Lv,
+  K as Rv,
+  L as zv,
+  M as Bv,
+  P as Vv,
+  Q as Hv,
+  R as Uv,
+  W as Wv,
+  Y as Gv,
+  Z as Kv,
+  _ as qv,
+  b as Jv,
+  d as Yv,
+  et as Xv,
+  f as Zv,
+  g as Qv,
+  h as $v,
+  it as ey,
+  k as ty,
+  l as ny,
+  lt as ry,
+  m as iy,
+  n as ay,
+  p as oy,
+  q as sy,
+  s as cy,
+  t as ly,
+  u as uy,
+  ut as dy,
+  x as fy,
+  z as py
+} from "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~appgen-library-page~hot~fjhbmao5-BWbJojtu.js";
+import {
+  C as my,
+  M as hy,
+  N as gy,
+  S as _y,
+  _ as vy,
+  g as yy,
+  h as by,
+  v as xy,
+  y as Sy
+} from "./app-initial~app-main~worktree-init-v2-page~appgen-settings-page~appgen-publication-terms-ro~g0k1g2bt-B6jrUW_u.js";
+import {
+  nt as Cy,
+  tt as wy
+} from "./app-initial~app-main~pets-settings~appearance-settings~general-settings-DKOJ5iv-.js";
+import {
+  a as Ty,
+  c as Ey,
+  f as Dy,
+  o as Oy,
+  r as ky
+} from "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~onboarding-page~appgen-~mhwq036p-DS9KwK15.js";
+import {
+  c as Ay,
+  l as jy,
+  s as My,
+  u as Ny
+} from "./app-initial~app-main~local-conversation-page-D-F_r9ay.js";
+import {
+  a as Py,
+  n as Fy,
+  r as Iy,
+  t as Ly
+} from "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~settings-page~appgen-li~oiv69xe5-CLPVtyft.js";
+import {
+  n as Ry,
+  t as zy
+} from "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~appgen-library-page~hot~mubih9a1-DOO64ycY.js";
+import {
+  n as By,
+  t as Vy
+} from "./app-initial~app-main~remote-conversation-page~new-thread-panel-page~settings-page~appgen-li~h99fup20-DznNRiiU.js";
+
+function Hy(e, t, n) {
+  if (t === `transcription`) {
+    if (n instanceof K) {
+      if (n.status === 429) {
+        let e = Ks(n);
+        if (e != null) return {
+          message: e.message,
+          canRetry: !1
+        }
+      }
+      let t = n.message.toLowerCase();
+      if (n.status === 0 || t.includes(`fetch failed`) || t.includes(`failed to fetch`) || t.includes(`network`)) return {
+        message: e.formatMessage(Uy.connectionError),
+        canRetry: !0
+      }
+    }
+    return {
+      message: e.formatMessage(Uy.transcribeError),
+      canRetry: !0
+    }
+  }
+  let r = null;
+  return n instanceof Error && (r = n.name), typeof DOMException < `u` && n instanceof DOMException && (r = n.name), r === `NotAllowedError` || r === `SecurityError` ? {
+    message: e.formatMessage(Uy.microphonePermissionDenied),
+    canRetry: !1
+  } : r === `NotFoundError` || r === `DevicesNotFoundError` || r === `OverconstrainedError` || r === `ConstraintNotSatisfiedError` ? {
+    message: e.formatMessage(Uy.microphoneMissing),
+    canRetry: !1
+  } : r === `NotReadableError` || r === `TrackStartError` ? {
+    message: e.formatMessage(Uy.microphoneUnavailable),
+    canRetry: !1
+  } : r === `NotSupportedError` || r === `TypeError` ? {
+    message: e.formatMessage(Uy.unsupported),
+    canRetry: !1
+  } : {
+    message: e.formatMessage(Uy.startError),
+    canRetry: !1
+  }
+}
+var Uy, Wy = e((() => {
+    Fu(), ts(), Ae(), Uy = Cu({
+      connectionError: {
+        id: `dictation.error.connection`,
+        defaultMessage: `Check your connection and try again`,
+        description: `Toast text shown when dictation audio transcription fails because of a connection problem`
+      },
+      microphoneMissing: {
+        id: `dictation.error.microphoneMissing`,
+        defaultMessage: `Connect a microphone to use dictation`,
+        description: `Toast text shown when dictation cannot find an available microphone`
+      },
+      microphonePermissionDenied: {
+        id: `dictation.error.microphonePermissionDenied`,
+        defaultMessage: `Allow microphone access to use dictation`,
+        description: `Toast text shown when dictation cannot start because microphone permission was denied`
+      },
+      microphoneUnavailable: {
+        id: `dictation.error.microphoneUnavailable`,
+        defaultMessage: `Close other apps using the microphone`,
+        description: `Toast text shown when dictation cannot start because the microphone is unavailable`
+      },
+      startError: {
+        id: `composer.dictation.startError`,
+        defaultMessage: `Unable to start dictation`,
+        description: `Toast text shown when dictation could not be started`
+      },
+      transcribeError: {
+        id: `composer.dictation.transcribeError`,
+        defaultMessage: `Unable to transcribe audio`,
+        description: `Toast text shown when dictation audio transcription fails`
+      },
+      unsupported: {
+        id: `dictation.error.unsupported`,
+        defaultMessage: `Dictation is not available on this device`,
+        description: `Toast text shown when dictation is not supported on the current device`
+      }
+    })
+  })),
+  Gy, Ky, qy = e((() => {
+    t(U()), Gy = J(), Ky = e => (0, Gy.jsxs)(`svg`, {
+      xmlns: `http://www.w3.org/2000/svg`,
+      width: 16,
+      height: 16,
+      viewBox: `0 0 16 16`,
+      fill: `currentColor`,
+      ...e,
+      children: [(0, Gy.jsx)(`path`, {
+        d: `M5.33374 1.91675C5.7478 1.91693 6.08374 2.25265 6.08374 2.66675V13.3337C6.08356 13.7477 5.74769 14.0836 5.33374 14.0837C4.91964 14.0837 4.58392 13.7478 4.58374 13.3337V2.66675C4.58374 2.25253 4.91953 1.91675 5.33374 1.91675Z`
+      }), (0, Gy.jsx)(`path`, {
+        d: `M10.6667 3.24976C11.0809 3.24976 11.4166 3.58568 11.4167 3.99976V11.9998C11.4167 12.414 11.081 12.7498 10.6667 12.7498C10.2525 12.7498 9.91675 12.414 9.91675 11.9998V3.99976C9.91691 3.58568 10.2526 3.24976 10.6667 3.24976Z`
+      }), (0, Gy.jsx)(`path`, {
+        d: `M7.99976 4.58374C8.41397 4.58374 8.74976 4.91953 8.74976 5.33374V10.6667C8.74956 11.0808 8.41385 11.4167 7.99976 11.4167C7.58581 11.4166 7.24995 11.0807 7.24976 10.6667V5.33374C7.24976 4.91963 7.58569 4.58391 7.99976 4.58374Z`
+      }), (0, Gy.jsx)(`path`, {
+        d: `M2.66675 5.92554C3.08096 5.92554 3.41675 6.26132 3.41675 6.67554V9.32495C3.41655 9.739 3.08084 10.075 2.66675 10.075C2.25266 10.075 1.91695 9.739 1.91675 9.32495V6.67554C1.91675 6.26132 2.25253 5.92554 2.66675 5.92554Z`
+      }), (0, Gy.jsx)(`path`, {
+        d: `M13.3337 5.92554C13.7478 5.92572 14.0837 6.26144 14.0837 6.67554V9.32495C14.0835 9.73888 13.7477 10.0748 13.3337 10.075C12.9196 10.075 12.5839 9.739 12.5837 9.32495V6.67554C12.5837 6.26132 12.9195 5.92554 13.3337 5.92554Z`
+      })]
+    })
+  }));
+
+function Jy() {
+  let e = (0, Qy.c)(6),
+    {
+      authMethod: t
+    } = _a(),
+    n = x(eb),
+    r = je(tb);
+  if (t !== `chatgpt`) {
+    let t;
+    return e[1] === Symbol.for(`react.memo_cache_sentinel`) ? (t = {
+      access: `disabled`
+    }, e[1] = t) : t = e[1], t
+  }
+  let i = r ?? `loading`;
+  if ((i === `loading` || i === `error`) && n != null) {
+    let t;
+    return e[2] === n ? t = e[3] : (t = {
+      access: n
+    }, e[2] = n, e[3] = t), t
+  }
+  let a;
+  return e[4] === i ? a = e[5] : (a = {
+    access: i
+  }, e[4] = i, e[5] = a), a
+}
+
+function Yy() {
+  return Xy(), null
+}
+
+function Xy(e) {
+  let t = (0, Qy.c)(14),
+    n;
+  t[0] === e ? n = t[1] : (n = e === void 0 ? {} : e, t[0] = e, t[1] = n);
+  let {
+    enabled: r
+  } = n, i = r === void 0 ? !0 : r, a = C(d), {
+    authMethod: o
+  } = _a(), s = B(eb), c = i && o === `chatgpt`, l;
+  t[2] === c ? l = t[3] : (l = {
+    queryConfig: {
+      enabled: c
+    }
+  }, t[2] = c, t[3] = l);
+  let {
+    data: u,
+    isLoading: f,
+    isError: p
+  } = Ce(`account-info`, l), m = u?.plan ?? void 0, h = ci(m), g;
+  t[4] === u?.accountId ? g = t[5] : (g = async () => Vu.safeGet(`/accounts/{account_id}/settings`, {
+    parameters: {
+      path: {
+        account_id: u?.accountId ?? ``
+      }
+    }
+  }), t[4] = u?.accountId, t[5] = g);
+  let {
+    data: _,
+    isLoading: v,
+    isError: y
+  } = W({
+    queryKey: [`accounts`, `settings`, u?.accountId],
+    enabled: i && !!u?.accountId && h && o === `chatgpt`,
+    queryFn: g,
+    staleTime: we.ONE_MINUTE
+  }), b = i && o === `chatgpt`, x;
+  t[6] === b ? x = t[7] : (x = {
+    enabled: b
+  }, t[6] = b, t[7] = x);
+  let {
+    data: S,
+    isLoading: w,
+    error: T
+  } = xc(x), E = vp(`1907601843`), D = f || v || w, O = T instanceof K && T.status === 404, k = Zy(m, o, {
+    isLoading: D,
+    hasErrors: p || h && y || !!T && !O,
+    needsOnboarding: E ? O : S?.length === 0 || O,
+    hasWorkspaceEnabledCodex: !h || (_?.beta_settings?.wham_access ?? !1)
+  }), A, j;
+  t[8] !== k || t[9] !== i || t[10] !== a || t[11] !== s ? (A = () => {
+    i && (a.set(tb, k), k !== `loading` && k !== `error` && s(k))
+  }, j = [k, i, a, s], t[8] = k, t[9] = i, t[10] = a, t[11] = s, t[12] = A, t[13] = j) : (A = t[12], j = t[13]), (0, $y.useEffect)(A, j)
+}
+
+function Zy(e, t, {
+  isLoading: n,
+  hasErrors: r,
+  needsOnboarding: i,
+  hasWorkspaceEnabledCodex: a,
+  hasLoggedDisabledRef: s
+}) {
+  let c = ci(e),
+    l = e => {
+      s && !s.current && (o.info(e), s.current = !0)
+    };
+  return t === `chatgpt` ? n ? `loading` : r ? `error` : c && !a ? (l(`Codex Cloud access disabled because workspace has not enabled Codex.`), `disabled`) : i ? `enabled_needs_setup` : `enabled` : (l(`Codex Cloud access disabled because user is not logged in via ChatGPT.`), `disabled`)
+}
+var Qy, $y, eb, tb, nb = e((() => {
+  Qy = q(), n(), _(), R(), $y = t(U(), 1), na(), c(), Dp(), N(), fa(), pe(), Iu(), Qa(), G(), Ae(), Qi(), eb = Hc(`codexCloudAccess`, null), tb = M(d, () => null)
+}));
+
+function rb({
+  canCreateBrowserDefaultHostThreads: e,
+  hasBrowserLocalExecutionHost: t,
+  hasComposerModeGitRepo: n,
+  hasFollowUp: r,
+  isBrowser: i,
+  isComposerModeGitMetadataLoading: a,
+  isResponseInProgress: o,
+  isStatsigLoading: s,
+  isWorktreeExecutionTargetLoading: c,
+  isWorktreePickerEnabled: l
+}) {
+  if (i) {
+    let n = e && !r;
+    return {
+      fallbackMode: n ? `local` : `cloud`,
+      isAvailabilityLoading: !1,
+      isCloudAvailable: !n,
+      isLocalAvailable: t || e,
+      isWorktreeAvailable: !1
+    }
+  }
+  return {
+    fallbackMode: `local`,
+    isAvailabilityLoading: a || s || c,
+    isCloudAvailable: n,
+    isLocalAvailable: !0,
+    isWorktreeAvailable: n && !r && !o && l
+  }
+}
+
+function ib({
+  composerMode: e,
+  cloudAccess: t,
+  fallbackMode: n,
+  isAvailabilityLoading: r,
+  isCloudAvailable: i,
+  isLocalAvailable: a,
+  isWorktreeAvailable: o
+}) {
+  if (e === `cloud` && t !== `enabled`) return n;
+  if (r) return e;
+  switch (e) {
+    case `cloud`:
+      return i ? `cloud` : n;
+    case `local`:
+      return a ? `local` : n;
+    case `worktree`:
+      return o ? `worktree` : n
+  }
+}
+var ab = e((() => {}));
+
+function ob(e, {
+  fallback: t = null,
+  suspendToParent: n = !1
+} = {}) {
+  let r = (0, sb.lazy)(async () => ({
+    default: await e()
+  }));
+  return n ? r : function(e) {
+    return (0, cb.jsx)(sb.Suspense, {
+      fallback: t,
+      children: (0, cb.jsx)(r, {
+        ...e
+      })
+    })
+  }
+}
+var sb, cb, lb = e((() => {
+  sb = t(U(), 1), cb = J()
+}));
+
+function ub({
+  threadKey: e,
+  pinnedThreadIds: t,
+  pendingBeforeThreadIdByThreadKey: n
+}) {
+  let r = bs(e);
+  switch (r?.kind) {
+    case `local`:
+    case `remote`:
+      return t.has(gb(r)) ? e : null;
+    case `pending-worktree`:
+      return n.has(e) ? e : null;
+    case void 0:
+      return null
+  }
+}
+
+function db({
+  threadKeys: e,
+  pinnedThreadIds: t,
+  pendingBeforeThreadIdByThreadKey: n
+}) {
+  let r = new Set(t),
+    i = new Map,
+    a = new Map;
+  for (let t of e) {
+    let e = ub({
+      threadKey: t,
+      pinnedThreadIds: r,
+      pendingBeforeThreadIdByThreadKey: n
+    });
+    if (e == null) continue;
+    let o = bs(e);
+    switch (o?.kind) {
+      case `local`:
+      case `remote`:
+        i.set(gb(o), e);
+        break;
+      case `pending-worktree`: {
+        let t = n.get(e) ?? null,
+          r = a.get(t);
+        r ?? (r = [], a.set(t, r)), r.push(e);
+        break
+      }
+      case void 0:
+        break
+    }
+  }
+  let o = [],
+    s = e => {
+      let t = a.get(e);
+      t != null && (o.push(...t), a.delete(e))
+    };
+  for (let e of t) {
+    s(e);
+    let t = i.get(e);
+    t != null && o.push(t)
+  }
+  s(null);
+  for (let e of a.values()) o.push(...e);
+  return o
+}
+
+function fb(e) {
+  return e.flatMap(e => {
+    let t = Io(e);
+    return t == null ? [] : [t]
+  })
+}
+
+function pb({
+  sortablePinnedThreadKeys: e,
+  pendingBeforeThreadIdByThreadKey: t
+}) {
+  let n = [];
+  for (let [r, i] of e.entries()) {
+    let a = bs(i);
+    if (a?.kind !== `pending-worktree`) continue;
+    let o = hb(e, r);
+    t.get(i) !== o && n.push({
+      pendingWorktreeId: a.pendingWorktreeId,
+      beforeThreadId: o
+    })
+  }
+  return n
+}
+
+function mb(e, t) {
+  let n = new Map(t.map((e, t) => [e, t])),
+    r = (e, t) => n.get(e) ?? t;
+  return e.map((e, t) => [e, t]).sort(([e, t], [n, i]) => r(e, t) - r(n, i) || t - i).map(([e]) => e)
+}
+
+function hb(e, t) {
+  for (let n = t + 1; n < e.length; n += 1) {
+    let t = e[n];
+    if (t == null) continue;
+    let r = Io(t);
+    if (r != null) return r
+  }
+  return null
+}
+
+function gb(e) {
+  switch (e.kind) {
+    case `local`:
+      return e.conversationId;
+    case `remote`:
+      return e.taskId;
+    case `pending-worktree`:
+      return e.pendingWorktreeId
+  }
+}
+var _b = e((() => {
+    $r()
+  })),
+  vb, yb = e((() => {
+    Mf(), vb = Of(`codex-sidebar-chat-order-v1`, void 0)
+  })),
+  bb, xb, Sb, Cb, wb, Tb, Eb, Db = e((() => {
+    R(), Qu(), cm(), c(), gm(), tm(), so(), qf(), bb = i(d, () => !0), xb = i(d, ({
+      get: e
+    }) => e(bb) && e(Om, e(cu)).kind === `local`), Sb = i(d, ({
+      get: e
+    }) => e(Np, `824038554`) || e(Np, `12346831`)), Cb = i(d, ({
+      get: e
+    }) => {
+      let t = e(xm, e(cu)).data?.config,
+        n = e(Np, `4114442250`);
+      if (t?.[`features.remote_connections`] === !0) return !0;
+      let r = t?.features;
+      return typeof r != `object` || !r || Array.isArray(r) ? n : Object.getOwnPropertyDescriptor(r, `remote_connections`)?.value === !0 || n
+    }), wb = i(d, ({
+      get: e
+    }) => e(Cb) ? e(ji).filter(t => e(tf, t.hostId) === `connected`) : []), Tb = i(d, ({
+      get: e
+    }) => e(wb).length > 0), Eb = Se(d, ({
+      localProjectActionsEnabled: e
+    }, {
+      get: t
+    }) => {
+      let n = t(Tb),
+        r = t(um);
+      return r === `project` && !e && n ? `connection` : r
+    })
+  }));
+
+function Ob(e) {
+  return {
+    threadIds: Fb(e)
+  }
+}
+
+function kb({
+  tasks: e,
+  order: t
+}) {
+  return t == null ? e : Ab(e, t.sortKey == null ? t : Pb(e, t.sortKey))
+}
+
+function Ab(e, t) {
+  let n = new Map;
+  for (let t of e) {
+    let e = Ib(t);
+    if (e != null) {
+      let r = n.get(e);
+      r == null ? n.set(e, [t]) : r.push(t)
+    }
+  }
+  let r = zb(t.threadIds, n),
+    i = [],
+    a = new Set(r),
+    o = new Set,
+    s = 0;
+  for (let t of e) {
+    let e = Ib(t);
+    if (e == null || !a.has(e)) {
+      i.push(t);
+      continue
+    }
+    if (o.has(e)) continue;
+    o.add(e);
+    let c = r[s];
+    if (s += 1, c == null) continue;
+    let l = n.get(c);
+    l != null && i.push(...l)
+  }
+  return i
+}
+
+function jb({
+  order: e,
+  tasks: t,
+  visibleThreadIds: n,
+  nextVisibleThreadIds: r
+}) {
+  return {
+    threadIds: xh({
+      threadIds: (e == null ? Ob(t) : e.sortKey == null ? Nb({
+        order: e,
+        tasks: t
+      }) : Pb(t, e.sortKey)).threadIds,
+      visibleThreadIds: n,
+      nextVisibleThreadIds: r
+    })
+  }
+}
+
+function Mb({
+  order: e,
+  tasks: t,
+  threadId: n,
+  beforeThreadId: r
+}) {
+  let i = e == null ? Fb(t) : Nb({
+      order: e,
+      tasks: t
+    }).threadIds,
+    a = i.filter(e => e !== n),
+    o = r == null ? 0 : a.indexOf(r),
+    s = o === -1 ? a.length : o,
+    c = [...a.slice(0, s), n, ...a.slice(s)];
+  return Bm(i, c) ? {
+    threadIds: i
+  } : {
+    threadIds: c
+  }
+}
+
+function Nb({
+  order: e,
+  tasks: t
+}) {
+  let n = Rb(e.threadIds, Fb(t));
+  return n === e.threadIds ? e : {
+    threadIds: n
+  }
+}
+
+function Pb(e, t) {
+  return {
+    threadIds: Fb(e.flatMap((e, n) => Ib(e) == null ? [] : [{
+      task: e,
+      timestamp: Lb(e, t),
+      index: n
+    }]).sort((e, t) => t.timestamp - e.timestamp || e.index - t.index).map(({
+      task: e
+    }) => e))
+  }
+}
+
+function Fb(e) {
+  let t = [],
+    n = new Set;
+  for (let r of e) {
+    let e = Ib(r);
+    e == null || n.has(e) || (n.add(e), t.push(e))
+  }
+  return t
+}
+
+function Ib(e) {
+  return Io(e.key)
+}
+
+function Lb(e, t) {
+  switch (e.kind) {
+    case `local`:
+      return t === `updated_at` ? e.conversation.recencyAt ?? e.conversation.updatedAt : e.conversation.createdAt;
+    case `remote`:
+      return ((t === `updated_at` ? e.task.updated_at ?? e.task.created_at : e.task.created_at ?? e.task.updated_at) ?? 0) * 1e3;
+    case `pending-worktree`:
+      return 0
+  }
+}
+
+function Rb(e, t) {
+  let n = new Set(e),
+    r = t.filter(e => !n.has(e));
+  return r.length === 0 ? e : [...e, ...r]
+}
+
+function zb(e, t) {
+  let n = new Set;
+  return e.filter(e => !t.has(e) || n.has(e) ? !1 : (n.add(e), !0))
+}
+var Bb = e((() => {
+  $r(), o_()
+}));
+
+function Vb(e) {
+  return [...e].sort((e, t) => Hb[e.attentionState] - Hb[t.attentionState] || t.recencyAt - e.recencyAt)
+}
+var Hb, Ub = e((() => {
+  Hb = {
+    waiting: 0,
+    unread: 1,
+    active: 2,
+    idle: 3
+  }
+}));
+
+function Wb({
+  projectSidebarEnabled: e,
+  organizeMode: t,
+  showProjectsTitle: n,
+  showRecent: r
+}) {
+  return e ? r ? (0, $b.jsx)(X, {
+    id: `sidebarElectron.allChatsNavLink`,
+    defaultMessage: `All chats`,
+    description: `Section label above the chronological list of all chats in the sidebar`
+  }) : t === `connection` ? (0, $b.jsx)(X, {
+    id: `sidebarElectron.connectionsNavLink`,
+    defaultMessage: `Connections`,
+    description: `Section label above connection thread groups in the sidebar`
+  }) : n ? (0, $b.jsx)(X, {
+    id: `sidebarElectron.projectsNavLink`,
+    defaultMessage: `Projects`,
+    description: `Section label above project thread groups in the sidebar`
+  }) : (0, $b.jsx)(X, {
+    id: `sidebarElectron.recentNavLink`,
+    defaultMessage: `Chats`,
+    description: `Section label above recent threads list in the sidebar`
+  }) : (0, $b.jsx)(X, {
+    id: `sidebarElectron.cloudTasksNavLink`,
+    defaultMessage: `Codex Cloud`,
+    description: `Section label above cloud tasks in the browser sidebar`
+  })
+}
+
+function Gb({
+  projectSidebarEnabled: e,
+  organizeMode: t,
+  showProjectsTitle: n,
+  showRecent: r
+}) {
+  return e ? r ? `All chats` : t === `connection` ? `Connections` : n ? `Projects` : `Chats` : `Codex Cloud`
+}
+
+function Kb({
+  intl: e,
+  organizeMode: t,
+  projectSidebarEnabled: n,
+  showProjectsTitle: r,
+  showRecent: i
+}) {
+  return n ? i ? e.formatMessage({
+    id: `sidebarElectron.allChatsNavLink`,
+    defaultMessage: `All chats`,
+    description: `Section label above the chronological list of all chats in the sidebar`
+  }) : t === `connection` ? e.formatMessage({
+    id: `sidebarElectron.connectionsNavLink`,
+    defaultMessage: `Connections`,
+    description: `Section label above connection thread groups in the sidebar`
+  }) : r ? e.formatMessage({
+    id: `sidebarElectron.projectsNavLink`,
+    defaultMessage: `Projects`,
+    description: `Section label above project thread groups in the sidebar`
+  }) : e.formatMessage({
+    id: `sidebarElectron.recentNavLink`,
+    defaultMessage: `Chats`,
+    description: `Section label above recent threads list in the sidebar`
+  }) : `Codex Cloud`
+}
+
+function qb(e, t) {
+  return e.map((e, t) => ({
+    group: e,
+    index: t
+  })).sort((e, n) => {
+    let r = Xb(e.group.threadKeys, t)[0]?.at ?? -1 / 0,
+      i = Xb(n.group.threadKeys, t)[0]?.at ?? -1 / 0;
+    return r === i ? e.index - n.index : i - r
+  }).map(({
+    group: e
+  }) => e)
+}
+
+function Jb(e, t, n) {
+  let r = new Map(t.map(e => [e.projectId, e]));
+  return qb(e.map(e => r.get(e.projectId) ?? e), n)
+}
+
+function Yb(e, t) {
+  return e.flatMap(e => {
+    let n = t.get(e);
+    return n == null ? [] : [n]
+  })
+}
+
+function Xb(e, t) {
+  return Yb(e, t).map(e => e.task)
+}
+
+function Zb({
+  defaultProjectLabel: e,
+  projectLabel: t,
+  repositoryLabel: n
+}) {
+  if (e == null || t == null || n == null) return null;
+  let r = t.trim(),
+    i = n.trim();
+  return i !== `` && i !== r && r !== e.trim() ? i : null
+}
+
+function Qb({
+  chatLabel: e,
+  task: t,
+  projectLabelByThreadKey: n,
+  projectlessThreadIds: r,
+  showProjectlessHoverCard: i = !1
+}) {
+  let a = n.get(t.key)?.trim();
+  if (a) return {
+    isProjectless: !1,
+    label: a
+  };
+  if (t.kind === `local` && (t.conversation.workspaceKind === `projectless` || r?.has(t.conversation.id) === !0) || t.kind === `remote` && r?.has(t.task.id) === !0) return {
+    isProjectless: !0,
+    label: i ? e : null
+  };
+  if (t.kind === `local`) return {
+    isProjectless: !1,
+    label: (t.conversation.cwd ? Pu(t.conversation.cwd) : ``) || e
+  };
+  if (t.kind === `remote`) return {
+    isProjectless: !1,
+    label: t.task.task_status_display?.environment_label ?? e
+  };
+  let o = t.pendingWorktree.sourceWorkspaceRoot ?? t.pendingWorktree.worktreeWorkspaceRoot ?? t.pendingWorktree.worktreeGitRoot;
+  return {
+    isProjectless: !1,
+    label: o ? Pu(o) : e
+  }
+}
+var $b, ex = e((() => {
+  Fu(), Sd(), $b = J()
+}));
+
+function tx(e) {
+  return e.map(e => ({
+    task: e,
+    isPinned: !1,
+    isAutomationRun: !1,
+    automationDisplayName: null
+  }))
+}
+
+function nx({
+  items: e,
+  projectlessThreadIds: t
+}) {
+  return e.filter(e => {
+    switch (e.task.kind) {
+      case `local`:
+        return e.task.conversation.workspaceKind === `projectless` || t?.has(e.task.conversation.id) === !0;
+      case `remote`:
+        return t?.has(e.task.task.id) === !0;
+      case `pending-worktree`:
+        return !1
+    }
+  })
+}
+
+function rx(e) {
+  return new Map(e.flatMap(e => e.threadKeys.map(t => [t, e.label])))
+}
+var ix = e((() => {}));
+
+function ax(e, t) {
+  let n = e(Yf, t);
+  if (n == null || n === `needs_resume`) return !1;
+  let r = e(Rf, t);
+  return r == null ? !1 : r === 0 ? n === `resuming` : e(_p, t) === `inProgress`
+}
+var ox, sx, cx, lx, ux, dx, fx, px, mx, hx, gx, _x, vx, yx, bx, xx, Sx = e((() => {
+  R(), k(), Qu(), bu(), Kt(), Ym(), c(), gm(), Hl(), ex(), Db(), wo(), so(), ix(), $r(), ml(), Sd(), ox = [], sx = i(d, ({
+    get: e
+  }) => e(nv).data?.threadIds ?? ox), cx = i(d, ({
+    get: e
+  }) => {
+    let t = qu(e, p.THREAD_PROJECT_ASSIGNMENTS),
+      n = qu(e, p.PROJECTLESS_THREAD_IDS);
+    return e(gs, {
+      threadKeys: e(Xs),
+      enabled: !0,
+      threadProjectAssignments: t,
+      projectlessThreadIds: n
+    }).groups
+  }), lx = Se(d, (e, {
+    get: t
+  }) => t(cx).find(t => t.threadKeys.includes(e)) ?? null), ux = Se(d, (e, {
+    get: t
+  }) => {
+    let n = t(ka, e);
+    return n?.kind === `local` ? qu(t, p.THREAD_PROJECT_ASSIGNMENTS)?.[n.conversation.id] : void 0
+  }), dx = i(d, ({
+    get: e
+  }) => rx(e(cx))), fx = Se(d, (e, {
+    get: t
+  }) => {
+    let n = bs(e);
+    switch (n?.kind) {
+      case `pending-worktree`:
+        return t(mi, n.pendingWorktreeId)?.isPinned === !0;
+      case `local`:
+      case `remote`: {
+        let n = Io(e);
+        return n != null && t(sx).includes(n)
+      }
+      case void 0:
+        return !1
+    }
+  }), px = Se(d, (e, {
+    get: t
+  }) => {
+    let n = Vo(e);
+    return n != null && t(li).automationThreadIds.has(n)
+  }), mx = Se(d, (e, {
+    get: t
+  }) => {
+    let n = Vo(e);
+    return n == null ? null : t(li).automationDisplayNames.get(n) ?? null
+  }), hx = Se(d, (e, {
+    get: t
+  }) => {
+    let n = t(ka, e);
+    if (n == null) return null;
+    let r = qu(t, p.PROJECTLESS_THREAD_IDS);
+    return Qb({
+      chatLabel: t(tr).formatMessage({
+        id: `sidebarElectron.threadHoverCardChatProject`,
+        defaultMessage: `Chat`,
+        description: `Fallback project label for a sidebar thread hover card when it does not belong to a project or workspace`
+      }),
+      task: n,
+      projectLabelByThreadKey: t(dx),
+      projectlessThreadIds: r == null ? void 0 : new Set(r),
+      showProjectlessHoverCard: t(Sb)
+    })
+  }, {
+    isEqual: (e, t) => e?.isProjectless === t?.isProjectless && e?.label === t?.label
+  }), gx = Se(d, (e, {
+    get: t
+  }) => t(lx, e)?.projectId ?? null), _x = Se(d, (e, {
+    get: t
+  }) => {
+    let n = t(lx, e)?.hostId;
+    if (n == null) return null;
+    let r = t(Om, n);
+    return r.id === n ? r : null
+  }), vx = Se(d, (e, {
+    get: t
+  }) => {
+    let n = t(ka, e);
+    return n?.kind === `local` ? E({
+      cwd: n.conversation.cwd ?? null,
+      assignment: t(ux, e)
+    }) : null
+  }), yx = Se(d, (e, {
+    get: t
+  }) => {
+    let n = t(lx, e),
+      r = t(ka, e),
+      i = n?.repositoryData?.rootFolder ?? null;
+    if (i == null && n?.projectKind === `local` && r?.kind === `local` && r.conversation.gitInfo != null && t(ux, e)?.pendingCoreUpdate !== !0) {
+      let n = r.conversation.gitInfo.originUrl,
+        a = t(vx, e);
+      n != null && (i = Fl(n)?.repoName ?? null), i == null && a != null && !u(a) && (i = Pu(a))
+    }
+    return Zb({
+      defaultProjectLabel: n?.path == null ? i : Pu(n.path),
+      projectLabel: n?.label ?? null,
+      repositoryLabel: i
+    })
+  }), bx = Se(d, (e, {
+    get: t
+  }) => e == null ? null : qu(t, p.THREAD_WORKSPACE_ROOT_HINTS)?.[e] ?? null), xx = Se(d, (e, {
+    get: t
+  }) => e == null ? null : qu(t, p.SIDEBAR_THREAD_METADATA)?.[e]?.labelColor ?? null)
+}));
+
+function Cx(e, t) {
+  if (e.length !== t.length) return !1;
+  for (let n = 0; n < t.length; n += 1) {
+    let r = e[n],
+      i = t[n];
+    if (r == null || i == null || r.task !== i.task || r.isPinned !== i.isPinned || r.isAutomationRun !== i.isAutomationRun || r.automationDisplayName !== i.automationDisplayName) return !1
+  }
+  return !0
+}
+
+function wx(e, t) {
+  let n = Tx(e.allSidebarThreadKeys, t.allSidebarThreadKeys),
+    r = Tx(e.pinnedThreadKeys, t.pinnedThreadKeys),
+    i = Tx(e.unpinnedThreadKeys, t.unpinnedThreadKeys);
+  return n === e.allSidebarThreadKeys && r === e.pinnedThreadKeys && i === e.unpinnedThreadKeys ? e : {
+    allSidebarThreadKeys: n,
+    pinnedThreadKeys: r,
+    unpinnedThreadKeys: i
+  }
+}
+
+function Tx(e, t) {
+  if (e.length !== t.length) return t;
+  for (let n = 0; n < t.length; n += 1)
+    if (e[n] !== t[n]) return t;
+  return e
+}
+
+function Ex({
+  get: e,
+  threadKeys: t,
+  pinnedThreadIds: n
+}) {
+  if (t.length === 0) return kx;
+  let r = new Set(t),
+    i = [];
+  for (let n of t) bs(n)?.kind === `pending-worktree` && e(fx, n) && i.push(n);
+  for (let e of n) {
+    let t = ma(Le(e));
+    if (r.has(t)) {
+      i.push(t);
+      continue
+    }
+    let n = aa(e);
+    r.has(n) && i.push(n)
+  }
+  let a = new Set(i),
+    o = new Set(n),
+    s = t.filter(e => {
+      if (a.has(e)) return !1;
+      let t = Io(e);
+      return t == null || !o.has(t)
+    });
+  return {
+    allSidebarThreadKeys: [...i, ...s],
+    pinnedThreadKeys: i,
+    unpinnedThreadKeys: s
+  }
+}
+var Dx, Ox, kx, Ax, jx, Mx, Nx = e((() => {
+  R(), k(), c(), so(), $r(), Sx(), Dx = [], Ox = [], kx = {
+    allSidebarThreadKeys: Ox,
+    pinnedThreadKeys: Ox,
+    unpinnedThreadKeys: Ox
+  }, Ax = new WeakMap, jx = i(d, ({
+    get: e,
+    scope: t
+  }) => {
+    let n = wx(Ax.get(t.node) ?? kx, Ex({
+      get: e,
+      threadKeys: e(Xs),
+      pinnedThreadIds: e(sx)
+    }));
+    return Ax.set(t.node, n), n
+  }), Mx = Se(d, (e, {
+    get: t
+  }) => e.length === 0 ? Dx : e.flatMap(e => {
+    let n = t(ka, e);
+    return n == null ? [] : [{
+      task: n,
+      isPinned: t(fx, e),
+      isAutomationRun: t(px, e),
+      automationDisplayName: t(mx, e)
+    }]
+  }), {
+    isEqual: Cx
+  })
+}));
+
+function Px(e, t, n) {
+  let r = {
+    ...cS,
+    ...e,
+    chatSortMode: e?.chatSortMode === `created_at` ? `updated_at` : e?.chatSortMode ?? `priority`,
+    projectSortMode: e?.projectSortMode === `created_at` ? `updated_at` : e?.projectSortMode ?? `priority`
+  };
+  return r.initialized || t == null ? r : t === `recent` ? {
+    ...r,
+    mode: n ? `project` : `list`
+  } : {
+    ...r,
+    mode: t
+  }
+}
+
+function Fx(e, t, n) {
+  if (e.initialized) return e;
+  let r = e.mode;
+  return n ?? (r = t >= 2 ? `project` : `list`), {
+    ...e,
+    initialized: !0,
+    mode: r
+  }
+}
+
+function Ix(e, t) {
+  let n = e.get(lm),
+    r = e.get(nm);
+  !e.get(mS).initialized && n === `recent` && !r && e.set(pS, e => e ?? `updated_at`), e.set(fS, e => Fx(Px(e, n, r), t, n))
+}
+
+function Lx({
+  enabled: e,
+  hasLoadedProjectSources: t,
+  isWorkspaceRootOptionsLoading: n,
+  preferences: r
+}) {
+  return e && t && !n && !r.initialized
+}
+
+function Rx(e, t) {
+  e.set(fS, e => ({
+    ...e ?? cS,
+    initialized: !0,
+    mode: t
+  }))
+}
+
+function zx(e, t) {
+  e.set(fS, e => ({
+    ...cS,
+    ...e,
+    chatSortMode: t
+  }))
+}
+
+function Bx(e, t) {
+  e.set(pS, t)
+}
+
+function Vx(e, t) {
+  let n = e.get(mS).projectSortMode;
+  e.set(pS, e => e ?? n), e.set(fS, e => ({
+    ...cS,
+    ...e,
+    projectSortMode: t
+  }))
+}
+
+function Hx({
+  aeonThreadKeys: e,
+  connectionThreadKeys: t,
+  mode: n,
+  pinnedProjectThreadKeys: r,
+  pinnedThreadKeys: i,
+  projectlessThreadKeys: a,
+  projectThreadKeys: o,
+  threadKeys: s
+}) {
+  switch (n) {
+    case `connection`:
+      return [...i, ...r, ...e, ...t ?? []];
+    case `list`:
+      return [...i, ...e, ...s];
+    case `project`:
+      return [...i, ...r, ...e, ...o, ...a]
+  }
+}
+
+function Ux({
+  pinnedProjectGroups: e,
+  threadKeys: t
+}) {
+  let n = new Set(e.flatMap(e => e.threadKeys));
+  return t.filter(e => !n.has(e))
+}
+
+function Wx({
+  groups: e,
+  items: t
+}) {
+  let n = new Set(t.filter(e => e.isPinned).map(e => e.task.key));
+  return n.size === 0 ? e : e.map(e => {
+    let t = e.threadKeys.filter(e => !n.has(e));
+    return t.length === e.threadKeys.length ? e : {
+      ...e,
+      threadKeys: t
+    }
+  })
+}
+
+function Gx({
+  groups: e,
+  items: t,
+  projectOrder: n
+}) {
+  let r = new Map(t.map(e => [e.task.key, e.recencyAt]));
+  return $c(e.map((e, t) => ({
+    group: e,
+    index: t,
+    recencyAt: Yx(e, r)
+  })).sort((e, t) => t.recencyAt - e.recencyAt || e.index - t.index).map(({
+    group: e
+  }) => e), n)
+}
+
+function Kx({
+  items: e,
+  attentionStateByThreadKey: t,
+  unreadThreadKeys: n
+}) {
+  return Vb(e.map(e => ({
+    item: e,
+    attentionState: Jx(t.get(e.task.key) ?? `idle`, n.has(e.task.key)),
+    recencyAt: e.recencyAt
+  }))).map(({
+    item: e
+  }) => e.task.key)
+}
+
+function qx({
+  attentionStateByThreadKey: e,
+  items: t,
+  manualOrder: n,
+  sortMode: r,
+  unreadThreadKeys: i
+}) {
+  return r === `priority` ? Kx({
+    attentionStateByThreadKey: e,
+    items: t,
+    unreadThreadKeys: i
+  }) : r === `manual` ? kb({
+    tasks: t.map(e => e.task),
+    order: n == null ? null : {
+      threadIds: n.threadIds
+    }
+  }).map(e => e.key) : t.map((e, t) => ({
+    index: t,
+    item: e
+  })).sort((e, t) => t.item.recencyAt - e.item.recencyAt || e.index - t.index).map(({
+    item: e
+  }) => e.task.key)
+}
+
+function Jx(e, t) {
+  return e === `waiting` || !t ? e : `unread`
+}
+
+function Yx(e, t) {
+  let n = e.projectUpdatedAt ?? 0;
+  for (let r of e.threadKeys) n = Math.max(n, t.get(r) ?? 0);
+  return n
+}
+
+function Xx({
+  items: e,
+  projectGroups: t,
+  projectlessThreadIds: n
+}) {
+  let r = new Set(t.flatMap(e => e.threadKeys));
+  return Zx(e.filter(e => !e.isPinned && rS(e, n) && !r.has(e.task.key)))
+}
+
+function Zx(e) {
+  return e.map((e, t) => ({
+    index: t,
+    item: e,
+    timestamp: e.recencyAt
+  })).sort((e, t) => t.timestamp - e.timestamp || e.index - t.index).map(({
+    item: e
+  }) => e.task.key)
+}
+
+function Qx(e, t) {
+  return e(Mx, t).map(t => ({
+    ...t,
+    recencyAt: $x(e, t)
+  }))
+}
+
+function $x(e, t) {
+  switch (t.task.kind) {
+    case `local`:
+      return e(pf, t.task.conversation.id) ?? t.task.conversation.recencyAt ?? t.task.conversation.updatedAt;
+    case `remote`:
+      return (t.task.task.updated_at ?? t.task.task.created_at ?? 0) * 1e3;
+    case `pending-worktree`:
+      return t.task.pendingWorktree.createdAt
+  }
+}
+
+function eS(e, t) {
+  let n = t.connectionGroups;
+  e.connectionGroups != null && t.connectionGroups != null && (n = Ts(e.connectionGroups, t.connectionGroups));
+  let r = tS(e.projectGroups, t.projectGroups),
+    i = tS(e.pinnedProjectThreadKeys, t.pinnedProjectThreadKeys),
+    a = tS(e.projectlessThreadKeys, t.projectlessThreadKeys),
+    o = tS(e.shortcutThreadKeys, t.shortcutThreadKeys),
+    s = tS(e.threadKeys, t.threadKeys),
+    c = nS(e.threadAttentionStateByKey, t.threadAttentionStateByKey),
+    l = nS(e.threadRecencyAtByKey, t.threadRecencyAtByKey),
+    u = tS(e.navigationThreadKeys, t.navigationThreadKeys);
+  return n === e.connectionGroups && e.hasLoadedProjectSources === t.hasLoadedProjectSources && e.isWorkspaceRootOptionsLoading === t.isWorkspaceRootOptionsLoading && e.projectCount === t.projectCount && u === e.navigationThreadKeys && i === e.pinnedProjectThreadKeys && r === e.projectGroups && a === e.projectlessThreadKeys && o === e.shortcutThreadKeys && c === e.threadAttentionStateByKey && l === e.threadRecencyAtByKey && s === e.threadKeys ? e : {
+    connectionGroups: n,
+    hasLoadedProjectSources: t.hasLoadedProjectSources,
+    isWorkspaceRootOptionsLoading: t.isWorkspaceRootOptionsLoading,
+    navigationThreadKeys: u,
+    pinnedProjectThreadKeys: i,
+    projectCount: t.projectCount,
+    projectGroups: r,
+    projectlessThreadKeys: a,
+    shortcutThreadKeys: o,
+    threadAttentionStateByKey: c,
+    threadRecencyAtByKey: l,
+    threadKeys: s
+  }
+}
+
+function tS(e, t) {
+  if (e.length !== t.length) return t;
+  for (let n = 0; n < t.length; n += 1)
+    if (e[n] !== t[n]) return t;
+  return e
+}
+
+function nS(e, t) {
+  return e.size !== t.size || Array.from(t).some(([t, n]) => e.get(t) !== n) ? t : e
+}
+
+function rS(e, t) {
+  switch (e.task.kind) {
+    case `local`:
+      return e.task.conversation.workspaceKind === `projectless` || t.has(e.task.conversation.id);
+    case `remote`:
+      return t.has(e.task.task.id);
+    case `pending-worktree`:
+      return !1
+  }
+}
+var iS, aS, oS, sS, cS, lS, uS, dS, fS, pS, mS, hS, gS, _S, vS, yS = e((() => {
+  R(), k(), Qu(), bu(), c(), gm(), Nc(), yb(), Db(), wo(), Dc(), Bb(), tm(), so(), Ub(), Nx(), uu(), Mf(), iS = [], aS = [], oS = new Map, sS = new Map, cS = {
+    chatSortMode: `priority`,
+    initialized: !1,
+    mode: `project`,
+    projectSortMode: `priority`
+  }, lS = {
+    connectionGroups: void 0,
+    hasLoadedProjectSources: !1,
+    isWorkspaceRootOptionsLoading: !1,
+    navigationThreadKeys: aS,
+    pinnedProjectThreadKeys: aS,
+    projectCount: 0,
+    projectGroups: iS,
+    projectlessThreadKeys: aS,
+    shortcutThreadKeys: aS,
+    threadAttentionStateByKey: oS,
+    threadRecencyAtByKey: sS,
+    threadKeys: aS
+  }, uS = new WeakMap, dS = 9, fS = Of(`flat-project-sidebar-preferences-v1`, cS), pS = Of(`codex-sidebar-sort-mode-v1`, void 0), mS = i(d, ({
+    get: e
+  }) => Px(e(fS), e(lm), e(nm))), hS = i(d, ({
+    get: e
+  }) => e(pS) ?? e(mS).projectSortMode), gS = i(d, ({
+    get: e
+  }) => {
+    let t = e(mS).mode;
+    return t === `connection` && !e(Tb) ? `project` : t
+  }), _S = i(d, ({
+    get: e
+  }) => qu(e, p.ACTIVE_REMOTE_PROJECT_ID) ?? e(Sm).data?.roots?.[0] ?? null), vS = i(d, ({
+    get: e,
+    scope: t
+  }) => {
+    let {
+      allSidebarThreadKeys: n,
+      pinnedThreadKeys: r
+    } = e(jx), i = aS, a = n, o = Qx(e, a), s = new Map(n.map(t => [t, e(Si, t)])), c = new Set(n.filter(t => e(ii, t))), l = new Map(n.map(e => [e, Jx(s.get(e) ?? `idle`, c.has(e))])), u = o.flatMap(e => e.task.kind === `local` ? [e.task.conversation.id] : []), d = qu(e, p.SIDEBAR_PROJECT_THREAD_ORDERS), {
+      projectlessThreadIds: f,
+      threadProjectAssignments: m
+    } = Wp(e, {
+      conversationIds: u,
+      projectlessThreadIds: qu(e, p.PROJECTLESS_THREAD_IDS),
+      threadProjectAssignments: qu(e, p.THREAD_PROJECT_ASSIGNMENTS)
+    }), h = qu(e, p.PINNED_PROJECT_IDS), g = e(gs, {
+      threadKeys: a,
+      enabled: !0,
+      threadProjectAssignments: m,
+      projectlessThreadIds: f
+    }), {
+      groups: _,
+      isWorkspaceRootOptionsLoading: v
+    } = g, {
+      pinnedGroups: y,
+      unpinnedGroups: b
+    } = qc(_, h), x = Wx({
+      groups: y,
+      items: o
+    }), S = Gx({
+      groups: Wx({
+        groups: b,
+        items: o
+      }),
+      items: o,
+      projectOrder: qu(e, p.PROJECT_ORDER)
+    }), C = Xx({
+      items: o,
+      projectGroups: _,
+      projectlessThreadIds: new Set(f ?? [])
+    }), w = new Map(o.map(e => [e.task.key, e])), T = e(hS), E = e(vb) ?? null;
+    S = S.map(e => {
+      let t = qx({
+          items: e.threadKeys.flatMap(e => {
+            let t = w.get(e);
+            return t == null ? [] : [t]
+          }),
+          attentionStateByThreadKey: s,
+          manualOrder: d?.[e.projectId] ?? null,
+          sortMode: T,
+          unreadThreadKeys: c
+        }),
+        n = tS(e.threadKeys, t);
+      return n === e.threadKeys ? e : {
+        ...e,
+        threadKeys: n
+      }
+    }), C = qx({
+      items: C.flatMap(e => {
+        let t = w.get(e);
+        return t == null ? [] : [t]
+      }),
+      attentionStateByThreadKey: s,
+      manualOrder: E,
+      sortMode: T,
+      unreadThreadKeys: c
+    });
+    let D = qx({
+        items: o.filter(e => !e.isPinned),
+        attentionStateByThreadKey: s,
+        manualOrder: E,
+        sortMode: T,
+        unreadThreadKeys: c
+      }),
+      O = e(gS),
+      k = Ux({
+        pinnedProjectGroups: y,
+        threadKeys: D
+      }),
+      A = O === `connection` ? fs({
+        connectionGroupOrder: qu(e, p.CONNECTION_GROUP_ORDER),
+        groups: e(Wc, k),
+        includeEmptyGroup: e(xb)
+      }) : void 0,
+      j = x.flatMap(e => qx({
+        attentionStateByThreadKey: s,
+        items: e.threadKeys.flatMap(e => {
+          let t = w.get(e);
+          return t == null ? [] : [t]
+        }),
+        manualOrder: d?.[e.projectId] ?? null,
+        sortMode: T,
+        unreadThreadKeys: c
+      })),
+      M = S.slice(0, 5).flatMap(e => e.threadKeys),
+      N = Hx({
+        aeonThreadKeys: i,
+        connectionThreadKeys: A?.flatMap(e => e.threadKeys),
+        mode: O,
+        pinnedProjectThreadKeys: j,
+        pinnedThreadKeys: r,
+        projectlessThreadKeys: C,
+        projectThreadKeys: M,
+        threadKeys: D
+      }),
+      P = {
+        connectionGroups: A,
+        hasLoadedProjectSources: g.hasLoadedWorkspaceRootOptions,
+        isWorkspaceRootOptionsLoading: v,
+        navigationThreadKeys: N,
+        pinnedProjectThreadKeys: j,
+        projectCount: _.length,
+        projectGroups: S,
+        projectlessThreadKeys: C,
+        shortcutThreadKeys: N.slice(0, dS),
+        threadAttentionStateByKey: l,
+        threadRecencyAtByKey: new Map(o.map(e => [e.task.key, e.recencyAt])),
+        threadKeys: D
+      },
+      F = eS(uS.get(t.node) ?? lS, P);
+    return uS.set(t.node, F), F
+  })
+}));
+
+function bS({
+  additionalItemsBeforeSections: e,
+  cloudThreadItems: t,
+  groupedThreadItems: n,
+  pinnedItems: r,
+  pinnedProjectThreadItems: i,
+  recentRenderableItems: a,
+  showRecent: o,
+  visibleRecentChatItems: s,
+  visibleSidebarSectionKeys: c
+}) {
+  let l = c.flatMap(e => {
+    switch (e) {
+      case `threads`:
+        return o ? a : n;
+      case `cloud`:
+        return t;
+      case `chats`:
+        return s
+    }
+  });
+  return (0, xS.default)([...r, ...i, ...e, ...l], e => e.task.key)
+}
+var xS, SS = e((() => {
+  xS = t(ed(), 1)
+}));
+
+function CS({
+  pinnedProjectGroups: e,
+  unpinnedItems: t
+}) {
+  let n = new Set;
+  for (let t of e)
+    for (let e of t.threadKeys) n.add(e);
+  return t.filter(e => !n.has(e.task.key))
+}
+
+function wS(e, t) {
+  return e.some(e => t.some(t => t.hostId === e.hostId))
+}
+
+function TS(e, t) {
+  if (e.length !== t.length) return t;
+  for (let n = 0; n < t.length; n += 1)
+    if (e[n] !== t[n]) return t;
+  return e
+}
+
+function ES(e, t) {
+  if (e.size !== t.size) return t;
+  for (let [n, r] of t)
+    if (e.get(n) !== r) return t;
+  return e
+}
+
+function DS(e, t) {
+  if (e.length !== t.length) return t;
+  for (let n = 0; n < t.length; n += 1) {
+    let r = e[n],
+      i = t[n];
+    if (r == null || i == null || !OS(r, i)) return t
+  }
+  return e
+}
+
+function OS(e, t) {
+  return e.groupId === t.groupId && e.projectId === t.projectId && e.projectKind === t.projectKind && e.hostId === t.hostId && e.hostDisplayName === t.hostDisplayName && e.cloudEnvironment === t.cloudEnvironment && e.label === t.label && e.path === t.path && e.pathAlias === t.pathAlias && kS(e.repositoryData, t.repositoryData) && e.isCodexWorktree === t.isCodexWorktree && TS(e.threadKeys, t.threadKeys) === e.threadKeys
+}
+
+function kS(e, t) {
+  return e == null || t == null ? e === t : e.repoPath === t.repoPath && e.rootFolder === t.rootFolder && e.ownerRepo?.owner === t.ownerRepo?.owner && e.ownerRepo?.repoName === t.ownerRepo?.repoName
+}
+
+function AS({
+  allSidebarItems: e,
+  groups: t,
+  projectlessThreadIds: n
+}) {
+  let r = new Map;
+  for (let t of e) {
+    let e = Io(t.task.key);
+    e != null && (t.task.kind === `local` && t.task.conversation.workspaceKind === `projectless` || n?.has(e) === !0) && r.set(e, `chats`)
+  }
+  for (let e of t)
+    for (let t of e.threadKeys) {
+      let n = Io(t);
+      n != null && r.set(n, `project:${e.projectId}`)
+    }
+  return r
+}
+
+function jS(e, t) {
+  if (e == null) return t;
+  for (let n of Object.keys(t))
+    if (e[n] !== t[n]) return t;
+  return e
+}
+var MS, NS, PS, FS, IS, LS, RS, zS, BS, VS, HS, US = e((() => {
+  R(), k(), bu(), c(), Nc(), ex(), SS(), Db(), wo(), Dc(), tm(), so(), ix(), $r(), Nx(), uu(), eo(), MS = [], NS = i(d, ({
+    get: e
+  }) => e(rm) != null), PS = Se(d, (e, {
+    get: t
+  }) => {
+    let n = t(Tb),
+      r = e.localProjectActionsEnabled || n,
+      i = t(Eb, {
+        localProjectActionsEnabled: e.localProjectActionsEnabled
+      }),
+      a = t(nm),
+      o = i === `recent`,
+      s = o && !a,
+      c = t(im) ? [`chats`, `threads`] : [`threads`, `chats`],
+      {
+        allSidebarThreadKeys: l,
+        pinnedThreadKeys: u,
+        unpinnedThreadKeys: d
+      } = t(jx),
+      f = MS,
+      m = l,
+      h = d,
+      g = t(Mx, u),
+      _ = t(Mx, h),
+      v = t(Mx, f),
+      y = t(Mx, l),
+      b = y.flatMap(e => e.task.kind === `local` ? [e.task.conversation.id] : []),
+      x = new Map(_.map(e => [e.task.key, e])),
+      S = _.flatMap(e => {
+        let t = e.task;
+        return t.kind === `pending-worktree` && t.pendingWorktree.launchMode === `create-stable-worktree` ? [t.pendingWorktree] : []
+      }),
+      C = qu(t, p.PINNED_PROJECT_IDS),
+      {
+        projectlessThreadIds: w,
+        threadProjectAssignments: T
+      } = Wp(t, {
+        conversationIds: b,
+        projectlessThreadIds: qu(t, p.PROJECTLESS_THREAD_IDS),
+        threadProjectAssignments: qu(t, p.THREAD_PROJECT_ASSIGNMENTS)
+      }),
+      E = w == null ? void 0 : new Set(w);
+    t(mo), t(Va, l);
+    let {
+      groups: D,
+      isWorkspaceRootOptionsLoading: O,
+      workspaceRootOptions: k,
+      discoveredThreadWorkspaceRootHints: A
+    } = t(gs, {
+      threadKeys: m,
+      enabled: !s || C != null && C.length > 0 || l.length > 0 || t(NS),
+      threadProjectAssignments: T,
+      projectlessThreadIds: w
+    }), j = es({
+      groups: D,
+      hiddenTaskKeys: new Set(u)
+    }), M = AS({
+      allSidebarItems: y,
+      groups: D,
+      projectlessThreadIds: E
+    }), {
+      pinnedGroups: N,
+      unpinnedGroups: P
+    } = qc(j, C), F = o && a ? qb(P, x) : P, I = CS({
+      pinnedProjectGroups: N,
+      unpinnedItems: _
+    }), L = [];
+    if (!s) {
+      let e = new Set(D.flatMap(e => e.threadKeys));
+      L = nx({
+        items: I,
+        projectlessThreadIds: E
+      }).filter(t => !e.has(t.task.key))
+    }
+    let R = r ? L : [],
+      ee = R.map(e => e.task.key),
+      te = !s && i !== `connection` && (R.length > 0 || e.canStartProjectlessChat),
+      ne = t(Wc, I.filter(e => e.task.kind !== `pending-worktree` || e.task.pendingWorktree.launchMode !== `create-stable-worktree`).map(e => e.task.key)),
+      z = i === `connection` ? fs({
+        connectionGroupOrder: qu(t, p.CONNECTION_GROUP_ORDER),
+        groups: ne,
+        includeEmptyGroup: e.canStartProjectlessChat
+      }) : [],
+      B = (i === `connection` ? z.length : F.length) > 0 || S.length > 0,
+      re = qu(t, p.REMOTE_PROJECTS) ?? [],
+      V = B || N.length > 0 || (k?.length ?? 0) > 0 || wS(re, t(ji)),
+      H = B || N.length > 0 || (k?.length ?? 0) > 0,
+      U = s || B || N.length > 0,
+      ie = c.filter(e => e === `threads` ? U : e === `chats` ? te : !0),
+      ae = _.filter(e => e.task.kind === `pending-worktree` ? e.task.pendingWorktree.launchMode !== `create-stable-worktree` : !0),
+      W = N.flatMap(e => tx(Xb(e.threadKeys, x))),
+      oe = i === `connection` ? z.flatMap(e => Yb(e.threadKeys, x)) : F.flatMap(e => tx(Xb(e.threadKeys, x))),
+      G = I.filter(e => !1),
+      se = bS({
+        additionalItemsBeforeSections: v,
+        cloudThreadItems: G,
+        groupedThreadItems: oe,
+        pinnedItems: g,
+        pinnedProjectThreadItems: W,
+        recentRenderableItems: ae,
+        showRecent: s,
+        visibleRecentChatItems: R,
+        visibleSidebarSectionKeys: ie
+      }).map(e => e.task.key);
+    return {
+      allSidebarItems: y,
+      allProjectGroups: D,
+      connectionGroups: z,
+      discoveredThreadWorkspaceRootHints: A,
+      effectiveSidebarOrganizeMode: i,
+      hasAnyProjectRows: V,
+      hasAnyRecentSectionProjectRows: H,
+      hasConnectedRemoteHosts: n,
+      hasUnpinnedProjectRows: B,
+      isChronologicalList: o,
+      isWorkspaceRootOptionsLoading: O,
+      navigationThreadKeys: se,
+      pendingStableWorktrees: S,
+      pinnedProjectGroups: N,
+      pinnedThreadKeys: u,
+      projectSidebarEnabled: r,
+      recentRenderableThreadKeys: ae.map(e => e.task.key),
+      showProjectsEmptyState: !s && !B && N.length > 0,
+      showProjectsSection: U,
+      showRecent: s,
+      showRecentChatsSection: te,
+      shortcutThreadKeys: se.slice(0, 9),
+      threadProjectAssignments: T,
+      homeContainerIdByThreadId: M,
+      visibleRecentChatThreadKeys: ee,
+      visibleCloudThreadKeys: G.map(e => e.task.key),
+      visibleSidebarSectionKeys: ie,
+      visibleUnpinnedProjectGroups: F,
+      workspaceRootOptions: k
+    }
+  }), FS = T(d, e => {
+    let t = e => ({
+        discoveredThreadWorkspaceRootHints: e.discoveredThreadWorkspaceRootHints,
+        isWorkspaceRootOptionsLoading: e.isWorkspaceRootOptionsLoading,
+        shortcutThreadKeys: e.shortcutThreadKeys,
+        homeContainerIdByThreadId: e.homeContainerIdByThreadId,
+        visibleSidebarSectionKeys: e.visibleSidebarSectionKeys
+      }),
+      n = null;
+    return i(d, ({
+      get: r
+    }) => {
+      let i = t(r(PS, e));
+      return n = jS(n, {
+        ...i,
+        homeContainerIdByThreadId: ES(n?.homeContainerIdByThreadId ?? new Map, i.homeContainerIdByThreadId),
+        visibleSidebarSectionKeys: TS(n?.visibleSidebarSectionKeys ?? [], i.visibleSidebarSectionKeys),
+        shortcutThreadKeys: TS(n?.shortcutThreadKeys ?? [], i.shortcutThreadKeys)
+      }), n
+    })
+  }), IS = T(d, e => {
+    let t = e => ({
+        allProjectGroups: e.allProjectGroups,
+        allSidebarItems: e.allSidebarItems,
+        threadProjectAssignments: e.threadProjectAssignments
+      }),
+      n = null;
+    return i(d, ({
+      get: r
+    }) => {
+      let i = t(r(PS, e));
+      return n = jS(n, {
+        ...i,
+        allProjectGroups: DS(n?.allProjectGroups ?? [], i.allProjectGroups),
+        allSidebarItems: TS(n?.allSidebarItems ?? [], i.allSidebarItems)
+      }), n
+    })
+  }), LS = T(d, e => {
+    let t = e => ({
+        connectionGroups: e.connectionGroups,
+        effectiveSidebarOrganizeMode: e.effectiveSidebarOrganizeMode,
+        hasAnyProjectRows: e.hasAnyProjectRows,
+        hasConnectedRemoteHosts: e.hasConnectedRemoteHosts,
+        hasUnpinnedProjectRows: e.hasUnpinnedProjectRows,
+        isChronologicalList: e.isChronologicalList,
+        isWorkspaceRootOptionsLoading: e.isWorkspaceRootOptionsLoading,
+        pendingStableWorktrees: e.pendingStableWorktrees,
+        projectSidebarEnabled: e.projectSidebarEnabled,
+        recentRenderableThreadKeys: e.recentRenderableThreadKeys,
+        showProjectsEmptyState: e.showProjectsEmptyState,
+        showProjectsSection: e.showProjectsSection,
+        showRecent: e.showRecent,
+        showRecentChatsSection: e.showRecentChatsSection,
+        visibleCloudThreadKeys: e.visibleCloudThreadKeys,
+        visibleRecentChatThreadKeys: e.visibleRecentChatThreadKeys,
+        visibleUnpinnedProjectGroups: e.visibleUnpinnedProjectGroups
+      }),
+      n = null;
+    return i(d, ({
+      get: r
+    }) => {
+      let i = t(r(PS, e));
+      return n = jS(n, {
+        ...i,
+        connectionGroups: Ts(n?.connectionGroups ?? [], i.connectionGroups),
+        pendingStableWorktrees: TS(n?.pendingStableWorktrees ?? [], i.pendingStableWorktrees),
+        recentRenderableThreadKeys: TS(n?.recentRenderableThreadKeys ?? [], i.recentRenderableThreadKeys),
+        visibleRecentChatThreadKeys: TS(n?.visibleRecentChatThreadKeys ?? [], i.visibleRecentChatThreadKeys),
+        visibleCloudThreadKeys: TS(n?.visibleCloudThreadKeys ?? [], i.visibleCloudThreadKeys),
+        visibleUnpinnedProjectGroups: DS(n?.visibleUnpinnedProjectGroups ?? [], i.visibleUnpinnedProjectGroups)
+      }), n
+    })
+  }), RS = T(d, e => {
+    let t = e => ({
+        isWorkspaceRootOptionsLoading: e.isWorkspaceRootOptionsLoading,
+        pinnedProjectGroups: e.pinnedProjectGroups,
+        pinnedThreadKeys: e.pinnedThreadKeys
+      }),
+      n = null;
+    return i(d, ({
+      get: r
+    }) => {
+      let i = t(r(PS, e));
+      return n = jS(n, {
+        ...i,
+        pinnedProjectGroups: DS(n?.pinnedProjectGroups ?? [], i.pinnedProjectGroups),
+        pinnedThreadKeys: TS(n?.pinnedThreadKeys ?? [], i.pinnedThreadKeys)
+      }), n
+    })
+  }), zS = T(d, e => {
+    let t = e => ({
+        effectiveSidebarOrganizeMode: e.effectiveSidebarOrganizeMode,
+        projectSidebarEnabled: e.projectSidebarEnabled,
+        showProjectsSection: e.showProjectsSection,
+        showRecent: e.showRecent,
+        showRecentChatsSection: e.showRecentChatsSection
+      }),
+      n = null;
+    return i(d, ({
+      get: r
+    }) => {
+      let i = r(PS, e);
+      return n = jS(n, t(i)), n
+    })
+  }), BS = T(d, e => {
+    let t = e => ({
+        effectiveSidebarOrganizeMode: e.effectiveSidebarOrganizeMode,
+        hasAnyProjectRows: e.hasAnyProjectRows,
+        hasConnectedRemoteHosts: e.hasConnectedRemoteHosts,
+        projectSidebarEnabled: e.projectSidebarEnabled,
+        showProjectsSection: e.showProjectsSection,
+        showRecentChatsSection: e.showRecentChatsSection,
+        visibleRecentChatThreadKeys: e.visibleRecentChatThreadKeys
+      }),
+      n = null;
+    return i(d, ({
+      get: r
+    }) => {
+      let i = t(r(PS, e));
+      return n = jS(n, {
+        ...i,
+        visibleRecentChatThreadKeys: TS(n?.visibleRecentChatThreadKeys ?? [], i.visibleRecentChatThreadKeys)
+      }), n
+    })
+  }), VS = Se(d, (e, {
+    get: t
+  }) => !t(PS, e).hasAnyProjectRows), HS = Se(d, (e, {
+    get: t
+  }) => t(PS, e).navigationThreadKeys, {
+    isEqual: va
+  })
+}));
+
+function WS({
+  threadKeys: e,
+  threads: t,
+  selectedThreadKey: n
+}) {
+  return Array.from({
+    length: 6
+  }, (r, i) => {
+    let a = e[i];
+    if (a == null) return {
+      id: i,
+      threadKey: null,
+      title: null,
+      status: `off`,
+      selected: !1
+    };
+    let o = t.find(e => e.threadKey === a) ?? {
+      threadKey: a,
+      title: null
+    };
+    return {
+      id: i,
+      threadKey: a,
+      title: o.title,
+      status: qS(o),
+      selected: a === n
+    }
+  })
+}
+
+function GS({
+  source: e,
+  pinnedThreadKeys: t,
+  pinnedProjectThreadKeys: n,
+  flatAllChatsThreadKeys: r,
+  legacyVisibleChatThreadKeys: i,
+  priorityThreadKeys: a
+}) {
+  switch (e) {
+    case `pinned`:
+      return [...t, ...n].slice(0, 6);
+    case `recent`:
+      return (r ?? i).slice(0, 6);
+    case `priority`:
+      return a.slice(0, 6)
+  }
+}
+
+function KS({
+  threadKeys: e,
+  attentionStateByThreadKey: t,
+  recencyAtByThreadKey: n
+}) {
+  return Vb(e.map(e => ({
+    threadKey: e,
+    attentionState: t.get(e) ?? `idle`,
+    recencyAt: n.get(e) ?? 0
+  }))).map(({
+    threadKey: e
+  }) => e)
+}
+
+function qS(e) {
+  if (e.localStatus != null) {
+    let {
+      pendingChip: t,
+      status: n,
+      unread: r
+    } = e.localStatus;
+    return n === `error` ? `error` : t === `approval` ? `awaiting-approval` : t === `response` ? `awaiting-response` : n === `loading` ? `working` : r ? `unread` : `idle`
+  }
+  let t = e.remoteStatus;
+  return t == null ? `idle` : t.latestTurnStatus === `failed` ? `error` : t.latestTurnStatus === `pending` || t.latestTurnStatus === `in_progress` ? `working` : t.unread ? `unread` : `idle`
+}
+var JS = e((() => {
+    Ub()
+  })),
+  YS, XS = e((() => {
+    YS = {
+      pressedKeys: [],
+      joystick: {
+        angle: 0,
+        distance: 0
+      },
+      selectedAnalogDirection: `up`,
+      knobPulse: null
+    }
+  })),
+  ZS, QS, $S, eC = e((() => {
+    R(), k(), Qu(), Wi(), en(), c(), Wl(), _b(), yS(), US(), Db(), tm(), so(), $r(), Nx(), Sx(), qf(), JS(), XS(), ZS = M(d, {
+      status: `not-detected`,
+      error: null,
+      battery: null
+    }), M(d, YS), M(d, !1), QS = M(d, `idle`), $S = i(d, ({
+      get: e
+    }) => {
+      let {
+        pinnedThreadKeys: t
+      } = e(jx), n = no(e, ye.agentSource), r = e(xb), i = e(bb), a = e(RS, {
+        canStartProjectlessChat: r,
+        localProjectActionsEnabled: i
+      }), o = e(LS, {
+        canStartProjectlessChat: r,
+        localProjectActionsEnabled: i
+      }), s = e(Np, `12346831`) || n === `priority` ? e(vS) : null, c = n === `pinned` ? s?.pinnedProjectThreadKeys ?? e(a).pinnedProjectGroups.flatMap(e => e.threadKeys) : [], l = n === `recent` ? s?.threadKeys ?? null : null, u = [];
+      if (n === `recent` && s == null) {
+        let t = e(o);
+        u = t.showRecent ? t.recentRenderableThreadKeys : t.visibleRecentChatThreadKeys
+      }
+      let d = n === `priority` && s != null ? KS({
+          threadKeys: s.threadKeys,
+          attentionStateByThreadKey: s.threadAttentionStateByKey,
+          recencyAtByThreadKey: s.threadRecencyAtByKey
+        }) : [],
+        f = t;
+      if (n === `pinned`) {
+        let n = new Map;
+        for (let r of t) {
+          let t = e(ka, r);
+          t?.kind === `pending-worktree` && n.set(r, t.pendingWorktree.pinnedBeforeThreadId)
+        }
+        f = db({
+          threadKeys: t,
+          pinnedThreadIds: e(sx),
+          pendingBeforeThreadIdByThreadKey: n
+        })
+      }
+      let p = GS({
+        source: n,
+        pinnedThreadKeys: f,
+        pinnedProjectThreadKeys: c,
+        flatAllChatsThreadKeys: l,
+        legacyVisibleChatThreadKeys: u,
+        priorityThreadKeys: d
+      });
+      return WS({
+        threadKeys: p,
+        threads: p.flatMap(t => {
+          let n = e(ka, t);
+          if (n == null) return [];
+          let r = bs(t);
+          switch (r?.kind) {
+            case `local`:
+              return [{
+                threadKey: t,
+                title: e(Gr, r.conversationId),
+                localStatus: {
+                  status: e(Vc, r.conversationId),
+                  pendingChip: e(da, r.conversationId),
+                  unread: e(If, r.conversationId) === !0
+                }
+              }];
+            case `remote`:
+              return [{
+                threadKey: t,
+                title: n.kind === `remote` ? n.task.title ?? null : null,
+                remoteStatus: {
+                  latestTurnStatus: n.kind === `remote` ? n.task.task_status_display?.latest_turn_status_display?.turn_status ?? null : null,
+                  unread: n.kind === `remote` && n.task.has_unread_turn === !0
+                }
+              }];
+            case `pending-worktree`:
+              return [{
+                threadKey: t,
+                title: n.kind === `pending-worktree` ? n.pendingWorktree.label : null
+              }];
+            case void 0:
+              return []
+          }
+        }),
+        selectedThreadKey: e(rm)
+      })
+    }), i(d, ({
+      get: e
+    }) => ({
+      slots: e($S),
+      voiceState: e(QS)
+    }))
+  }));
+
+function tC(e, t) {
+  let n = `~`;
+  return t != null && (n = t.projectKind === `remote` ? t.path : gl.getThreadStartCwd(t)), e.set(nC, n), n
+}
+var nC, rC = e((() => {
+  R(), k(), Xo(), c(), nC = M(d, null)
+}));
+
+function iC() {
+  let e = (0, oC.c)(3),
+    t = C(d),
+    n = ne(),
+    r;
+  return e[0] !== t || e[1] !== n ? (r = e => {
+    aC(t, n, e)
+  }, e[0] = t, e[1] = n, e[2] = r) : r = e[2], r
+}
+
+function aC(e, t, n) {
+  hh(e, t);
+  let {
+    activeProject: r,
+    prefillAeonStartTarget: i = null,
+    prefillComposerMode: a = null,
+    startInSidebar: o,
+    ...s
+  } = n ?? {};
+  r !== void 0 && (e.set(nC, null), Zr(e, r));
+  let c = Date.now(),
+    l = {
+      ...s,
+      focusComposerNonce: c,
+      ...i == null ? {} : {
+        prefillAeonStartTarget: i
+      }
+    };
+  Na(e, c, a), He.dispatchHostMessage({
+    type: `navigate-to-route`,
+    path: `/`,
+    state: l
+  })
+}
+var oC, sC = e((() => {
+  oC = q(), _(), R(), bi(), rC(), sh(), Ar(), H(), qa(), c()
+}));
+
+function cC() {
+  return vp(`1823130936`)
+}
+var lC = e((() => {
+  Dp()
+}));
+
+function uC(e, t) {
+  if (t && t.trim().length > 0) return dC(t);
+  if (!e) return null;
+  let n = e.trim();
+  if (!n) return null;
+  let r = n.split(/[/\\]+/).filter(Boolean);
+  return dC(r[r.length - 1] ?? n)
+}
+
+function dC(e) {
+  let t = e.trim(),
+    n = t.split(/\s+/).filter(Boolean);
+  return n.length <= 3 ? t : n.slice(0, 3).join(` `)
+}
+var fC = e((() => {}));
+
+function pC(e) {
+  return e.find(e => gC(e.configPath) === `environment.toml` && e.type === `success`) || e.find(e => e.type === `success`) || (e[0] ?? null)
+}
+
+function mC(e) {
+  return pC(e)?.configPath ?? null
+}
+
+function hC(e, t) {
+  let n = Id(Nd(t), `.codex/environments`),
+    r = new Set(e.map(e => Nd(e.configPath))),
+    i = Id(n, j);
+  if (!r.has(Nd(i))) return i;
+  let a = 2;
+  for (;;) {
+    let e = Id(n, `environment-${a}.toml`);
+    if (!r.has(Nd(e))) return e;
+    a += 1
+  }
+}
+
+function gC(e) {
+  let t = Nd(e),
+    n = t.split(`/`).filter(Boolean);
+  return n[n.length - 1] ?? t
+}
+var _C = e((() => {
+  k(), Sd()
+}));
+
+function vC(e) {
+  let t = pC(e),
+    n = t?.configPath ?? null,
+    r = n ? Nd(n) : null;
+  return {
+    defaultEnvironment: t,
+    defaultEnvironmentNormalized: r,
+    availableEnvironments: r ? e.filter(e => Nd(e.configPath) !== r) : e
+  }
+}
+
+function yC(e, t) {
+  return !e || e === `/` ? null : `${t}:${Nd(e)}`
+}
+
+function bC(e, t, n, r, i) {
+  let a = e.query.snapshot(Pv, {
+    commonDir: t.commonDir,
+    root: t.root,
+    hostConfig: n,
+    key: m,
+    operationSource: i,
+    scope: `worktree`,
+    ...Bd(void 0, null)
+  });
+  a.setData({
+    value: r
+  }), a.invalidate()
+}
+
+function xC({
+  canValidateSelection: e,
+  environments: t,
+  hostId: n,
+  selectionsByWorkspace: r,
+  workspaceRoot: i
+}) {
+  let a = yC(i, n),
+    {
+      defaultEnvironment: o,
+      defaultEnvironmentNormalized: s,
+      availableEnvironments: c
+    } = vC(t),
+    l = o?.configPath ?? null,
+    u = a != null && Object.prototype.hasOwnProperty.call(r, a),
+    d = null;
+  a && u && (d = r[a] ?? null);
+  let f = d ? Nd(d) : null,
+    p = e && f != null && t.some(e => Nd(e.configPath) === f),
+    m = u ? d : null;
+  e && u && d != null && !p && (m = l);
+  let h = m ? Nd(m) : null;
+  return {
+    workspaceKey: a,
+    defaultEnvironment: o,
+    defaultEnvironmentNormalized: s,
+    availableEnvironments: c,
+    resolvedConfigPath: m,
+    normalizedResolvedConfigPath: h
+  }
+}
+
+function SC({
+  selectionsByWorkspace: e,
+  setSelectionsByWorkspace: t,
+  hostId: n,
+  workspaceRoot: r,
+  configPath: i
+}) {
+  let a = yC(r, n);
+  a && t({
+    ...e,
+    [a]: i
+  })
+}
+
+function CC(e) {
+  let t = (0, TC.c)(37),
+    {
+      hostId: n,
+      workspaceRoot: r
+    } = e,
+    [i, a] = Me(EC),
+    o;
+  t[0] !== n || t[1] !== r ? (o = yC(r, n), t[0] = n, t[1] = r, t[2] = o) : o = t[2];
+  let s = o,
+    c = r ?? ``,
+    l;
+  t[3] !== n || t[4] !== c ? (l = {
+    hostId: n,
+    workspaceRoot: c
+  }, t[3] = n, t[4] = c, t[5] = l) : l = t[5];
+  let u = s != null,
+    d;
+  t[6] === u ? d = t[7] : (d = {
+    enabled: u
+  }, t[6] = u, t[7] = d);
+  let f;
+  t[8] !== l || t[9] !== d ? (f = {
+    params: l,
+    queryConfig: d,
+    select: wC
+  }, t[8] = l, t[9] = d, t[10] = f) : f = t[10];
+  let {
+    data: p,
+    isLoading: m,
+    isFetching: h,
+    error: g
+  } = Ce(`local-environments`, f), _, v;
+  t[11] !== g || t[12] !== n || t[13] !== h || t[14] !== m || t[15] !== p || t[16] !== i || t[17] !== r ? (_ = p ?? [], v = xC({
+    canValidateSelection: !m && !h && g == null,
+    environments: _,
+    hostId: n,
+    selectionsByWorkspace: i,
+    workspaceRoot: r
+  }), t[11] = g, t[12] = n, t[13] = h, t[14] = m, t[15] = p, t[16] = i, t[17] = r, t[18] = _, t[19] = v) : (_ = t[18], v = t[19]);
+  let {
+    workspaceKey: y,
+    defaultEnvironment: b,
+    defaultEnvironmentNormalized: x,
+    availableEnvironments: S,
+    resolvedConfigPath: C,
+    normalizedResolvedConfigPath: w
+  } = v, T;
+  t[20] !== n || t[21] !== i || t[22] !== a || t[23] !== r ? (T = e => {
+    SC({
+      selectionsByWorkspace: i,
+      setSelectionsByWorkspace: a,
+      hostId: n,
+      workspaceRoot: r,
+      configPath: e
+    })
+  }, t[20] = n, t[21] = i, t[22] = a, t[23] = r, t[24] = T) : T = t[24];
+  let E = T,
+    D;
+  return t[25] !== S || t[26] !== b || t[27] !== x || t[28] !== _ || t[29] !== g || t[30] !== h || t[31] !== m || t[32] !== w || t[33] !== C || t[34] !== y || t[35] !== E ? (D = {
+    workspaceKey: y,
+    environments: _,
+    isLoading: m,
+    isFetching: h,
+    error: g,
+    defaultEnvironment: b,
+    defaultEnvironmentNormalized: x,
+    availableEnvironments: S,
+    resolvedConfigPath: C,
+    normalizedResolvedConfigPath: w,
+    updateSelection: E
+  }, t[25] = S, t[26] = b, t[27] = x, t[28] = _, t[29] = g, t[30] = h, t[31] = m, t[32] = w, t[33] = C, t[34] = y, t[35] = E, t[36] = D) : D = t[36], D
+}
+
+function wC(e) {
+  return e.environments
+}
+var TC, EC, DC = e((() => {
+  TC = q(), _(), k(), Nv(), Pf(), _C(), Sd(), fa(), G(), EC = Hc(`local-env-selections-by-workspace`, {})
+}));
+async function OC(e, {
+  sourceConversationId: t,
+  sourceWorkspaceRoot: n
+}) {
+  if (t == null) return null;
+  try {
+    let r = e.get(lp, t),
+      i = AC(e, t),
+      a = await Jp(`fork-conversation-from-latest`, {
+        hostId: r,
+        conversationId: t,
+        cwd: n ?? void 0,
+        workspaceRoots: n == null ? void 0 : [n],
+        collaborationMode: i
+      });
+    return cr(e, {
+      sourceConversationId: t,
+      targetConversationId: a
+    }), a
+  } catch (t) {
+    return o.error(`Error forking local task`, {
+      safe: {},
+      sensitive: {
+        error: t
+      }
+    }), e.get(Ps).danger(e.get(tr).formatMessage(Rh.forkThreadError)), null
+  }
+}
+async function kC(e, {
+  localEnvironmentSelectionsByWorkspace: t,
+  sourceConversationId: n,
+  sourceWorkspaceRoot: r
+}) {
+  if (n == null || r == null) return null;
+  let i = e.get(lp, n),
+    a = await ge(`git-origins`, {
+      params: {
+        dirs: [r],
+        hostId: i
+      },
+      source: `fork_conversation_actions`
+    });
+  if ((a.origins.find(e => e.dir === r)?.root ?? a.origins[0]?.root ?? null) == null) return e.get(Ps).danger(e.get(tr).formatMessage(Rh.forkThreadRequiresGitRepo)), null;
+  let o = await jC({
+      hostId: i,
+      localEnvironmentSelectionsByWorkspace: t,
+      sourceWorkspaceRoot: r
+    }),
+    s = e.get(tr),
+    c = AC(e, n),
+    l = Hr({
+      hostId: i,
+      label: s.formatMessage(Rh.forkPendingWorktreeTitle),
+      sourceWorkspaceRoot: r,
+      startingState: {
+        type: `working-tree`
+      },
+      localEnvironmentConfigPath: o,
+      launchMode: `fork-conversation`,
+      prompt: s.formatMessage(Rh.forkPendingWorktreePrompt),
+      startConversationParamsInput: null,
+      sourceConversationId: n,
+      sourceCollaborationMode: c,
+      targetTurnId: null
+    });
+  return wr(e, {
+    pendingWorktreeId: l,
+    sourceConversationId: n,
+    sourceWorkspaceRoot: r
+  }), l
+}
+
+function AC(e, t) {
+  return e.get(Gf, t) == null ? e.get(up, t) : null
+}
+async function jC({
+  hostId: e,
+  localEnvironmentSelectionsByWorkspace: t,
+  sourceWorkspaceRoot: n
+}) {
+  let r = e ?? `local`;
+  try {
+    let {
+      environments: e
+    } = await ge(`local-environments`, {
+      params: {
+        hostId: r,
+        workspaceRoot: n
+      }
+    });
+    return xC({
+      canValidateSelection: !0,
+      environments: e,
+      hostId: r,
+      selectionsByWorkspace: t,
+      workspaceRoot: n
+    }).resolvedConfigPath
+  } catch {
+    return xC({
+      canValidateSelection: !1,
+      environments: [],
+      hostId: r,
+      selectionsByWorkspace: t,
+      workspaceRoot: n
+    }).resolvedConfigPath
+  }
+}
+var MC = e((() => {
+    Qu(), Fp(), hc(), ir(), Kt(), DC(), _d(), N(), G(), Mn(), vh()
+  })),
+  NC, PC, FC = e((() => {
+    t(U()), NC = J(), PC = e => (0, NC.jsxs)(`svg`, {
+      width: 16,
+      height: 16,
+      viewBox: `0 0 16 16`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: [(0, NC.jsx)(`path`, {
+        d: `M6.26467 8.45711L8.8135 8.85067C9.09938 8.8953 9.29582 9.16326 9.25197 9.4493C9.20773 9.73571 8.93876 9.93179 8.65237 9.88778L6.10451 9.49422C5.81797 9.44996 5.62179 9.18213 5.66604 8.89559C5.7105 8.60928 5.97827 8.41289 6.26467 8.45711Z`,
+        fill: `currentColor`
+      }), (0, NC.jsx)(`path`, {
+        d: `M6.26272 5.89168L10.1221 6.47567C10.4085 6.51927 10.6058 6.78682 10.5625 7.07333C10.5189 7.35947 10.2511 7.55674 9.96486 7.51375L6.10647 6.93075C5.82003 6.88745 5.6222 6.61949 5.66506 6.33309C5.70838 6.04653 5.97617 5.84859 6.26272 5.89168Z`,
+        fill: `currentColor`
+      }), (0, NC.jsx)(`path`, {
+        fillRule: `evenodd`,
+        clipRule: `evenodd`,
+        d: `M7.90139 1.19442C9.66502 0.358487 11.6981 1.64504 11.6983 3.59676V3.7325C12.6924 4.05721 13.3916 4.98984 13.3916 6.06844V12.5997C13.3916 14.0896 12.0768 15.2369 10.6006 15.0352L4.70803 14.2306C3.49039 14.0642 2.58229 13.0239 2.58205 11.795V11.2667L2.23244 11.2188C1.94536 11.1793 1.7439 10.9141 1.78322 10.627C1.82284 10.34 2.088 10.1385 2.37502 10.1778L2.58205 10.2061V8.76571L2.23244 8.71786C1.94541 8.67832 1.74403 8.41306 1.78322 8.12606C1.82277 7.83896 2.08794 7.63752 2.37502 7.67684L2.58205 7.70516V6.26375L2.23244 6.2159C1.94538 6.17632 1.7439 5.91116 1.78322 5.62411C1.82295 5.33723 2.08809 5.13563 2.37502 5.17489L2.58303 5.20321C2.60775 4.17582 3.25879 3.32177 4.14944 2.97372L7.90139 1.19442ZM5.23147 3.86825C4.99202 3.83553 4.76039 3.86629 4.5508 3.94442L4.5049 3.96688L4.50197 3.962C3.99633 4.17213 3.63289 4.67064 3.63283 5.26375V5.34774L3.9092 5.3868C4.19619 5.42646 4.39677 5.69158 4.35744 5.9786C4.31774 6.26568 4.05279 6.4664 3.76565 6.42684L3.63283 6.40829V7.84969L3.9092 7.88875C4.19632 7.92843 4.397 8.19339 4.35744 8.48055C4.31763 8.76751 4.05271 8.96833 3.76565 8.92879L3.63283 8.91024V10.3507L3.9092 10.3897C4.19627 10.4294 4.39692 10.6944 4.35744 10.9815C4.31774 11.2686 4.05279 11.4693 3.76565 11.4298L3.63283 11.4112V11.795C3.63307 12.4989 4.15311 13.0942 4.85061 13.1895L10.7432 13.9952C11.5887 14.1105 12.3418 13.4531 12.3418 12.5997V6.06844C12.3417 5.36441 11.8216 4.76828 11.124 4.67293L5.23147 3.86825ZM10.6446 3.54793C10.6113 2.39459 9.40385 1.64503 8.35158 2.14364L6.56447 2.98934L10.6446 3.54793Z`,
+        fill: `currentColor`
+      })]
+    })
+  })),
+  IC, LC, RC = e((() => {
+    t(U()), IC = J(), LC = e => (0, IC.jsxs)(`svg`, {
+      xmlns: `http://www.w3.org/2000/svg`,
+      width: 20,
+      height: 20,
+      fill: `currentColor`,
+      viewBox: `0 0 20 20`,
+      ...e,
+      children: [(0, IC.jsx)(`path`, {
+        d: `M3.165 10c0-3.51 3.024-6.418 6.835-6.418S16.835 6.49 16.835 10a6.138 6.138 0 0 1-1.388 3.877.667.667 0 0 0-.136.54c.095.508.23 1.003.384 1.487a12.883 12.883 0 0 1-1.823-.376l-.126-.022a.664.664 0 0 0-.369.076 7.145 7.145 0 0 1-3.377.837c-3.811 0-6.835-2.91-6.835-6.42Zm-1.33 0c0 4.314 3.692 7.749 8.165 7.749a8.487 8.487 0 0 0 3.766-.873c.92.242 1.865.393 2.86.455a.665.665 0 0 0 .661-.903l-.207-.565c-.162-.468-.3-.933-.402-1.402A7.45 7.45 0 0 0 18.165 10c0-4.315-3.692-7.748-8.165-7.748-4.473 0-8.165 3.433-8.165 7.748Z`
+      }), (0, IC.jsx)(`path`, {
+        d: `M10 6.335A.665.665 0 0 0 9.335 7v2.335L7 9.349l-.134.013a.665.665 0 0 0 0 1.303L7 10.68l2.335-.014V13a.665.665 0 0 0 1.33 0v-2.335L13 10.68a.665.665 0 0 0 0-1.33l-2.335-.014V7A.665.665 0 0 0 10 6.335Z`
+      })]
+    })
+  }));
+
+function zC() {
+  let e = (0, HC.c)(3),
+    [t] = rp(`remote_control_connections_state`),
+    n = hm(),
+    r;
+  return e[0] !== t || e[1] !== n ? (r = BC({
+    remoteControlConnectionsState: t,
+    slingshotEnabled: n
+  }), e[0] = t, e[1] = n, e[2] = r) : r = e[2], r
+}
+
+function BC({
+  remoteControlConnectionsState: e,
+  slingshotEnabled: t
+}) {
+  return t && (e?.available ?? !0) && e?.accessRequired !== !0
+}
+
+function VC({
+  selectedConnectionsTab: e,
+  showControlOtherDevices: t,
+  showControlThisMacTab: n,
+  showRemoteControlConnectionsSection: r,
+  showRemoteSshConnections: i,
+  showTabbedSshPage: a
+}) {
+  return r ? e === `control-this-mac` && !n ? t ? `access-other-devices` : `ssh` : e === `access-other-devices` && !t ? n ? `control-this-mac` : `ssh` : e === `ssh` && !a ? t ? `access-other-devices` : `control-this-mac` : e : i ? `ssh` : `access-other-devices`
+}
+var HC, UC = e((() => {
+    HC = q(), nf(), pm()
+  })),
+  WC, GC, KC = e((() => {
+    t(U()), WC = J(), GC = e => (0, WC.jsxs)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: [(0, WC.jsx)(`path`, {
+        d: `M10.8343 12.0693C10.0371 12.5295 9.01783 12.2564 8.55759 11.4592C8.09735 10.6621 8.37048 9.64276 9.16763 9.18253C10.1299 8.62697 14.0533 7.64478 14.3311 8.1259C14.6089 8.60703 11.7966 11.5137 10.8343 12.0693Z`,
+        fill: `currentColor`
+      }), (0, WC.jsx)(`path`, {
+        d: `M16.585 10.25C16.585 6.6132 13.6368 3.66504 10 3.66504C6.3632 3.66504 3.41504 6.6132 3.41504 10.25C3.41504 12.4001 4.44494 14.31 6.04102 15.5127L6.36719 15.7432L6.47168 15.8291C6.68974 16.0482 6.73203 16.3973 6.55469 16.665C6.3772 16.9328 6.03875 17.0306 5.75195 16.915L5.63281 16.8516L5.24023 16.5752C3.32482 15.1316 2.08496 12.8355 2.08496 10.25C2.08496 5.87867 5.62867 2.33496 10 2.33496C14.3713 2.33496 17.915 5.87867 17.915 10.25C17.915 13.0079 16.5037 15.4356 14.3672 16.8516L14.248 16.915C13.9612 17.0306 13.6228 16.9328 13.4453 16.665C13.2425 16.3589 13.3267 15.946 13.6328 15.7432L13.959 15.5127C15.5551 14.31 16.585 12.4001 16.585 10.25Z`,
+        fill: `currentColor`
+      })]
+    })
+  })),
+  qC, JC = e((() => {
+    qC = `` + new URL(`referral-modal-flower-background-BUTY95no.webp`, import.meta.url).href
+  })),
+  YC, XC = e((() => {
+    YC = `` + new URL(`referral-modal-paper-plane-DqBQhLW-.webp`, import.meta.url).href
+  })),
+  ZC, QC, $C = e((() => {
+    t(U()), ZC = J(), QC = e => (0, ZC.jsx)(`svg`, {
+      width: 10,
+      height: 10,
+      viewBox: `0 0 10 10`,
+      fill: `currentColor`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, ZC.jsx)(`path`, {
+        d: `M8.46713 1.74129C8.65596 1.8728 8.70244 2.13249 8.57092 2.32133L4.50842 8.15466C4.43793 8.25588 4.32621 8.32067 4.20335 8.33157C4.08048 8.34248 3.9591 8.29839 3.87188 8.21117L1.47604 5.81533C1.31332 5.65262 1.31332 5.3888 1.47604 5.22608C1.63876 5.06336 1.90258 5.06336 2.0653 5.22608L4.1091 7.26988L7.88708 1.84508C8.0186 1.65625 8.27829 1.60978 8.46713 1.74129Z`,
+        fill: `currentColor`
+      })
+    })
+  })),
+  ew, tw, nw = e((() => {
+    t(U()), ew = J(), tw = e => (0, ew.jsxs)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: [(0, ew.jsx)(`circle`, {
+        cx: 10,
+        cy: 10,
+        r: 7.5,
+        fill: `#5865F2`
+      }), (0, ew.jsx)(`path`, {
+        d: `M13.3338 11.3321C13.7477 11.3324 14.0839 11.6686 14.0841 12.0825C14.0841 12.4965 13.7478 12.8326 13.3338 12.8328H10.8338C10.4196 12.8328 10.0835 12.4967 10.0835 12.0825C10.0837 11.6684 10.4197 11.3321 10.8338 11.3321H13.3338Z`,
+        fill: `#5865F2`
+      }), (0, ew.jsx)(`path`, {
+        d: `M6.69806 7.2729C7.05316 7.06017 7.51367 7.17509 7.72671 7.53006L8.84813 9.39855C9.06972 9.76786 9.06954 10.2303 8.84813 10.5997L7.72671 12.4682C7.51363 12.8233 7.05323 12.9384 6.69806 12.7254C6.34288 12.5123 6.22779 12.0519 6.4409 11.6967L7.45897 9.99913L6.4409 8.30154C6.22786 7.94637 6.34291 7.48599 6.69806 7.2729Z`,
+        fill: `#5865F2`
+      }), (0, ew.jsx)(`path`, {
+        fillRule: `evenodd`,
+        clipRule: `evenodd`,
+        d: `M7.77635 1.69754C9.30372 1.28854 10.8557 1.70504 11.9634 2.66759C13.405 2.38707 14.9593 2.80296 16.0779 3.92166C17.1964 5.04016 17.6105 6.59353 17.3304 8.03462C18.2939 9.1425 18.7112 10.6952 18.3021 12.2233C17.8926 13.7515 16.7543 14.8876 15.3659 15.3653C14.8882 16.7534 13.7525 17.8911 12.2246 18.3007C10.6964 18.7101 9.14391 18.2927 8.03596 17.329C6.59478 17.6094 5.04163 17.1953 3.923 16.0766C2.80467 14.9582 2.38885 13.405 2.66893 11.9637C1.70579 10.8555 1.28966 9.30266 1.69888 7.77501C2.10833 6.24746 3.24532 5.11016 4.63345 4.63211C5.11153 3.24405 6.24866 2.10689 7.77635 1.69754ZM11.0519 3.86225C10.3006 3.16738 9.22254 2.86289 8.16454 3.14611C7.10623 3.42969 6.32439 4.23247 6.02098 5.20991C5.90123 5.59593 5.59796 5.89887 5.21206 6.01883C4.23446 6.32199 3.43205 7.10466 3.14826 8.1632C2.86468 9.22175 3.16792 10.3 3.86278 11.0514C4.13725 11.3481 4.24815 11.7623 4.159 12.1565C3.93284 13.1548 4.20926 14.2404 4.9842 15.0154C5.75906 15.7903 6.84456 16.0662 7.84308 15.8398L7.9912 15.8154C8.28915 15.7854 8.58879 15.8659 8.83185 16.0408L8.94823 16.136L9.09308 16.2613C9.83463 16.8668 10.844 17.1172 11.8364 16.8513C12.8945 16.5676 13.676 15.7654 13.9792 14.7875C14.0991 14.4015 14.4027 14.0983 14.7889 13.9786L14.9695 13.916C15.8647 13.5764 16.5876 12.8275 16.8535 11.8351C17.1368 10.7768 16.8324 9.69826 16.1374 8.94689C15.8628 8.65 15.7518 8.23613 15.8411 7.84174L15.8778 7.65376C16.031 6.70897 15.7431 5.70927 15.0168 4.98286C14.2417 4.20783 13.1554 3.93135 12.157 4.15766C11.7628 4.24707 11.3489 4.13669 11.0519 3.86225Z`,
+        fill: `#5865F2`
+      }), (0, ew.jsx)(`path`, {
+        d: `M12.1533 7.47116C12.2827 7.28099 12.5417 7.23193 12.7319 7.3613C12.9219 7.49074 12.9718 7.74973 12.8426 7.93991L9.8063 12.4052C9.61508 12.6862 9.21473 12.723 8.9746 12.4826L7.20539 10.7093C7.04295 10.5465 7.04277 10.2826 7.20539 10.1201C7.3683 9.95755 7.63205 9.958 7.79459 10.1209L9.31477 11.6443L12.1533 7.47116Z`,
+        fill: `white`
+      })]
+    })
+  })),
+  rw, iw, aw = e((() => {
+    t(U()), rw = J(), iw = e => (0, rw.jsx)(`svg`, {
+      width: 14,
+      height: 14,
+      viewBox: `0 0 14 14`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, rw.jsx)(`path`, {
+        fillRule: `evenodd`,
+        clipRule: `evenodd`,
+        d: `M6.51972 0C7.79181 0.000318552 8.86619 0.844616 9.21504 2.00317C9.73847 1.7175 10.3384 1.57462 10.8828 1.55347C11.1383 1.54364 11.3636 1.67703 11.487 1.87793L11.5339 1.96802L11.6804 2.32324C11.9968 3.12322 12.2206 4.00041 11.7705 4.98853L12.2802 5.88867L13.0895 6.25269C13.3358 6.36342 13.4945 6.60819 13.4946 6.87817V9.35596C13.4944 9.66021 13.2936 9.92854 13.0017 10.0144L12.1293 10.27C11.763 11.002 11.0789 11.6698 10.3532 11.9824L10.1284 13.0745C10.0625 13.3932 9.78142 13.6215 9.456 13.6216H8.17426C7.89383 13.6216 7.64138 13.4512 7.53706 13.1909L7.20527 12.3611H6.30659L6.00923 13.1719C5.91016 13.4421 5.65253 13.6215 5.36469 13.6216H3.97602C3.64498 13.6216 3.36073 13.3854 3.30073 13.0598L3.01142 11.4895C1.55543 10.6361 0.877246 8.89876 0.975291 7.25757C1.01256 6.63423 1.1629 6.00824 1.43232 5.43091C0.954781 5.25993 0.537671 4.87481 0.288279 4.42236C-0.1122 3.69563 -0.151129 2.71216 0.530711 1.77832C0.693193 1.55629 1.00494 1.50774 1.22724 1.66992C1.4495 1.83235 1.49862 2.14479 1.33637 2.36719C0.889859 2.97882 0.94248 3.54397 1.16133 3.94116C1.39614 4.36714 1.76933 4.53893 1.99043 4.5249C2.42538 3.97853 3.00338 3.52197 3.73286 3.21973C3.71392 3.08791 3.70358 2.95325 3.70356 2.81616C3.70356 1.26105 4.96461 0 6.51972 0ZM10.7011 2.56714C10.1844 2.62731 9.66579 2.82769 9.31318 3.14575C9.24914 3.69408 9.02894 4.19346 8.69648 4.59888C8.84334 4.68569 8.94256 4.84446 8.94258 5.02734C8.94258 5.30272 8.71914 5.526 8.4438 5.52612H4.70259C4.42713 5.52612 4.20381 5.3028 4.20381 5.02734C4.20382 4.87448 4.27348 4.73871 4.38178 4.64722C4.25549 4.5 4.1448 4.33949 4.05073 4.16821C2.7286 4.74754 2.04942 6.00044 1.97065 7.31689C1.88632 8.72857 2.49804 10.0889 3.61054 10.6824C3.76604 10.7655 3.89182 10.9092 3.94746 11.0889L3.96723 11.168L4.2353 12.6248H5.14717L5.44453 11.8132L5.48847 11.7166C5.60801 11.5009 5.83703 11.3635 6.08906 11.3635H7.41621C7.66149 11.3637 7.88538 11.4942 8.00727 11.7012L8.05342 11.7949L8.3852 12.6248H9.20259L9.40986 11.6199L9.4355 11.5276C9.50886 11.3214 9.67333 11.1718 9.86103 11.105C10.4066 10.9108 11.0097 10.3443 11.2797 9.73682L11.3127 9.67236C11.3978 9.52439 11.5385 9.40422 11.7177 9.35156L12.497 9.12231V7.07959L11.7785 6.75732C11.6454 6.6975 11.5348 6.5964 11.4628 6.46948L10.8249 5.34229C10.7041 5.12891 10.7111 4.87913 10.8146 4.68018C11.177 3.98422 11.0366 3.38878 10.7011 2.56714ZM6.51972 0.997559C5.51552 0.997559 4.70112 1.81195 4.70112 2.81616C4.70127 3.60446 5.20332 4.2769 5.90669 4.52856H7.13203C7.83523 4.2768 8.33745 3.60434 8.33759 2.81616C8.33759 1.81219 7.5236 0.997948 6.51972 0.997559Z`,
+        fill: `currentColor`
+      })
+    })
+  }));
+
+function ow(e) {
+  let t = (0, lw.c)(76),
+    {
+      form: n,
+      offerDescription: r,
+      offerTitle: i
+    } = e,
+    a = Ld(),
+    o;
+  t[0] === n.input.failedEmails ? o = t[1] : (o = new Set(n.input.failedEmails), t[0] = n.input.failedEmails, t[1] = o);
+  let s = o,
+    c;
+  t[2] === n.actions ? c = t[3] : (c = e => {
+    e.preventDefault(), n.actions.submit()
+  }, t[2] = n.actions, t[3] = c);
+  let l;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (l = (0, uw.jsx)(Fi, {
+    asChild: !0,
+    children: (0, uw.jsx)(`h2`, {
+      className: `m-0 text-lg leading-6 font-medium tracking-[-0.02em]`,
+      children: (0, uw.jsx)(X, {
+        id: `codex.referralInviteModal.rateLimitTitle`,
+        defaultMessage: `Invite a friend`,
+        description: `Title for the rate-limit reset referral invite modal`
+      })
+    })
+  }), t[4] = l) : l = t[4];
+  let u;
+  t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (u = (0, uw.jsxs)(`div`, {
+    className: `pt-7`,
+    children: [l, (0, uw.jsx)(`p`, {
+      className: `mt-1 mb-0 text-base leading-6 tracking-[-0.01em] text-[var(--referral-rate-limit-secondary)]`,
+      children: (0, uw.jsx)(X, {
+        id: `codex.referralInviteModal.rateLimitSummaryDescription`,
+        defaultMessage: `Help a friend turn ideas to reality with ChatGPT`,
+        description: `Description for the rate-limit reset referral invite modal`
+      })
+    })]
+  }), t[5] = u) : u = t[5];
+  let d;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (d = (0, uw.jsx)(iw, {
+    "aria-hidden": !0,
+    className: `mt-0.5 size-5 shrink-0`
+  }), t[6] = d) : d = t[6];
+  let f;
+  t[7] === i ? f = t[8] : (f = (0, uw.jsx)(`p`, {
+    className: `m-0 font-semibold`,
+    children: i
+  }), t[7] = i, t[8] = f);
+  let p;
+  t[9] === r ? p = t[10] : (p = (0, uw.jsx)(`p`, {
+    className: `m-0`,
+    children: (0, uw.jsx)(X, {
+      id: `codex.referralInviteModal.offerDescription`,
+      defaultMessage: `{offerDescription} <link>View full eligibility criteria</link>`,
+      description: `Backend-provided description followed by a link to the full eligibility criteria for the rate-limit reset referral offer`,
+      values: {
+        offerDescription: r,
+        link: sw
+      }
+    })
+  }), t[9] = r, t[10] = p);
+  let m;
+  t[11] !== f || t[12] !== p ? (m = (0, uw.jsxs)(`div`, {
+    className: `mt-5 flex gap-3 rounded-xl bg-[var(--referral-rate-limit-muted-surface)] p-4 text-[var(--referral-rate-limit-secondary)]`,
+    children: [d, (0, uw.jsxs)(`div`, {
+      className: `min-w-0 text-sm leading-5`,
+      children: [f, p]
+    })]
+  }), t[11] = f, t[12] = p, t[13] = m) : m = t[13];
+  let h;
+  if (t[14] !== s || t[15] !== n.actions || t[16] !== n.input.emails || t[17] !== n.submission.inactive || t[18] !== a) {
+    let e;
+    t[20] !== s || t[21] !== n.actions || t[22] !== n.submission.inactive || t[23] !== a ? (e = e => (0, uw.jsxs)(`span`, {
+      className: Y(`inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-lg bg-token-foreground/10 py-0 pl-2.5 pr-1.5 text-sm`, s.has(e) && `bg-token-error-foreground/10 text-token-error-foreground`),
+      children: [(0, uw.jsx)(`span`, {
+        className: `truncate`,
+        children: e
+      }), (0, uw.jsx)(go, {
+        uniform: !0,
+        "aria-label": a.formatMessage({
+          id: `codex.referralInviteModal.removeEmail`,
+          defaultMessage: `Remove {email}`,
+          description: `Aria label for removing an email from the Codex referral invite modal`
+        }, {
+          email: e
+        }),
+        color: `ghost`,
+        disabled: n.submission.inactive,
+        onClick: () => {
+          n.actions.removeEmail(e)
+        },
+        size: `iconSm`,
+        type: `button`,
+        children: (0, uw.jsx)(kc, {})
+      })]
+    }, e), t[20] = s, t[21] = n.actions, t[22] = n.submission.inactive, t[23] = a, t[24] = e) : e = t[24], h = n.input.emails.map(e), t[14] = s, t[15] = n.actions, t[16] = n.input.emails, t[17] = n.submission.inactive, t[18] = a, t[19] = h
+  } else h = t[19];
+  let g = n.input.describedBy,
+    _ = n.input.hasError,
+    v;
+  t[25] === a ? v = t[26] : (v = a.formatMessage({
+    id: `codex.referralInviteModal.emailLabel`,
+    defaultMessage: `Email`,
+    description: `Label for the email field in the Codex referral invite modal`
+  }), t[25] = a, t[26] = v);
+  let y;
+  t[27] === n.actions ? y = t[28] : (y = e => {
+    n.actions.changeInput(e.target.value)
+  }, t[27] = n.actions, t[28] = y);
+  let b;
+  t[29] !== n.input.emails.length || t[30] !== a ? (b = n.input.emails.length === 0 ? a.formatMessage({
+    id: `codex.referralInviteModal.emailPlaceholder`,
+    defaultMessage: `Add emails`,
+    description: `Placeholder for the email field in the Codex referral invite modal`
+  }) : ``, t[29] = n.input.emails.length, t[30] = a, t[31] = b) : b = t[31];
+  let x;
+  t[32] !== n.actions.commitInput || t[33] !== n.actions.handleInputKeyDown || t[34] !== n.actions.handleInputPaste || t[35] !== n.input.describedBy || t[36] !== n.input.hasError || t[37] !== n.input.id || t[38] !== n.input.value || t[39] !== n.submission.inactive || t[40] !== v || t[41] !== y || t[42] !== b ? (x = (0, uw.jsx)(`input`, {
+    autoFocus: !0,
+    "aria-describedby": g,
+    "aria-invalid": _,
+    "aria-label": v,
+    className: `h-8 min-w-[120px] flex-[1_1_140px] border-0 bg-transparent px-1 text-sm outline-none placeholder:text-token-text-tertiary`,
+    disabled: n.submission.inactive,
+    id: n.input.id,
+    inputMode: `email`,
+    onBlur: n.actions.commitInput,
+    onChange: y,
+    onKeyDown: n.actions.handleInputKeyDown,
+    onPaste: n.actions.handleInputPaste,
+    placeholder: b,
+    type: `text`,
+    value: n.input.value
+  }), t[32] = n.actions.commitInput, t[33] = n.actions.handleInputKeyDown, t[34] = n.actions.handleInputPaste, t[35] = n.input.describedBy, t[36] = n.input.hasError, t[37] = n.input.id, t[38] = n.input.value, t[39] = n.submission.inactive, t[40] = v, t[41] = y, t[42] = b, t[43] = x) : x = t[43];
+  let S;
+  t[44] !== x || t[45] !== h ? (S = (0, uw.jsxs)(`div`, {
+    className: `mt-5 flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-xl border border-[var(--referral-rate-limit-border)] bg-[var(--referral-rate-limit-surface)] px-3 py-1 focus-within:ring-1 focus-within:ring-token-focus-border`,
+    children: [h, x]
+  }), t[44] = x, t[45] = h, t[46] = S) : S = t[46];
+  let C;
+  t[47] !== n.input.describedBy || t[48] !== n.input.hasError || t[49] !== n.input.statusMessage ? (C = n.input.statusMessage == null ? null : (0, uw.jsx)(`p`, {
+    "aria-live": `polite`,
+    className: Y(`mb-0 mt-2 text-xs`, n.input.hasError ? `text-token-error-foreground` : `text-token-text-secondary`),
+    id: n.input.describedBy,
+    children: n.input.statusMessage
+  }), t[47] = n.input.describedBy, t[48] = n.input.hasError, t[49] = n.input.statusMessage, t[50] = C) : C = t[50];
+  let w;
+  t[51] !== n.actions.setConsent || t[52] !== n.consent.checked || t[53] !== n.consent.id || t[54] !== n.consent.recipientCount || t[55] !== n.consent.visible || t[56] !== n.submission.inactive ? (w = n.consent.visible ? (0, uw.jsxs)(`div`, {
+    className: `relative mt-4 flex items-start gap-3`,
+    children: [(0, uw.jsx)(bn, {
+      checked: n.consent.checked,
+      className: `mt-0.5 cursor-interaction`,
+      disabled: n.submission.inactive,
+      id: n.consent.id,
+      onCheckedChange: n.actions.setConsent
+    }), (0, uw.jsx)(`label`, {
+      className: `cursor-interaction text-sm leading-5`,
+      htmlFor: n.consent.id,
+      children: n.consent.recipientCount <= 1 ? (0, uw.jsx)(X, {
+        id: `codex.referralInviteModal.consent.single`,
+        defaultMessage: `I have the consent of this person to send them this invite`,
+        description: `Consent confirmation for sending a Codex referral invite to one recipient`
+      }) : (0, uw.jsx)(X, {
+        id: `codex.referralInviteModal.consent.multiple`,
+        defaultMessage: `I have the consent of these people to send them this invite`,
+        description: `Consent confirmation for sending Codex referral invites to multiple recipients`
+      })
+    })]
+  }) : null, t[51] = n.actions.setConsent, t[52] = n.consent.checked, t[53] = n.consent.id, t[54] = n.consent.recipientCount, t[55] = n.consent.visible, t[56] = n.submission.inactive, t[57] = w) : w = t[57];
+  let T = n.actions.openTracking == null && `mb-6`,
+    E;
+  t[58] === T ? E = t[59] : (E = Y(`mt-4 h-10 w-full justify-center rounded-xl text-sm`, T), t[58] = T, t[59] = E);
+  let D;
+  t[60] === Symbol.for(`react.memo_cache_sentinel`) ? (D = (0, uw.jsx)(X, {
+    id: `codex.referralInviteModal.sendInvite`,
+    defaultMessage: `Send`,
+    description: `Send button label in the rate-limit referral invite modal`
+  }), t[60] = D) : D = t[60];
+  let O;
+  t[61] !== n.submission.disabled || t[62] !== n.submission.loading || t[63] !== E ? (O = (0, uw.jsx)(go, {
+    className: E,
+    disabled: n.submission.disabled,
+    loading: n.submission.loading,
+    type: `submit`,
+    children: D
+  }), t[61] = n.submission.disabled, t[62] = n.submission.loading, t[63] = E, t[64] = O) : O = t[64];
+  let k;
+  t[65] !== n.actions.openTracking || t[66] !== n.submission.inactive ? (k = n.actions.openTracking == null ? null : (0, uw.jsxs)(go, {
+    className: `mt-3 mb-6 h-9 w-full justify-between rounded-lg px-3 text-sm`,
+    color: `ghostMuted`,
+    disabled: n.submission.inactive,
+    onClick: n.actions.openTracking,
+    type: `button`,
+    children: [(0, uw.jsx)(X, {
+      id: `codex.referralInviteModal.trackInvites`,
+      defaultMessage: `Track your invites`,
+      description: `Button label for opening referral invite tracking`
+    }), (0, uw.jsx)(Ii, {
+      className: `icon-xs`
+    })]
+  }), t[65] = n.actions.openTracking, t[66] = n.submission.inactive, t[67] = k) : k = t[67];
+  let A;
+  return t[68] !== S || t[69] !== C || t[70] !== w || t[71] !== c || t[72] !== O || t[73] !== k || t[74] !== m ? (A = (0, uw.jsxs)(`form`, {
+    className: `flex flex-1 flex-col`,
+    noValidate: !0,
+    onSubmit: c,
+    children: [u, m, S, C, w, O, k]
+  }), t[68] = S, t[69] = C, t[70] = w, t[71] = c, t[72] = O, t[73] = k, t[74] = m, t[75] = A) : A = t[75], A
+}
+
+function sw(e) {
+  return (0, uw.jsx)(`a`, {
+    className: `cursor-interaction rounded-sm text-token-text-primary underline decoration-current underline-offset-2 hover:text-token-text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-token-focus-border`,
+    href: dw,
+    onClick: cw,
+    children: e
+  }, `eligibility-criteria`)
+}
+
+function cw(e) {
+  qs({
+    event: e,
+    href: dw,
+    initiator: `open_in_browser_bridge`
+  })
+}
+var lw, uw, dw, fw = e((() => {
+    lw = q(), Ls(), Fu(), Ni(), wn(), Ti(), wc(), Ei(), aw(), nl(), uw = J(), dw = `https://help.openai.com/articles/20001271`
+  })),
+  pw, mw, hw = e((() => {
+    t(U()), pw = J(), mw = e => (0, pw.jsxs)(`svg`, {
+      viewBox: `0 0 24 24`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: [(0, pw.jsx)(`circle`, {
+        cx: 12,
+        cy: 12,
+        r: 9,
+        fill: `currentColor`
+      }), (0, pw.jsx)(`path`, {
+        d: `M6.08378 0.218517C6.23909 -0.00969176 6.54982 -0.0685552 6.77811 0.0866809C7.0061 0.242012 7.066 0.552806 6.91092 0.781017L3.26737 6.13942C3.0379 6.47652 2.55748 6.52074 2.26932 6.23219L0.146277 4.10426C-0.0486493 3.90889 -0.0488684 3.59229 0.146277 3.39723C0.341761 3.20219 0.658269 3.20272 0.853308 3.3982L2.67753 5.22633L6.08378 0.218517Z`,
+        fill: `var(--referral-rate-limit-progress-check, white)`,
+        transform: `translate(8.502 8.749)`
+      })]
+    })
+  }));
+
+function gw(e) {
+  let t = (0, vw.c)(34),
+    {
+      invites: n,
+      onDone: r,
+      redemptionAction: i
+    } = e,
+    a;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (a = (0, yw.jsx)(`div`, {
+    className: `flex size-10 items-center justify-center rounded-xl bg-[var(--referral-rate-limit-success-background)] text-[var(--referral-rate-limit-success-foreground)]`,
+    children: (0, yw.jsx)(QC, {
+      "aria-hidden": !0,
+      className: `size-5`
+    })
+  }), t[0] = a) : a = t[0];
+  let o;
+  t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (o = (0, yw.jsx)(Fi, {
+    asChild: !0,
+    children: (0, yw.jsx)(`h2`, {
+      className: `mt-5 mb-0 text-lg leading-6 font-medium tracking-[-0.01em]`,
+      children: (0, yw.jsx)(X, {
+        id: `codex.referralInviteModal.rateLimitSuccessTitle`,
+        defaultMessage: `Invites sent`,
+        description: `Title for the successful rate-limit referral invite view`
+      })
+    })
+  }), t[1] = o) : o = t[1];
+  let s;
+  t[2] === n.length ? s = t[3] : (s = (0, yw.jsx)(`p`, {
+    className: `mt-1 mb-0 text-sm leading-5 text-[var(--referral-rate-limit-secondary)]`,
+    children: (0, yw.jsx)(X, {
+      id: `codex.referralInviteModal.rateLimitSuccessDescription`,
+      defaultMessage: `{count, plural, one {Thanks for sharing ChatGPT with a friend!} other {Thanks for sharing ChatGPT with your friends!}}`,
+      description: `Description for the successful rate-limit referral invite view`,
+      values: {
+        count: n.length
+      }
+    })
+  }), t[2] = n.length, t[3] = s);
+  let c;
+  t[4] === n.length ? c = t[5] : (c = (0, yw.jsx)(`p`, {
+    className: `m-0 text-[13px] leading-5 font-medium`,
+    children: (0, yw.jsx)(X, {
+      id: `codex.referralInviteModal.timeline.inviteSent`,
+      defaultMessage: `{count, plural, one {Invite sent} other {Invites sent}}`,
+      description: `Completed step label in the referral invite timeline`,
+      values: {
+        count: n.length
+      }
+    })
+  }), t[4] = n.length, t[5] = c);
+  let l;
+  if (t[6] !== n) {
+    let e;
+    t[8] === n.length ? e = t[9] : (e = e => (0, yw.jsx)(`p`, {
+      className: `m-0 truncate text-xs leading-[18px] text-[var(--referral-rate-limit-secondary)]`,
+      children: n.length === 1 ? (0, yw.jsx)(X, {
+        id: `codex.referralInviteModal.timeline.inviteSentTo`,
+        defaultMessage: `You sent an invite to {email}`,
+        description: `Completed step description in the referral invite timeline`,
+        values: {
+          email: e.email
+        }
+      }) : e.email
+    }, e.referral_id), t[8] = n.length, t[9] = e), l = n.map(e), t[6] = n, t[7] = l
+  } else l = t[7];
+  let u;
+  t[10] === l ? u = t[11] : (u = (0, yw.jsx)(`div`, {
+    className: `mt-0.5 flex flex-col gap-1`,
+    children: l
+  }), t[10] = l, t[11] = u);
+  let d;
+  t[12] !== c || t[13] !== u ? (d = (0, yw.jsx)(_w, {
+    complete: !0,
+    children: (0, yw.jsxs)(`div`, {
+      className: `min-w-0 flex-1`,
+      children: [c, u]
+    })
+  }), t[12] = c, t[13] = u, t[14] = d) : d = t[14];
+  let f;
+  t[15] === i ? f = t[16] : (f = (0, yw.jsx)(`p`, {
+    className: `m-0 text-[13px] leading-5 font-medium`,
+    children: i === `codex_login` ? (0, yw.jsx)(X, {
+      id: `codex.referralInviteModal.timeline.codexLogin`,
+      defaultMessage: `Codex login`,
+      description: `Pending Codex login step label in the referral invite timeline`
+    }) : (0, yw.jsx)(X, {
+      id: `codex.referralInviteModal.timeline.inviteAccepted`,
+      defaultMessage: `Invite accepted`,
+      description: `Pending acceptance step label in the referral invite timeline`
+    })
+  }), t[15] = i, t[16] = f);
+  let p;
+  t[17] === i ? p = t[18] : (p = (0, yw.jsx)(`p`, {
+    className: `m-0 text-xs leading-[18px] text-[var(--referral-rate-limit-secondary)]`,
+    children: i === `codex_login` ? (0, yw.jsx)(X, {
+      id: `codex.referralInviteModal.timeline.codexLoginDescription`,
+      defaultMessage: `Your friend logs into Codex`,
+      description: `Pending Codex login step description in the referral invite timeline`
+    }) : (0, yw.jsx)(X, {
+      id: `codex.referralInviteModal.timeline.inviteAcceptedDescription`,
+      defaultMessage: `Your friend signs up and sends their first message`,
+      description: `Pending acceptance step description in the referral invite timeline`
+    })
+  }), t[17] = i, t[18] = p);
+  let m;
+  t[19] !== f || t[20] !== p ? (m = (0, yw.jsx)(_w, {
+    children: (0, yw.jsxs)(`div`, {
+      children: [f, p]
+    })
+  }), t[19] = f, t[20] = p, t[21] = m) : m = t[21];
+  let h;
+  t[22] === Symbol.for(`react.memo_cache_sentinel`) ? (h = (0, yw.jsx)(`p`, {
+    className: `m-0 text-[13px] leading-5 font-medium`,
+    children: (0, yw.jsx)(X, {
+      id: `codex.referralInviteModal.timeline.rewardGranted`,
+      defaultMessage: `Reward granted`,
+      description: `Pending reward step label in the referral invite timeline`
+    })
+  }), t[22] = h) : h = t[22];
+  let g;
+  t[23] === Symbol.for(`react.memo_cache_sentinel`) ? (g = (0, yw.jsx)(_w, {
+    last: !0,
+    children: (0, yw.jsxs)(`div`, {
+      children: [h, (0, yw.jsx)(`p`, {
+        className: `m-0 text-xs leading-[18px] text-[var(--referral-rate-limit-secondary)]`,
+        children: (0, yw.jsx)(X, {
+          id: `codex.referralInviteModal.timeline.rewardGrantedDescription`,
+          defaultMessage: `You get a free limit reset`,
+          description: `Pending reward step description in the referral invite timeline`
+        })
+      })]
+    })
+  }), t[23] = g) : g = t[23];
+  let _;
+  t[24] !== m || t[25] !== d ? (_ = (0, yw.jsxs)(`div`, {
+    className: `mt-8 flex w-full flex-col`,
+    children: [d, m, g]
+  }), t[24] = m, t[25] = d, t[26] = _) : _ = t[26];
+  let v;
+  t[27] === Symbol.for(`react.memo_cache_sentinel`) ? (v = (0, yw.jsx)(X, {
+    id: `codex.referralInviteModal.done`,
+    defaultMessage: `Done`,
+    description: `Button label for closing the Codex referral invite success modal`
+  }), t[27] = v) : v = t[27];
+  let y;
+  t[28] === r ? y = t[29] : (y = (0, yw.jsx)(go, {
+    className: `mt-auto h-10 w-full justify-center rounded-xl text-sm`,
+    onClick: r,
+    type: `button`,
+    children: v
+  }), t[28] = r, t[29] = y);
+  let b;
+  return t[30] !== _ || t[31] !== y || t[32] !== s ? (b = (0, yw.jsxs)(`div`, {
+    "aria-live": `polite`,
+    className: `flex flex-1 flex-col pt-6 pb-6`,
+    children: [a, o, s, _, y]
+  }), t[30] = _, t[31] = y, t[32] = s, t[33] = b) : b = t[33], b
+}
+
+function _w(e) {
+  let t = (0, vw.c)(12),
+    {
+      children: n,
+      complete: r,
+      last: i
+    } = e,
+    a = r === void 0 ? !1 : r,
+    o = i === void 0 ? !1 : i,
+    s = a ? `text-[var(--referral-rate-limit-progress-complete)]` : `text-[var(--referral-rate-limit-progress-pending)]`,
+    c;
+  t[0] === s ? c = t[1] : (c = Y(`z-[1] size-5`, s), t[0] = s, t[1] = c);
+  let l;
+  t[2] === c ? l = t[3] : (l = (0, yw.jsx)(mw, {
+    "aria-hidden": !0,
+    className: c
+  }), t[2] = c, t[3] = l);
+  let u;
+  t[4] === o ? u = t[5] : (u = o ? null : (0, yw.jsx)(`span`, {
+    className: `absolute top-5 bottom-0 w-px bg-[var(--referral-rate-limit-border)]`
+  }), t[4] = o, t[5] = u);
+  let d;
+  t[6] !== l || t[7] !== u ? (d = (0, yw.jsxs)(`div`, {
+    className: `relative flex w-5 shrink-0 justify-center`,
+    children: [l, u]
+  }), t[6] = l, t[7] = u, t[8] = d) : d = t[8];
+  let f;
+  return t[9] !== n || t[10] !== d ? (f = (0, yw.jsxs)(`div`, {
+    className: `relative flex min-h-[72px] gap-3`,
+    children: [d, n]
+  }), t[9] = n, t[10] = d, t[11] = f) : f = t[11], f
+}
+var vw, yw, bw = e((() => {
+    vw = q(), Ls(), Fu(), Ni(), Ti(), $C(), hw(), yw = J()
+  })),
+  xw, Sw, Cw = e((() => {
+    xw = `_modal_1o4zh_1`, Sw = {
+      modal: xw
+    }
+  }));
+
+function ww(e) {
+  let t = (0, Tw.c)(39),
+    {
+      form: n,
+      onClose: r,
+      onDone: i,
+      offerDescription: a,
+      offerTitle: o,
+      outcome: s,
+      redemptionAction: c
+    } = e,
+    l = Ld(),
+    u = (0, Ew.useId)(),
+    d;
+  t[0] === n.submission.busy ? d = t[1] : (d = e => {
+    n.submission.busy && e.preventDefault()
+  }, t[0] = n.submission.busy, t[1] = d);
+  let f;
+  t[2] !== u || t[3] !== d ? (f = {
+    "aria-describedby": u,
+    onEscapeKeyDown: d
+  }, t[2] = u, t[3] = d, t[4] = f) : f = t[4];
+  let p;
+  t[5] === r ? p = t[6] : (p = e => {
+    e || r()
+  }, t[5] = r, t[6] = p);
+  let m = n.submission.busy,
+    h;
+  t[7] === s.type ? h = t[8] : (h = s.type === `sent` ? (0, Dw.jsx)(X, {
+    id: `codex.referralInviteModal.rateLimitSuccessDialogDescription`,
+    defaultMessage: `Referral invites sent`,
+    description: `Accessible description for the successful rate-limit reset referral dialog`
+  }) : (0, Dw.jsx)(X, {
+    id: `codex.referralInviteModal.rateLimitDialogDescription`,
+    defaultMessage: `Send referral invites for usage limit resets`,
+    description: `Accessible description for the rate-limit reset referral dialog`
+  }), t[7] = s.type, t[8] = h);
+  let g;
+  t[9] !== u || t[10] !== h ? (g = (0, Dw.jsx)(vo, {
+    id: u,
+    className: `sr-only`,
+    children: h
+  }), t[9] = u, t[10] = h, t[11] = g) : g = t[11];
+  let _ = s.type === `sent` && `min-h-[440px]`,
+    v;
+  t[12] === _ ? v = t[13] : (v = Y(Sw.modal, `relative flex flex-col bg-[var(--referral-rate-limit-surface)] px-6 text-token-text-primary`, _), t[12] = _, t[13] = v);
+  let y;
+  t[14] === l ? y = t[15] : (y = l.formatMessage({
+    id: `codex.referralInviteModal.close`,
+    defaultMessage: `Close`,
+    description: `Aria label for closing the Codex referral invite modal`
+  }), t[14] = l, t[15] = y);
+  let b;
+  t[16] === Symbol.for(`react.memo_cache_sentinel`) ? (b = (0, Dw.jsx)(kc, {
+    className: `icon-xs`
+  }), t[16] = b) : b = t[16];
+  let x;
+  t[17] !== n.submission.busy || t[18] !== r || t[19] !== y ? (x = (0, Dw.jsx)(go, {
+    uniform: !0,
+    "aria-label": y,
+    className: `absolute top-4 right-4 z-[1] !size-8 !p-2`,
+    color: `ghost`,
+    disabled: n.submission.busy,
+    onClick: r,
+    size: `icon`,
+    type: `button`,
+    children: b
+  }), t[17] = n.submission.busy, t[18] = r, t[19] = y, t[20] = x) : x = t[20];
+  let S;
+  t[21] !== n || t[22] !== a || t[23] !== o || t[24] !== i || t[25] !== s.invites || t[26] !== s.type || t[27] !== c ? (S = s.type === `sent` ? (0, Dw.jsx)(gw, {
+    invites: s.invites,
+    onDone: i,
+    redemptionAction: c
+  }) : (0, Dw.jsx)(ow, {
+    form: n,
+    offerDescription: a,
+    offerTitle: o
+  }), t[21] = n, t[22] = a, t[23] = o, t[24] = i, t[25] = s.invites, t[26] = s.type, t[27] = c, t[28] = S) : S = t[28];
+  let C;
+  t[29] !== x || t[30] !== S || t[31] !== v ? (C = (0, Dw.jsxs)(`section`, {
+    className: v,
+    children: [x, S]
+  }), t[29] = x, t[30] = S, t[31] = v, t[32] = C) : C = t[32];
+  let w;
+  return t[33] !== n.submission.busy || t[34] !== C || t[35] !== f || t[36] !== p || t[37] !== g ? (w = (0, Dw.jsxs)(Cl, {
+    open: !0,
+    contentClassName: `max-h-[calc(100dvh_-_32px)] !w-[520px] !max-w-[calc(100vw_-_32px)] !overflow-x-hidden !overflow-y-auto !rounded-[24px] !bg-transparent !p-0 !shadow-xl !ring-0`,
+    contentProps: f,
+    onOpenChange: p,
+    overlayClassName: `!bg-token-bg-primary/60`,
+    shouldIgnoreClickOutside: m,
+    showDialogClose: !1,
+    size: `default`,
+    children: [g, C]
+  }), t[33] = n.submission.busy, t[34] = C, t[35] = f, t[36] = p, t[37] = g, t[38] = w) : w = t[38], w
+}
+var Tw, Ew, Dw, Ow = e((() => {
+  Tw = q(), Ls(), Ew = t(U(), 1), Fu(), Ni(), Ti(), nl(), fw(), bw(), Cw(), Dw = J()
+}));
+
+function kw(e, t, n) {
+  return Pe({
+    getNextPageParam: e => e.cursor ?? null,
+    initialPageParam: null,
+    queryFn: t != null && n != null ? ({
+      pageParam: t
+    }) => Vu.safeGet(`/wham/referrals/invite/tracking`, {
+      parameters: {
+        query: {
+          cursor: t ?? void 0,
+          limit: 100,
+          period: e
+        }
+      }
+    }) : me,
+    queryKey: [`referral-invite-tracking`, t, n, e],
+    staleTime: we.FIVE_SECONDS
+  })
+}
+var Aw = e((() => {
+  n(), pe(), Iu()
+}));
+
+function jw(e) {
+  let t = (0, Lw.c)(85),
+    {
+      onBack: n,
+      onClose: r
+    } = e,
+    i = Ld(),
+    {
+      accountId: a,
+      isLoading: o,
+      userId: s
+    } = _a(),
+    c = (0, Rw.useId)(),
+    [l, u] = (0, Rw.useState)(`this_month`),
+    d;
+  t[0] !== a || t[1] !== l || t[2] !== s ? (d = kw(l, s, a), t[0] = a, t[1] = l, t[2] = s, t[3] = d) : d = t[3];
+  let {
+    data: f,
+    fetchNextPage: p,
+    hasNextPage: m,
+    isError: h,
+    isFetching: g,
+    isFetchNextPageError: _,
+    isFetchingNextPage: v,
+    isPending: y
+  } = le(d), b, x, S, C, w, T, E, D, O, k, A, j, M;
+  if (t[4] !== a || t[5] !== f || t[6] !== c || t[7] !== m || t[8] !== i || t[9] !== o || t[10] !== h || t[11] !== y || t[12] !== n || t[13] !== r || t[14] !== l || t[15] !== s) {
+    let e = f?.pages.flatMap(Pw),
+      d = s != null && a != null,
+      p = !o && !d;
+    b = Cl, A = !0, j = `max-h-[calc(100dvh_-_32px)] !w-[480px] !max-w-[calc(100vw_-_32px)] !overflow-x-hidden !overflow-y-auto !rounded-[24px] !p-0 !shadow-xl`, t[29] === c ? M = t[30] : (M = {
+      "aria-describedby": c
+    }, t[29] = c, t[30] = M), t[31] === r ? x = t[32] : (x = e => {
+      e || r()
+    }, t[31] = r, t[32] = x), S = !1, C = `default`;
+    let g;
+    t[33] === Symbol.for(`react.memo_cache_sentinel`) ? (g = (0, zw.jsx)(X, {
+      id: `codex.referralInviteModal.tracking.description`,
+      defaultMessage: `Review referral invite history and status`,
+      description: `Accessible description for the referral invite tracking dialog`
+    }), t[33] = g) : g = t[33], t[34] === c ? w = t[35] : (w = (0, zw.jsx)(vo, {
+      id: c,
+      className: `sr-only`,
+      children: g
+    }), t[34] = c, t[35] = w), D = `relative flex min-h-[406px] flex-col px-6 pb-6 text-token-text-primary`;
+    let _, v;
+    t[36] === Symbol.for(`react.memo_cache_sentinel`) ? (_ = (0, zw.jsx)(Ii, {
+      className: `icon-2xs rotate-180`
+    }), v = (0, zw.jsx)(X, {
+      id: `codex.referralInviteModal.tracking.goBack`,
+      defaultMessage: `Go back`,
+      description: `Button label for returning to the referral invite form`
+    }), t[36] = _, t[37] = v) : (_ = t[36], v = t[37]);
+    let N;
+    t[38] === n ? N = t[39] : (N = (0, zw.jsxs)(go, {
+      autoFocus: !0,
+      className: `h-8 gap-1 p-0 text-[13px] leading-[18px]`,
+      color: `ghost`,
+      onClick: n,
+      type: `button`,
+      children: [_, v]
+    }), t[38] = n, t[39] = N);
+    let P;
+    t[40] === i ? P = t[41] : (P = i.formatMessage({
+      id: `codex.referralInviteModal.close`,
+      defaultMessage: `Close`,
+      description: `Aria label for closing the Codex referral invite modal`
+    }), t[40] = i, t[41] = P);
+    let F;
+    t[42] === Symbol.for(`react.memo_cache_sentinel`) ? (F = (0, zw.jsx)(kc, {
+      className: `icon-xs`
+    }), t[42] = F) : F = t[42];
+    let I;
+    t[43] !== r || t[44] !== P ? (I = (0, zw.jsx)(go, {
+      uniform: !0,
+      "aria-label": P,
+      className: `!size-8 !p-2`,
+      color: `ghost`,
+      onClick: r,
+      size: `icon`,
+      type: `button`,
+      children: F
+    }), t[43] = r, t[44] = P, t[45] = I) : I = t[45], t[46] !== N || t[47] !== I ? (O = (0, zw.jsxs)(`div`, {
+      className: `flex items-center justify-between pt-4`,
+      children: [N, I]
+    }), t[46] = N, t[47] = I, t[48] = O) : O = t[48];
+    let L;
+    t[49] === Symbol.for(`react.memo_cache_sentinel`) ? (L = (0, zw.jsx)(Fi, {
+      asChild: !0,
+      children: (0, zw.jsx)(`h2`, {
+        className: `m-0 text-base leading-6 font-medium`,
+        children: (0, zw.jsx)(X, {
+          id: `codex.referralInviteModal.tracking.title`,
+          defaultMessage: `Track your invites`,
+          description: `Title for the referral invite tracking view`
+        })
+      })
+    }), t[49] = L) : L = t[49];
+    let R = Vw[l],
+      ee;
+    t[50] === R ? ee = t[51] : (ee = (0, zw.jsx)(X, {
+      ...R
+    }), t[50] = R, t[51] = ee);
+    let te;
+    t[52] === Symbol.for(`react.memo_cache_sentinel`) ? (te = (0, zw.jsx)(ws, {
+      className: `icon-2xs`
+    }), t[52] = te) : te = t[52];
+    let ne;
+    t[53] === ee ? ne = t[54] : (ne = (0, zw.jsxs)(go, {
+      className: `h-7 gap-1.5 rounded-lg bg-token-list-hover-background px-2 text-[13px] text-token-text-secondary`,
+      color: `ghost`,
+      children: [ee, te]
+    }), t[53] = ee, t[54] = ne);
+    let z;
+    t[55] === l ? z = t[56] : (z = Bw.map(e => (0, zw.jsx)(Cc.Item, {
+      RightIcon: e === l ? QC : void 0,
+      onSelect: () => u(e),
+      children: (0, zw.jsx)(X, {
+        ...Vw[e]
+      })
+    }, e)), t[55] = l, t[56] = z), t[57] !== ne || t[58] !== z ? (k = (0, zw.jsxs)(`div`, {
+      className: `mt-8 mb-6 flex h-7 items-center justify-between gap-4`,
+      children: [L, (0, zw.jsx)(vs, {
+        align: `end`,
+        contentClassName: `min-w-32`,
+        triggerButton: ne,
+        children: z
+      })]
+    }), t[57] = ne, t[58] = z, t[59] = k) : k = t[59], T = `flex max-h-[264px] flex-col gap-4 overflow-y-auto`, E = p || h && f == null ? (0, zw.jsx)(`p`, {
+      className: `m-0 py-8 text-center text-sm text-token-text-secondary`,
+      role: `alert`,
+      children: (0, zw.jsx)(X, {
+        id: `codex.referralInviteModal.tracking.loadError`,
+        defaultMessage: `Couldn’t load your invites`,
+        description: `Error message shown when referral invite tracking cannot load`
+      })
+    }) : o || d && y ? Array.from({
+      length: 3
+    }, Nw) : e?.length === 0 && !m ? (0, zw.jsx)(`p`, {
+      className: `m-0 py-8 text-center text-sm text-token-text-secondary`,
+      children: (0, zw.jsx)(X, {
+        id: `codex.referralInviteModal.tracking.empty`,
+        defaultMessage: `No invites in this period`,
+        description: `Empty state shown when no referral invites match the selected period`
+      })
+    }) : e?.map(Mw), t[4] = a, t[5] = f, t[6] = c, t[7] = m, t[8] = i, t[9] = o, t[10] = h, t[11] = y, t[12] = n, t[13] = r, t[14] = l, t[15] = s, t[16] = b, t[17] = x, t[18] = S, t[19] = C, t[20] = w, t[21] = T, t[22] = E, t[23] = D, t[24] = O, t[25] = k, t[26] = A, t[27] = j, t[28] = M
+  } else b = t[16], x = t[17], S = t[18], C = t[19], w = t[20], T = t[21], E = t[22], D = t[23], O = t[24], k = t[25], A = t[26], j = t[27], M = t[28];
+  let N;
+  t[60] !== p || t[61] !== m || t[62] !== _ || t[63] !== g || t[64] !== v ? (N = m ? (0, zw.jsxs)(`div`, {
+    className: `flex flex-col items-center gap-2`,
+    children: [_ ? (0, zw.jsx)(`p`, {
+      className: `m-0 text-center text-sm text-token-error-foreground`,
+      role: `alert`,
+      children: (0, zw.jsx)(X, {
+        id: `codex.referralInviteModal.tracking.loadMoreError`,
+        defaultMessage: `Couldn’t load more invites`,
+        description: `Error message shown when the next page of referral invite history cannot load`
+      })
+    }) : null, (0, zw.jsx)(go, {
+      className: `h-7`,
+      color: `outline`,
+      disabled: g,
+      loading: v,
+      onClick: () => {
+        g || p()
+      },
+      type: `button`,
+      children: _ ? (0, zw.jsx)(X, {
+        id: `codex.referralInviteModal.tracking.retryLoadMore`,
+        defaultMessage: `Try again`,
+        description: `Button label for retrying a failed referral invite history page`
+      }) : (0, zw.jsx)(X, {
+        id: `codex.referralInviteModal.tracking.loadMore`,
+        defaultMessage: `Load more`,
+        description: `Button label for loading more referral invite history`
+      })
+    })]
+  }) : null, t[60] = p, t[61] = m, t[62] = _, t[63] = g, t[64] = v, t[65] = N) : N = t[65];
+  let P;
+  t[66] !== N || t[67] !== T || t[68] !== E ? (P = (0, zw.jsxs)(`div`, {
+    className: T,
+    children: [E, N]
+  }), t[66] = N, t[67] = T, t[68] = E, t[69] = P) : P = t[69];
+  let F;
+  t[70] !== P || t[71] !== D || t[72] !== O || t[73] !== k ? (F = (0, zw.jsxs)(`section`, {
+    className: D,
+    children: [O, k, P]
+  }), t[70] = P, t[71] = D, t[72] = O, t[73] = k, t[74] = F) : F = t[74];
+  let I;
+  return t[75] !== b || t[76] !== x || t[77] !== S || t[78] !== C || t[79] !== w || t[80] !== F || t[81] !== A || t[82] !== j || t[83] !== M ? (I = (0, zw.jsxs)(b, {
+    open: A,
+    contentClassName: j,
+    contentProps: M,
+    onOpenChange: x,
+    showDialogClose: S,
+    size: C,
+    children: [w, F]
+  }), t[75] = b, t[76] = x, t[77] = S, t[78] = C, t[79] = w, t[80] = F, t[81] = A, t[82] = j, t[83] = M, t[84] = I) : I = t[84], I
+}
+
+function Mw(e) {
+  return (0, zw.jsx)(Fw, {
+    referral: e
+  }, e.referral_id)
+}
+
+function Nw(e, t) {
+  return (0, zw.jsxs)(`div`, {
+    className: `flex h-10 animate-pulse items-center gap-3`,
+    children: [(0, zw.jsx)(`span`, {
+      className: `size-10 rounded-full bg-token-list-hover-background`
+    }), (0, zw.jsx)(`span`, {
+      className: `h-4 w-36 rounded bg-token-list-hover-background`
+    })]
+  }, t)
+}
+
+function Pw(e) {
+  return e.items
+}
+
+function Fw(e) {
+  let t = (0, Lw.c)(14),
+    {
+      referral: n
+    } = e,
+    r;
+  t[0] === n.email ? r = t[1] : (r = n.email?.slice(0, 1) ?? (0, zw.jsx)(yv, {
+    "aria-hidden": !0,
+    className: `icon-xs`
+  }), t[0] = n.email, t[1] = r);
+  let i;
+  t[2] === r ? i = t[3] : (i = (0, zw.jsx)(`span`, {
+    className: `flex size-10 shrink-0 items-center justify-center rounded-full bg-token-list-hover-background text-sm font-medium uppercase`,
+    children: r
+  }), t[2] = r, t[3] = i);
+  let a;
+  t[4] === n.email ? a = t[5] : (a = n.email ?? (0, zw.jsx)(X, {
+    id: `codex.referralInviteModal.tracking.emailUnavailable`,
+    defaultMessage: `Email unavailable`,
+    description: `Fallback shown when a historical referral invite no longer has an email sidecar`
+  }), t[4] = n.email, t[5] = a);
+  let o;
+  t[6] === a ? o = t[7] : (o = (0, zw.jsx)(`span`, {
+    className: `min-w-0 flex-1 truncate text-[13px] leading-5`,
+    children: a
+  }), t[6] = a, t[7] = o);
+  let s;
+  t[8] === n.status ? s = t[9] : (s = (0, zw.jsx)(`span`, {
+    className: `shrink-0 text-[13px] text-token-text-secondary`,
+    children: (0, zw.jsx)(Iw, {
+      status: n.status
+    })
+  }), t[8] = n.status, t[9] = s);
+  let c;
+  return t[10] !== i || t[11] !== o || t[12] !== s ? (c = (0, zw.jsxs)(`div`, {
+    className: `flex min-h-10 shrink-0 items-center gap-3 rounded-lg`,
+    children: [i, o, s]
+  }), t[10] = i, t[11] = o, t[12] = s, t[13] = c) : c = t[13], c
+}
+
+function Iw(e) {
+  let t = (0, Lw.c)(3),
+    {
+      status: n
+    } = e;
+  switch (n) {
+    case `pending`: {
+      let e;
+      return t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, zw.jsx)(X, {
+        id: `codex.referralInviteModal.tracking.pending`,
+        defaultMessage: `Pending`,
+        description: `Status label for a pending referral invite`
+      }), t[0] = e) : e = t[0], e
+    }
+    case `redeemed`: {
+      let e;
+      return t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, zw.jsx)(X, {
+        id: `codex.referralInviteModal.tracking.redeemed`,
+        defaultMessage: `Accepted`,
+        description: `Status label for an accepted referral invite`
+      }), t[1] = e) : e = t[1], e
+    }
+    case `expired`: {
+      let e;
+      return t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, zw.jsx)(X, {
+        id: `codex.referralInviteModal.tracking.expired`,
+        defaultMessage: `Expired`,
+        description: `Status label for an expired referral invite`
+      }), t[2] = e) : e = t[2], e
+    }
+  }
+}
+var Lw, Rw, zw, Bw, Vw, Hw = e((() => {
+  Lw = q(), n(), Rw = t(U(), 1), Fu(), Qi(), Ni(), Ti(), Oc(), $C(), Ei(), Mc(), gv(), nl(), Aw(), zw = J(), Bw = [`this_month`, `all_time`], Vw = Cu({
+    this_month: {
+      id: `codex.referralInviteModal.tracking.thisMonth`,
+      defaultMessage: `This month`,
+      description: `Current-month period label for referral invite tracking`
+    },
+    all_time: {
+      id: `codex.referralInviteModal.tracking.allTime`,
+      defaultMessage: `All time`,
+      description: `All-time period label for referral invite tracking`
+    }
+  })
+}));
+
+function Uw(e, t, n, r) {
+  switch (e) {
+    case `submittingRateLimitReset`:
+      return `rateLimitReset`;
+    case `submitting`:
+    case `sendAnimation`:
+      return `legacy`;
+    case `idle`:
+    case `success`:
+      return t && n && r ? `rateLimitReset` : `legacy`
+  }
+}
+var Ww = e((() => {})),
+  Gw, Kw, qw, Jw, Yw, Xw, Zw, Qw, $w, eT, tT, nT, rT, iT, aT, oT, sT, cT, lT, uT, dT, fT, pT, mT, hT, gT, _T, vT, yT, bT, xT, ST, CT, wT, TT, ET, DT, OT, kT, AT, jT = e((() => {
+    Gw = `_modal_apgx5_1`, Kw = `_mark_apgx5_27`, qw = `_markSuccess_apgx5_31`, Jw = `_render_apgx5_36`, Yw = `_markSubmitting_apgx5_40`, Xw = `_referralModalSubmittingHover_apgx5_1`, Zw = `_renderSubmitting_apgx5_44`, Qw = `_referralModalSubmittingTilt_apgx5_1`, $w = `_markSendAnimating_apgx5_48`, eT = `_referralModalMarkSend_apgx5_1`, tT = `_renderSendAnimating_apgx5_52`, nT = `_referralModalRenderSend_apgx5_1`, rT = `_backdrop_apgx5_56`, iT = `_backdropSuccess_apgx5_76`, aT = `_backdropImage_apgx5_80`, oT = `_backdropImageExpanded_apgx5_92`, sT = `_backdropExpanded_apgx5_101`, cT = `_successBackdrop_apgx5_105`, lT = `_successBackdropVisible_apgx5_110`, uT = `_form_apgx5_114`, dT = `_formHidden_apgx5_122`, fT = `_optionalRows_apgx5_129`, pT = `_optionalRowsHidden_apgx5_138`, mT = `_optionalRowsContent_apgx5_143`, hT = `_consentRow_apgx5_154`, gT = `_consentRowVisible_apgx5_169`, _T = `_consentRowContent_apgx5_178`, vT = `_successPanel_apgx5_183`, yT = `_successPanelVisible_apgx5_191`, bT = `_successIcon_apgx5_199`, xT = `_successTitle_apgx5_200`, ST = `_successDescription_apgx5_201`, CT = `_successButton_apgx5_202`, wT = `_successIconVisible_apgx5_214`, TT = `_successTitleVisible_apgx5_215`, ET = `_successDescriptionVisible_apgx5_216`, DT = `_successButtonVisible_apgx5_217`, OT = `_referralModalReducedMarkSend_apgx5_1`, kT = `_referralModalReducedRenderSend_apgx5_1`, AT = {
+      modal: Gw,
+      mark: Kw,
+      markSuccess: qw,
+      render: Jw,
+      markSubmitting: Yw,
+      referralModalSubmittingHover: Xw,
+      renderSubmitting: Zw,
+      referralModalSubmittingTilt: Qw,
+      markSendAnimating: $w,
+      referralModalMarkSend: eT,
+      renderSendAnimating: tT,
+      referralModalRenderSend: nT,
+      backdrop: rT,
+      backdropSuccess: iT,
+      backdropImage: aT,
+      backdropImageExpanded: oT,
+      backdropExpanded: sT,
+      successBackdrop: cT,
+      successBackdropVisible: lT,
+      form: uT,
+      formHidden: dT,
+      optionalRows: fT,
+      optionalRowsHidden: pT,
+      optionalRowsContent: mT,
+      consentRow: hT,
+      consentRowVisible: gT,
+      consentRowContent: _T,
+      successPanel: vT,
+      successPanelVisible: yT,
+      successIcon: bT,
+      successTitle: xT,
+      successDescription: ST,
+      successButton: CT,
+      successIconVisible: wT,
+      successTitleVisible: TT,
+      successDescriptionVisible: ET,
+      successButtonVisible: DT,
+      referralModalReducedMarkSend: OT,
+      referralModalReducedRenderSend: kT
+    }
+  }));
+
+function MT(e) {
+  let t = (0, aE.c)(266),
+    {
+      grantAmount: n,
+      hasRewards: r,
+      hasReachedReferralLimit: i,
+      hasReachedWorkspaceReferralLimit: a,
+      isPersonalAccount: o,
+      onClose: s,
+      offerDescription: c,
+      offerTitle: l,
+      referralRedemptionAction: u,
+      referralBeaconType: d,
+      referralGrantType: f,
+      referralKey: p,
+      remainingReferrals: m
+    } = e,
+    h = r === void 0 ? !0 : r,
+    g = i === void 0 ? !1 : i,
+    _ = a === void 0 ? !1 : a,
+    v = Ld(),
+    y = je(ku),
+    b = vp(`85924660`),
+    x = Sa(),
+    {
+      data: S
+    } = hs(),
+    C;
+  t[0] !== S?.structure || t[1] !== o ? (C = o ?? S?.structure?.toLowerCase() === `personal`, t[0] = S?.structure, t[1] = o, t[2] = C) : C = t[2];
+  let w = C,
+    T;
+  t[3] === f ? T = t[4] : (T = JT(f), t[3] = f, t[4] = T);
+  let E = T,
+    D;
+  t[5] === p ? D = t[6] : (D = {
+    referralKey: p
+  }, t[5] = p, t[6] = D);
+  let {
+    data: O
+  } = cc(D), k = (0, oE.useId)(), A = (0, oE.useId)(), j = (0, oE.useId)(), M = (0, oE.useId)(), [N, P] = (0, oE.useState)(``), F;
+  t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (F = [], t[7] = F) : F = t[7];
+  let [I, L] = (0, oE.useState)(F), R;
+  t[8] === Symbol.for(`react.memo_cache_sentinel`) ? (R = [], t[8] = R) : R = t[8];
+  let [ee, te] = (0, oE.useState)(R), [ne, z] = (0, oE.useState)(!1), [B, re] = (0, oE.useState)(!1), [V, H] = (0, oE.useState)(!1), [U, ie] = (0, oE.useState)(`idle`), [ae, W] = (0, oE.useState)(null), oe = Ws(), G;
+  t[9] === N ? G = t[10] : (G = N.trim(), t[9] = N, t[10] = G);
+  let se = G.length > 0,
+    ce = I.length > 0,
+    K = m != null && m > 0 ? Math.min(m, uE) : uE,
+    le = !(I.length < K),
+    ue = oe.isPending || U === `submitting` || U === `submittingRateLimitReset`,
+    de = U === `sendAnimation`,
+    q = U === `success`,
+    fe = ue || de,
+    pe = fe || q,
+    me = ue || de || q,
+    he = de || q,
+    ge = ae?.type === `error`,
+    _e = ae?.type === `error` && ae.reason === `maxEmails`,
+    ve = `${k}-status`,
+    ye = ae?.type === `error` ? ae.message : le ? ZT(v, w, K) : null,
+    be = ye == null ? void 0 : ve,
+    xe;
+  t[11] === ee ? xe = t[12] : (xe = new Set(ee), t[11] = ee, t[12] = xe);
+  let Se = xe,
+    Ce = O?.requires_explicit_confirmation !== !1,
+    J = I.length > 0 && I.every(HT),
+    we = Ce && J,
+    Te = h && O != null && O.rules.length > 0,
+    Ee = _ ? `workspace` : `user`,
+    De = g ? O?.time_frame_rules.find(e => e.type === Ee && e.invites_sent >= e.invites_total) : void 0,
+    Oe = h && b && w && p === `codex_referral_persistent_invite` && E === `rateLimitReset`,
+    ke = n ?? (E === `rateLimitReset` ? lE : cE),
+    Ae = !h || g,
+    Me = h && b && w && !g && p === `codex_referral_persistent_invite` && E === `rateLimitReset` && ke === lE && O != null,
+    Ne;
+  t[13] !== Me || t[14] !== U || t[15] !== c || t[16] !== l ? (Ne = Uw(U, Me, l, c), t[13] = Me, t[14] = U, t[15] = c, t[16] = l, t[17] = Ne) : Ne = t[17];
+  let Pe = Ne === `rateLimitReset`,
+    Fe = ke * 2,
+    Ie;
+  t[18] !== y || t[19] !== d || t[20] !== p || t[21] !== E ? (Ie = e => {
+    y.logProductEvent(jd, {
+      ...e,
+      referralBeaconType: d ?? void 0,
+      referralRewardType: E,
+      referralKey: p
+    })
+  }, t[18] = y, t[19] = d, t[20] = p, t[21] = E, t[22] = Ie) : Ie = t[22];
+  let Le = Ie,
+    Re;
+  t[23] === Le ? Re = t[24] : (Re = () => {
+    Le({
+      action: ou.CODEX_REFERRAL_INVITE_MODAL_ACTION_SHOWN
+    })
+  }, t[23] = Le, t[24] = Re);
+  let ze = (0, oE.useEffectEvent)(Re),
+    Be;
+  t[25] === ze ? Be = t[26] : (Be = () => {
+    ze()
+  }, t[25] = ze, t[26] = Be);
+  let Ve;
+  t[27] === Symbol.for(`react.memo_cache_sentinel`) ? (Ve = [], t[27] = Ve) : Ve = t[27], (0, oE.useEffect)(Be, Ve);
+  let He;
+  t[28] !== fe || t[29] !== Le || t[30] !== s ? (He = () => {
+    fe || (Le({
+      action: ou.CODEX_REFERRAL_INVITE_MODAL_ACTION_CLOSE_CLICKED
+    }), s())
+  }, t[28] = fe, t[29] = Le, t[30] = s, t[31] = He) : He = t[31];
+  let Ue = He,
+    We;
+  t[32] !== Le || t[33] !== s ? (We = () => {
+    Le({
+      action: ou.CODEX_REFERRAL_INVITE_MODAL_ACTION_DONE_CLICKED
+    }), s()
+  }, t[32] = Le, t[33] = s, t[34] = We) : We = t[34];
+  let Ge = We,
+    Ke;
+  t[35] !== I || t[36] !== v || t[37] !== w || t[38] !== K ? (Ke = e => {
+    let t = YT(e);
+    if (t.length === 0) return {
+      blockedByLimit: !1,
+      emails: I
+    };
+    let n = new Set(I.map(VT)),
+      r = t.filter(e => {
+        let t = e.toLowerCase();
+        return n.has(t) ? !1 : (n.add(t), !0)
+      }),
+      i = K - I.length,
+      a = r.slice(0, i),
+      o = r.slice(i),
+      s = [...I, ...a],
+      c = s.filter(BT);
+    return L(s), P(o.join(`, `)), z(!1), te(c), c.length > 0 ? W({
+      type: `error`,
+      message: QT(c, v),
+      reason: `invalidEmails`
+    }) : o.length > 0 ? W({
+      type: `error`,
+      message: ZT(v, w, K),
+      reason: `maxEmails`
+    }) : W(null), {
+      blockedByLimit: o.length > 0,
+      emails: s
+    }
+  }, t[35] = I, t[36] = v, t[37] = w, t[38] = K, t[39] = Ke) : Ke = t[39];
+  let qe = Ke,
+    Je;
+  t[40] !== I || t[41] !== v ? (Je = e => {
+    let t = I.filter(t => t !== e),
+      n = t.filter(zT);
+    L(t), z(!1), te(n), n.length > 0 ? W({
+      type: `error`,
+      message: QT(n, v),
+      reason: `invalidEmails`
+    }) : W(null)
+  }, t[40] = I, t[41] = v, t[42] = Je) : Je = t[42];
+  let Ye = Je,
+    Xe;
+  t[43] !== qe || t[44] !== N || t[45] !== I || t[46] !== ne || t[47] !== se || t[48] !== v || t[49] !== oe || t[50] !== Le || t[51] !== p || t[52] !== Ce || t[53] !== Pe ? (Xe = async () => {
+    if (Ce && !ne) return;
+    W(null), te([]);
+    let e = se ? qe(N) : {
+      blockedByLimit: !1,
+      emails: I
+    };
+    if (e.blockedByLimit) return;
+    let t = e.emails;
+    if (t.length === 0) return;
+    let n = t.filter(RT);
+    if (n.length > 0) {
+      te(n), W({
+        type: `error`,
+        message: QT(n, v),
+        reason: `invalidEmails`
+      });
+      return
+    }
+    Le({
+      action: ou.CODEX_REFERRAL_INVITE_MODAL_ACTION_SEND_CLICKED,
+      emailCount: t.length
+    }), ie(Pe ? `submittingRateLimitReset` : `submitting`);
+    try {
+      let e = await oe.mutateAsync({
+        emails: t,
+        referralKey: p
+      });
+      Le({
+        action: ou.CODEX_REFERRAL_INVITE_MODAL_ACTION_SEND_SUCCEEDED,
+        emailCount: e.invites.length
+      }), W({
+        type: `success`,
+        invites: e.invites
+      }), ie(Pe ? `success` : `sendAnimation`)
+    } catch (e) {
+      let n = eE(e),
+        r = n?.failedEmails != null && n.failedEmails.length > 0 ? n.failedEmails : t;
+      ie(`idle`), te(r), n != null && Le({
+        action: ou.CODEX_REFERRAL_INVITE_MODAL_ACTION_BACKEND_ERROR,
+        emailCount: t.length,
+        failedEmailCount: r.length,
+        errorType: n.backendErrorAnalytics.errorType,
+        errorResponsibility: n.backendErrorAnalytics.errorResponsibility,
+        httpStatus: n.backendErrorAnalytics.httpStatus,
+        hasBackendDetail: n.backendErrorAnalytics.hasBackendDetail
+      }), W({
+        type: `error`,
+        message: $T(r, v, n?.message),
+        reason: `failedInvite`
+      })
+    }
+  }, t[43] = qe, t[44] = N, t[45] = I, t[46] = ne, t[47] = se, t[48] = v, t[49] = oe, t[50] = Le, t[51] = p, t[52] = Ce, t[53] = Pe, t[54] = Xe) : Xe = t[54];
+  let Ze = Xe,
+    Qe;
+  t[55] !== qe || t[56] !== N || t[57] !== I || t[58] !== Ze || t[59] !== Ye ? (Qe = e => {
+    if (e.key === `Enter`) {
+      if (e.preventDefault(), YT(N).length === 0) {
+        Ze();
+        return
+      }
+      qe(N);
+      return
+    }
+    if (e.key === `,`) {
+      e.preventDefault(), qe(N);
+      return
+    }
+    if (e.key === `Backspace` && N.length === 0) {
+      let e = I[I.length - 1];
+      e != null && Ye(e)
+    }
+  }, t[55] = qe, t[56] = N, t[57] = I, t[58] = Ze, t[59] = Ye, t[60] = Qe) : Qe = t[60];
+  let $e = Qe,
+    et;
+  t[61] === qe ? et = t[62] : (et = e => {
+    let t = e.clipboardData.getData(`text`);
+    YT(t).length <= 1 || (e.preventDefault(), qe(t))
+  }, t[61] = qe, t[62] = et);
+  let tt = et,
+    nt;
+  t[63] !== qe || t[64] !== N ? (nt = () => {
+    qe(N)
+  }, t[63] = qe, t[64] = N, t[65] = nt) : nt = t[65];
+  let rt = nt,
+    it;
+  t[66] === U ? it = t[67] : (it = () => {
+    U === `sendAnimation` && ie(`success`)
+  }, t[66] = U, t[67] = it);
+  let at = it;
+  if (Oe && V) {
+    let e;
+    t[68] === Symbol.for(`react.memo_cache_sentinel`) ? (e = () => H(!1), t[68] = e) : e = t[68];
+    let n;
+    return t[69] === Ue ? n = t[70] : (n = (0, Z.jsx)(jw, {
+      onBack: e,
+      onClose: Ue
+    }), t[69] = Ue, t[70] = n), n
+  }
+  if (Pe && c != null && l != null) {
+    let e;
+    t[71] === _e ? e = t[72] : (e = e => {
+      P(e), z(!1), _e && W(null)
+    }, t[71] = _e, t[72] = e);
+    let n;
+    t[73] === Oe ? n = t[74] : (n = Oe ? () => H(!0) : void 0, t[73] = Oe, t[74] = n);
+    let r;
+    return t[75] !== ae || t[76] !== q ? (r = q && ae?.type === `success` ? {
+      type: `sent`,
+      invites: ae.invites
+    } : {
+      type: `editing`
+    }, t[75] = ae, t[76] = q, t[77] = r) : r = t[77], (0, Z.jsx)(ww, {
+      form: {
+        input: {
+          describedBy: be,
+          emails: I,
+          failedEmails: ee,
+          hasError: ge,
+          id: k,
+          statusMessage: ye,
+          value: N
+        },
+        consent: {
+          checked: ne,
+          id: A,
+          recipientCount: I.length,
+          visible: we
+        },
+        submission: {
+          busy: fe,
+          disabled: !J || se || Ce && !ne || pe,
+          inactive: pe,
+          loading: ue
+        },
+        actions: {
+          changeInput: e,
+          commitInput: rt,
+          handleInputKeyDown: $e,
+          handleInputPaste: tt,
+          openTracking: n,
+          removeEmail: Ye,
+          setConsent: z,
+          submit: Ze
+        }
+      },
+      onClose: Ue,
+      onDone: Ge,
+      offerDescription: c,
+      offerTitle: l,
+      outcome: r,
+      redemptionAction: u
+    })
+  }
+  let ot = Cl,
+    st;
+  t[78] === Ue ? st = t[79] : (st = e => {
+    e || Ue()
+  }, t[78] = Ue, t[79] = st);
+  let ct;
+  t[80] === fe ? ct = t[81] : (ct = e => {
+    fe && e.preventDefault()
+  }, t[80] = fe, t[81] = ct);
+  let lt;
+  t[82] !== j || t[83] !== ct ? (lt = {
+    "aria-describedby": j,
+    onEscapeKeyDown: ct
+  }, t[82] = j, t[83] = ct, t[84] = lt) : lt = t[84];
+  let ut;
+  t[85] === Symbol.for(`react.memo_cache_sentinel`) ? (ut = Y(AT.modal, `relative isolate min-h-[448px] w-full overflow-hidden rounded-[inherit] bg-[var(--referral-modal-surface)] text-[var(--referral-modal-primary)] transition-colors duration-300`), t[85] = ut) : ut = t[85];
+  let dt = he && AT.backdropExpanded,
+    ft = q && AT.backdropSuccess,
+    pt;
+  t[86] !== dt || t[87] !== ft ? (pt = Y(AT.backdrop, `pointer-events-none absolute inset-0 z-0 bg-[var(--referral-modal-surface)]`, dt, ft), t[86] = dt, t[87] = ft, t[88] = pt) : pt = t[88];
+  let mt = he && AT.backdropImageExpanded,
+    ht;
+  t[89] === mt ? ht = t[90] : (ht = Y(AT.backdropImage, `w-full`, mt), t[89] = mt, t[90] = ht);
+  let gt;
+  t[91] === Symbol.for(`react.memo_cache_sentinel`) ? (gt = {
+    backgroundImage: `url(${qC})`
+  }, t[91] = gt) : gt = t[91];
+  let _t;
+  t[92] === ht ? _t = t[93] : (_t = (0, Z.jsx)(`div`, {
+    className: ht,
+    style: gt
+  }), t[92] = ht, t[93] = _t);
+  let vt;
+  t[94] !== pt || t[95] !== _t ? (vt = (0, Z.jsx)(`div`, {
+    "aria-hidden": !0,
+    className: pt,
+    children: _t
+  }), t[94] = pt, t[95] = _t, t[96] = vt) : vt = t[96];
+  let yt = q && AT.successBackdropVisible,
+    bt;
+  t[97] === yt ? bt = t[98] : (bt = Y(AT.successBackdrop, `pointer-events-none absolute inset-0 z-0 bg-[var(--referral-modal-surface)]`, yt), t[97] = yt, t[98] = bt);
+  let xt;
+  t[99] === bt ? xt = t[100] : (xt = (0, Z.jsx)(`div`, {
+    "aria-hidden": !0,
+    className: bt
+  }), t[99] = bt, t[100] = xt);
+  let St;
+  t[101] !== ae?.type || t[102] !== w || t[103] !== q ? (St = (0, Z.jsx)(Fi, {
+    asChild: !0,
+    children: (0, Z.jsx)(`h2`, {
+      className: `sr-only`,
+      children: q && ae?.type === `success` ? (0, Z.jsx)(GT, {}) : (0, Z.jsx)(UT, {
+        isPersonalAccount: w
+      })
+    })
+  }), t[101] = ae?.type, t[102] = w, t[103] = q, t[104] = St) : St = t[104];
+  let Ct = ue && AT.markSubmitting,
+    wt = de && AT.markSendAnimating,
+    Tt = q && AT.markSuccess,
+    Et;
+  t[105] !== Ct || t[106] !== wt || t[107] !== Tt ? (Et = Y(AT.mark, `absolute left-[calc(50%_-_62px)] top-[55px] size-[124px]`, Ct, wt, Tt), t[105] = Ct, t[106] = wt, t[107] = Tt, t[108] = Et) : Et = t[108];
+  let Dt = ue && AT.renderSubmitting,
+    Ot = de && AT.renderSendAnimating,
+    kt;
+  t[109] !== Dt || t[110] !== Ot ? (kt = Y(AT.render, `block size-full object-contain drop-shadow-[0_2px_5px_rgba(44,94,201,0.23)]`, Dt, Ot), t[109] = Dt, t[110] = Ot, t[111] = kt) : kt = t[111];
+  let At;
+  t[112] !== at || t[113] !== kt ? (At = (0, Z.jsx)(`img`, {
+    alt: ``,
+    className: kt,
+    draggable: !1,
+    onAnimationEnd: at,
+    src: YC
+  }), t[112] = at, t[113] = kt, t[114] = At) : At = t[114];
+  let jt;
+  t[115] !== Et || t[116] !== At ? (jt = (0, Z.jsx)(`div`, {
+    className: Et,
+    children: At
+  }), t[115] = Et, t[116] = At, t[117] = jt) : jt = t[117];
+  let Mt;
+  t[118] !== Ue || t[119] !== v || t[120] !== de || t[121] !== ue || t[122] !== q ? (Mt = de ? null : (0, Z.jsx)(`button`, {
+    type: `button`,
+    disabled: ue,
+    onClick: Ue,
+    "aria-label": v.formatMessage({
+      id: `codex.referralInviteModal.close`,
+      defaultMessage: `Close`,
+      description: `Aria label for closing the Codex referral invite modal`
+    }),
+    className: Y(`cursor-interaction absolute right-5 top-5 z-[3] inline-flex size-9 items-center justify-center rounded-full border border-[rgba(13,13,13,0.05)] bg-[rgba(255,255,255,0.3)] text-[#5d5d5d] backdrop-blur-[12px] transition-[opacity,background-color,color] duration-100 disabled:pointer-events-none disabled:opacity-30`, q ? `text-token-text-secondary hover:bg-token-bg-primary/60 hover:text-token-text-primary` : `hover:bg-[rgba(255,255,255,0.48)] hover:text-[#202123]`),
+    children: (0, Z.jsx)(kc, {
+      className: `size-4 stroke-[2.4]`
+    })
+  }), t[118] = Ue, t[119] = v, t[120] = de, t[121] = ue, t[122] = q, t[123] = Mt) : Mt = t[123];
+  let Nt;
+  t[124] !== jt || t[125] !== Mt ? (Nt = (0, Z.jsxs)(`div`, {
+    className: `relative z-[1] h-48`,
+    "aria-hidden": !0,
+    children: [jt, Mt]
+  }), t[124] = jt, t[125] = Mt, t[126] = Nt) : Nt = t[126];
+  let Pt = de || q,
+    Ft = (de || q) && `pointer-events-none`,
+    It = (de || q) && AT.formHidden,
+    Lt;
+  t[127] !== Ft || t[128] !== It ? (Lt = Y(AT.form, `relative z-[1] flex flex-col gap-5 px-8 pb-6 pt-[41px]`, Ft, It), t[127] = Ft, t[128] = It, t[129] = Lt) : Lt = t[129];
+  let Rt;
+  t[130] === Ze ? Rt = t[131] : (Rt = e => {
+    e.preventDefault(), Ze()
+  }, t[130] = Ze, t[131] = Rt);
+  let zt;
+  t[132] === w ? zt = t[133] : (zt = (0, Z.jsx)(`h2`, {
+    className: `heading-base m-0 font-semibold text-[var(--referral-modal-primary)]`,
+    children: (0, Z.jsx)(UT, {
+      isPersonalAccount: w
+    })
+  }), t[132] = w, t[133] = zt);
+  let Bt = q ? void 0 : j,
+    Vt;
+  t[134] !== w || t[135] !== E || t[136] !== ke || t[137] !== Ae || t[138] !== Fe ? (Vt = (0, Z.jsx)(WT, {
+    grantAmount: ke,
+    isPersonalAccount: w,
+    rewardType: E,
+    sendsWithoutRewards: Ae,
+    totalCredits: Fe
+  }), t[134] = w, t[135] = E, t[136] = ke, t[137] = Ae, t[138] = Fe, t[139] = Vt) : Vt = t[139];
+  let Ht;
+  t[140] !== Bt || t[141] !== Vt ? (Ht = (0, Z.jsx)(vo, {
+    className: `m-0 w-full text-sm leading-[21px] tracking-normal text-[var(--referral-modal-secondary)]`,
+    id: Bt,
+    children: Vt
+  }), t[140] = Bt, t[141] = Vt, t[142] = Ht) : Ht = t[142];
+  let Ut;
+  t[143] !== zt || t[144] !== Ht ? (Ut = (0, Z.jsxs)(`div`, {
+    className: `flex flex-col items-center gap-2 text-center`,
+    children: [zt, Ht]
+  }), t[143] = zt, t[144] = Ht, t[145] = Ut) : Ut = t[145];
+  let Wt;
+  t[146] === Symbol.for(`react.memo_cache_sentinel`) ? (Wt = (0, Z.jsx)(X, {
+    id: `codex.referralInviteModal.emailLabel`,
+    defaultMessage: `Email`,
+    description: `Label for the email field in the Codex referral invite modal`
+  }), t[146] = Wt) : Wt = t[146];
+  let Gt;
+  t[147] === k ? Gt = t[148] : (Gt = (0, Z.jsx)(`label`, {
+    className: `sr-only`,
+    htmlFor: k,
+    children: Wt
+  }), t[147] = k, t[148] = Gt);
+  let Kt = ge && `border-token-error-foreground shadow-[0_0_0_2px_color-mix(in_srgb,var(--color-token-error-foreground)_18%,transparent)]`,
+    qt;
+  t[149] === Kt ? qt = t[150] : (qt = Y(`flex min-h-10 w-full flex-wrap items-center gap-1.5 rounded-lg border border-[var(--referral-modal-border)] bg-[var(--referral-modal-input-background)] px-3 py-1 outline-none focus-within:border-[var(--referral-modal-focus)]`, Kt), t[149] = Kt, t[150] = qt);
+  let Jt;
+  if (t[151] !== I || t[152] !== Se || t[153] !== v || t[154] !== pe || t[155] !== Ye) {
+    let e;
+    t[157] !== Se || t[158] !== v || t[159] !== pe || t[160] !== Ye ? (e = e => (0, Z.jsxs)(`span`, {
+      className: Y(`inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-lg bg-[color-mix(in_srgb,var(--referral-modal-primary)_7%,transparent)] py-0 pl-2.5 pr-1.5 text-sm leading-5 text-[var(--referral-modal-primary)]`, Se.has(e) && `bg-[color-mix(in_srgb,var(--color-token-error-foreground)_12%,transparent)] text-token-error-foreground shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-token-error-foreground)_30%,transparent)]`),
+      children: [(0, Z.jsx)(`span`, {
+        className: `overflow-hidden text-ellipsis whitespace-nowrap`,
+        children: e
+      }), (0, Z.jsx)(`button`, {
+        "aria-label": v.formatMessage({
+          id: `codex.referralInviteModal.removeEmail`,
+          defaultMessage: `Remove {email}`,
+          description: `Aria label for removing an email from the Codex referral invite modal`
+        }, {
+          email: e
+        }),
+        className: Y(`cursor-interaction inline-flex size-[18px] items-center justify-center rounded-full border-0 bg-transparent p-0 text-current disabled:cursor-default disabled:opacity-50`),
+        disabled: pe,
+        onClick: () => {
+          Ye(e)
+        },
+        type: `button`,
+        children: (0, Z.jsx)(kc, {
+          className: `size-3.5 stroke-[2.4]`
+        })
+      })]
+    }, e), t[157] = Se, t[158] = v, t[159] = pe, t[160] = Ye, t[161] = e) : e = t[161], Jt = I.map(e), t[151] = I, t[152] = Se, t[153] = v, t[154] = pe, t[155] = Ye, t[156] = Jt
+  } else Jt = t[156];
+  let Yt;
+  t[162] !== _e || t[163] !== le || t[164] !== v || t[165] !== w || t[166] !== K ? (Yt = e => {
+    let t = e.target.value;
+    P(t), z(!1), le && t.trim().length > 0 ? W({
+      type: `error`,
+      message: ZT(v, w, K),
+      reason: `maxEmails`
+    }) : _e && W(null)
+  }, t[162] = _e, t[163] = le, t[164] = v, t[165] = w, t[166] = K, t[167] = Yt) : Yt = t[167];
+  let Xt;
+  t[168] !== ce || t[169] !== le || t[170] !== v ? (Xt = le ? v.formatMessage({
+    id: `codex.referralInviteModal.maxEmailsPlaceholder`,
+    defaultMessage: `Maximum reached`,
+    description: `Placeholder shown when the Codex referral invite modal email input has reached the maximum number of emails`
+  }) : ce ? void 0 : v.formatMessage({
+    id: `codex.referralInviteModal.emailPlaceholder`,
+    defaultMessage: `Add emails`,
+    description: `Placeholder for the email field in the Codex referral invite modal`
+  }), t[168] = ce, t[169] = le, t[170] = v, t[171] = Xt) : Xt = t[171];
+  let Zt;
+  t[172] !== be || t[173] !== N || t[174] !== k || t[175] !== rt || t[176] !== $e || t[177] !== tt || t[178] !== ge || t[179] !== pe || t[180] !== Yt || t[181] !== Xt ? (Zt = (0, Z.jsx)(`input`, {
+    autoFocus: !0,
+    "aria-describedby": be,
+    "aria-invalid": ge,
+    className: `h-8 min-w-[120px] flex-[1_1_140px] border-0 bg-transparent px-1 py-0 text-sm leading-5 text-[var(--referral-modal-primary)] caret-[var(--referral-modal-primary)] outline-none placeholder:text-[var(--referral-modal-input-placeholder)] disabled:opacity-70`,
+    disabled: pe,
+    id: k,
+    inputMode: `email`,
+    onBlur: rt,
+    onChange: Yt,
+    onKeyDown: $e,
+    onPaste: tt,
+    placeholder: Xt,
+    type: `text`,
+    value: N
+  }), t[172] = be, t[173] = N, t[174] = k, t[175] = rt, t[176] = $e, t[177] = tt, t[178] = ge, t[179] = pe, t[180] = Yt, t[181] = Xt, t[182] = Zt) : Zt = t[182];
+  let Qt;
+  t[183] !== ge || t[184] !== qt || t[185] !== Jt || t[186] !== Zt ? (Qt = (0, Z.jsxs)(`div`, {
+    "aria-invalid": ge,
+    className: qt,
+    children: [Jt, Zt]
+  }), t[183] = ge, t[184] = qt, t[185] = Jt, t[186] = Zt, t[187] = Qt) : Qt = t[187];
+  let $t = ye == null ? null : (0, Z.jsx)(`p`, {
+      "aria-live": `polite`,
+      className: Y(`m-0 text-xs leading-normal`, ge ? `text-token-error-foreground` : `text-[var(--referral-modal-secondary)]`),
+      id: ve,
+      children: ye
+    }),
+    en;
+  t[188] !== Qt || t[189] !== $t ? (en = (0, Z.jsxs)(`div`, {
+    className: `flex flex-col gap-2`,
+    children: [Qt, $t]
+  }), t[188] = Qt, t[189] = $t, t[190] = en) : en = t[190];
+  let tn = !J || Ce && !ne || pe,
+    nn;
+  t[191] === Symbol.for(`react.memo_cache_sentinel`) ? (nn = (0, Z.jsx)(X, {
+    id: `codex.referralInviteModal.send`,
+    defaultMessage: `Send`,
+    description: `Send button label in the Codex referral invite modal`
+  }), t[191] = nn) : nn = t[191];
+  let rn;
+  t[192] !== ue || t[193] !== tn ? (rn = (0, Z.jsx)(go, {
+    className: `mt-5 h-9 w-full justify-center rounded-full border-0 bg-[var(--referral-modal-button-background)] text-[var(--referral-modal-button-foreground)] hover:bg-[color-mix(in_srgb,var(--referral-modal-button-background)_80%,transparent)]`,
+    disabled: tn,
+    loading: ue,
+    type: `submit`,
+    children: nn
+  }), t[192] = ue, t[193] = tn, t[194] = rn) : rn = t[194];
+  let an;
+  t[195] !== pe || t[196] !== Oe ? (an = Oe ? (0, Z.jsxs)(go, {
+    className: `mt-3 h-9 w-full justify-between rounded-lg px-3 text-sm`,
+    color: `ghostMuted`,
+    disabled: pe,
+    onClick: () => H(!0),
+    type: `button`,
+    children: [(0, Z.jsx)(X, {
+      id: `codex.referralInviteModal.trackInvites`,
+      defaultMessage: `Track your invites`,
+      description: `Button label for opening referral invite tracking`
+    }), (0, Z.jsx)(Ii, {
+      className: `icon-xs`
+    })]
+  }) : null, t[195] = pe, t[196] = Oe, t[197] = an) : an = t[197];
+  let on = h && g ? (0, Z.jsxs)(`div`, {
+      className: `mt-6 rounded-xl border border-[var(--referral-modal-border)] bg-[var(--referral-modal-input-background)] p-4 shadow-sm`,
+      children: [(0, Z.jsx)(`div`, {
+        "aria-hidden": !0,
+        className: `mb-3 flex items-center gap-1`,
+        children: De == null ? (0, Z.jsx)(tw, {
+          className: `size-5`
+        }) : Array.from({
+          length: De.invites_total
+        }, LT)
+      }), (0, Z.jsx)(`p`, {
+        className: `m-0 text-sm leading-5 font-semibold text-[var(--referral-modal-primary)]`,
+        children: De == null ? (0, Z.jsx)(X, {
+          id: `codex.referralInviteModal.referralLimit.fallbackTitle`,
+          defaultMessage: `{scope, select, workspace {Your workspace reached its invite limit} other {You reached your invite limit}}`,
+          description: `Fallback title shown when the inviter or their workspace has reached a referral invite reward limit and the exact count is unavailable`,
+          values: {
+            scope: Ee
+          }
+        }) : (0, Z.jsx)(X, {
+          id: `codex.referralInviteModal.referralLimit.title`,
+          defaultMessage: `{scope, select, workspace {Your workspace has sent} other {You’ve sent}} {inviteLimit, plural, one {# or more invite} other {# or more invites}}`,
+          description: `Title shown when the inviter or their workspace has reached a referral invite reward limit`,
+          values: {
+            inviteLimit: De.invites_total,
+            scope: Ee
+          }
+        })
+      }), (0, Z.jsx)(`p`, {
+        className: `mt-1 mb-0 text-sm leading-5 text-[var(--referral-modal-secondary)]`,
+        children: (0, Z.jsx)(X, {
+          id: `codex.referralInviteModal.referralLimit.description`,
+          defaultMessage: `You can still invite {scope, select, workspace {coworkers} other {friends}} to Codex, but {scope, select, workspace {your workspace won’t} other {you won’t}} receive {rewardType, select, credits {credits} other {rate limit resets}}`,
+          description: `Explanation shown when the inviter or their workspace has no rewarded referrals remaining`,
+          values: {
+            rewardType: E,
+            scope: Ee
+          }
+        })
+      })]
+    }) : null,
+    sn = we || Te ? (0, Z.jsx)(`div`, {
+      className: Y(AT.optionalRows, me && AT.optionalRowsHidden),
+      children: (0, Z.jsxs)(`div`, {
+        className: Y(AT.optionalRowsContent, `flex flex-col`),
+        children: [(0, Z.jsx)(`div`, {
+          "aria-hidden": !we,
+          className: Y(AT.consentRow, we && AT.consentRowVisible),
+          children: (0, Z.jsx)(`div`, {
+            className: AT.consentRowContent,
+            children: (0, Z.jsxs)(`div`, {
+              className: `relative flex items-start gap-3`,
+              children: [(0, Z.jsx)(bn, {
+                id: A,
+                className: `mt-0.5 cursor-interaction`,
+                checked: ne,
+                disabled: !we || pe,
+                onCheckedChange: z
+              }), (0, Z.jsx)(`label`, {
+                className: `cursor-interaction text-sm leading-5 text-[var(--referral-modal-primary)]`,
+                htmlFor: A,
+                children: I.length <= 1 ? (0, Z.jsx)(X, {
+                  id: `codex.referralInviteModal.consent.single`,
+                  defaultMessage: `I have the consent of this person to send them this invite`,
+                  description: `Consent confirmation for sending a Codex referral invite to one recipient`
+                }) : (0, Z.jsx)(X, {
+                  id: `codex.referralInviteModal.consent.multiple`,
+                  defaultMessage: `I have the consent of these people to send them this invite`,
+                  description: `Consent confirmation for sending Codex referral invites to multiple recipients`
+                })
+              })]
+            })
+          })
+        }), Te ? (0, Z.jsxs)(`div`, {
+          className: `border-t border-[var(--referral-modal-border)] pt-3`,
+          children: [(0, Z.jsxs)(`div`, {
+            className: `relative flex w-full items-center justify-between gap-3 rounded-sm p-3 text-sm text-[var(--referral-modal-secondary)] hover:bg-token-list-hover-background`,
+            children: [(0, Z.jsx)(`button`, {
+              "aria-controls": M,
+              "aria-expanded": B,
+              "aria-label": v.formatMessage({
+                id: `codex.referralInviteModal.eligibilityCriteria`,
+                defaultMessage: `Eligibility criteria`,
+                description: `Expandable section label for Codex referral invite eligibility rules`
+              }),
+              className: `absolute inset-0 cursor-interaction rounded-sm bg-transparent`,
+              onClick: () => {
+                re(IT)
+              },
+              type: `button`
+            }), (0, Z.jsxs)(`div`, {
+              className: `flex min-w-0 items-center gap-1`,
+              children: [(0, Z.jsx)(`span`, {
+                "aria-hidden": !0,
+                children: (0, Z.jsx)(X, {
+                  id: `codex.referralInviteModal.eligibilityCriteria`,
+                  defaultMessage: `Eligibility criteria`,
+                  description: `Expandable section label for Codex referral invite eligibility rules`
+                })
+              }), (0, Z.jsx)(`a`, {
+                className: `relative z-[1] cursor-interaction px-1 hover:text-[var(--referral-modal-primary)]`,
+                href: dE,
+                onClick: FT,
+                children: (0, Z.jsx)(X, {
+                  id: `codex.referralInviteModal.viewFullTerms`,
+                  defaultMessage: `(<terms>view full terms</terms>)`,
+                  description: `Link to the full Codex referral invite terms`,
+                  values: {
+                    terms: PT
+                  }
+                })
+              })]
+            }), (0, Z.jsx)(ws, {
+              "aria-hidden": !0,
+              className: Y(`icon-2xs shrink-0 transition-transform duration-200`, B && `rotate-180`)
+            })]
+          }), (0, Z.jsx)(Ec, {
+            initial: !1,
+            children: B ? (0, Z.jsx)(Gs.div, {
+              id: M,
+              initial: x ? !1 : {
+                height: 0,
+                opacity: 0
+              },
+              animate: {
+                height: `auto`,
+                opacity: 1,
+                transitionEnd: {
+                  overflow: `visible`
+                }
+              },
+              exit: {
+                height: 0,
+                opacity: 0,
+                overflow: `hidden`
+              },
+              transition: x ? {
+                duration: 0
+              } : tl,
+              className: `overflow-hidden`,
+              children: (0, Z.jsx)(`ol`, {
+                className: `m-0 flex list-decimal flex-col gap-2 pt-3 pl-5 text-sm leading-5 text-[var(--referral-modal-secondary)]`,
+                children: O.rules.map(NT)
+              })
+            }) : null
+          })]
+        }) : null]
+      })
+    }) : null,
+    cn;
+  t[198] !== Gt || t[199] !== en || t[200] !== rn || t[201] !== an || t[202] !== on || t[203] !== sn ? (cn = (0, Z.jsxs)(`div`, {
+    className: `flex flex-col`,
+    children: [Gt, en, rn, an, on, sn]
+  }), t[198] = Gt, t[199] = en, t[200] = rn, t[201] = an, t[202] = on, t[203] = sn, t[204] = cn) : cn = t[204];
+  let ln;
+  t[205] !== Pt || t[206] !== Lt || t[207] !== Rt || t[208] !== Ut || t[209] !== cn ? (ln = (0, Z.jsxs)(`form`, {
+    "aria-hidden": Pt,
+    className: Lt,
+    noValidate: !0,
+    onSubmit: Rt,
+    children: [Ut, cn]
+  }), t[205] = Pt, t[206] = Lt, t[207] = Rt, t[208] = Ut, t[209] = cn, t[210] = ln) : ln = t[210];
+  let un = !q,
+    dn = q && AT.successPanelVisible,
+    fn;
+  t[211] === dn ? fn = t[212] : (fn = Y(AT.successPanel, `pointer-events-none absolute inset-0 z-[2] flex size-full flex-col items-center justify-start gap-3 px-6 pt-28 pb-6`, dn), t[211] = dn, t[212] = fn);
+  let pn = q && AT.successIconVisible,
+    mn;
+  t[213] === pn ? mn = t[214] : (mn = Y(AT.successIcon, `flex size-10 items-center justify-center rounded-full bg-[var(--referral-modal-button-background)] text-[var(--referral-modal-button-foreground)]`, pn), t[213] = pn, t[214] = mn);
+  let hn;
+  t[215] === Symbol.for(`react.memo_cache_sentinel`) ? (hn = (0, Z.jsx)(QC, {
+    className: `size-5`
+  }), t[215] = hn) : hn = t[215];
+  let gn;
+  t[216] === mn ? gn = t[217] : (gn = (0, Z.jsx)(`div`, {
+    className: mn,
+    "aria-hidden": `true`,
+    children: hn
+  }), t[216] = mn, t[217] = gn);
+  let _n = q && AT.successTitleVisible,
+    vn;
+  t[218] === _n ? vn = t[219] : (vn = Y(AT.successTitle, `heading-base m-0 w-[min(100%,400px)] text-center font-semibold text-[var(--referral-modal-primary)]`, _n), t[218] = _n, t[219] = vn);
+  let yn;
+  t[220] === ae?.type ? yn = t[221] : (yn = ae?.type === `success` ? (0, Z.jsx)(GT, {}) : null, t[220] = ae?.type, t[221] = yn);
+  let xn;
+  t[222] !== vn || t[223] !== yn ? (xn = (0, Z.jsx)(`h2`, {
+    className: vn,
+    children: yn
+  }), t[222] = vn, t[223] = yn, t[224] = xn) : xn = t[224];
+  let Sn = q && AT.successDescriptionVisible,
+    Cn;
+  t[225] === Sn ? Cn = t[226] : (Cn = Y(AT.successDescription, `m-0 w-[min(100%,400px)] text-center text-base leading-normal tracking-normal text-[var(--referral-modal-secondary)]`, Sn), t[225] = Sn, t[226] = Cn);
+  let wn = q ? j : void 0,
+    Tn = ae?.type === `success` ? ae.invites.length : 1,
+    En;
+  t[227] !== w || t[228] !== u || t[229] !== E || t[230] !== ke || t[231] !== Ae || t[232] !== Tn ? (En = (0, Z.jsx)(KT, {
+    count: Tn,
+    credits: ke,
+    grantAmount: ke,
+    isPersonalAccount: w,
+    redemptionAction: u,
+    rewardType: E,
+    usesRewardNeutralCopy: Ae
+  }), t[227] = w, t[228] = u, t[229] = E, t[230] = ke, t[231] = Ae, t[232] = Tn, t[233] = En) : En = t[233];
+  let Dn;
+  t[234] !== Cn || t[235] !== wn || t[236] !== En ? (Dn = (0, Z.jsx)(`p`, {
+    className: Cn,
+    id: wn,
+    children: En
+  }), t[234] = Cn, t[235] = wn, t[236] = En, t[237] = Dn) : Dn = t[237];
+  let On = q ? `pointer-events-auto` : `pointer-events-none`,
+    kn = q && AT.successButtonVisible,
+    An;
+  t[238] !== On || t[239] !== kn ? (An = Y(AT.successButton, `mt-auto h-10 w-full justify-center border-0 bg-[var(--referral-modal-button-background)] text-[var(--referral-modal-button-foreground)] hover:bg-[color-mix(in_srgb,var(--referral-modal-button-background)_80%,transparent)]`, On, kn), t[238] = On, t[239] = kn, t[240] = An) : An = t[240];
+  let jn;
+  t[241] === Symbol.for(`react.memo_cache_sentinel`) ? (jn = (0, Z.jsx)(X, {
+    id: `codex.referralInviteModal.done`,
+    defaultMessage: `Done`,
+    description: `Button label for closing the Codex referral invite success modal`
+  }), t[241] = jn) : jn = t[241];
+  let Mn;
+  t[242] !== Ge || t[243] !== An ? (Mn = (0, Z.jsx)(go, {
+    className: An,
+    onClick: Ge,
+    type: `button`,
+    children: jn
+  }), t[242] = Ge, t[243] = An, t[244] = Mn) : Mn = t[244];
+  let Nn;
+  t[245] !== Dn || t[246] !== Mn || t[247] !== un || t[248] !== fn || t[249] !== gn || t[250] !== xn ? (Nn = (0, Z.jsxs)(`div`, {
+    "aria-hidden": un,
+    "aria-live": `polite`,
+    className: fn,
+    children: [gn, xn, Dn, Mn]
+  }), t[245] = Dn, t[246] = Mn, t[247] = un, t[248] = fn, t[249] = gn, t[250] = xn, t[251] = Nn) : Nn = t[251];
+  let Pn;
+  t[252] !== Nn || t[253] !== ut || t[254] !== vt || t[255] !== xt || t[256] !== St || t[257] !== Nt || t[258] !== ln ? (Pn = (0, Z.jsxs)(`section`, {
+    className: ut,
+    children: [vt, xt, St, Nt, ln, Nn]
+  }), t[252] = Nn, t[253] = ut, t[254] = vt, t[255] = xt, t[256] = St, t[257] = Nt, t[258] = ln, t[259] = Pn) : Pn = t[259];
+  let Fn;
+  return t[260] !== ot || t[261] !== fe || t[262] !== Pn || t[263] !== st || t[264] !== lt ? (Fn = (0, Z.jsx)(ot, {
+    open: !0,
+    onOpenChange: st,
+    shouldIgnoreClickOutside: fe,
+    size: `default`,
+    overlayClassName: `!bg-[color-mix(in_srgb,var(--color-token-bg-primary)_64%,transparent)]`,
+    contentClassName: `max-h-[calc(100dvh_-_32px)] !overflow-x-hidden !overflow-y-auto !rounded-[24px] !bg-transparent !p-0 !shadow-[0_8px_10px_-6px_rgba(0,0,0,0.1),0_20px_25px_-5px_rgba(0,0,0,0.1)] !ring-0 !backdrop-blur-none`,
+    contentProps: lt,
+    showDialogClose: !1,
+    children: Pn
+  }), t[260] = ot, t[261] = fe, t[262] = Pn, t[263] = st, t[264] = lt, t[265] = Fn) : Fn = t[265], Fn
+}
+
+function NT(e) {
+  return (0, Z.jsx)(`li`, {
+    children: e
+  }, e)
+}
+
+function PT(e) {
+  return (0, Z.jsx)(`span`, {
+    className: `underline decoration-current decoration-[0.5px] underline-offset-2`,
+    children: e
+  })
+}
+
+function FT(e) {
+  qs({
+    event: e,
+    href: dE,
+    initiator: `open_in_browser_bridge`
+  })
+}
+
+function IT(e) {
+  return !e
+}
+
+function LT(e, t) {
+  return (0, Z.jsx)(tw, {
+    className: `size-5`
+  }, t)
+}
+
+function RT(e) {
+  return !XT(e)
+}
+
+function zT(e) {
+  return !XT(e)
+}
+
+function BT(e) {
+  return !XT(e)
+}
+
+function VT(e) {
+  return e.toLowerCase()
+}
+
+function HT(e) {
+  return XT(e)
+}
+
+function UT(e) {
+  let t = (0, aE.c)(2),
+    {
+      isPersonalAccount: n
+    } = e;
+  if (n) {
+    let e;
+    return t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, Z.jsx)(X, {
+      id: `codex.referralInviteModal.personalTitle`,
+      defaultMessage: `Invite a friend`,
+      description: `Title for the Codex referral invite modal in a personal account`
+    }), t[0] = e) : e = t[0], e
+  }
+  let r;
+  return t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, Z.jsx)(X, {
+    id: `codex.referralInviteModal.workspaceTitle`,
+    defaultMessage: `Invite a coworker`,
+    description: `Title for the Codex referral invite modal in a workspace account`
+  }), t[1] = r) : r = t[1], r
+}
+
+function WT(e) {
+  let t = (0, aE.c)(11),
+    {
+      grantAmount: n,
+      isPersonalAccount: r,
+      rewardType: i,
+      sendsWithoutRewards: a,
+      totalCredits: o
+    } = e;
+  if (a) {
+    let e = r ? `friends` : `coworkers`,
+      n;
+    return t[0] === e ? n = t[1] : (n = (0, Z.jsx)(X, {
+      id: `codex.referralInviteModal.referralLimit.inviteDescription`,
+      defaultMessage: `Invite {audience, select, coworkers {coworkers} other {friends}} to start using Codex by email`,
+      description: `Description shown when the inviter or their workspace has reached the referral reward limit`,
+      values: {
+        audience: e
+      }
+    }), t[0] = e, t[1] = n), n
+  }
+  if (i === `rateLimitReset`) {
+    if (r) {
+      let e;
+      return t[2] === n ? e = t[3] : (e = (0, Z.jsx)(X, {
+        id: `codex.referralInviteModal.rateLimitDescription.personal`,
+        defaultMessage: `When your friend joins and sends their first message, you’ll each receive {grantAmount, plural, one {a rate limit reset} other {{grantAmount, number} rate limit resets}} that can be redeemed within 30 days.`,
+        description: `Description for the Codex referral invite modal in a personal account when both the inviter and friend receive a rate limit reset`,
+        values: {
+          grantAmount: n
+        }
+      }), t[2] = n, t[3] = e), e
+    }
+    let e;
+    return t[4] === n ? e = t[5] : (e = (0, Z.jsx)(X, {
+      id: `codex.referralInviteModal.rateLimitDescription.workspace`,
+      defaultMessage: `When your coworker joins and sends their first message, you’ll each receive {grantAmount, plural, one {a rate limit reset} other {{grantAmount, number} rate limit resets}} that can be redeemed within 30 days.`,
+      description: `Description for the Codex referral invite modal in a workspace account when both the inviter and coworker receive a rate limit reset`,
+      values: {
+        grantAmount: n
+      }
+    }), t[4] = n, t[5] = e), e
+  }
+  if (r) {
+    let e;
+    return t[6] === n ? e = t[7] : (e = (0, Z.jsx)(X, {
+      id: `codex.referralInviteModal.creditsDescription.personal`,
+      defaultMessage: `When your friend joins and sends their first message, you’ll each get {credits, number} credits to use in Codex`,
+      description: `Description for the Codex referral invite modal in a personal account when the referral reward is credits`,
+      values: {
+        credits: n
+      }
+    }), t[6] = n, t[7] = e), e
+  }
+  let s;
+  return t[8] !== n || t[9] !== o ? (s = (0, Z.jsx)(X, {
+    id: `codex.referralInviteModal.creditsDescription.workspace`,
+    defaultMessage: `When your coworker joins and sends their first message, you’ll each get {credits, number} credits ({totalCredits, number} total) added to the workspace pool`,
+    description: `Description for the Codex referral invite modal in a workspace account when the referral reward is credits`,
+    values: {
+      credits: n,
+      totalCredits: o
+    }
+  }), t[8] = n, t[9] = o, t[10] = s) : s = t[10], s
+}
+
+function GT() {
+  let e = (0, aE.c)(1),
+    t;
+  return e[0] === Symbol.for(`react.memo_cache_sentinel`) ? (t = (0, Z.jsx)(X, {
+    id: `codex.referralInviteModal.successTitle`,
+    defaultMessage: `Invite sent`,
+    description: `Success message shown after one or more Codex referral invites are sent`
+  }), e[0] = t) : t = e[0], t
+}
+
+function KT(e) {
+  let t = (0, aE.c)(28),
+    {
+      count: n,
+      credits: r,
+      grantAmount: i,
+      isPersonalAccount: a,
+      redemptionAction: o,
+      rewardType: s,
+      usesRewardNeutralCopy: c
+    } = e;
+  if (c) {
+    if (!a) {
+      let e;
+      return t[0] === n ? e = t[1] : (e = (0, Z.jsx)(X, {
+        id: `codex.referralInviteModal.rewardNeutral.successDescription.workspace`,
+        defaultMessage: `Your {count, plural, one {coworker will get} other {coworkers will each get}} an email with a link to start using Codex`,
+        description: `Reward-neutral description shown after sending one or more Codex coworker invites`,
+        values: {
+          count: n
+        }
+      }), t[0] = n, t[1] = e), e
+    }
+    let e;
+    return t[2] === n ? e = t[3] : (e = (0, Z.jsx)(X, {
+      id: `codex.referralInviteModal.rewardNeutral.successDescription.personal`,
+      defaultMessage: `Your {count, plural, one {friend will get} other {friends will each get}} an email with a link to start using Codex`,
+      description: `Reward-neutral description shown after sending one or more Codex friend invites`,
+      values: {
+        count: n
+      }
+    }), t[2] = n, t[3] = e), e
+  }
+  if (s === `rateLimitReset`) {
+    if (o === `codex_login`) {
+      if (a) {
+        let e;
+        t[4] === i ? e = t[5] : (e = (0, Z.jsx)(qT, {
+          grantAmount: i
+        }), t[4] = i, t[5] = e);
+        let r;
+        return t[6] !== n || t[7] !== e ? (r = (0, Z.jsx)(X, {
+          id: `codex.referralInviteModal.rateLimitSuccessDescription.personal.codexLogin`,
+          defaultMessage: `Once your {count, plural, one {friend logs} other {friends log}} into Codex, you’ll each get {reward} so you can get even more work done`,
+          description: `Description shown after a Codex referral invite is sent in a personal account when the referral reward is a rate limit reset and the friend needs to log into Codex`,
+          values: {
+            count: n,
+            reward: e
+          }
+        }), t[6] = n, t[7] = e, t[8] = r) : r = t[8], r
+      }
+      let e;
+      t[9] === i ? e = t[10] : (e = (0, Z.jsx)(qT, {
+        grantAmount: i
+      }), t[9] = i, t[10] = e);
+      let r;
+      return t[11] !== n || t[12] !== e ? (r = (0, Z.jsx)(X, {
+        id: `codex.referralInviteModal.rateLimitSuccessDescription.workspace.codexLogin`,
+        defaultMessage: `Once your {count, plural, one {coworker logs} other {coworkers log}} into Codex, you’ll each get {reward} so you can get even more work done`,
+        description: `Description shown after a Codex referral invite is sent in a workspace account when the referral reward is a rate limit reset and the coworker needs to log into Codex`,
+        values: {
+          count: n,
+          reward: e
+        }
+      }), t[11] = n, t[12] = e, t[13] = r) : r = t[13], r
+    }
+    if (a) {
+      let e;
+      t[14] === i ? e = t[15] : (e = (0, Z.jsx)(qT, {
+        grantAmount: i
+      }), t[14] = i, t[15] = e);
+      let r;
+      return t[16] !== n || t[17] !== e ? (r = (0, Z.jsx)(X, {
+        id: `codex.referralInviteModal.rateLimitSuccessDescription.personal`,
+        defaultMessage: `Once your {count, plural, one {friend joins and sends} other {friends join and send}} their first message, you’ll each get {reward} so you can get even more work done`,
+        description: `Description shown after a Codex referral invite is sent in a personal account when the referral reward is a rate limit reset`,
+        values: {
+          count: n,
+          reward: e
+        }
+      }), t[16] = n, t[17] = e, t[18] = r) : r = t[18], r
+    }
+    let e;
+    t[19] === i ? e = t[20] : (e = (0, Z.jsx)(qT, {
+      grantAmount: i
+    }), t[19] = i, t[20] = e);
+    let r;
+    return t[21] !== n || t[22] !== e ? (r = (0, Z.jsx)(X, {
+      id: `codex.referralInviteModal.rateLimitSuccessDescription.workspace`,
+      defaultMessage: `Once your {count, plural, one {coworker joins and sends} other {coworkers join and send}} their first message, you’ll each get {reward} so you can get even more work done`,
+      description: `Description shown after a Codex referral invite is sent in a workspace account when the referral reward is a rate limit reset`,
+      values: {
+        count: n,
+        reward: e
+      }
+    }), t[21] = n, t[22] = e, t[23] = r) : r = t[23], r
+  }
+  if (a) {
+    let e;
+    return t[24] === r ? e = t[25] : (e = (0, Z.jsx)(X, {
+      id: `codex.referralInviteModal.creditsSuccessDescription.personal`,
+      defaultMessage: `Once your friend joins and sends their first message, you’ll each get {credits, number} credits to use in Codex`,
+      description: `Description shown after a Codex referral invite is sent in a personal account when the referral reward is credits`,
+      values: {
+        credits: r
+      }
+    }), t[24] = r, t[25] = e), e
+  }
+  let l;
+  return t[26] === r ? l = t[27] : (l = (0, Z.jsx)(X, {
+    id: `codex.referralInviteModal.creditsSuccessDescription.workspace`,
+    defaultMessage: `Once your coworker joins and sends their first message, you’ll each get {credits, number} credits added to the workspace pool`,
+    description: `Description shown after a Codex referral invite is sent in a workspace account when the referral reward is credits`,
+    values: {
+      credits: r
+    }
+  }), t[26] = r, t[27] = l), l
+}
+
+function qT(e) {
+  let t = (0, aE.c)(2),
+    {
+      grantAmount: n
+    } = e,
+    r;
+  return t[0] === n ? r = t[1] : (r = (0, Z.jsx)(X, {
+    id: `codex.referralInviteModal.rateLimitResetReward`,
+    defaultMessage: `{grantAmount, plural, one {one rate limit reset} other {{grantAmount, number} rate limit resets}}`,
+    description: `Rate limit reset reward amount in the Codex referral invite success modal`,
+    values: {
+      grantAmount: n
+    }
+  }), t[0] = n, t[1] = r), r
+}
+
+function JT(e) {
+  switch (e) {
+    case `rate_limit_reset_credit`:
+      return `rateLimitReset`;
+    case `workspace_credits`:
+    case null:
+    case void 0:
+      return `credits`
+  }
+}
+
+function YT(e) {
+  return e.split(/[\s,;]+/).map(e => e.trim()).filter(e => e.length > 0)
+}
+
+function XT(e) {
+  return sE.test(e)
+}
+
+function ZT(e, t, n) {
+  return t ? e.formatMessage({
+    id: `codex.referralInviteModal.maxEmailsError.personal`,
+    defaultMessage: `You can invite up to {maxEmails, plural, one {# friend} other {# friends}} at a time. Remove one to add another.`,
+    description: `Inline message shown when the Codex referral invite modal in a personal account reaches the maximum number of emails`
+  }, {
+    maxEmails: n
+  }) : e.formatMessage({
+    id: `codex.referralInviteModal.maxEmailsError.workspace`,
+    defaultMessage: `You can invite up to {maxEmails, plural, one {# coworker} other {# coworkers}} at a time. Remove one to add another.`,
+    description: `Inline message shown when the Codex referral invite modal in a workspace account reaches the maximum number of emails`
+  }, {
+    maxEmails: n
+  })
+}
+
+function QT(e, t) {
+  return t.formatMessage({
+    id: `codex.referralInviteModal.invalidEmailsError`,
+    defaultMessage: `Fix these emails: {emails}`,
+    description: `Error shown when one or more entered referral invite emails are invalid`
+  }, {
+    emails: e.join(`, `)
+  })
+}
+
+function $T(e, t, n) {
+  return n == null ? t.formatMessage({
+    id: `codex.referralInviteModal.failedEmailsError`,
+    defaultMessage: `Couldn’t send invites to: {emails}`,
+    description: `Error shown when one or more Codex referral invite emails fail to send`
+  }, {
+    emails: e.join(`, `)
+  }) : t.formatMessage({
+    id: `codex.referralInviteModal.failedEmailsDetailedError`,
+    defaultMessage: `{message}: {emails}`,
+    description: `Error shown when the backend returns a specific reason that one or more Codex referral invite emails failed`
+  }, {
+    message: n,
+    emails: e.join(`, `)
+  })
+}
+
+function eE(e) {
+  if (!(e instanceof K)) return null;
+  try {
+    let t = fE.safeParse(JSON.parse(e.message));
+    if (!t.success) return {
+      backendErrorAnalytics: tE({
+        hasBackendDetail: !1,
+        status: e.status
+      }),
+      failedEmails: void 0,
+      message: void 0
+    };
+    let n = t.data.detail != null;
+    return typeof t.data.detail == `string` ? {
+      backendErrorAnalytics: tE({
+        hasBackendDetail: n,
+        message: t.data.detail,
+        status: e.status
+      }),
+      failedEmails: void 0,
+      message: t.data.detail
+    } : {
+      backendErrorAnalytics: tE({
+        hasBackendDetail: n,
+        message: t.data.detail?.message,
+        status: e.status
+      }),
+      failedEmails: t.data.detail?.failed_emails,
+      message: t.data.detail?.message
+    }
+  } catch {
+    return {
+      backendErrorAnalytics: tE({
+        hasBackendDetail: !1,
+        status: e.status
+      }),
+      failedEmails: void 0,
+      message: void 0
+    }
+  }
+}
+
+function tE({
+  hasBackendDetail: e,
+  message: t,
+  status: n
+}) {
+  let r = nE({
+    message: t,
+    status: n
+  });
+  return {
+    errorResponsibility: rE(r),
+    errorType: r,
+    hasBackendDetail: e,
+    httpStatus: n
+  }
+}
+
+function nE({
+  message: e,
+  status: t
+}) {
+  return iE(e) ? Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_REFERRAL_ALREADY_EXISTS : t === 400 ? Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_VALIDATION_FAILED : t === 401 ? Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_AUTHENTICATION_REQUIRED : t === 403 ? Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_PERMISSION_DENIED : t === 409 ? Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_REFERRAL_ALREADY_EXISTS : t === 429 ? Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_RATE_LIMITED : t >= 500 && t < 600 ? Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_BACKEND_ISSUE : Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_UNKNOWN_BACKEND_ERROR
+}
+
+function rE(e) {
+  switch (e) {
+    case Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_AUTHENTICATION_REQUIRED:
+    case Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_PERMISSION_DENIED:
+    case Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_RATE_LIMITED:
+    case Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_REFERRAL_ALREADY_EXISTS:
+    case Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_VALIDATION_FAILED:
+      return Ou.CODEX_REFERRAL_INVITE_MODAL_ERROR_RESPONSIBILITY_USER;
+    case Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_BACKEND_ISSUE:
+    case Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_UNKNOWN_BACKEND_ERROR:
+      return Ou.CODEX_REFERRAL_INVITE_MODAL_ERROR_RESPONSIBILITY_SYSTEM;
+    case Fd.CODEX_REFERRAL_INVITE_MODAL_BACKEND_ERROR_TYPE_UNSPECIFIED:
+    case Fd.UNRECOGNIZED:
+      return Ou.CODEX_REFERRAL_INVITE_MODAL_ERROR_RESPONSIBILITY_UNSPECIFIED
+  }
+}
+
+function iE(e) {
+  return e == null ? !1 : /already/i.test(e) && /(referral|invite)/i.test(e)
+}
+var aE, oE, Z, sE, cE, lE, uE, dE, fE, pE = e((() => {
+  aE = q(), Uu(), Ls(), Po(), R(), oE = t(U(), 1), Fu(), Ie(), JC(), XC(), na(), Ni(), wn(), Ti(), wc(), Qs(), $C(), Ei(), Mc(), nw(), nl(), bd(), Dp(), us(), Ae(), Ow(), Hw(), Ww(), jT(), Z = J(), sE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, cE = 100, lE = 1, uE = 5, dE = `https://help.openai.com/articles/20001271`, fE = f({
+    detail: O([xe(), f({
+      message: xe().optional(),
+      failed_emails: Te(xe()).optional()
+    })]).optional()
+  })
+}));
+
+function mE() {
+  let e = (0, hE.c)(4),
+    {
+      data: t
+    } = g(el, hf),
+    n = x(Ev),
+    r = x(Sv),
+    i;
+  return e[0] !== t || e[1] !== r || e[2] !== n ? (i = e => {
+    let {
+      attachments: i,
+      baseParams: a,
+      hostId: o
+    } = e;
+    return Jp(`start-conversation`, {
+      hostId: o,
+      ...a,
+      attachments: i,
+      preparePrimaryRuntimeForFirstTurn: Qh(t) && o === `local` && n && !r
+    })
+  }, e[0] = t, e[1] = r, e[2] = n, e[3] = i) : i = e[3], i
+}
+var hE, gE = e((() => {
+  hE = q(), _(), R(), ig(), Fp(), Cv(), ls(), _d()
+}));
+
+function _E(e) {
+  return {
+    trackThreadEvent(t, n, r, i) {
+      let a = SE(e, t);
+      a != null && su(e, jp, {
+        action: n,
+        result: r,
+        ...td(a),
+        threadId: i
+      })
+    },
+    trackMessageEvent(t, n, r = `steer`, i) {
+      let a = SE(e, t);
+      a != null && vE({
+        productLogger: e.get(ku),
+        connection: a,
+        connectionState: e.get(tf, t),
+        isFollowUp: !0,
+        error: e.get(mp, t)
+      }, {
+        result: n,
+        submitAction: r,
+        ...i
+      })
+    }
+  }
+}
+
+function vE({
+  productLogger: e,
+  connection: t,
+  connectionState: n,
+  isFollowUp: r,
+  error: i,
+  threadId: a
+}, o) {
+  let {
+    result: s,
+    submitAction: c,
+    blockedReason: l,
+    threadId: u,
+    turnId: d
+  } = o;
+  if (e == null || t == null) return;
+  let f = Object.hasOwn(o, `threadId`) ? u : a;
+  e.logProductEvent(ap, {
+    result: s,
+    submitAction: CE(c),
+    blockedReason: l,
+    ...f == null ? {} : {
+      threadId: f
+    },
+    turnId: d ?? void 0,
+    ...td(t),
+    connectionState: Su(n),
+    isFollowUp: r,
+    errorCategory: i == null ? void 0 : dd(i)
+  })
+}
+
+function yE(e, t, n) {
+  vE(e, {
+    result: xE(t),
+    submitAction: `queue`,
+    ...n
+  })
+}
+
+function bE(e) {
+  switch (e) {
+    case `remote-disconnected`:
+      return af.CODEX_REMOTE_SSH_MESSAGE_BLOCKED_REASON_DISCONNECTED;
+    case `remote-login-required`:
+      return af.CODEX_REMOTE_SSH_MESSAGE_BLOCKED_REASON_LOGIN_REQUIRED;
+    case `missing-remote-project-path`:
+      return af.CODEX_REMOTE_SSH_MESSAGE_BLOCKED_REASON_MISSING_REMOTE_PROJECT_PATH;
+    case `empty-message`:
+    case `file-uploads`:
+    case `image-uploads`:
+    case `loading-local-config`:
+    case `missing-cloud-config`:
+    case `missing-cloud-turn`:
+    case `missing-working-directory`:
+    case `missing-workspace`:
+    case `restorable-working-directory`:
+    case `pasted-text-unavailable`:
+    case `unsupported-image-inputs`:
+    case `workspace-status-unavailable`:
+    case `windows-sandbox-readiness-error`:
+    case `windows-sandbox-update-required`:
+    case `windows-sandbox-required`:
+      return null
+  }
+}
+
+function xE(e) {
+  switch (e) {
+    case `attempted`:
+      return xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_ATTEMPTED;
+    case `succeeded`:
+      return xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_SUCCEEDED;
+    case `failed`:
+      return xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_FAILED
+  }
+}
+
+function SE(e, t) {
+  return yp(e.get, `remote_ssh_connections`)?.find(e => e.hostId === t) ?? null
+}
+
+function CE(e) {
+  switch (e) {
+    case `steer`:
+      return ff.CODEX_REMOTE_SSH_MESSAGE_SUBMIT_ACTION_STEER;
+    case `queue`:
+      return ff.CODEX_REMOTE_SSH_MESSAGE_SUBMIT_ACTION_QUEUE;
+    case `stop`:
+      return ff.CODEX_REMOTE_SSH_MESSAGE_SUBMIT_ACTION_STOP
+  }
+}
+var wE = e((() => {
+    Uu(), Qu(), bd(), uf(), Gu()
+  })),
+  TE, EE = e((() => {
+    c(), pe(), G(), TE = Fe(d, `computer-use-frontmost-window`, {
+      enabled: !1,
+      refetchOnWindowFocus: !1,
+      staleTime: we.INFINITE
+    })
+  }));
+
+function DE(e, t) {
+  let n = (0, jE.c)(10),
+    r = C(ni),
+    i;
+  n[0] === r.value ? i = n[1] : (i = Vi(r.value), n[0] = r.value, n[1] = i);
+  let a = i,
+    o;
+  n[2] !== e.view.dom || n[3] !== a || n[4] !== t ? (o = () => yr(e.view.dom, {
+    composerId: a,
+    isPrimaryComposer: t
+  }), n[2] = e.view.dom, n[3] = a, n[4] = t, n[5] = o) : o = n[5];
+  let s;
+  n[6] !== e || n[7] !== a || n[8] !== t ? (s = [e, a, t], n[6] = e, n[7] = a, n[8] = t, n[9] = s) : s = n[9], (0, ME.useEffect)(o, s)
+}
+
+function OE(e, t, n) {
+  let r = (0, jE.c)(7),
+    i = C(ni),
+    a;
+  r[0] === i.value ? a = r[1] : (a = Vi(i.value), r[0] = i.value, r[1] = a);
+  let o = a,
+    s;
+  r[2] === o ? s = r[3] : (s = () => Tn(o), r[2] = o, r[3] = s);
+  let c;
+  r[4] !== n || r[5] !== s ? (c = {
+    ...n,
+    isActive: s
+  }, r[4] = n, r[5] = s, r[6] = c) : c = r[6], wa(e, t, c)
+}
+
+function kE(e, t, n) {
+  let r = (0, jE.c)(7),
+    i = n === void 0 ? !0 : n,
+    a = (0, ME.useEffectEvent)(t),
+    o;
+  r[0] !== e || r[1] !== i || r[2] !== a ? (o = () => {
+    if (i) return Rn(e, a)
+  }, r[0] = e, r[1] = i, r[2] = a, r[3] = o) : o = r[3];
+  let s;
+  r[4] !== e || r[5] !== i ? (s = [e, i], r[4] = e, r[5] = i, r[6] = s) : s = r[6], (0, ME.useEffect)(o, s)
+}
+
+function AE(e, t, n) {
+  let r = (0, jE.c)(7),
+    i = (0, ME.useEffectEvent)(n),
+    a;
+  r[0] !== t || r[1] !== i || r[2] !== e ? (a = () => kr(e, t, i), r[0] = t, r[1] = i, r[2] = e, r[3] = a) : a = r[3];
+  let o;
+  r[4] !== t || r[5] !== e ? (o = [t, e], r[4] = t, r[5] = e, r[6] = o) : o = r[6], (0, ME.useEffect)(a, o)
+}
+var jE, ME, NE = e((() => {
+  jE = q(), R(), ME = t(U(), 1), tc(), Sn(), Zi()
+}));
+async function PE(e, {
+  getAnimationDestinationFrame: t,
+  getAttachmentGen: n,
+  onAddAppshotContext: r,
+  onCaptureAnimationDuration: i,
+  onCaptureSettled: a,
+  onCaptureStarted: s,
+  source: c,
+  target: l
+}) {
+  let u = () => {
+      e.get(Ps).danger(e.get(tr).formatMessage({
+        id: `composer.appshotCapture.attach.error`,
+        defaultMessage: `Unable to attach appshot`,
+        description: `Toast shown when attaching an appshot fails`
+      }))
+    },
+    d = crypto.randomUUID(),
+    f = FE(t, l);
+  if (f == null) {
+    u();
+    return
+  }
+  o.info(`Appshot capture request created`, {
+    safe: {
+      requestId: d,
+      source: c
+    },
+    sensitive: {
+      bundleIdentifier: l.bundleIdentifier,
+      name: l.name
+    }
+  }), LE(), su(e, _f, {
+    source: c
+  }), UE.set(d, {
+    scope: e,
+    attachmentGen: n(),
+    bundleIdentifier: l.bundleIdentifier,
+    filename: HE(l),
+    getAttachmentGen: n,
+    imageDataUrl: null,
+    imagePath: null,
+    onAddAppshotContext: r,
+    onAttachError: u,
+    onCaptureSettled: a,
+    requestId: d,
+    source: c,
+    startedAt: performance.now(),
+    target: l,
+    text: null,
+    transitionSnapshotHeight: null
+  }), s?.(d);
+  let {
+    transitionSnapshotScale: p,
+    ...m
+  } = FE(t, l) ?? f;
+  try {
+    let e = performance.now();
+    o.info(`Appshot capture start request sent`, {
+      safe: {
+        requestId: d,
+        source: c
+      },
+      sensitive: {
+        bundleIdentifier: l.bundleIdentifier,
+        name: l.name
+      }
+    });
+    let t = await ge(`computer-use-start-capture`, {
+      params: {
+        animationDestination: m,
+        bundleIdentifier: l.bundleIdentifier,
+        requestId: d
+      }
+    });
+    if (o.info(`Appshot capture start request finished`, {
+        safe: {
+          requestId: d,
+          source: c,
+          elapsedMs: Math.round(performance.now() - e),
+          hasResponse: t != null
+        },
+        sensitive: {}
+      }), t == null) {
+      i?.(d, null), BE(d, {
+        status: `failed`,
+        failureReason: `start_response_missing`
+      })?.onAttachError();
+      return
+    }
+    if (t.result === `appshot_permissions_abandoned`) {
+      BE(d, {
+        status: `abandoned`,
+        failureReason: `permission_window_abandoned`,
+        permissionGrantState: t.permissionGrantState ?? void 0
+      })?.onAttachError();
+      return
+    }
+    let n = UE.get(d),
+      r = t.transitionSnapshotHeight == null ? null : t.transitionSnapshotHeight / p;
+    n != null && UE.set(d, {
+      ...n,
+      transitionSnapshotHeight: r
+    }), i?.(d, {
+      ...t,
+      transitionSnapshotHeight: r
+    })
+  } catch (e) {
+    o.warning(`Appshot capture start request failed`, {
+      safe: {
+        requestId: d,
+        source: c
+      },
+      sensitive: {
+        error: e
+      }
+    }), i?.(d, null), BE(d, {
+      status: `failed`,
+      failureReason: `start_request_failed`
+    })?.onAttachError()
+  }
+}
+
+function FE(e, t) {
+  let n = e(t);
+  if (n == null || !IE(n)) return;
+  let {
+    backgroundColor: r,
+    cornerRadius: i,
+    primaryTextColor: a,
+    transitionSnapshotScale: o = 1,
+    ...s
+  } = n;
+  return {
+    backgroundColor: r,
+    cornerRadius: i,
+    primaryTextColor: a,
+    transitionSnapshotScale: o,
+    viewportFrame: s
+  }
+}
+
+function IE(e) {
+  return e.width > 0 && e.height > 0 && e.cornerRadius >= 0
+}
+
+function LE() {
+  GE || (GE = !0, window.addEventListener(`message`, RE))
+}
+
+function RE(e) {
+  let t = Ge(e);
+  if (t?.type !== `computer-use-capture-updated`) return;
+  let n = UE.get(t.requestId);
+  if (n == null) return;
+  if (o.info(`Appshot capture update received`, {
+      safe: {
+        requestId: t.requestId,
+        source: n.source,
+        updateType: t.update.type,
+        elapsedMs: Math.round(performance.now() - n.startedAt)
+      },
+      sensitive: {}
+    }), n.attachmentGen !== n.getAttachmentGen()) {
+    BE(t.requestId, {
+      status: `discarded`
+    });
+    return
+  }
+  if (t.update.type === `failed`) {
+    BE(t.requestId, {
+      status: `failed`,
+      failureReason: t.update.failureReason
+    }), n.onAttachError();
+    return
+  }
+  if (t.update.type === `metadata`) {
+    UE.set(t.requestId, {
+      ...n,
+      bundleIdentifier: t.update.app.bundleIdentifier
+    });
+    return
+  }
+  if (t.update.type === `axText`) {
+    UE.set(t.requestId, {
+      ...n,
+      text: t.update.text
+    });
+    return
+  }
+  if (t.update.type === `screenshot`) {
+    n.source === `hotkey` && n.imageDataUrl == null && t.update.screenshotDataURL != null && He.dispatchMessage(`open-current-main-window`, {
+      stealFocus: !0
+    }), UE.set(t.requestId, {
+      ...n,
+      imageDataUrl: t.update.screenshotDataURL ?? n.imageDataUrl,
+      imagePath: t.update.screenshotPath ?? n.imagePath
+    });
+    return
+  }
+  if (n.imageDataUrl == null) {
+    BE(t.requestId, {
+      status: `failed`,
+      failureReason: `completed_without_screenshot`
+    }), n.onAttachError();
+    return
+  }
+  let r = n.target.appIconDataUrl ?? n.target.iconSmallDataURL;
+  sa(n.scope, n.bundleIdentifier, n.filename, r), n.onAddAppshotContext({
+    appName: n.target.name,
+    windowTitle: zE(n),
+    bundleIdentifier: n.bundleIdentifier,
+    axTree: n.text ?? ``,
+    imagePath: null,
+    imageName: n.filename,
+    imageDataUrl: n.imageDataUrl,
+    transitionSnapshotDataUrl: t.update.transitionSnapshotDataURL ?? null,
+    transitionSnapshotHeight: n.transitionSnapshotHeight,
+    appIconDataUrl: r
+  }, t.requestId), BE(t.requestId, {
+    status: `success`
+  })
+}
+
+function zE(e) {
+  let t = e.text?.match(WE)?.[1]?.trim();
+  if (t != null && t.length > 0) return t;
+  let n = e.target.windowTitle?.trim();
+  return n != null && n.length > 0 ? n : null
+}
+
+function BE(e, t) {
+  let n = VE(e, t.status);
+  if (n == null) return null;
+  let r = Math.round(performance.now() - n.startedAt),
+    i = t.status === `failed` || t.status === `abandoned` ? t : null;
+  return su(n.scope, Xl, {
+    source: n.source,
+    status: t.status,
+    failureReason: i?.failureReason,
+    permissionGrantState: i?.permissionGrantState,
+    durationMs: r,
+    hadScreenshot: n.imageDataUrl != null,
+    hadAxText: n.text != null
+  }), o.info(`Appshot capture settled`, {
+    safe: {
+      requestId: e,
+      source: n.source,
+      status: t.status,
+      failureReason: i?.failureReason,
+      permissionGrantState: i?.permissionGrantState,
+      elapsedMs: r,
+      hadScreenshot: n.imageDataUrl != null,
+      hadAxText: n.text != null
+    },
+    sensitive: {}
+  }), n
+}
+
+function VE(e, t) {
+  let n = UE.get(e);
+  return n == null ? null : (UE.delete(e), n.onCaptureSettled?.(e, t === `success`), n)
+}
+
+function HE(e) {
+  let t = e.name.replace(/[/:]/g, `-`).replace(/\s+/g, ` `).trim(),
+    n = new Date().toISOString().replaceAll(`:`, `-`);
+  return `${t||`App`} Appshot ${n}.png`
+}
+var UE, WE, GE, KE = e((() => {
+  Uu(), hc(), I(), Kt(), H(), bd(), N(), G(), Ui(), UE = new Map, WE = /^Window:\s*"(.*)",\s*App:/, GE = !1
+}));
+
+function qE(e) {
+  let t = (0, JE.c)(19),
+    {
+      onClose: n,
+      onContinue: r
+    } = e,
+    i;
+  t[0] !== n || t[1] !== r ? (i = e => {
+    e.preventDefault(), n(), r()
+  }, t[0] = n, t[1] = r, t[2] = i) : i = t[2];
+  let a;
+  t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (a = (0, YE.jsx)(Fi, {
+    className: `sr-only`,
+    children: (0, YE.jsx)(X, {
+      id: `composer.appshotCapture.firstUse.title`,
+      defaultMessage: `Enable Appshots`,
+      description: `Title for the first-use appshot explainer dialog`
+    })
+  }), t[3] = a) : a = t[3];
+  let o;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (o = (0, YE.jsx)(vo, {
+    className: `sr-only`,
+    children: (0, YE.jsx)(X, {
+      id: `composer.appshotCapture.firstUse.description`,
+      defaultMessage: `Appshots let you attach your current window to Codex. Appshots include all window text, even what’s scrolled out of view.`,
+      description: `Description in the first-use appshot explainer dialog`
+    })
+  }), t[4] = o) : o = t[4];
+  let s;
+  t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (s = (0, YE.jsx)(`div`, {
+    className: `mb-6 flex justify-start`,
+    children: (0, YE.jsx)(`img`, {
+      alt: ``,
+      "aria-hidden": !0,
+      className: `h-[77px] w-[88px] object-contain`,
+      src: Ly
+    })
+  }), t[5] = s) : s = t[5];
+  let c;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (c = (0, YE.jsxs)(as, {
+    children: [s, (0, YE.jsx)(Pl, {
+      title: (0, YE.jsx)(X, {
+        id: `composer.appshotCapture.firstUse.title`,
+        defaultMessage: `Enable Appshots`,
+        description: `Title for the first-use appshot explainer dialog`
+      }),
+      subtitle: (0, YE.jsx)(X, {
+        id: `composer.appshotCapture.firstUse.description`,
+        defaultMessage: `Appshots let you attach your current window to Codex. Appshots include all window text, even what’s scrolled out of view.`,
+        description: `Description in the first-use appshot explainer dialog`
+      })
+    })]
+  }), t[6] = c) : c = t[6];
+  let l;
+  t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (l = (0, YE.jsx)(X, {
+    id: `composer.appshotCapture.firstUse.cancel`,
+    defaultMessage: `Cancel`,
+    description: `Cancel button label in the first-use appshot explainer dialog`
+  }), t[7] = l) : l = t[7];
+  let u;
+  t[8] === n ? u = t[9] : (u = (0, YE.jsx)(go, {
+    color: `ghost`,
+    type: `button`,
+    onClick: n,
+    children: l
+  }), t[8] = n, t[9] = u);
+  let d;
+  t[10] === Symbol.for(`react.memo_cache_sentinel`) ? (d = (0, YE.jsx)(go, {
+    type: `submit`,
+    children: (0, YE.jsx)(X, {
+      id: `composer.appshotCapture.firstUse.continue`,
+      defaultMessage: `Enable`,
+      description: `Enable button label in the first-use appshot explainer dialog`
+    })
+  }), t[10] = d) : d = t[10];
+  let f;
+  t[11] === u ? f = t[12] : (f = (0, YE.jsx)(as, {
+    children: (0, YE.jsxs)(pl, {
+      children: [u, d]
+    })
+  }), t[11] = u, t[12] = f);
+  let p;
+  t[13] !== i || t[14] !== f ? (p = (0, YE.jsxs)(Jo, {
+    as: `form`,
+    onSubmit: i,
+    children: [a, o, c, f]
+  }), t[13] = i, t[14] = f, t[15] = p) : p = t[15];
+  let m;
+  return t[16] !== n || t[17] !== p ? (m = (0, YE.jsx)(Cl, {
+    open: !0,
+    onOpenChange: n,
+    size: `compact`,
+    children: p
+  }), t[16] = n, t[17] = p, t[18] = m) : m = t[18], m
+}
+var JE, YE, XE = e((() => {
+  JE = q(), Fu(), Fy(), Ni(), Ti(), di(), YE = J()
+}));
+
+function ZE(e, t) {
+  if (e.get(QE)) {
+    t();
+    return
+  }
+  He.dispatchMessage(`open-current-main-window`, {
+    stealFocus: !0
+  }), yi(e, qE, {
+    onContinue: () => {
+      e.set(QE, !0), t()
+    }
+  })
+}
+var QE, $E = e((() => {
+  uo(), H(), Mf(), XE(), QE = Of(`has-accepted-appshot-intro`, !1)
+}));
+
+function eD(e) {
+  let t = (0, tD.c)(10),
+    {
+      composerInput: n,
+      executionTargetHostId: r,
+      getAnimationDestinationFrame: i,
+      onAddAppshotContext: a,
+      onCaptureAnimationDuration: s,
+      onCaptureSettled: c,
+      onCaptureStarted: l,
+      getAttachmentGen: u
+    } = e,
+    f = C(d),
+    p = g(Py, r),
+    {
+      refetch: m
+    } = je(TE),
+    h;
+  return t[0] !== i || t[1] !== u || t[2] !== p || t[3] !== a || t[4] !== s || t[5] !== c || t[6] !== l || t[7] !== m || t[8] !== f ? (h = async () => {
+    if (p) try {
+      let e = performance.now();
+      o.info(`Appshot shortcut received`);
+      let {
+        data: t
+      } = await m(), n = Math.round(performance.now() - e);
+      if (t == null) {
+        o.info(`Appshot shortcut had no target`, {
+          safe: {
+            frontmostWindowElapsedMs: n
+          }
+        });
+        return
+      }
+      o.info(`Appshot shortcut found target`, {
+        safe: {
+          frontmostWindowElapsedMs: n
+        },
+        sensitive: {
+          bundleIdentifier: t.bundleIdentifier,
+          name: t.name
+        }
+      }), ZE(f, () => {
+        PE(f, {
+          getAnimationDestinationFrame: i,
+          getAttachmentGen: u,
+          onAddAppshotContext: a,
+          onCaptureAnimationDuration: s,
+          onCaptureSettled: c,
+          onCaptureStarted: l,
+          source: `hotkey`,
+          target: t
+        }), o.info(`Appshot shortcut started appshot`, {
+          safe: {
+            shortcutElapsedMs: Math.round(performance.now() - e)
+          },
+          sensitive: {
+            bundleIdentifier: t.bundleIdentifier,
+            name: t.name
+          }
+        })
+      })
+    } catch (e) {
+      let t = e;
+      o.error(`Appshot shortcut failed`, {
+        safe: {},
+        sensitive: {
+          error: t
+        }
+      }), f.get(Ps).danger(f.get(tr).formatMessage({
+        id: `composer.appshotShortcut.attach.error`,
+        defaultMessage: `Failed to attach appshot`,
+        description: `Toast shown when the appshot shortcut fails to attach an appshot`
+      }))
+    }
+  }, t[0] = i, t[1] = u, t[2] = p, t[3] = a, t[4] = s, t[5] = c, t[6] = l, t[7] = m, t[8] = f, t[9] = h) : h = t[9], AE(`appshot-shortcut`, n, h), null
+}
+var tD, nD = e((() => {
+  tD = q(), R(), Iy(), EE(), hc(), NE(), Kt(), c(), N(), KE(), $E()
+}));
+
+function rD(e) {
+  let t = (0, vD.c)(18),
+    {
+      attachmentTrayGrowthDirection: n,
+      imageAttachmentCount: r,
+      appshotContextCount: i
+    } = e,
+    a;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (a = [], t[0] = a) : a = t[0];
+  let [o, s] = (0, yD.useState)(a), c = ja(), l;
+  t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (l = [], t[1] = l) : l = t[1];
+  let u = (0, yD.useRef)(l),
+    d;
+  t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (d = [], t[2] = d) : d = t[2];
+  let f = (0, yD.useRef)(d),
+    p;
+  t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (p = [], t[3] = p) : p = t[3];
+  let m = (0, yD.useRef)(p),
+    h = (0, yD.useRef)(null),
+    g = (0, yD.useRef)(null),
+    _;
+  t[4] !== i || t[5] !== n || t[6] !== r || t[7] !== c ? (_ = e => {
+    let t = g.current;
+    if (t == null) return null;
+    let a = t.getBoundingClientRect(),
+      o = window.getComputedStyle(t),
+      s = t.querySelector(`[data-composer-attachments-row]`),
+      l = m.current.map(iD),
+      u = h.current,
+      d = u == null ? 0 : Math.max(0, l.indexOf(u));
+    h.current = null;
+    let f = (u == null ? null : Array.from(t.querySelectorAll(`[data-pending-appshot-capture-request-id]`)).find(e => e.dataset.pendingAppshotCaptureRequestId === u) ?? null)?.getBoundingClientRect() ?? null,
+      p = r * 88 * c,
+      _ = 240 * c,
+      v = d * _,
+      y = i * _,
+      b = a.left + parseFloat(o.paddingLeft || `0`) * c - (s?.scrollLeft ?? 0) * c + p + y + v,
+      x = a.top + parseFloat(o.paddingTop || `0`) * c,
+      S = sD(t),
+      C = f?.left ?? b,
+      w = s?.getBoundingClientRect().height ?? 0,
+      T = n === `up` ? Math.max(0, aD(e) * c - w) : 0;
+    return {
+      backgroundColor: S.backgroundColor,
+      cornerRadius: 0,
+      height: 140 * c,
+      primaryTextColor: S.primaryTextColor,
+      transitionSnapshotScale: c,
+      width: 232 * c,
+      x: C,
+      y: x - T
+    }
+  }, t[4] = i, t[5] = n, t[6] = r, t[7] = c, t[8] = _) : _ = t[8];
+  let v = _,
+    y;
+  t[9] === Symbol.for(`react.memo_cache_sentinel`) ? (y = e => {
+    if (m.current.some(t => t.requestId === e)) {
+      h.current = e;
+      return
+    }(0, bD.flushSync)(() => {
+      let t = m.current;
+      if (t.some(t => t.requestId === e)) {
+        h.current = e;
+        return
+      }
+      h.current = e, u.current = [e, ...u.current];
+      let n = [{
+        requestId: e,
+        transitionSnapshotHeight: null,
+        transitionSnapshotHeightResolved: !1,
+        transitionSpringDampingFraction: null,
+        transitionSpringResponse: null
+      }, ...t];
+      m.current = n, s(n)
+    })
+  }, t[9] = y) : y = t[9];
+  let b = y,
+    x;
+  t[10] === Symbol.for(`react.memo_cache_sentinel`) ? (x = e => {
+    if (e == null) return 0;
+    let t = u.current.indexOf(e);
+    if (t === -1) return 0;
+    let n = f.current.filter(e => {
+      let n = u.current.indexOf(e);
+      return n !== -1 && n < t
+    }).length;
+    return f.current.includes(e) || (f.current = [e, ...f.current]), n
+  }, t[10] = x) : x = t[10];
+  let S = x,
+    C;
+  t[11] === Symbol.for(`react.memo_cache_sentinel`) ? (C = (e, t) => {
+    (0, bD.flushSync)(() => {
+      let n = m.current.map(n => n.requestId === e ? {
+        ...n,
+        transitionSnapshotHeight: t?.transitionSnapshotHeight ?? null,
+        transitionSnapshotHeightResolved: !0,
+        transitionSpringDampingFraction: t?.transitionSpringDampingFraction ?? null,
+        transitionSpringResponse: t?.transitionSpringResponse ?? null
+      } : n);
+      m.current = n, s(n)
+    })
+  }, t[11] = C) : C = t[11];
+  let w = C,
+    T;
+  t[12] === Symbol.for(`react.memo_cache_sentinel`) ? (T = (e, t) => {
+    h.current === e && (h.current = null), t || (u.current = u.current.filter(t => t !== e), f.current = f.current.filter(t => t !== e)), s(t => {
+      let n = t.filter(t => t.requestId !== e);
+      return m.current = n, n
+    })
+  }, t[12] = T) : T = t[12];
+  let E = T,
+    D;
+  t[13] === Symbol.for(`react.memo_cache_sentinel`) ? (D = () => {
+    f.current = [], u.current = [], m.current = [], h.current = null, s([])
+  }, t[13] = D) : D = t[13];
+  let O = D,
+    k = o.length > 0,
+    A;
+  return t[14] !== v || t[15] !== o || t[16] !== k ? (A = {
+    attachmentsContainerRef: g,
+    clearPendingCaptures: O,
+    getAnimationDestinationFrame: v,
+    handleCaptureAttached: S,
+    handleCaptureAnimationDuration: w,
+    handleCaptureSettled: E,
+    handleCaptureStarted: b,
+    hasPendingCaptures: k,
+    pendingCaptures: o
+  }, t[14] = v, t[15] = o, t[16] = k, t[17] = A) : A = t[17], A
+}
+
+function iD(e) {
+  let {
+    requestId: t
+  } = e;
+  return t
+}
+
+function aD(e) {
+  return $o(oD(e))
+}
+
+function oD(e) {
+  if ((e.windowTitle?.trim() || e.name.trim()).length === 0) return 140;
+  let t = Math.max(window.devicePixelRatio || 1, 1);
+  return 144 + Math.ceil(16.021484375 * t) / t
+}
+
+function sD(e) {
+  let t = document.createElement(`div`);
+  t.className = `text-token-text-primary`, t.style.height = `1px`, t.style.left = `0`, t.style.pointerEvents = `none`, t.style.position = `absolute`, t.style.top = `0`, t.style.visibility = `hidden`, t.style.width = `1px`, e.appendChild(t);
+  try {
+    let e = window.getComputedStyle(t),
+      n = cD(t, dD(e.backgroundColor)),
+      r = lD(dD(e.color) ?? xD, n);
+    return {
+      backgroundColor: uD(n),
+      primaryTextColor: uD(r)
+    }
+  } finally {
+    t.remove()
+  }
+}
+
+function cD(e, t) {
+  let n = t ?? {
+      ...xD,
+      alpha: 0
+    },
+    r = e.parentElement;
+  for (; n.alpha < 1 && r != null;) {
+    let e = dD(window.getComputedStyle(r).backgroundColor);
+    e != null && e.alpha > 0 && (n = lD(n, e)), r = r.parentElement
+  }
+  return n.alpha < 1 && (n = lD(n, xD)), n
+}
+
+function lD(e, t) {
+  let n = e.alpha + t.alpha * (1 - e.alpha);
+  return n <= 0 ? {
+    ...xD,
+    alpha: 0
+  } : {
+    alpha: n,
+    blue: (e.blue * e.alpha + t.blue * t.alpha * (1 - e.alpha)) / n,
+    green: (e.green * e.alpha + t.green * t.alpha * (1 - e.alpha)) / n,
+    red: (e.red * e.alpha + t.red * t.alpha * (1 - e.alpha)) / n
+  }
+}
+
+function uD(e) {
+  return {
+    blue: _D(e.blue),
+    green: _D(e.green),
+    red: _D(e.red)
+  }
+}
+
+function dD(e) {
+  let t = e.trim().toLowerCase();
+  return t.length === 0 || t === `transparent` ? null : fD(t) ?? pD(t)
+}
+
+function fD(e) {
+  let t = e.match(/^rgba?\((.*)\)$/i)?.[1];
+  if (t == null) return null;
+  let [n, r] = t.includes(`/`) ? t.split(`/`).map(e => e.trim()) : [t, void 0], i = n.split(/[,\s]+/).map(e => e.trim()).filter(Boolean), a = r == null && i.length >= 4 ? i.pop() : void 0;
+  return i.length < 3 ? null : {
+    alpha: hD(r ?? a),
+    blue: mD(i[2], 255),
+    green: mD(i[1], 255),
+    red: mD(i[0], 255)
+  }
+}
+
+function pD(e) {
+  let t = e.match(/^color\(\s*srgb\s+(.*)\)$/i)?.[1];
+  if (t == null) return null;
+  let [n, r] = t.includes(`/`) ? t.split(`/`).map(e => e.trim()) : [t, void 0], i = n.split(/\s+/).map(e => e.trim()).filter(Boolean);
+  return i.length < 3 ? null : {
+    alpha: hD(r),
+    blue: mD(i[2], 1),
+    green: mD(i[1], 1),
+    red: mD(i[0], 1)
+  }
+}
+
+function mD(e, t) {
+  if (e == null) return 0;
+  if (e.endsWith(`%`)) return Number.parseFloat(e) / 100 * 255;
+  let n = Number.parseFloat(e);
+  return t === 1 ? n * 255 : n
+}
+
+function hD(e) {
+  return e == null ? 1 : e.endsWith(`%`) ? gD(Number.parseFloat(e) / 100) : gD(Number.parseFloat(e))
+}
+
+function gD(e) {
+  return Number.isFinite(e) ? Math.min(1, Math.max(0, e)) : 1
+}
+
+function _D(e) {
+  return Number.isFinite(e) ? Math.min(255, Math.max(0, Math.round(e))) : 0
+}
+var vD, yD, bD, xD, SD = e((() => {
+  vD = q(), yD = t(U(), 1), bD = t(js(), 1), ec(), Tc(), xD = {
+    alpha: 1,
+    blue: 255,
+    green: 255,
+    red: 255
+  }
+}));
+
+function CD(e) {
+  let t = null;
+  return e.descendants(e => {
+    if (t != null || e.type.name !== `skillMention` && e.type.name !== `pluginMention`) return !0;
+    let n = wD(typeof e.attrs.path == `string` ? e.attrs.path : ``);
+    return n != null && (t = n), !0
+  }), t
+}
+
+function wD(e) {
+  let t = e.toLowerCase().replaceAll(`\\`, `/`);
+  if (t.startsWith(ED)) return TD(t.slice(9).split(`@`)[0]);
+  let n = t.match(/(?:^|\/)skills\/([^/]+)\/skill\.md$/)?.[1];
+  return n == null ? null : TD(n)
+}
+
+function TD(e) {
+  return e === `documents` ? `document` : e === `presentations` ? `presentation` : e === `spreadsheets` ? `spreadsheet` : null
+}
+var ED, DD = e((() => {
+  ED = `plugin://`
+}));
+
+function OD(e, t) {
+  if (t || CD(e) != null) return null;
+  let n = e.textContent;
+  if (!MD.test(n)) return null;
+  let r = null;
+  for (let {
+      kind: e,
+      pattern: t
+    }
+    of ND)
+    if (t.test(n)) {
+      if (r != null) return null;
+      r = e
+    } return r
+}
+
+function kD(e, t) {
+  let {
+    state: n,
+    dispatch: r
+  } = e.view, i = Ri.atEnd(n.doc), a = n.doc.resolve(i.from).nodeBefore, o = n.tr.setSelection(i);
+  a != null && (!a.isText || !/\s$/.test(a.text ?? ``)) && (o = o.insertText(` `)), r(o.setSelection(Ri.atEnd(o.doc))), e.insertMentionAtSelection(jD(t))
+}
+
+function AD(e) {
+  return `keyword-artifact-${e}`
+}
+
+function jD(e) {
+  switch (e) {
+    case `document`:
+      return {
+        kind: `plugin`, name: `documents`, displayName: `Documents`, path: Ta(`documents@openai-primary-runtime`), description: ``, iconSmall: ``
+      };
+    case `presentation`:
+      return {
+        kind: `plugin`, name: `presentations`, displayName: `Presentations`, path: Ta(`presentations@openai-primary-runtime`), description: ``, iconSmall: ``
+      };
+    case `spreadsheet`:
+      return {
+        kind: `plugin`, name: `spreadsheets`, displayName: `Spreadsheets`, path: Ta(`spreadsheets@openai-primary-runtime`), description: ``, iconSmall: ``
+      }
+  }
+}
+var MD, ND, PD = e((() => {
+  Di(), Kl(), DD(), MD = /\b(?:build|create|design|draft|generate|make|prepare|produce|write)\b/i, ND = [{
+    kind: `document`,
+    pattern: /\b(?:doc|docs|document|documents)\b/i
+  }, {
+    kind: `presentation`,
+    pattern: /\b(?:presentation|presentations|slide|slides|deck)\b/i
+  }, {
+    kind: `spreadsheet`,
+    pattern: /\b(?:sheet|sheets|spreadsheet|spreadsheets|excel)\b/i
+  }]
+}));
+
+function FD(e) {
+  let t = e.get(ID);
+  t != null && e.set(LD, t, e => e == null || e.isDismissed ? e : {
+    ...e,
+    isDismissed: !0
+  })
+}
+var ID, LD, RD, zD = e((() => {
+    R(), c(), ID = M(d, () => null), LD = Je(d, e => null), RD = i(d, ({
+      get: e
+    }) => {
+      let t = e(ID);
+      if (t == null) return null;
+      let n = e(LD, t);
+      return n == null || n.isDismissed ? null : {
+        faviconUrl: n.faviconUrl,
+        selectedText: n.selectedText,
+        tabId: t
+      }
+    })
+  })),
+  BD, VD, HD = e((() => {
+    t(U()), BD = J(), VD = e => (0, BD.jsxs)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: [(0, BD.jsx)(`path`, {
+        d: `M2.08331 4.58333C3.58331 4.33333 4.33331 3.33333 4.58331 2.08333C4.83331 3.33333 5.58331 4.33333 7.08331 4.58333C5.58331 4.83333 4.83331 5.83333 4.58331 7.08333C4.33331 5.83333 3.58331 4.83333 2.08331 4.58333Z`,
+        fill: `currentColor`,
+        stroke: `currentColor`,
+        strokeLinecap: `round`,
+        strokeLinejoin: `round`,
+        strokeWidth: .6
+      }), (0, BD.jsx)(`path`, {
+        d: `M4.71899 13.7692L4.32008 16.1627C4.26833 16.4732 4.24246 16.6284 4.29061 16.7407C4.33275 16.8389 4.41104 16.9172 4.50929 16.9594C4.62155 17.0075 4.77679 16.9816 5.08727 16.9299L7.48075 16.531C8.10675 16.4266 8.41975 16.3745 8.71178 16.2675C8.97095 16.1725 9.21732 16.0457 9.44524 15.89C9.70205 15.7146 9.92643 15.4902 10.3752 15.0415L10.3752 15.0415L16.6666 8.75C17.8172 7.59941 17.8172 5.73393 16.6666 4.58333C15.516 3.43274 13.6506 3.43274 12.5 4.58333L6.20852 10.8748C5.75977 11.3235 5.53539 11.5479 5.35995 11.8047C5.20425 12.0326 5.07746 12.279 4.9825 12.5382C4.87549 12.8302 4.82332 13.1432 4.71899 13.7692Z`,
+        stroke: `currentColor`,
+        strokeLinecap: `round`,
+        strokeLinejoin: `round`,
+        strokeWidth: 1.33
+      }), (0, BD.jsx)(`path`, {
+        d: `M12.0833 5.83333L15.4166 9.16667`,
+        stroke: `currentColor`,
+        strokeLinecap: `round`,
+        strokeLinejoin: `round`,
+        strokeWidth: 1.33
+      })]
+    })
+  }));
+
+function UD(e) {
+  let t = (0, GD.c)(42),
+    {
+      onAddSelectedText: n,
+      onCommentSelectedText: r,
+      onEditModeChange: i,
+      onEditSelectedText: a,
+      onOpenSideChat: o,
+      resume: s,
+      selectedText: c
+    } = e,
+    l = Ld(),
+    [u, d] = (0, KD.useState)(s?.mode === `edit` ? s.instruction : ``),
+    [f, p] = (0, KD.useState)(s?.mode ?? `actions`);
+  if (f === `pending`) return null;
+  if (f === `edit` && a != null) {
+    let e;
+    t[0] === i ? e = t[1] : (e = e => {
+      e.stopPropagation(), e.key === `Escape` && (e.preventDefault(), i?.(!1), p(`actions-focused`))
+    }, t[0] = i, t[1] = e);
+    let n;
+    t[2] !== u || t[3] !== i || t[4] !== a ? (n = e => {
+      e.preventDefault(), u.trim().length !== 0 && (p(`pending`), a(u).then(e => {
+        e === `retry` && (i?.(!1), p(`actions-focused`))
+      }))
+    }, t[2] = u, t[3] = i, t[4] = a, t[5] = n) : n = t[5];
+    let r;
+    t[6] === l ? r = t[7] : (r = l.formatMessage({
+      id: `selectedTextOverlay.editInput`,
+      defaultMessage: `Edit instruction`,
+      description: `Accessible label for an instruction that edits selected text`
+    }), t[6] = l, t[7] = r);
+    let o;
+    t[8] === l ? o = t[9] : (o = l.formatMessage({
+      id: `selectedTextOverlay.editPlaceholder`,
+      defaultMessage: `Describe the edit…`,
+      description: `Placeholder for an instruction that edits selected text`
+    }), t[8] = l, t[9] = o);
+    let s;
+    t[10] === Symbol.for(`react.memo_cache_sentinel`) ? (s = e => {
+      d(e.target.value)
+    }, t[10] = s) : s = t[10];
+    let c;
+    t[11] !== u || t[12] !== r || t[13] !== o ? (c = (0, qD.jsx)(`input`, {
+      "aria-label": r,
+      autoComplete: `off`,
+      autoFocus: !0,
+      className: `min-w-0 flex-1 bg-transparent text-sm text-token-foreground outline-none placeholder:text-token-description-foreground`,
+      placeholder: o,
+      required: !0,
+      value: u,
+      onChange: s
+    }), t[11] = u, t[12] = r, t[13] = o, t[14] = c) : c = t[14];
+    let f;
+    t[15] === l ? f = t[16] : (f = l.formatMessage({
+      id: `selectedTextOverlay.editSubmit`,
+      defaultMessage: `Submit edit instruction`,
+      description: `Accessible label for submitting an instruction to edit selected text`
+    }), t[15] = l, t[16] = f);
+    let m;
+    t[17] === Symbol.for(`react.memo_cache_sentinel`) ? (m = (0, qD.jsx)(mn, {
+      "aria-hidden": `true`,
+      className: `icon-2xs`
+    }), t[17] = m) : m = t[17];
+    let h;
+    t[18] === f ? h = t[19] : (h = (0, qD.jsx)(go, {
+      "aria-label": f,
+      color: `primary`,
+      size: `composerSm`,
+      type: `submit`,
+      uniform: !0,
+      children: m
+    }), t[18] = f, t[19] = h);
+    let g;
+    return t[20] !== e || t[21] !== n || t[22] !== c || t[23] !== h ? (g = (0, qD.jsxs)(`form`, {
+      className: `pointer-events-auto flex w-[27rem] max-w-full items-center gap-1.5 rounded-full border border-token-border bg-token-main-surface-primary p-1 pl-3.5 font-sans shadow-lg`,
+      onKeyDown: e,
+      onSubmit: n,
+      children: [c, h]
+    }), t[20] = e, t[21] = n, t[22] = c, t[23] = h, t[24] = g) : g = t[24], g
+  }
+  let m;
+  t[25] !== n || t[26] !== c ? (m = n == null ? null : (0, qD.jsxs)(go, {
+    color: `ghostActive`,
+    size: `composerSm`,
+    onClick: () => {
+      window.getSelection()?.removeAllRanges(), n(c)
+    },
+    children: [(0, qD.jsx)(_t, {
+      "aria-hidden": `true`,
+      className: `icon-2xs`
+    }), (0, qD.jsx)(X, {
+      id: `selectedTextOverlay.addToCodex`,
+      defaultMessage: `Add to chat`,
+      description: `Button label for adding currently selected text from an overlay anchored to that selection to the chat`
+    })]
+  }), t[25] = n, t[26] = c, t[27] = m) : m = t[27];
+  let h;
+  t[28] !== o || t[29] !== c ? (h = o == null ? null : (0, qD.jsxs)(go, {
+    color: `ghostActive`,
+    size: `composerSm`,
+    onClick: () => {
+      window.getSelection()?.removeAllRanges(), o(c)
+    },
+    children: [(0, qD.jsx)(LC, {
+      "aria-hidden": `true`,
+      className: `icon-2xs`
+    }), (0, qD.jsx)(X, {
+      id: `selectedTextOverlay.askInSideChat`,
+      defaultMessage: `Ask in side chat`,
+      description: `Button label for asking about currently selected text in a side chat`
+    })]
+  }), t[28] = o, t[29] = c, t[30] = h) : h = t[30];
+  let g;
+  t[31] === r ? g = t[32] : (g = r == null ? null : (0, qD.jsxs)(go, {
+    color: `ghostActive`,
+    size: `composerSm`,
+    onClick: () => {
+      window.getSelection()?.removeAllRanges(), r()
+    },
+    children: [(0, qD.jsx)(zg, {
+      "aria-hidden": `true`,
+      className: `icon-2xs`
+    }), (0, qD.jsx)(X, {
+      id: `selectedTextOverlay.comment`,
+      defaultMessage: `Comment`,
+      description: `Button label for commenting on the currently selected text`
+    })]
+  }), t[31] = r, t[32] = g);
+  let _;
+  t[33] !== f || t[34] !== i || t[35] !== a ? (_ = a == null ? null : (0, qD.jsxs)(go, {
+    autoFocus: f === `actions-focused`,
+    color: `ghostActive`,
+    size: `composerSm`,
+    onClick: () => {
+      i?.(!0), p(`edit`)
+    },
+    children: [(0, qD.jsx)(VD, {
+      "aria-hidden": `true`,
+      className: `icon-2xs`
+    }), (0, qD.jsx)(X, {
+      id: `selectedTextOverlay.edit`,
+      defaultMessage: `Edit`,
+      description: `Button label for editing currently selected text with a model`
+    })]
+  }), t[33] = f, t[34] = i, t[35] = a, t[36] = _) : _ = t[36];
+  let v;
+  return t[37] !== m || t[38] !== h || t[39] !== g || t[40] !== _ ? (v = (0, qD.jsxs)(`div`, {
+    className: `pointer-events-auto flex w-fit max-w-full rounded-full border border-token-border/70 bg-token-dropdown-background/90 p-0.5 shadow-lg backdrop-blur-sm`,
+    onMouseDown: WD,
+    children: [m, h, g, _]
+  }), t[37] = m, t[38] = h, t[39] = g, t[40] = _, t[41] = v) : v = t[41], v
+}
+
+function WD(e) {
+  e.preventDefault()
+}
+var GD, KD, qD, JD = e((() => {
+  GD = q(), KD = t(U(), 1), Fu(), Ni(), wt(), RC(), Dt(), U_(), HD(), qD = J()
+}));
+
+function YD(e) {
+  return e == null ? void 0 : e.requirements?.allowedWindowsSandboxImplementations ?? null
+}
+
+function XD(e) {
+  return e !== void 0 && (e == null || e.length > 0)
+}
+
+function ZD({
+  allowElevatedSetup: e,
+  allowUnelevatedFallback: t,
+  hasReadinessError: n,
+  isSetupModePending: r,
+  onboardingDismissed: i,
+  phase: a,
+  requiresSetup: o
+}) {
+  return i ? `none` : n ? `show` : o ? r ? `waitForPolicy` : !e && t ? a === `idle` ? `startUnelevated` : `none` : `show` : `none`
+}
+
+function QD(e, t) {
+  return e == null ? e !== void 0 : e.includes(t)
+}
+
+function $D(e, t) {
+  return e === `elevated` && t ? `retryUnelevated` : `failed`
+}
+
+function eO(e, t, n) {
+  return n && (!t || e === `retryUnelevated` || e === `failed`) ? `unelevated` : t ? `elevated` : null
+}
+
+function tO(e, t, n) {
+  return e !== `administrator` && t && n
+}
+var nO = e((() => {}));
+
+function rO(e) {
+  return e === `startingElevated` || e === `waitingElevated` || e === `startingUnelevated` || e === `waitingUnelevated`
+}
+var iO, aO, oO = e((() => {
+  R(), c(), iO = T(d, (e, {
+    signal: t
+  }) => ({
+    error$: t(null),
+    phase$: t(`idle`)
+  })), aO = M(d, !1)
+}));
+async function sO({
+  allowUnelevatedFallback: e,
+  mode: t,
+  setError: n,
+  setPhase: r,
+  start: i
+}) {
+  let a = t === `unelevated`,
+    o = i => (r($D(t, e)), n(i), null);
+  r(a ? `startingUnelevated` : `startingElevated`), n(null);
+  try {
+    let e = await i();
+    return !e.started || e.completion == null ? o(uO) : (r(a ? `waitingUnelevated` : `waitingElevated`), n(null), {
+      completion: e.completion.then(e => e.success ? t : o(e.error ?? dO)).catch(e => o(lO(e)))
+    })
+  } catch (e) {
+    return o(lO(e))
+  }
+}
+async function cO({
+  disableWsl: e,
+  markReady: t,
+  restart: n,
+  runInWslEnabled: r,
+  setAgentModeAuto: i,
+  shouldSetAgentModeAuto: a,
+  waitForRestart: o,
+  writeMode: s
+}) {
+  await s(), a && i(), r && await e(), await o(), r || n(), t()
+}
+
+function lO(e) {
+  return !(e instanceof Error) || e.message.trim().length === 0 ? dO : e.message
+}
+var uO, dO, fO = e((() => {
+  nO(), uO = `Windows sandbox setup did not start.`, dO = `Windows sandbox setup failed.`
+}));
+
+function pO(e) {
+  return [...CO, e]
+}
+
+function mO(e) {
+  return [...wO, e]
+}
+async function hO(e) {
+  try {
+    return (await Jp(`get-windows-sandbox-readiness-for-host`, {
+      hostId: e
+    })).status
+  } catch (e) {
+    throw o.error(`Failed to load Windows sandbox readiness`, {
+      safe: {},
+      sensitive: {
+        error: e
+      }
+    }), e
+  }
+}
+
+function gO(e) {
+  let t = (0, bO.c)(8),
+    n = je(cu),
+    r = e ?? n,
+    i;
+  t[0] === r ? i = t[1] : (i = pO(r), t[0] = r, t[1] = i);
+  let a = i,
+    s = ce(),
+    c;
+  t[2] !== s || t[3] !== r ? (c = async () => {
+    try {
+      return yO((await sm(s, r, null, !1)).config.windows)
+    } catch (e) {
+      let t = e;
+      return o.error(`Failed to load Windows sandbox mode`, {
+        safe: {
+          error: String(t)
+        },
+        sensitive: {}
+      }), null
+    }
+  }, t[2] = s, t[3] = r, t[4] = c) : c = t[4];
+  let l;
+  return t[5] !== a || t[6] !== c ? (l = {
+    queryKey: a,
+    queryFn: c,
+    staleTime: we.ONE_MINUTE
+  }, t[5] = a, t[6] = c, t[7] = l) : l = t[7], W(l)
+}
+
+function _O(e) {
+  let t = (0, bO.c)(8),
+    n = je(cu),
+    r = e?.hostId ?? n,
+    i;
+  t[0] === r ? i = t[1] : (i = mO(r), t[0] = r, t[1] = i);
+  let a;
+  t[2] === r ? a = t[3] : (a = () => hO(r), t[2] = r, t[3] = a);
+  let o = e?.enabled ?? !0,
+    s;
+  return t[4] !== i || t[5] !== a || t[6] !== o ? (s = {
+    queryKey: i,
+    queryFn: a,
+    staleTime: we.INFINITE,
+    retry: !1,
+    retryOnMount: !1,
+    enabled: o
+  }, t[4] = i, t[5] = a, t[6] = o, t[7] = s) : s = t[7], W(s)
+}
+
+function vO(e) {
+  let t = (0, bO.c)(19),
+    n = je(cu),
+    r = e ?? n,
+    i = ce(),
+    a = mm(),
+    s;
+  t[0] === r ? s = t[1] : (s = pO(r), t[0] = r, t[1] = s);
+  let c = s,
+    l;
+  t[2] === r ? l = t[3] : (l = mO(r), t[2] = r, t[3] = l);
+  let u = l,
+    d;
+  t[4] === r ? d = t[5] : (d = e => Jp(`batch-write-config-value-for-host`, {
+    hostId: r,
+    edits: [{
+      keyPath: `windows.sandbox`,
+      value: e,
+      mergeStrategy: e == null ? `replace` : `upsert`
+    }],
+    filePath: null,
+    expectedVersion: null
+  }), t[4] = r, t[5] = d);
+  let f, p;
+  t[6] !== i || t[7] !== c ? (f = e => {
+    let t = i.getQueryData(c);
+    return i.setQueryData(c, e), {
+      previousMode: t
+    }
+  }, p = (e, t, n) => {
+    o.error(`Failed to update Windows sandbox mode`, {
+      safe: {
+        error: String(e)
+      },
+      sensitive: {}
+    }), n?.previousMode !== void 0 && i.setQueryData(c, n.previousMode)
+  }, t[6] = i, t[7] = c, t[8] = f, t[9] = p) : (f = t[8], p = t[9]);
+  let m;
+  t[10] !== a || t[11] !== c || t[12] !== u ? (m = async () => {
+    await Promise.all([a(c), a(u)])
+  }, t[10] = a, t[11] = c, t[12] = u, t[13] = m) : m = t[13];
+  let h;
+  return t[14] !== d || t[15] !== f || t[16] !== p || t[17] !== m ? (h = {
+    mutationFn: d,
+    onMutate: f,
+    onError: p,
+    onSettled: m
+  }, t[14] = d, t[15] = f, t[16] = p, t[17] = m, t[18] = h) : h = t[18], Re(h)
+}
+
+function yO(e) {
+  let t = SO.safeParse(e);
+  return t.success ? t.data.sandbox ?? null : null
+}
+var bO, xO, SO, CO, wO, TO = e((() => {
+  bO = q(), n(), R(), Ie(), Qu(), Fp(), cm(), Nm(), N(), pe(), xO = Ve([`elevated`, `unelevated`]), SO = f({
+    sandbox: xO.optional()
+  }).passthrough(), CO = [`windows-sandbox`, `mode`], wO = [`windows-sandbox`, `readiness`]
+}));
+
+function EO(e) {
+  return !(e instanceof Error) || e.message.trim().length === 0 ? `Windows sandbox setup failed.` : e.message
+}
+
+function DO(e, t) {
+  let n = (0, OO.c)(87),
+    r = C(d),
+    i = ce(),
+    a = je(cu),
+    {
+      data: o,
+      isPending: s
+    } = je(Ip),
+    c = e ?? a,
+    l = ee(iO, c),
+    u = je(l.phase$),
+    f = je(l.error$),
+    p;
+  n[0] === c ? p = n[1] : (p = {
+    hostId: c
+  }, n[0] = c, n[1] = p);
+  let {
+    data: m,
+    isFetching: h,
+    isPending: _,
+    refetch: v
+  } = g(Qp, p), y, b, x, S, w, T, E, D;
+  n[2] !== m || n[3] !== h || n[4] !== _ || n[5] !== o?.windowsAccountType ? (S = YD(m), w = !_ && !XD(S), T = _ || w && h, b = QD(S, `elevated`), x = QD(S, `unelevated`), y = o?.windowsAccountType ?? `unknown`, E = b && !x, D = tO(y, b, x), n[2] = m, n[3] = h, n[4] = _, n[5] = o?.windowsAccountType, n[6] = y, n[7] = b, n[8] = x, n[9] = S, n[10] = w, n[11] = T, n[12] = E, n[13] = D) : (y = n[6], b = n[7], x = n[8], S = n[9], w = n[10], T = n[11], E = n[12], D = n[13]);
+  let O = D,
+    k = vO(c),
+    A = Co(De.runCodexInWsl),
+    j;
+  n[14] !== c || n[15] !== i ? (j = () => {
+    i.setQueryData(mO(c), `ready`)
+  }, n[14] = c, n[15] = i, n[16] = j) : j = n[16];
+  let M = j,
+    N;
+  n[17] !== S || n[18] !== t || n[19] !== c || n[20] !== r || n[21] !== l.error$ || n[22] !== l.phase$ ? (N = async (e, n) => rO(r.get(l.phase$)) || !QD(S, e) ? null : sO({
+    allowUnelevatedFallback: n,
+    mode: e,
+    setError: e => r.set(l.error$, e),
+    setPhase: e => r.set(l.phase$, e),
+    start: () => Jp(`start-windows-sandbox-setup-for-host`, {
+      hostId: c,
+      mode: e,
+      cwd: t
+    })
+  }), n[17] = S, n[18] = t, n[19] = c, n[20] = r, n[21] = l.error$, n[22] = l.phase$, n[23] = N) : N = n[23];
+  let P = N,
+    F;
+  n[24] === P ? F = n[25] : (F = async (e, t) => {
+    let n = await P(e, t);
+    return n == null ? null : n.completion
+  }, n[24] = P, n[25] = F);
+  let I = F,
+    L;
+  n[26] !== u || n[27] !== r || n[28] !== l.error$ || n[29] !== l.phase$ ? (L = () => {
+    rO(u) || (r.set(l.phase$, `idle`), r.set(l.error$, null))
+  }, n[26] = u, n[27] = r, n[28] = l.error$, n[29] = l.phase$, n[30] = L) : L = n[30];
+  let R = L,
+    te;
+  n[31] !== c || n[32] !== M || n[33] !== A || n[34] !== r || n[35] !== l.error$ || n[36] !== l.phase$ || n[37] !== k ? (te = async e => {
+    let {
+      sandboxMode: t,
+      postEnableDelayMs: n,
+      setAgentModeAuto: i
+    } = e, a = n === void 0 ? kO : n, o = i === void 0 ? !1 : i;
+    try {
+      await cO({
+        disableWsl: () => Yi(r, De.runCodexInWsl, !1),
+        markReady: M,
+        restart: () => {
+          He.dispatchMessage(`codex-app-server-restart`, {
+            hostId: c
+          })
+        },
+        runInWslEnabled: A === !0,
+        setAgentModeAuto: () => {
+          bv(c, `auto`)
+        },
+        shouldSetAgentModeAuto: o,
+        waitForRestart: () => new Promise(e => {
+          setTimeout(e, a)
+        }),
+        writeMode: async () => {
+          await k.mutateAsync(t)
+        }
+      }), r.set(l.phase$, `idle`), r.set(l.error$, null)
+    } catch (e) {
+      let t = e;
+      throw r.set(l.phase$, `failed`), r.set(l.error$, EO(t)), t
+    }
+  }, n[31] = c, n[32] = M, n[33] = A, n[34] = r, n[35] = l.error$, n[36] = l.phase$, n[37] = k, n[38] = te) : te = n[38];
+  let ne = te,
+    z;
+  n[39] !== M || n[40] !== r || n[41] !== l.error$ || n[42] !== l.phase$ ? (z = async () => {
+    M(), r.set(l.phase$, `idle`), r.set(l.error$, null)
+  }, n[39] = M, n[40] = r, n[41] = l.error$, n[42] = l.phase$, n[43] = z) : z = n[43];
+  let B = z,
+    re;
+  n[44] === ne ? re = n[45] : (re = async e => {
+    let t = await e;
+    if (t == null) return !1;
+    try {
+      return await ne({
+        sandboxMode: t,
+        setAgentModeAuto: !0
+      }), !0
+    } catch {
+      return !1
+    }
+  }, n[44] = ne, n[45] = re);
+  let V = re,
+    H;
+  n[46] !== x || n[47] !== P || n[48] !== V ? (H = async (e, t) => {
+    let n = t === void 0 ? !1 : t,
+      r = await P(e, e === `elevated` && x);
+    if (r == null) return !1;
+    let i = V(r.completion);
+    return n ? !0 : i
+  }, n[46] = x, n[47] = P, n[48] = V, n[49] = H) : H = n[49];
+  let U = H,
+    ie;
+  n[50] === u ? ie = n[51] : (ie = rO(u), n[50] = u, n[51] = ie);
+  let ae = s || T,
+    W;
+  n[52] === c ? W = n[53] : (W = () => {
+    bv(c, `read-only`)
+  }, n[52] = c, n[53] = W);
+  let oe, G;
+  n[54] === U ? (oe = n[55], G = n[56]) : (oe = () => U(`elevated`), G = () => U(`unelevated`, !0), n[54] = U, n[55] = oe, n[56] = G);
+  let se;
+  n[57] === v ? se = n[58] : (se = () => {
+    v()
+  }, n[57] = v, n[58] = se);
+  let K;
+  n[59] !== b || n[60] !== x || n[61] !== u || n[62] !== I ? (K = () => {
+    let e = eO(u, b, x);
+    return e == null ? Promise.resolve(null) : I(e, x)
+  }, n[59] = b, n[60] = x, n[61] = u, n[62] = I, n[63] = K) : K = n[63];
+  let le;
+  n[64] === I ? le = n[65] : (le = () => I(`elevated`, !1), n[64] = I, n[65] = le);
+  let ue;
+  return n[66] !== y || n[67] !== b || n[68] !== x || n[69] !== f || n[70] !== ne || n[71] !== B || n[72] !== w || n[73] !== T || n[74] !== u || n[75] !== E || n[76] !== R || n[77] !== O || n[78] !== ie || n[79] !== ae || n[80] !== W || n[81] !== oe || n[82] !== G || n[83] !== se || n[84] !== K || n[85] !== le ? (ue = {
+    phase: u,
+    error: f,
+    isPending: ie,
+    isRequirementsPending: T,
+    isRequirementsError: w,
+    isSetupModePending: ae,
+    accountType: y,
+    allowElevatedSetup: b,
+    allowUnelevatedFallback: x,
+    requiresElevatedSandboxByPolicy: E,
+    showUnelevatedSetupAlternative: O,
+    setLimitedAccessMode: W,
+    enableElevated: oe,
+    enableUnelevated: G,
+    retryRequirements: se,
+    startNext: K,
+    startUpdate: le,
+    resetError: R,
+    finalizeEnable: ne,
+    finalizeUpdate: B
+  }, n[66] = y, n[67] = b, n[68] = x, n[69] = f, n[70] = ne, n[71] = B, n[72] = w, n[73] = T, n[74] = u, n[75] = E, n[76] = R, n[77] = O, n[78] = ie, n[79] = ae, n[80] = W, n[81] = oe, n[82] = G, n[83] = se, n[84] = K, n[85] = le, n[86] = ue) : ue = n[86], ue
+}
+var OO, kO, AO = e((() => {
+  OO = q(), n(), R(), k(), Qu(), Fp(), xv(), nO(), oO(), fO(), $d(), H(), cm(), TO(), c(), Wl(), kO = 500
+}));
+
+function jO(e) {
+  let t = (0, RO.c)(6),
+    {
+      onRetry: n
+    } = e,
+    r, i, a;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, BO.jsx)(Ug, {
+    className: `size-6 shrink-0 text-token-charts-red`
+  }), i = (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.readinessError`,
+    defaultMessage: `Couldn’t check Windows setup`,
+    description: `Primary status shown when the app cannot determine whether the Windows sandbox is ready`
+  }), a = (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.readinessError.detail`,
+    defaultMessage: `Try again to continue Windows setup`,
+    description: `Secondary status shown when read-only mode remains available after the Windows sandbox readiness check fails`
+  }), t[0] = r, t[1] = i, t[2] = a) : (r = t[0], i = t[1], a = t[2]);
+  let o;
+  t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (o = (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.readinessError.retryCta`,
+    defaultMessage: `Try again`,
+    description: `Button label for retrying the Windows sandbox readiness check`
+  }), t[3] = o) : o = t[3];
+  let s;
+  return t[4] === n ? s = t[5] : (s = (0, BO.jsx)(PO, {
+    icon: r,
+    title: i,
+    detail: a,
+    action: (0, BO.jsx)(go, {
+      className: `shrink-0`,
+      onClick: n,
+      size: `composerSm`,
+      children: o
+    })
+  }), t[4] = n, t[5] = s), s
+}
+
+function MO(e) {
+  let t = (0, RO.c)(14),
+    {
+      requirement: n,
+      phase: r,
+      showSuccess: i,
+      isPending: a,
+      isRequirementsError: o,
+      isUpdateUnavailable: s,
+      allowUnelevatedFallback: c,
+      onPrimaryAction: l,
+      onDismiss: u,
+      onRetryRequirements: d
+    } = e,
+    f = i === void 0 ? !1 : i;
+  if (o) {
+    let e;
+    return t[0] === d ? e = t[1] : (e = (0, BO.jsx)(jO, {
+      onRetry: d
+    }), t[0] = d, t[1] = e), e
+  }
+  if (s) {
+    let e, n;
+    t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, BO.jsx)(Ug, {
+      className: `size-6 shrink-0 text-token-charts-red`
+    }), n = (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.updateUnavailable`,
+      defaultMessage: `Sandbox update unavailable`,
+      description: `Primary status shown when organization policy does not allow the elevated Windows sandbox update`
+    }), t[2] = e, t[3] = n) : (e = t[2], n = t[3]);
+    let r;
+    return t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, BO.jsx)(PO, {
+      icon: e,
+      title: n,
+      detail: (0, BO.jsx)(X, {
+        id: `codex.windowsSandboxBanner.updateUnavailable.detail`,
+        defaultMessage: `You can keep chatting, but {appName} can’t create files, edit code, or take actions`,
+        description: `Secondary status explaining read-only access when organization policy does not allow the Windows sandbox update`,
+        values: {
+          appName: jv
+        }
+      }),
+      action: null
+    }), t[4] = r) : r = t[4], r
+  }
+  let p = r === `retryUnelevated` || r === `failed`,
+    m = r === `startingElevated` || r === `startingUnelevated`,
+    h = r === `waitingElevated` || r === `waitingUnelevated`,
+    g = f && !a && !m && !h,
+    _ = !g && (a || m || h),
+    v = c && n === `setup` && r === `retryUnelevated`,
+    y;
+  return t[5] !== _ || t[6] !== p || t[7] !== g || t[8] !== u || t[9] !== l || t[10] !== r || t[11] !== n || t[12] !== v ? (y = (0, BO.jsx)(NO, {
+    requirement: n,
+    phase: r,
+    isPending: _,
+    isRetry: p,
+    isSuccess: g,
+    showBackupCta: v,
+    onDismiss: u,
+    onPrimaryAction: l
+  }), t[5] = _, t[6] = p, t[7] = g, t[8] = u, t[9] = l, t[10] = r, t[11] = n, t[12] = v, t[13] = y) : y = t[13], y
+}
+
+function NO(e) {
+  let t = (0, RO.c)(24),
+    {
+      requirement: n,
+      phase: r,
+      isPending: i,
+      isRetry: a,
+      isSuccess: o,
+      showBackupCta: s,
+      onDismiss: c,
+      onPrimaryAction: l
+    } = e,
+    u;
+  t[0] !== a || t[1] !== o ? (u = o ? (0, BO.jsx)(th, {
+    className: `size-6 shrink-0 text-token-charts-green`
+  }) : a ? (0, BO.jsx)(Ug, {
+    className: `size-6 shrink-0 text-token-charts-red`
+  }) : (0, BO.jsx)(tv, {
+    className: `size-6 shrink-0`
+  }), t[0] = a, t[1] = o, t[2] = u) : u = t[2];
+  let d;
+  t[3] !== i || t[4] !== a || t[5] !== o ? (d = o ? (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.success`,
+    defaultMessage: `Windows setup is complete`,
+    description: `Primary status shown when the Windows sandbox has finished setting up`
+  }) : i ? (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.backgroundSetup.title`,
+    defaultMessage: `Finishing Windows setup`,
+    description: `Title shown while Windows setup continues in the background`
+  }) : a ? (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.setupError`,
+    defaultMessage: `Windows setup didn’t finish`,
+    description: `Primary status shown when Windows setup does not finish`
+  }) : (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.title`,
+    defaultMessage: `Finish Windows setup to continue`,
+    description: `Primary status shown when Agent mode requires the Windows sandbox to be enabled`
+  }), t[3] = i, t[4] = a, t[5] = o, t[6] = d) : d = t[6];
+  let f;
+  t[7] !== i || t[8] !== o || t[9] !== r || t[10] !== n ? (f = i ? (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.backgroundSetup.detail`,
+    defaultMessage: `{appName} is creating a sandbox needed to run on your computer. This can take a few minutes`,
+    description: `Detail shown while Windows setup continues in the background`,
+    values: {
+      appName: jv
+    }
+  }) : (0, BO.jsx)(IO, {
+    requirement: n,
+    phase: r,
+    isSuccess: o
+  }), t[7] = i, t[8] = o, t[9] = r, t[10] = n, t[11] = f) : f = t[11];
+  let p;
+  t[12] !== i || t[13] !== a || t[14] !== o || t[15] !== c || t[16] !== l || t[17] !== s ? (p = o ? (0, BO.jsxs)(go, {
+    className: `shrink-0`,
+    color: `ghostMuted`,
+    onClick: c,
+    size: `composerSm`,
+    uniform: !0,
+    children: [(0, BO.jsx)(`span`, {
+      className: `sr-only`,
+      children: (0, BO.jsx)(X, {
+        id: `codex.windowsSandboxBanner.dismiss`,
+        defaultMessage: `Dismiss Windows setup status`,
+        description: `Screen-reader label for dismissing Windows setup status`
+      })
+    }), (0, BO.jsx)(Ug, {
+      className: `icon-xs text-token-muted-foreground`,
+      "aria-hidden": `true`
+    })]
+  }) : i ? (0, BO.jsx)(wi, {
+    className: `size-5 shrink-0 text-token-foreground`,
+    "aria-hidden": `true`
+  }) : (0, BO.jsx)(go, {
+    className: `shrink-0`,
+    onClick: l,
+    size: `composerSm`,
+    children: s ? (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.backupCta`,
+      defaultMessage: `Continue without administrator access`,
+      description: `Primary button label shown after sandbox setup with Admin permissions fails and the non-admin sandbox is available`
+    }) : a ? (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.retrySetupCta`,
+      defaultMessage: `Try Windows setup again`,
+      description: `Primary button label shown when sandbox setup can be retried`
+    }) : (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.setupCta`,
+      defaultMessage: `Continue`,
+      description: `Primary button label for continuing Windows setup from the status card`
+    })
+  }), t[12] = i, t[13] = a, t[14] = o, t[15] = c, t[16] = l, t[17] = s, t[18] = p) : p = t[18];
+  let m;
+  return t[19] !== u || t[20] !== d || t[21] !== f || t[22] !== p ? (m = (0, BO.jsx)(PO, {
+    icon: u,
+    title: d,
+    detail: f,
+    action: p
+  }), t[19] = u, t[20] = d, t[21] = f, t[22] = p, t[23] = m) : m = t[23], m
+}
+
+function PO(e) {
+  let t = (0, RO.c)(11),
+    {
+      icon: n,
+      title: r,
+      detail: i,
+      action: a
+    } = e,
+    o;
+  t[0] === r ? o = t[1] : (o = (0, BO.jsx)(`span`, {
+    className: `text-[15px] leading-5 font-medium`,
+    children: r
+  }), t[0] = r, t[1] = o);
+  let s;
+  t[2] === i ? s = t[3] : (s = (0, BO.jsx)(`span`, {
+    className: `text-sm leading-5 text-token-description-foreground`,
+    children: i
+  }), t[2] = i, t[3] = s);
+  let c;
+  t[4] !== o || t[5] !== s ? (c = (0, BO.jsxs)(`div`, {
+    className: `flex min-w-0 flex-1 flex-col gap-0.5`,
+    children: [o, s]
+  }), t[4] = o, t[5] = s, t[6] = c) : c = t[6];
+  let l;
+  return t[7] !== a || t[8] !== n || t[9] !== c ? (l = (0, BO.jsxs)(`div`, {
+    role: `status`,
+    "aria-live": `polite`,
+    className: `mb-4 flex min-h-[72px] items-center gap-3 rounded-2xl border border-token-input-border bg-token-input-background/90 px-5 py-3.5 text-token-foreground shadow-[0_4px_16px_0_rgba(0,0,0,0.05)] backdrop-blur-lg electron:dark:bg-token-dropdown-background`,
+    children: [n, c, a]
+  }), t[7] = a, t[8] = n, t[9] = c, t[10] = l) : l = t[10], l
+}
+
+function FO(e) {
+  let t = (0, RO.c)(21),
+    {
+      cwd: n,
+      requirement: r,
+      setShowWindowsSandboxBanner: i
+    } = e,
+    [a, o] = (0, zO.useState)(!1),
+    {
+      phase: s,
+      isPending: c,
+      isRequirementsPending: l,
+      isRequirementsError: u,
+      allowElevatedSetup: d,
+      allowUnelevatedFallback: f,
+      startNext: p,
+      startUpdate: m,
+      resetError: h,
+      finalizeEnable: g,
+      finalizeUpdate: _,
+      retryRequirements: v
+    } = DO(void 0, n),
+    y = r === `update` && !l && !u && !d,
+    b = c || l,
+    x;
+  t[0] !== g || t[1] !== _ || t[2] !== r || t[3] !== i || t[4] !== p || t[5] !== m ? (x = () => {
+    i(!0), (async () => {
+      if (r === `update`) {
+        if (await m() == null) return;
+        try {
+          await _(), o(!0), await LO(), i(!1)
+        } catch {
+          o(!1)
+        }
+        return
+      }
+      let e = await p();
+      if (e != null) try {
+        await g({
+          sandboxMode: e,
+          setAgentModeAuto: !0
+        }), o(!0), await LO(), i(!1)
+      } catch {
+        o(!1)
+      }
+    })()
+  }, t[0] = g, t[1] = _, t[2] = r, t[3] = i, t[4] = p, t[5] = m, t[6] = x) : x = t[6];
+  let S;
+  t[7] !== h || t[8] !== i ? (S = () => {
+    o(!1), h(), i(!1)
+  }, t[7] = h, t[8] = i, t[9] = S) : S = t[9];
+  let C;
+  return t[10] !== f || t[11] !== u || t[12] !== y || t[13] !== s || t[14] !== r || t[15] !== v || t[16] !== a || t[17] !== b || t[18] !== x || t[19] !== S ? (C = (0, BO.jsx)(MO, {
+    requirement: r,
+    phase: s,
+    showSuccess: a,
+    isPending: b,
+    isRequirementsError: u,
+    isUpdateUnavailable: y,
+    allowUnelevatedFallback: f,
+    onPrimaryAction: x,
+    onDismiss: S,
+    onRetryRequirements: v
+  }), t[10] = f, t[11] = u, t[12] = y, t[13] = s, t[14] = r, t[15] = v, t[16] = a, t[17] = b, t[18] = x, t[19] = S, t[20] = C) : C = t[20], C
+}
+
+function IO(e) {
+  let t = (0, RO.c)(6),
+    {
+      requirement: n,
+      phase: r,
+      isSuccess: i
+    } = e;
+  if (i) {
+    let e;
+    return t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.success.detail`,
+      defaultMessage: `{appName} can now create files, edit code, and take actions`,
+      description: `Secondary status shown after the Windows sandbox finishes setting up`,
+      values: {
+        appName: jv
+      }
+    }), t[0] = e) : e = t[0], e
+  }
+  if (n === `update`) {
+    let e;
+    return t[1] === r ? e = t[2] : (e = r === `retryUnelevated` || r === `failed` ? (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.updateError.detail`,
+      defaultMessage: `Try Windows setup again`,
+      description: `Secondary status shown after the Agent sandbox update fails`
+    }) : (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.updateTitle.detail`,
+      defaultMessage: `Finish setup before continuing`,
+      description: `Secondary status shown when the Agent sandbox must be updated`
+    }), t[1] = r, t[2] = e), e
+  }
+  if (r === `retryUnelevated`) {
+    let e;
+    return t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.setupError.nonAdminAvailable.detail`,
+      defaultMessage: `Continue without administrator access`,
+      description: `Secondary status shown after sandbox setup with Admin permissions fails and the non-admin sandbox is available`
+    }), t[3] = e) : e = t[3], e
+  }
+  if (r === `failed`) {
+    let e;
+    return t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, BO.jsx)(X, {
+      id: `codex.windowsSandboxBanner.setupError.detail`,
+      defaultMessage: `Try Windows setup again`,
+      description: `Secondary status shown after Windows setup does not finish`
+    }), t[4] = e) : e = t[4], e
+  }
+  let a;
+  return t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (a = (0, BO.jsx)(X, {
+    id: `codex.windowsSandboxBanner.title.detail`,
+    defaultMessage: `Finish setup before creating files, editing code, or taking actions`,
+    description: `Secondary status shown when the Agent sandbox must be set up`
+  }), t[5] = a) : a = t[5], a
+}
+
+function LO() {
+  return new Promise(e => {
+    setTimeout(e, VO)
+  })
+}
+var RO, zO, BO, VO, HO = e((() => {
+  RO = q(), zO = t(U(), 1), Fu(), Av(), Ni(), Ia(), AO(), Ah(), fv(), E_(), BO = J(), VO = 5e3
+}));
+
+function UO({
+  bannerType: e,
+  limitReason: t
+}) {
+  return {
+    platform: JO,
+    banner_type: e,
+    limit_reason: t
+  }
+}
+async function WO(e) {
+  return KO({
+    eventType: `codex_usage_limit_banner_shown`,
+    context: e
+  })
+}
+async function GO({
+  context: e,
+  ctaAction: t,
+  isReferralCta: n,
+  referralCtaText: r
+}) {
+  await KO({
+    eventType: `codex_usage_limit_banner_cta_clicked`,
+    context: e,
+    ctaAction: t,
+    isReferralCta: n,
+    referralCtaText: r
+  })
+}
+async function KO({
+  eventType: e,
+  context: t,
+  ctaAction: n,
+  isReferralCta: r,
+  referralCtaText: i
+}) {
+  let a = {
+      ...t
+    },
+    s = {
+      eventType: e,
+      bannerType: t.banner_type,
+      limitReason: t.limit_reason
+    };
+  n != null && (a.cta_action = n, s.ctaAction = n), t.is_referral_beacon != null && (s.isReferralBeacon = t.is_referral_beacon), t.referral_beacon_type != null && (s.referralBeaconType = t.referral_beacon_type), r != null && (a.is_referral_cta = r, s.isReferralCta = r), i != null && (a.referral_cta_text = i, s.referralCtaText = i);
+  try {
+    return await ue.getInstance().post(qO, JSON.stringify({
+      events: [{
+        event_type: e,
+        event_params: a
+      }]
+    }), dp()), !0
+  } catch (e) {
+    return o.warning(`Failed to submit Codex usage limit banner analytics event`, {
+      safe: s,
+      sensitive: {
+        error: e
+      }
+    }), !1
+  }
+}
+var qO, JO, YO = e((() => {
+  N(), Iu(), Ae(), qO = `/wham/analytics-events/events`, JO = `codex_desktop_app`
+}));
+
+function XO({
+  rateLimitStatus: e,
+  isWorkspaceAccount: t
+}) {
+  if (!t) return null;
+  let n = e.rate_limit_reached_type?.type;
+  return n == null || n === `rate_limit_reached` ? null : n
+}
+
+function ZO({
+  isReferralSystemEnabled: e,
+  rateLimitStatus: t
+}) {
+  let n = t.referral_beacon,
+    r = n?.referral_key?.trim();
+  return !e || n == null || r == null || r.length === 0 || !tk(n.type) ? {
+    beacon_type: `default`
+  } : {
+    beacon_type: `referral_beacon`,
+    referral_beacon: n
+  }
+}
+
+function QO({
+  rateLimitStatus: e,
+  isWorkspaceAccount: t
+}) {
+  let n = XO({
+    rateLimitStatus: e,
+    isWorkspaceAccount: t
+  });
+  switch (n) {
+    case `workspace_member_usage_limit_reached`:
+    case `workspace_owner_usage_limit_reached`:
+      return UO({
+        bannerType: n,
+        limitReason: `usage_limit`
+      });
+    case `workspace_member_credits_depleted`:
+    case `workspace_owner_credits_depleted`:
+      return UO({
+        bannerType: n,
+        limitReason: `credits`
+      });
+    case null:
+      break
+  }
+  let r = e.plan_type,
+    i = e.promo?.campaign_id;
+  switch (r) {
+    case `team`:
+      return UO({
+        bannerType: `business_rate_limit_reached`,
+        limitReason: `usage_limit`
+      });
+    case `business`:
+    case `education`:
+    case `edu_plus`:
+    case `edu_pro`:
+      return UO({
+        bannerType: `cbp_rate_limit_reached`,
+        limitReason: `usage_limit`
+      });
+    case `plus`:
+      return UO({
+        bannerType: `plus_rate_limit_reached`,
+        limitReason: `usage_limit`
+      });
+    case `prolite`:
+      return UO({
+        bannerType: `prolite_rate_limit_reached`,
+        limitReason: `usage_limit`
+      });
+    case `pro`:
+      return UO({
+        bannerType: `pro_rate_limit_reached`,
+        limitReason: `usage_limit`
+      });
+    case `free`:
+      return UO({
+        bannerType: i === `plus-1-month-free` ? `free_trial_rate_limit_reached` : `free_or_go_rate_limit_reached`,
+        limitReason: `usage_limit`
+      });
+    case `go`:
+      return UO({
+        bannerType: i === `plus-1-month-free` ? `go_trial_rate_limit_reached` : `free_or_go_rate_limit_reached`,
+        limitReason: `usage_limit`
+      });
+    case `edu`:
+    case `enterprise`:
+    case `enterprise_cbp_automation`:
+    case `enterprise_cbp_usage_based`:
+    case `finserv`:
+    case `free_workspace`:
+    case `guest`:
+    case `hc`:
+    case `k12`:
+    case `quorum`:
+    case `sci`:
+    case `self_serve_business_usage_based`:
+      return UO({
+        bannerType: `legacy_rate_limit_reached`,
+        limitReason: `usage_limit`
+      })
+  }
+}
+
+function $O(e) {
+  switch (e) {
+    case `workspace_member_usage_limit_reached`:
+      return {
+        primaryCtaAction: `request_increase`
+      };
+    case `workspace_owner_usage_limit_reached`:
+      return {
+        primaryCtaAction: `increase_spend_cap`
+      };
+    case `workspace_member_credits_depleted`:
+      return {
+        primaryCtaAction: `notify_owner`
+      };
+    case `workspace_owner_credits_depleted`:
+      return {
+        primaryCtaAction: `add_credits`
+      };
+    case `plus_rate_limit_reached`:
+    case `prolite_rate_limit_reached`:
+      return {
+        primaryCtaAction: `upgrade`, secondaryCtaAction: `add_credits`
+      };
+    case `pro_rate_limit_reached`:
+      return {
+        primaryCtaAction: `add_credits`
+      };
+    case `free_trial_rate_limit_reached`:
+    case `go_trial_rate_limit_reached`:
+    case `free_or_go_rate_limit_reached`:
+      return {
+        primaryCtaAction: `upgrade`
+      };
+    case `business_rate_limit_reached`:
+    case `cbp_rate_limit_reached`:
+    case `legacy_rate_limit_reached`:
+      return {
+        primaryCtaAction: `view_usage`
+      };
+    case `selected_model_limit_reached`:
+      return {}
+  }
+}
+
+function ek(e) {
+  switch (e) {
+    case `workspace_member_credits_depleted`:
+      return {
+        title: `refer_or_notify_owner`, primary: {
+          text: `refer`,
+          clickAction: `invite`,
+          analyticsAction: `invite`
+        }, secondary: {
+          text: `notify_owner`,
+          clickAction: `notify_owner`,
+          analyticsAction: `notify_owner`,
+          disabledBy: `notify_owner_pending`
+        }
+      };
+    case `workspace_member_usage_limit_reached`:
+    case `workspace_owner_usage_limit_reached`:
+    case `workspace_owner_credits_depleted`:
+    case null:
+      return {
+        title: `invite_or_buy_credits`, primary: {
+          text: `invite`,
+          clickAction: `invite`,
+          analyticsAction: `invite`
+        }, secondary: {
+          text: `buy_credits`,
+          clickAction: `buy_credits`,
+          analyticsAction: `add_credits`
+        }
+      }
+  }
+}
+
+function tk(e) {
+  switch (e) {
+    case `primary_rate_limit_reached`:
+    case `secondary_rate_limit_reached`:
+    case `rate_limit_reached`:
+      return !0;
+    default:
+      return !1
+  }
+}
+var nk, rk = e((() => {
+  YO(), nk = UO({
+    bannerType: `selected_model_limit_reached`,
+    limitReason: `selected_model_limit`
+  })
+}));
+
+function ik(e) {
+  let t = (0, dk.c)(6),
+    {
+      analyticsEnabled: n,
+      context: r,
+      ready: i
+    } = e,
+    a = i === void 0 ? !0 : i,
+    o = (0, fk.useRef)(null),
+    s = `${r.platform}:${r.banner_type}:${r.limit_reason}:${r.is_referral_beacon}:${r.referral_beacon_type}`,
+    c, l;
+  t[0] !== n || t[1] !== r || t[2] !== a || t[3] !== s ? (c = () => {
+    !n || !a || o.current !== s && (o.current = s, WO(r))
+  }, l = [n, r, a, s], t[0] = n, t[1] = r, t[2] = a, t[3] = s, t[4] = c, t[5] = l) : (c = t[4], l = t[5]), (0, fk.useEffect)(c, l)
+}
+
+function ak(e) {
+  let t = (0, dk.c)(35),
+    {
+      rateLimitStatus: n,
+      rateLimitWarningThreshold: r,
+      onDismissWarning: i,
+      showWorkspaceUsageLimit: a
+    } = e,
+    o = a === void 0 ? !1 : a,
+    s = ce(),
+    c = vp(`3909937021`),
+    {
+      data: l,
+      status: u
+    } = dm(!0),
+    {
+      data: d,
+      isLoading: f
+    } = hs(),
+    p = d?.id ?? null,
+    m;
+  t[0] === d?.plan_type ? m = t[1] : (m = Bv(d?.plan_type)?.pricePlan ?? null, t[0] = d?.plan_type, t[1] = m);
+  let h = m,
+    g = d?.account_user_role === `account-owner` || d?.account_user_role === `account-admin`,
+    _ = n.rate_limit_reached_type != null && n.rate_limit_reached_type.type !== `rate_limit_reached`,
+    v = n.rate_limit_reached_type?.type,
+    y;
+  t[2] !== c || t[3] !== n.plan_type || t[4] !== n.spend_control?.reached || t[5] !== v ? (y = c && Vl(n.plan_type) && (n.spend_control?.reached === !0 || v === `workspace_member_usage_limit_reached` || v === `workspace_owner_usage_limit_reached`), t[2] = c, t[3] = n.plan_type, t[4] = n.spend_control?.reached, t[5] = v, t[6] = y) : y = t[6];
+  let b = y,
+    x;
+  t[7] !== n.account_id || t[8] !== b ? (x = {
+    accountId: n.account_id,
+    enabled: b
+  }, t[7] = n.account_id, t[8] = b, t[9] = x) : x = t[9];
+  let {
+    data: S,
+    isLoading: C
+  } = ry(x), w;
+  t[10] !== n || t[11] !== o || t[12] !== S ? (w = o || d_(n, S), t[10] = n, t[11] = o, t[12] = S, t[13] = w) : w = t[13];
+  let T = w,
+    E = o || S?.effective_monthly_limit != null,
+    D = !g && (o || b || r != null),
+    O;
+  t[14] !== n.account_id || t[15] !== D ? (O = {
+    accountId: n.account_id,
+    enabled: D
+  }, t[14] = n.account_id, t[15] = D, t[16] = O) : O = t[16];
+  let {
+    data: k,
+    isLoading: A
+  } = dy(O), j = d?.structure === `workspace` || E, M = (!_ || !f) && !(b && C && S == null) && !A, N = u === `success` && l === !0, P, F;
+  t[17] !== p || t[18] !== h || t[19] !== s ? (P = () => {
+    if (p == null) return;
+    let e;
+    if (h === ga.GO) e = [`chatgptplusplan`, `chatgptprolite`, `chatgptpro`];
+    else if (h === ga.PLUS) e = [`chatgptprolite`, `chatgptpro`];
+    else if (h === ga.PROLITE) e = [`chatgptpro`];
+    else if (h === ga.PRO) e = [`chatgptprolite`];
+    else return;
+    Promise.all(e.map(e => s.prefetchQuery(Hv({
+      accountId: p,
+      updatedPlan: e
+    }))))
+  }, F = [p, h, !0, s], t[17] = p, t[18] = h, t[19] = s, t[20] = P, t[21] = F) : (P = t[20], F = t[21]), (0, fk.useEffect)(P, F);
+  let I = _ || b,
+    L;
+  return t[22] !== N || t[23] !== M || t[24] !== g || t[25] !== T || t[26] !== E || t[27] !== c || t[28] !== j || t[29] !== i || t[30] !== n || t[31] !== r || t[32] !== I || t[33] !== k ? (L = (0, pk.jsx)(ok, {
+    rateLimitStatus: n,
+    rateLimitWarningThreshold: r,
+    onDismissWarning: i,
+    isWorkspaceAccount: j,
+    canManageWorkspaceUsageLimits: g,
+    analyticsEnabled: N,
+    bannerClassificationReady: M,
+    shouldDisableCtasUntilBannerClassificationReady: I,
+    hasWorkspaceMonthlyHardLimit: E,
+    hasConfirmedWorkspaceMonthlyHardLimit: T,
+    isSpendControlV2RequestEnabled: c,
+    workspaceRequestPolicy: k
+  }), t[22] = N, t[23] = M, t[24] = g, t[25] = T, t[26] = E, t[27] = c, t[28] = j, t[29] = i, t[30] = n, t[31] = r, t[32] = I, t[33] = k, t[34] = L) : L = t[34], L
+}
+
+function ok(e) {
+  let t = (0, dk.c)(94),
+    {
+      rateLimitStatus: n,
+      rateLimitWarningThreshold: r,
+      onDismissWarning: i,
+      isWorkspaceAccount: a,
+      canManageWorkspaceUsageLimits: o,
+      analyticsEnabled: s,
+      bannerClassificationReady: c,
+      shouldDisableCtasUntilBannerClassificationReady: l,
+      hasWorkspaceMonthlyHardLimit: u,
+      hasConfirmedWorkspaceMonthlyHardLimit: f,
+      isSpendControlV2RequestEnabled: p,
+      workspaceRequestPolicy: m
+    } = e,
+    h = r === void 0 ? null : r,
+    g = a === void 0 ? !1 : a,
+    _ = o === void 0 ? !1 : o,
+    v = s === void 0 ? !1 : s,
+    y = c === void 0 ? !0 : c,
+    b = l === void 0 ? !1 : l,
+    x = u === void 0 ? !1 : u,
+    S = f === void 0 ? !1 : f,
+    w = p === void 0 ? !1 : p,
+    T = C(d),
+    E = Ld(),
+    D = kh(n),
+    O = D == null ? null : l_(E, D),
+    {
+      mutateAsync: k,
+      isPending: A
+    } = Xv(),
+    j = n.plan_type,
+    M = Bv(j)?.pricePlan ?? null,
+    N;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (N = e => {
+    if (!Yc(e)) {
+      He.dispatchHostMessage({
+        type: `navigate-to-route`,
+        path: `/settings/usage`
+      });
+      return
+    }
+    qs({
+      event: e,
+      href: ov,
+      initiator: `open_in_browser_bridge`
+    })
+  }, t[0] = N) : N = t[0];
+  let P = N,
+    F = j === ga.SELF_SERVE_BUSINESS,
+    I = j === ga.EDUCATION_CBP || j === ga.ENTERPRISE_CBP,
+    L = j === ga.PRO,
+    R = j === ga.PROLITE,
+    ee = j === ga.PLUS,
+    te = j === ga.FREE,
+    ne = j === ga.GO,
+    z = n.promo?.campaign_id,
+    B = sf(),
+    re = XO({
+      rateLimitStatus: n,
+      isWorkspaceAccount: g
+    }),
+    V = re;
+  S && (re === `workspace_owner_credits_depleted` && (V = `workspace_owner_usage_limit_reached`), re === `workspace_member_credits_depleted` && (V = `workspace_member_usage_limit_reached`)), _ && V === `workspace_member_usage_limit_reached` && (V = `workspace_owner_usage_limit_reached`);
+  let H = !_ && (V === `workspace_member_usage_limit_reached` || V == null && h != null) && (x || h != null),
+    U = H && m?.kind !== `openai_native`,
+    ie = vp(`1823918333`),
+    ae = n.referral_beacon,
+    W = ae?.referral_key?.trim(),
+    oe = W != null && W.length > 0,
+    G = ZO({
+      isReferralSystemEnabled: ie,
+      rateLimitStatus: n
+    }),
+    se = !U && G.beacon_type === `referral_beacon`,
+    ce = se ? G.referral_beacon : void 0,
+    le = !U && ie && oe && !se,
+    ue = se || le,
+    de = L || se && vf(B, `3944613245`).get(`secondary_cta`, `upgrade`) === `add_credits`,
+    q;
+  t[1] !== j || t[2] !== ue ? (q = !ue && ty(j), t[1] = j, t[2] = ue, t[3] = q) : q = t[3];
+  let fe = q,
+    pe;
+  t[4] === fe ? pe = t[5] : (pe = {
+    enabled: fe
+  }, t[4] = fe, t[5] = pe);
+  let {
+    data: me
+  } = ey(pe), he = py(), ge;
+  t[6] !== T || t[7] !== B ? (ge = e => {
+    Wv(B), sy(T, {
+      audience: `workspace`,
+      checkoutKind: `standalone_credit`,
+      entryPoint: `rate_limit_upsell_banner`
+    }), Lv(e)
+  }, t[6] = T, t[7] = B, t[8] = ge) : ge = t[8];
+  let _e = ge,
+    ve;
+  t[9] !== me || t[10] !== he || t[11] !== T || t[12] !== fe || t[13] !== B ? (ve = e => {
+    let t = Rv(B, `personal`);
+    if (sy(T, {
+        audience: `personal`,
+        checkoutKind: `standalone_credit`,
+        entryPoint: `rate_limit_upsell_banner`
+      }), !t && (Yc(e) || fe && me == null)) {
+      Gv(Tg, e);
+      return
+    }
+    he({
+      event: e,
+      intent: `purchase`,
+      isAutoReloadEnabled: me?.isEnabled ?? !1,
+      isCustomCheckoutEnabled: t,
+      legacyUrl: Tg,
+      source: `rate_limit_upsell_banner`
+    })
+  }, t[9] = me, t[10] = he, t[11] = T, t[12] = fe, t[13] = B, t[14] = ve) : ve = t[14];
+  let ye = ve,
+    be = n.rate_limit_reset_credits?.available_count ?? 0,
+    xe = !g && be > 0,
+    Se = ek(V),
+    Ce = {
+      ...V != null && V !== re ? UO({
+        bannerType: V,
+        limitReason: `usage_limit`
+      }) : QO({
+        rateLimitStatus: n,
+        isWorkspaceAccount: g
+      }),
+      is_referral_beacon: ue,
+      ...ue ? {
+        referral_beacon_type: ae?.type
+      } : {}
+    },
+    J = v && h == null,
+    {
+      primaryCtaAction: we,
+      secondaryCtaAction: Te
+    } = $O(Ce.banner_type),
+    Ee = fy(),
+    De = e => t => {
+      if (Yc(t)) {
+        qs({
+          event: t,
+          href: e,
+          initiator: `open_in_browser_bridge`
+        });
+        return
+      }
+      Ee({
+        scope: T,
+        currentPlan: M,
+        defaultTab: `personal`,
+        getPricingUrl: () => e,
+        source: `rate_limit_upsell_banner`
+      })
+    };
+  ik({
+    analyticsEnabled: J,
+    context: Ce,
+    ready: y
+  });
+  let Oe, ke;
+  t[15] === Symbol.for(`react.memo_cache_sentinel`) ? (ke = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.viewUsage`,
+    defaultMessage: `View Usage`,
+    description: `CTA to direct the user to the usage page`
+  }), t[15] = ke) : ke = t[15];
+  let Ae = ke,
+    je;
+  t[16] === Symbol.for(`react.memo_cache_sentinel`) ? (je = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.upgradeAccount`,
+    defaultMessage: `Upgrade`,
+    description: `CTA to upgrade the user's account plan`
+  }), t[16] = je) : je = t[16];
+  let Me = je,
+    Ne;
+  t[17] === Symbol.for(`react.memo_cache_sentinel`) ? (Ne = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.addCredits`,
+    defaultMessage: `Add Credits`,
+    description: `CTA to add credits to the user's account`
+  }), t[17] = Ne) : Ne = t[17];
+  let Pe = Ne,
+    Fe;
+  t[18] === Symbol.for(`react.memo_cache_sentinel`) ? (Fe = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.buyCredits`,
+    defaultMessage: `Buy credits`,
+    description: `CTA to buy Codex credits`
+  }), t[18] = Fe) : Fe = t[18];
+  let Ie = Fe,
+    Le;
+  t[19] === Symbol.for(`react.memo_cache_sentinel`) ? (Le = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.invite`,
+    defaultMessage: `Invite`,
+    description: `CTA to invite someone through a Codex referral`
+  }), t[19] = Le) : Le = t[19];
+  let Re = Le,
+    ze;
+  t[20] === Symbol.for(`react.memo_cache_sentinel`) ? (ze = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.refer`,
+    defaultMessage: `Refer`,
+    description: `CTA to refer someone through a Codex referral`
+  }), t[20] = ze) : ze = t[20];
+  let Be = ze,
+    Ve;
+  t[21] === Symbol.for(`react.memo_cache_sentinel`) ? (Ve = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.resetUsage`,
+    defaultMessage: `Reset usage`,
+    description: `CTA to reset Codex usage with an available rate limit reset`
+  }), t[21] = Ve) : Ve = t[21];
+  let Ue = Ve,
+    We;
+  t[22] === Symbol.for(`react.memo_cache_sentinel`) ? (We = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.notifyOwner`,
+    defaultMessage: `Notify owner`,
+    description: `CTA for non-owner users to email their workspace owners when the workspace has run out of credits.`
+  }), t[22] = We) : We = t[22];
+  let Ge = We,
+    Ke = ck(ov),
+    qe = null,
+    Je, Ye = !1,
+    Xe = !1,
+    Ze;
+  t[23] === Symbol.for(`react.memo_cache_sentinel`) ? (Ze = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.general.title`,
+    defaultMessage: `You’re out of Codex messages`,
+    description: `Credit upsell banner title for legacy plan users hitting their rate limit`
+  }), t[23] = Ze) : Ze = t[23];
+  let Qe = Ze,
+    $e;
+  t[24] === Symbol.for(`react.memo_cache_sentinel`) ? ($e = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.requestIncrease`,
+    defaultMessage: `Request Increase`,
+    description: `CTA to request a workspace usage limit increase`
+  }), t[24] = $e) : $e = t[24];
+  let et = $e,
+    tt;
+  t[25] === Symbol.for(`react.memo_cache_sentinel`) ? (tt = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.cta.increaseSpendCap`,
+    defaultMessage: `Increase Usage Limit`,
+    description: `CTA to increase the user's workspace usage limit`
+  }), t[25] = tt) : tt = t[25];
+  let nt = tt,
+    rt;
+  t[26] !== E || t[27] !== k || t[28] !== T ? (rt = () => {
+    k({
+      credit_type: `usage_limit`
+    }).then(() => {
+      T.get(Ps).success(E.formatMessage({
+        id: `codex.upsellBanner.requestIncrease.sent`,
+        defaultMessage: `Limit increase requested`,
+        description: `Toast shown after the user requests a workspace usage limit increase.`
+      }))
+    }).catch(e => {
+      if (e instanceof K && e.status === 429) {
+        T.get(Ps).success(E.formatMessage({
+          id: `codex.upsellBanner.requestIncrease.cooldownActive`,
+          defaultMessage: `A limit increase was already requested recently`,
+          description: `Toast shown when a user requests a workspace usage limit increase again during the add-credits nudge cooldown.`
+        }));
+        return
+      }
+      T.get(Ps).danger(E.formatMessage({
+        id: `codex.upsellBanner.requestIncrease.failed`,
+        defaultMessage: `Could not request a limit increase. Please try again.`,
+        description: `Toast shown when a workspace usage limit increase request fails.`
+      }))
+    })
+  }, t[26] = E, t[27] = k, t[28] = T, t[29] = rt) : rt = t[29];
+  let it = rt,
+    at;
+  t[30] !== E || t[31] !== k || t[32] !== T ? (at = () => {
+    k({
+      credit_type: `credits`
+    }).then(() => {
+      T.get(Ps).success(E.formatMessage({
+        id: `codex.upsellBanner.notifyOwner.sent`,
+        defaultMessage: `Workspace owner notified`,
+        description: `Toast shown after the user notifies a workspace owner that their workspace has run out of credits.`
+      }))
+    }).catch(e => {
+      if (e instanceof K && e.status === 429) {
+        T.get(Ps).success(E.formatMessage({
+          id: `codex.upsellBanner.notifyOwner.cooldownActive`,
+          defaultMessage: `Workspace owner was already notified recently`,
+          description: `Toast shown when a user tries to notify a workspace owner again during the add-credits nudge cooldown.`
+        }));
+        return
+      }
+      T.get(Ps).danger(E.formatMessage({
+        id: `codex.upsellBanner.notifyOwner.failed`,
+        defaultMessage: `Could not notify your workspace owner. Please try again.`,
+        description: `Toast shown when notifying a workspace owner about an out-of-credits workspace fails.`
+      }))
+    })
+  }, t[30] = E, t[31] = k, t[32] = T, t[33] = at) : at = t[33];
+  let ot = at,
+    st = () => {
+      W != null && yi(T, MT, {
+        grantAmount: ae?.grant_amount,
+        referralRedemptionAction: ae?.referral_action,
+        referralBeaconType: ae?.type,
+        referralGrantType: ae?.grant_type,
+        referralKey: W
+      })
+    },
+    ct;
+  t[34] !== be || t[35] !== T ? (ct = () => {
+    yi(T, ly, {
+      initialAvailableCount: be,
+      isRateLimitReached: !0,
+      onResetComplete: e => {
+        T.get(Ps).success((0, pk.jsx)(X, {
+          id: `codex.upsellBanner.resetUsage.success`,
+          defaultMessage: `Usage reset. You have {remainingCount, plural, one {# left} other {# left}}`,
+          description: `Toast shown after a Codex rate limit reset is used`,
+          values: {
+            remainingCount: e
+          }
+        }), {
+          hasCloseButton: !1
+        })
+      }
+    })
+  }, t[34] = be, t[35] = T, t[36] = ct) : ct = t[36];
+  let lt = ct,
+    ut = {
+      buy_credits: g ? _e : ye,
+      invite: st,
+      notify_owner: ot
+    },
+    dt;
+  t[37] === Symbol.for(`react.memo_cache_sentinel`) ? (dt = {
+    buy_credits: Ie,
+    invite: Re,
+    notify_owner: Ge,
+    refer: Be
+  }, t[37] = dt) : dt = t[37];
+  let ft = dt,
+    pt;
+  t[38] === g ? pt = t[39] : (pt = g ? (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.referral.workspace.title`,
+    defaultMessage: `Invite a coworker or buy credits to continue using Codex`,
+    description: `Title for the rate-limit banner when a referral is available in a workspace account`
+  }) : (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.referral.personal.title`,
+    defaultMessage: `Invite a friend or buy credits to continue using Codex`,
+    description: `Title for the rate-limit banner when a referral is available in a personal account`
+  }), t[38] = g, t[39] = pt);
+  let mt;
+  t[40] === Symbol.for(`react.memo_cache_sentinel`) ? (mt = (0, pk.jsx)(X, {
+    id: `codex.upsellBanner.referral.workspaceMemberCredits.title`,
+    defaultMessage: `Refer a coworker or notify your owner to continue using Codex`,
+    description: `Title for the rate-limit banner when a referral is available for a workspace member without credits`
+  }), t[40] = mt) : mt = t[40];
+  let ht;
+  t[41] === pt ? ht = t[42] : (ht = {
+    invite_or_buy_credits: pt,
+    refer_or_notify_owner: mt
+  }, t[41] = pt, t[42] = ht);
+  let gt = ht;
+  bb0: switch (V) {
+    case `workspace_member_usage_limit_reached`: {
+      Ae = et, Vl(j) && w && x ? Ke = P : (Ke = it, Ye = A);
+      let e;
+      t[43] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.workspaceUsage.memberLimitReached.title`,
+        defaultMessage: `Usage limit reached`,
+        description: `Title for workspace members when workspace usage is exhausted`
+      }), t[43] = e) : e = t[43], Qe = e;
+      let n;
+      t[44] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.workspaceUsage.memberLimitReached.headline`,
+        defaultMessage: `Request a limit increase from your admin to continue using Codex`,
+        description: `Banner message for workspace members when workspace usage is exhausted`
+      }), t[44] = n) : n = t[44], Oe = n;
+      break bb0
+    }
+    case `workspace_owner_usage_limit_reached`: {
+      Ae = nt, Ke = ck(N_);
+      let e;
+      t[45] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.workspaceUsage.ownerLimitReached.title`,
+        defaultMessage: `Usage limit reached`,
+        description: `Title for workspace owners when workspace usage is exhausted`
+      }), t[45] = e) : e = t[45], Qe = e;
+      let n;
+      t[46] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.workspaceUsage.ownerLimitReached.headline`,
+        defaultMessage: `You've reached your usage limit. Increase your limits to continue using Codex`,
+        description: `Banner message for workspace owners when workspace usage is exhausted`
+      }), t[46] = n) : n = t[46], Oe = n;
+      break bb0
+    }
+    case `workspace_owner_credits_depleted`: {
+      let e;
+      t[47] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.usageBased.credits.title`,
+        defaultMessage: `You're out of credits`,
+        description: `Title for usage-based seat users who have exhausted workspace credits`
+      }), t[47] = e) : e = t[47], Qe = e;
+      let n;
+      t[48] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.usageBased.credits.headline`,
+        defaultMessage: `Your workspace is out of credits. Add credits to continue using Codex.`,
+        description: `Banner message for usage-based seat users when workspace credits are exhausted`
+      }), t[48] = n) : n = t[48], Oe = n, Ae = Pe, Ke = _e;
+      break bb0
+    }
+    case `workspace_member_credits_depleted`: {
+      let e;
+      t[49] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.usageBased.credits.nonOwner.title`,
+        defaultMessage: `You’ve reached your workspace credit limit`,
+        description: `Title for non-owners on usage-based seat plans when workspace credits are exhausted`
+      }), t[49] = e) : e = t[49], Qe = e;
+      let n;
+      t[50] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.usageBased.credits.nonOwner.headline`,
+        defaultMessage: `Your workspace is out of credits. Ask your workspace owner to add more.`,
+        description: `Banner message for non-owners on usage-based seat plans when workspace credits are exhausted and they can notify a workspace owner.`
+      }), t[50] = n) : n = t[50], Oe = n, Ae = Ge, Ke = ot, Ye = A;
+      break bb0
+    }
+    case null:
+      if (h != null) {
+        let e;
+        t[51] === _ ? e = t[52] : (e = _ ? (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.enterprise.warning.ownerCta`,
+          defaultMessage: `Increase Usage Limit`,
+          description: `CTA for enterprise workspace owners approaching their usage limit`
+        }) : et, t[51] = _, t[52] = e), Ae = e;
+        let n;
+        t[53] === _ ? n = t[54] : (n = _ ? ck(N_) : P, t[53] = _, t[54] = n), Ke = n;
+        let r;
+        t[55] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.enterprise.warning.title`,
+          defaultMessage: `You’re approaching your usage limit`,
+          description: `Rate limit warning banner title for enterprise users approaching their Codex limit`
+        }), t[55] = r) : r = t[55], Qe = r;
+        let i;
+        t[56] !== _ || t[57] !== h ? (i = _ ? (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.enterprise.warning.ownerHeadline`,
+          defaultMessage: `You’ve used {usagePercent}% or more of your usage limit. Increase your usage limit to continue using Codex.`,
+          description: `Rate limit warning banner message for enterprise workspace owners approaching their Codex limit`,
+          values: {
+            usagePercent: h
+          }
+        }) : (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.enterprise.warning.headline`,
+          defaultMessage: `You’ve used {usagePercent}% or more of your usage limit. Request an increase from your workspace admin to continue using Codex.`,
+          description: `Rate limit warning banner message for enterprise users approaching their Codex limit`,
+          values: {
+            usagePercent: h
+          }
+        }), t[56] = _, t[57] = h, t[58] = i) : i = t[58], Oe = i
+      } else if (F) Oe = O == null ? (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.business.headline.noReset`,
+        defaultMessage: `To get more access now, send a request to your admin.`,
+        description: `Credit upsell banner message for business-plan users who cannot continue using Codex and do not have a known reset time.`
+      }) : (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.business.headline`,
+        defaultMessage: `To get more access now, send a request to your admin, or wait until {resetDate}.`,
+        description: `Credit upsell banner message for when the user runs out of credits to use Codex`,
+        values: {
+          resetDate: O
+        }
+      });
+      else if (I) {
+        let e;
+        t[59] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.general.title`,
+          defaultMessage: `You’re out of Codex messages`,
+          description: `Credit upsell banner title for legacy plan users hitting their rate limit`
+        }), t[59] = e) : e = t[59], Qe = e;
+        let n;
+        t[60] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.cbp.headline`,
+          defaultMessage: `To get more access now, send a request to your admin.`,
+          description: `Credit upsell banner for the CBP plan prompting user to ask their admin to buy more credits `
+        }), t[60] = n) : n = t[60], Oe = n
+      } else if (ee) Oe = O == null ? (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.plus.headline.noReset`,
+        defaultMessage: `To continue using Codex, add credits or upgrade to Pro today.`,
+        description: `Credit upsell banner message for Plus-plan users who cannot continue using Codex and do not have a known reset time.`
+      }) : (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.plus.headline`,
+        defaultMessage: `Your rate limit resets on {resetDate}. To continue using Codex, add credits or upgrade to Pro today.`,
+        description: `Credit upsell banner for the Plus plan prompting user to buy more credits or upgrade their plan`,
+        values: {
+          resetDate: O
+        }
+      }), Ae = Me, Ke = De(`https://chatgpt.com/explore/pro`), qe = Pe, Je = ye;
+      else if (R) Oe = O == null ? (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.prolite.headline2.noReset`,
+        defaultMessage: `You're out of Codex messages. Upgrade for 20x usage compared to Plus.`,
+        description: `Upsell banner for Pro Lite users who cannot continue using Codex and do not have a known reset time.`
+      }) : (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.prolite.headline2`,
+        defaultMessage: `You're out of Codex messages. Wait until your balance resets on {resetDate}, or upgrade for 20x usage compared to Plus.`,
+        description: `Upsell banner for the Pro Lite plan prompting user to upgrade their plan for more usage`,
+        values: {
+          resetDate: O
+        }
+      }), Ae = Me, Ke = De(`https://chatgpt.com/explore/pro`), qe = Pe, Je = ye;
+      else if (L) Oe = O == null ? (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.pro.headline.noReset`,
+        defaultMessage: `Add credits to continue using Codex now.`,
+        description: `Credit upsell banner message for Pro-plan users who cannot continue using Codex and do not have a known reset time.`
+      }) : (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.pro.headline`,
+        defaultMessage: `Your rate limit resets on {resetDate}. Add credits to continue using Codex now.`,
+        description: `Credit upsell banner for the Pro plan prompting user to buy more credits`,
+        values: {
+          resetDate: O
+        }
+      }), Ae = Pe, Ke = ye;
+      else if (te && z === `plus-1-month-free`) {
+        Oe = O == null ? (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.free.trialHeadline.noReset`,
+          defaultMessage: `To continue using Codex and get access to GPT-5.3-Codex, start your free trial of Plus today.`,
+          description: `Credit upsell banner message for Free-plan users with the Plus trial promo when no reset time is known.`
+        }) : (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.free.trialHeadline`,
+          defaultMessage: `Your rate limit resets on {resetDate}. To continue using Codex and get access to GPT-5.3-Codex, start your free trial of Plus today.`,
+          description: `Credit upsell banner for free plans hitting their rate limit`,
+          values: {
+            resetDate: O
+          }
+        }), Ae = Me;
+        let e;
+        t[61] === Symbol.for(`react.memo_cache_sentinel`) ? (e = ck(`https://chatgpt.com/explore/plus`), t[61] = e) : e = t[61], Ke = e
+      } else if (ne && z === `plus-1-month-free`) {
+        Oe = O == null ? (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.go.trialHeadline.noReset`,
+          defaultMessage: `To continue using Codex, start your free trial of Plus today.`,
+          description: `Credit upsell banner message for Go-plan users with the Plus trial promo when no reset time is known.`
+        }) : (0, pk.jsx)(X, {
+          id: `codex.upsellBanner.go.trialHeadline`,
+          defaultMessage: `Your rate limit resets on {resetDate}. To continue using Codex, start your free trial of Plus today.`,
+          description: `Credit upsell banner for Go plans hitting their rate limit`,
+          values: {
+            resetDate: O
+          }
+        }), Ae = Me;
+        let e;
+        t[62] === Symbol.for(`react.memo_cache_sentinel`) ? (e = ck(`https://chatgpt.com/explore/plus`), t[62] = e) : e = t[62], Ke = e
+      } else te || ne ? (Oe = O == null ? (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.freeOrGo.headline.noReset`,
+        defaultMessage: `To continue using Codex, upgrade to Plus today.`,
+        description: `Credit upsell banner message for Free or Go users who cannot continue using Codex and do not have a known reset time.`
+      }) : (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.freeOrGo.headline`,
+        defaultMessage: `Your rate limit resets on {resetDate}. To continue using Codex, upgrade to Plus today.`,
+        description: `Credit upsell banner for free or Go plans hitting their rate limit`,
+        values: {
+          resetDate: O
+        }
+      }), Ae = Me, Ke = De(`https://chatgpt.com/explore/plus`)) : Oe = O == null ? (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.general.headline.noReset`,
+        defaultMessage: `You've reached your Codex usage limit.`,
+        description: `Credit upsell banner message for legacy-plan users when no reset time is known.`
+      }) : (0, pk.jsx)(X, {
+        id: `codex.upsellBanner.general.headline`,
+        defaultMessage: `Your rate limit resets on {resetDate}.`,
+        description: `Credit upsell banner for legacy plan users hitting their rate limit`,
+        values: {
+          resetDate: O
+        }
+      })
+  }
+  if (H) {
+    let e = h == null ? O == null ? (0, pk.jsx)(X, {
+      id: `codex.upsellBanner.workspaceUsage.memberLimitReached.limitContext.noReset`,
+      defaultMessage: `You've reached your workspace usage limit`,
+      description: `Member-facing body text in the Codex usage-limit banner when no reset time is known. Workspace request instructions may appear directly below it, depending on the workspace policy.`
+    }) : (0, pk.jsx)(X, {
+      id: `codex.upsellBanner.workspaceUsage.memberLimitReached.limitContext.withReset`,
+      defaultMessage: `You've reached your workspace usage limit. Try again after {resetDate}.`,
+      description: `Member-facing body text in the Codex usage-limit banner. {resetDate} is the localized date and time when usage becomes available again; workspace request instructions may appear directly below it.`,
+      values: {
+        resetDate: O
+      }
+    }) : (0, pk.jsx)(X, {
+      id: `codex.upsellBanner.enterprise.warning.limitContext`,
+      defaultMessage: `You’ve used at least {usagePercent}% of your Codex messages`,
+      description: `Rate limit warning banner message for enterprise workspace members. Workspace request instructions may appear directly below it, depending on the workspace policy.`,
+      values: {
+        usagePercent: h
+      }
+    });
+    bb1: switch (m?.kind) {
+      case void 0:
+      case `disabled`:
+        Ae = null, Oe = e;
+        break bb1;
+      case `custom`: {
+        let n;
+        t[63] !== e || t[64] !== m.instructions ? (n = m.instructions == null ? e : (0, pk.jsxs)(`span`, {
+          className: `flex flex-col gap-1.5`,
+          children: [(0, pk.jsx)(`span`, {
+            children: e
+          }), (0, pk.jsx)(`span`, {
+            className: `whitespace-pre-wrap`,
+            children: m.instructions
+          })]
+        }), t[63] = e, t[64] = m.instructions, t[65] = n) : n = t[65], Oe = n;
+        let r = m.request_url;
+        if (r == null) {
+          Ae = null;
+          break bb1
+        }
+        Ae = et;
+        let i;
+        t[66] === r ? i = t[67] : (i = e => {
+          qs({
+            event: e,
+            href: r,
+            initiator: `open_in_browser_bridge`
+          })
+        }, t[66] = r, t[67] = i), Ke = i;
+        break bb1
+      }
+      case `openai_native`:
+    }
+  }
+  if (le && (Qe = gt[Se.title], Oe = D == null ? (0, pk.jsx)(X, {
+      id: `codex.upsellBanner.referral.headline.noReset`,
+      defaultMessage: `You’re out of Codex credits`,
+      description: `Rate-limit banner message when a referral is available and no reset time is known`
+    }) : (0, pk.jsx)(X, {
+      id: `codex.upsellBanner.referral.headline.withReset`,
+      defaultMessage: `You’re out of Codex credits. Your rate limit resets on {resetDate}`,
+      description: `Rate-limit banner message when a referral is available`,
+      values: {
+        resetDate: O
+      }
+    }), Ae = ft[Se.primary.text], Ke = ut[Se.primary.clickAction], qe = ft[Se.secondary.text], Je = ut[Se.secondary.clickAction], Ye = !1, Xe = Se.secondary.disabledBy === `notify_owner_pending` && A), se && ce != null && (Qe = ce.title, Oe = uk({
+      description: ce.description,
+      formattedResetDate: O
+    }), de && (Ae = Pe, Ke = ye), qe = Be, Je = st, Xe = !1), h != null && V == null && !le && !se && !xe && i != null) {
+    let e;
+    t[68] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, pk.jsx)(X, {
+      id: `codex.upsellBanner.enterprise.warning.dismiss`,
+      defaultMessage: `Dismiss`,
+      description: `CTA to dismiss the enterprise usage warning banner`
+    }), t[68] = e) : e = t[68], qe = e, Je = i, Xe = !1
+  }
+  let _t = we;
+  le && (_t = Se.primary.analyticsAction), se && de && (_t = `add_credits`);
+  let vt = se ? `invite` : le ? Se.secondary.analyticsAction : Te,
+    yt = le ? Se.primary.text : void 0,
+    bt = se ? `refer` : le ? Se.secondary.text : void 0;
+  if (xe) {
+    let e;
+    t[69] === O ? e = t[70] : (e = O == null ? (0, pk.jsx)(X, {
+      id: `codex.upsellBanner.rateLimitReset.headline.noReset`,
+      defaultMessage: `Upgrade or use one of your rate limit resets now.`,
+      description: `Rate-limit banner message when a rate limit reset is available and no reset time is known`
+    }) : (0, pk.jsx)(X, {
+      id: `codex.upsellBanner.rateLimitReset.headline.withReset`,
+      defaultMessage: `Your rate limit resets on {resetDate}. Upgrade or use one of your rate limit resets now.`,
+      description: `Rate-limit banner message when a rate limit reset is available`,
+      values: {
+        resetDate: O
+      }
+    }), t[69] = O, t[70] = e), Oe = e, qe = Ue, Je = lt, Xe = !1, vt = `reset_usage`, bt = void 0
+  }
+  let xt = (e, t, n) => r => {
+      J && y && t != null && GO({
+        context: Ce,
+        ctaAction: t,
+        isReferralCta: n != null,
+        referralCtaText: n
+      }), e(r)
+    },
+    St = xt(Ke, _t, yt),
+    Ct = Je == null ? void 0 : xt(Je, vt, bt),
+    wt = b && !y,
+    Tt;
+  t[71] !== wt || t[72] !== Ye || t[73] !== Xe || t[74] !== Ae || t[75] !== qe || t[76] !== le || t[77] !== St || t[78] !== Ct ? (Tt = le ? (0, pk.jsxs)(pk.Fragment, {
+    children: [(0, pk.jsx)(go, {
+      className: `shrink-0`,
+      color: `secondary`,
+      disabled: Xe || wt,
+      onClick: Ct,
+      children: qe
+    }), (0, pk.jsx)(go, {
+      className: `shrink-0`,
+      color: `primary`,
+      disabled: Ye || wt,
+      onClick: St,
+      children: Ae
+    })]
+  }) : void 0, t[71] = wt, t[72] = Ye, t[73] = Xe, t[74] = Ae, t[75] = qe, t[76] = le, t[77] = St, t[78] = Ct, t[79] = Tt) : Tt = t[79];
+  let Et = Tt,
+    Dt;
+  t[80] === Oe ? Dt = t[81] : (Dt = (0, pk.jsx)(`span`, {
+    className: `leading-[18px] font-normal text-token-description-foreground`,
+    children: Oe
+  }), t[80] = Oe, t[81] = Dt);
+  let Ot;
+  t[82] !== Dt || t[83] !== Qe ? (Ot = (0, pk.jsxs)(`div`, {
+    className: `flex w-full min-w-0 flex-col gap-1 text-sm`,
+    children: [Qe, Dt]
+  }), t[82] = Dt, t[83] = Qe, t[84] = Ot) : Ot = t[84];
+  let kt = Ye || wt,
+    At = Xe || wt,
+    jt;
+  return t[85] !== Et || t[86] !== Ae || t[87] !== qe || t[88] !== Ot || t[89] !== kt || t[90] !== At || t[91] !== St || t[92] !== Ct ? (jt = (0, pk.jsx)(_h, {
+    type: `info`,
+    Icon: GC,
+    primaryCtaColor: `primary`,
+    secondaryCtaColor: `secondary`,
+    customCtas: Et,
+    layout: `horizontal`,
+    className: `border-token-input-border dark:!border-token-input-border`,
+    title: Ot,
+    content: null,
+    primaryCtaText: Ae,
+    onPrimaryCtaClick: St,
+    isPrimaryCtaDisabled: kt,
+    secondaryCtaText: qe,
+    onSecondaryCtaClick: Ct,
+    isSecondaryCtaDisabled: At
+  }), t[85] = Et, t[86] = Ae, t[87] = qe, t[88] = Ot, t[89] = kt, t[90] = At, t[91] = St, t[92] = Ct, t[93] = jt) : jt = t[93], jt
+}
+
+function sk(e) {
+  let t = (0, dk.c)(11),
+    {
+      modelName: n,
+      resetAt: r
+    } = e,
+    i = Ld(),
+    {
+      data: a,
+      status: o
+    } = dm(!0),
+    s = o === `success` && a === !0,
+    c;
+  t[0] === n ? c = t[1] : (c = lk(n), t[0] = n, t[1] = c);
+  let l = c,
+    u;
+  t[2] !== i || t[3] !== r ? (u = r == null ? null : l_(i, r), t[2] = i, t[3] = r, t[4] = u) : u = t[4];
+  let d = u,
+    f;
+  t[5] === s ? f = t[6] : (f = {
+    analyticsEnabled: s,
+    context: nk
+  }, t[5] = s, t[6] = f), ik(f);
+  let p;
+  t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (p = (0, pk.jsx)(X, {
+    id: `codex.modelLimitBanner.title`,
+    defaultMessage: `Selected model is out of usage`,
+    description: `Title for the banner shown when the selected model is usage limited`
+  }), t[7] = p) : p = t[7];
+  let m;
+  return t[8] !== l || t[9] !== d ? (m = (0, pk.jsx)(_h, {
+    type: `info`,
+    Icon: GC,
+    layout: `horizontal`,
+    className: `border-token-input-border dark:!border-token-input-border`,
+    title: (0, pk.jsxs)(`div`, {
+      className: `flex w-full min-w-0 flex-col gap-1 text-sm`,
+      children: [p, (0, pk.jsx)(`span`, {
+        className: `leading-[18px] font-normal text-token-description-foreground`,
+        children: d == null ? (0, pk.jsx)(X, {
+          id: `codex.modelLimitBanner.headline.noReset`,
+          defaultMessage: `You've hit your usage limit for {modelName}. Try again later, or start a new conversation with another model.`,
+          description: `Banner text shown when a model-specific usage limit does not include a reset time`,
+          values: {
+            modelName: l
+          }
+        }) : (0, pk.jsx)(X, {
+          id: `codex.modelLimitBanner.headline.withReset`,
+          defaultMessage: `You've hit your usage limit for {modelName}. Try again after {resetDate}, or start a new conversation with another model.`,
+          description: `Banner text shown when a model-specific usage limit includes a reset time`,
+          values: {
+            modelName: l,
+            resetDate: d
+          }
+        })
+      })]
+    }),
+    content: null
+  }), t[8] = l, t[9] = d, t[10] = m) : m = t[10], m
+}
+
+function ck(e) {
+  return t => {
+    qs({
+      event: t,
+      href: e,
+      initiator: `open_in_browser_bridge`
+    })
+  }
+}
+
+function lk(e) {
+  return e == null || e.trim().length === 0 ? `This model` : e.replace(/_/g, `-`)
+}
+
+function uk({
+  description: e,
+  formattedResetDate: t
+}) {
+  return t == null ? e : e.replaceAll(`{time}`, t)
+}
+var dk, fk, pk, mk = e((() => {
+  dk = q(), n(), R(), fk = t(U(), 1), Fu(), na(), M_(), Ni(), wc(), uo(), hc(), Vh(), Uv(), Fv(), KC(), H(), cm(), Kv(), ay(), pE(), c(), Vv(), Jv(), Dp(), fh(), Qa(), Ae(), YO(), rk(), pk = J()
+}));
+
+function hk(e) {
+  let t = e?.account_id,
+    n = e?.spend_control?.individual_limit?.limit,
+    r = e?.spend_control?.individual_limit?.reset_at;
+  return t == null || n == null || r == null ? null : `${t}:${n}:${new Date(r*1e3).toISOString().slice(0,10)}`
+}
+
+function gk({
+  isEnabled: e,
+  rateLimitStatus: t,
+  shownThreshold: n
+}) {
+  if (!e || hk(t) == null) return null;
+  let r = wh(t);
+  return r == null || n != null && n >= r ? null : r
+}
+
+function _k(e, t, n) {
+  e.set(vk, t, e => e != null && e >= n ? e : n)
+}
+var vk, yk = e((() => {
+  R(), c(), fh(), vk = Je(d, e => null)
+}));
+
+function bk(e) {
+  let t = (0, xk.c)(18),
+    {
+      isUsageBannerEnabled: n,
+      modelName: r,
+      resetAt: i,
+      rateLimit: a,
+      rateLimitWarningThreshold: o,
+      showModelLimit: s,
+      showWorkspaceUsageLimit: c,
+      showUpsell: l
+    } = e,
+    u = C(d),
+    f = l || c;
+  if (!n || a == null) return null;
+  if (f) {
+    let e;
+    return t[0] !== a || t[1] !== c ? (e = (0, Sk.jsx)(ak, {
+      rateLimitStatus: a,
+      showWorkspaceUsageLimit: c
+    }), t[0] = a, t[1] = c, t[2] = e) : e = t[2], e
+  }
+  if (s) {
+    let e;
+    return t[3] !== r || t[4] !== i ? (e = (0, Sk.jsx)(sk, {
+      modelName: r,
+      resetAt: i
+    }), t[3] = r, t[4] = i, t[5] = e) : e = t[5], e
+  }
+  let p;
+  t[6] === a ? p = t[7] : (p = hk(a), t[6] = a, t[7] = p);
+  let m = p;
+  if (o != null && m != null) {
+    let e = `${m}:${o}`,
+      n;
+    t[8] !== o || t[9] !== u || t[10] !== m ? (n = () => {
+      _k(u, m, o)
+    }, t[8] = o, t[9] = u, t[10] = m, t[11] = n) : n = t[11];
+    let r;
+    return t[12] !== a || t[13] !== o || t[14] !== c || t[15] !== e || t[16] !== n ? (r = (0, Sk.jsx)(ak, {
+      rateLimitStatus: a,
+      rateLimitWarningThreshold: o,
+      showWorkspaceUsageLimit: c,
+      onDismissWarning: n
+    }, e), t[12] = a, t[13] = o, t[14] = c, t[15] = e, t[16] = n, t[17] = r) : r = t[17], r
+  }
+  return null
+}
+var xk, Sk, Ck = e((() => {
+  xk = q(), R(), mk(), yk(), c(), Sk = J()
+}));
+
+function wk(e) {
+  let t = [],
+    n = [],
+    r = [];
+  for (let i of e) {
+    if (i.localBrowserDesignChange != null) {
+      n.push(i);
+      continue
+    }
+    y(i) || hd(i) || de(i) ? t.push(i) : r.push(i)
+  }
+  return {
+    annotationCommentAttachments: t,
+    designTweakCommentAttachments: n,
+    diffCommentAttachments: r
+  }
+}
+
+function Tk(e) {
+  return wk(e).diffCommentAttachments
+}
+
+function Ek(e) {
+  let {
+    annotationCommentAttachments: t,
+    designTweakCommentAttachments: n
+  } = wk(e);
+  return [...t, ...n]
+}
+var Dk = e((() => {
+  k(), sv()
+}));
+async function Ok({
+  conversationId: e,
+  draft: t,
+  hostId: n,
+  intl: r,
+  scope: i,
+  threadSettings: a
+}) {
+  let o = null;
+  try {
+    o = await Jn({
+      draft: t,
+      hostId: n
+    });
+    let s = await gt({
+      scope: i,
+      conversationId: e,
+      hostId: n,
+      intl: r,
+      objective: o.objective,
+      threadSettings: a ?? void 0
+    });
+    return s && (o = null), s
+  } catch {
+    return i.get(Ps).danger(r.formatMessage({
+      id: `composer.threadGoal.materializeError`,
+      defaultMessage: `Failed to prepare goal attachments`,
+      description: `Toast shown when goal attachments cannot be written to the execution host`
+    })), !1
+  } finally {
+    o != null && await Ut({
+      hostId: n,
+      materialized: o
+    })
+  }
+}
+var kk = e((() => {
+  hc(), Jt(), et()
+}));
+
+function Ak(e) {
+  let t = (0, Mk.c)(20),
+    {
+      confirmation: n,
+      onClose: r,
+      onConfirm: i
+    } = e;
+  if (n == null) return null;
+  let a;
+  t[0] === r ? a = t[1] : (a = e => {
+    e || r()
+  }, t[0] = r, t[1] = a);
+  let o;
+  t[2] === i ? o = t[3] : (o = e => {
+    e.preventDefault(), i()
+  }, t[2] = i, t[3] = o);
+  let s;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (s = (0, Nk.jsx)(as, {
+    children: (0, Nk.jsx)(Pl, {
+      title: (0, Nk.jsx)(X, {
+        id: `composer.threadGoal.replaceConfirmation.title`,
+        defaultMessage: `Replace current goal?`,
+        description: `Title for the dialog confirming a thread goal replacement.`
+      }),
+      subtitle: (0, Nk.jsx)(X, {
+        id: `composer.threadGoal.replaceConfirmation.subtitle`,
+        defaultMessage: `This will keep the thread but replace the saved goal with your current composer text`,
+        description: `Subtitle for the dialog confirming a thread goal replacement.`
+      })
+    })
+  }), t[4] = s) : s = t[4];
+  let c;
+  t[5] === n.draft.objective ? c = t[6] : (c = (0, Nk.jsx)(as, {
+    children: (0, Nk.jsx)(`div`, {
+      className: `line-clamp-4 rounded-lg bg-token-bg-secondary px-3 py-2 text-sm text-token-foreground`,
+      children: n.draft.objective
+    })
+  }), t[5] = n.draft.objective, t[6] = c);
+  let l;
+  t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (l = (0, Nk.jsx)(X, {
+    id: `composer.threadGoal.replaceConfirmation.cancel`,
+    defaultMessage: `Cancel`,
+    description: `Cancel button for the thread goal replacement confirmation dialog.`
+  }), t[7] = l) : l = t[7];
+  let u;
+  t[8] === r ? u = t[9] : (u = (0, Nk.jsx)(go, {
+    type: `button`,
+    color: `secondary`,
+    onClick: r,
+    children: l
+  }), t[8] = r, t[9] = u);
+  let d;
+  t[10] === Symbol.for(`react.memo_cache_sentinel`) ? (d = (0, Nk.jsx)(go, {
+    type: `submit`,
+    children: (0, Nk.jsx)(X, {
+      id: `composer.threadGoal.replaceConfirmation.confirm`,
+      defaultMessage: `Replace goal`,
+      description: `Confirm button for the thread goal replacement confirmation dialog.`
+    })
+  }), t[10] = d) : d = t[10];
+  let f;
+  t[11] === u ? f = t[12] : (f = (0, Nk.jsx)(as, {
+    children: (0, Nk.jsxs)(pl, {
+      children: [u, d]
+    })
+  }), t[11] = u, t[12] = f);
+  let p;
+  t[13] !== o || t[14] !== c || t[15] !== f ? (p = (0, Nk.jsxs)(Jo, {
+    as: `form`,
+    onSubmit: o,
+    children: [s, c, f]
+  }), t[13] = o, t[14] = c, t[15] = f, t[16] = p) : p = t[16];
+  let m;
+  return t[17] !== a || t[18] !== p ? (m = (0, Nk.jsx)(Cl, {
+    size: `compact`,
+    open: !0,
+    showDialogClose: !1,
+    onOpenChange: a,
+    children: p
+  }), t[17] = a, t[18] = p, t[19] = m) : m = t[19], m
+}
+
+function jk(e) {
+  let t = (0, Mk.c)(27),
+    {
+      goal: n,
+      onCancel: r,
+      onResume: i
+    } = e;
+  if (n == null) return null;
+  let a;
+  t[0] === r ? a = t[1] : (a = e => {
+    e || r()
+  }, t[0] = r, t[1] = a);
+  let o;
+  t[2] === i ? o = t[3] : (o = e => {
+    e.preventDefault(), i()
+  }, t[2] = i, t[3] = o);
+  let s;
+  t[4] === n.status ? s = t[5] : (s = n.status === `paused` ? (0, Nk.jsx)(X, {
+    id: `composer.threadGoal.resumeConfirmation.title`,
+    defaultMessage: `Resume paused goal?`,
+    description: `Title for the dialog confirming a paused goal should resume.`
+  }) : (0, Nk.jsx)(X, {
+    id: `composer.threadGoal.resumeConfirmation.resumableTitle`,
+    defaultMessage: `Resume goal?`,
+    description: `Title for the dialog confirming a stopped goal should resume.`
+  }), t[4] = n.status, t[5] = s);
+  let c;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (c = (0, Nk.jsx)(X, {
+    id: `composer.threadGoal.resumeConfirmation.subtitle`,
+    defaultMessage: `Codex will keep working toward this goal when the thread is idle`,
+    description: `Subtitle for the dialog confirming a paused goal should resume.`
+  }), t[6] = c) : c = t[6];
+  let l;
+  t[7] === s ? l = t[8] : (l = (0, Nk.jsx)(as, {
+    children: (0, Nk.jsx)(Pl, {
+      title: s,
+      subtitle: c
+    })
+  }), t[7] = s, t[8] = l);
+  let u;
+  t[9] === n.objective ? u = t[10] : (u = (0, Nk.jsx)(as, {
+    children: (0, Nk.jsx)(`div`, {
+      className: `line-clamp-4 rounded-lg bg-token-bg-secondary px-3 py-2 text-sm text-token-foreground`,
+      children: n.objective
+    })
+  }), t[9] = n.objective, t[10] = u);
+  let d;
+  t[11] === n.status ? d = t[12] : (d = n.status === `paused` ? (0, Nk.jsx)(X, {
+    id: `composer.threadGoal.resumeConfirmation.keepPaused`,
+    defaultMessage: `Keep paused`,
+    description: `Button label for leaving a thread goal paused.`
+  }) : (0, Nk.jsx)(X, {
+    id: `composer.threadGoal.resumeConfirmation.notNow`,
+    defaultMessage: `Not now`,
+    description: `Button label for dismissing a thread goal resume confirmation.`
+  }), t[11] = n.status, t[12] = d);
+  let f;
+  t[13] !== r || t[14] !== d ? (f = (0, Nk.jsx)(go, {
+    type: `button`,
+    color: `secondary`,
+    onClick: r,
+    children: d
+  }), t[13] = r, t[14] = d, t[15] = f) : f = t[15];
+  let p;
+  t[16] === Symbol.for(`react.memo_cache_sentinel`) ? (p = (0, Nk.jsx)(go, {
+    type: `submit`,
+    children: (0, Nk.jsx)(X, {
+      id: `composer.threadGoal.resumeConfirmation.resume`,
+      defaultMessage: `Resume goal`,
+      description: `Button label for resuming a paused thread goal.`
+    })
+  }), t[16] = p) : p = t[16];
+  let m;
+  t[17] === f ? m = t[18] : (m = (0, Nk.jsx)(as, {
+    children: (0, Nk.jsxs)(pl, {
+      children: [f, p]
+    })
+  }), t[17] = f, t[18] = m);
+  let h;
+  t[19] !== m || t[20] !== o || t[21] !== l || t[22] !== u ? (h = (0, Nk.jsxs)(Jo, {
+    as: `form`,
+    onSubmit: o,
+    children: [l, u, m]
+  }), t[19] = m, t[20] = o, t[21] = l, t[22] = u, t[23] = h) : h = t[23];
+  let g;
+  return t[24] !== a || t[25] !== h ? (g = (0, Nk.jsx)(Cl, {
+    size: `compact`,
+    open: !0,
+    showDialogClose: !1,
+    onOpenChange: a,
+    children: h
+  }), t[24] = a, t[25] = h, t[26] = g) : g = t[26], g
+}
+var Mk, Nk, Pk = e((() => {
+  Mk = q(), Fu(), Ni(), Ti(), di(), Nk = J()
+}));
+
+function Fk(e) {
+  let t = (0, Lk.c)(13),
+    {
+      className: n,
+      expandedTopTray: r,
+      children: i
+    } = e,
+    a = r === void 0 ? !1 : r,
+    o;
+  t[0] === n ? o = t[1] : (o = Y(`order-2 flex min-w-0 flex-col`, n), t[0] = n, t[1] = o);
+  let s;
+  t[2] !== i || t[3] !== o ? (s = (0, zk.jsx)(`div`, {
+    className: o,
+    children: i
+  }), t[2] = i, t[3] = o, t[4] = s) : s = t[4];
+  let c = s,
+    l;
+  t[5] === a ? l = t[6] : (l = {
+    expandedTopTray: a
+  }, t[5] = a, t[6] = l);
+  let u;
+  t[7] !== a || t[8] !== c ? (u = a ? (0, zk.jsx)(Or, {
+    expandedTopTray: !0,
+    inFlow: !0,
+    children: c
+  }) : c, t[7] = a, t[8] = c, t[9] = u) : u = t[9];
+  let d;
+  return t[10] !== l || t[11] !== u ? (d = (0, zk.jsx)(Bk.Provider, {
+    value: l,
+    children: u
+  }), t[10] = l, t[11] = u, t[12] = d) : d = t[12], d
+}
+
+function Ik(e) {
+  let t = (0, Lk.c)(7),
+    {
+      className: n,
+      children: r
+    } = e,
+    {
+      expandedTopTray: i
+    } = (0, Rk.useContext)(Bk),
+    a = !i && `bg-token-input-background/70 border-token-border/80 border-x border-t backdrop-blur-sm`,
+    o = !i && `first:rounded-t-2xl`,
+    s;
+  t[0] !== n || t[1] !== a || t[2] !== o ? (s = Y(`relative min-w-0 overflow-clip text-token-foreground`, a, o, n), t[0] = n, t[1] = a, t[2] = o, t[3] = s) : s = t[3];
+  let c;
+  return t[4] !== r || t[5] !== s ? (c = (0, zk.jsx)(`div`, {
+    className: s,
+    children: r
+  }), t[4] = r, t[5] = s, t[6] = c) : c = t[6], c
+}
+var Lk, Rk, zk, Bk, Vk = e((() => {
+  Lk = q(), Ls(), Rk = t(U(), 1), Fn(), zk = J(), Bk = (0, Rk.createContext)({
+    expandedTopTray: !1
+  })
+}));
+
+function Hk({
+  conversationId: e,
+  goal: t,
+  hostId: n,
+  permissionOverrideThreadSettings: r
+}) {
+  let i = C(d),
+    a = Ld(),
+    [o, s] = (0, Yk.useState)(null),
+    [c, l] = (0, Yk.useState)(t.objective),
+    [u, f] = (0, Yk.useState)(t.objective),
+    [p, m] = (0, Yk.useState)(null),
+    [h, g] = (0, Yk.useState)(!1),
+    [_, v] = (0, Yk.useState)(!1),
+    y = od(t.status),
+    b = c.trim(),
+    x = h && p === t.objective,
+    S = o == null && b.length > 0 && b !== u,
+    w = async () => {
+      if (y != null) {
+        s(`status`);
+        try {
+          await Et({
+            scope: i,
+            conversationId: e,
+            hostId: n,
+            status: y,
+            threadSettings: y === `active` ? r ?? void 0 : void 0
+          })
+        } finally {
+          s(null)
+        }
+      }
+    }, T = async () => {
+      s(`clear`);
+      try {
+        await Bt({
+          scope: i,
+          conversationId: e,
+          hostId: n,
+          intl: a
+        })
+      } finally {
+        s(null)
+      }
+    }, E = async () => {
+      if (!S) return;
+      let t = null;
+      s(`edit`);
+      try {
+        t = await Jn({
+          draft: {
+            objective: b,
+            imageAttachments: [],
+            pastedTextAttachments: []
+          },
+          hostId: n
+        }), await gt({
+          scope: i,
+          appendTranscriptItem: !1,
+          conversationId: e,
+          hostId: n,
+          intl: a,
+          objective: t.objective,
+          threadSettings: r ?? void 0
+        }) && (t = null, v(!1))
+      } catch {
+        i.get(Ps).danger(a.formatMessage({
+          id: `composer.threadGoal.editSaveError`,
+          defaultMessage: `Failed to save goal objective`,
+          description: `Toast shown when an edited goal objective cannot be saved`
+        }))
+      } finally {
+        t != null && await Ut({
+          hostId: n,
+          materialized: t
+        }), s(null)
+      }
+    }, D = async () => {
+      s(`load-edit`);
+      let e = t.objective;
+      try {
+        e = await Lt({
+          hostId: n,
+          objective: t.objective
+        })
+      } catch {
+        i.get(Ps).danger(a.formatMessage({
+          id: `composer.threadGoal.editLoadError`,
+          defaultMessage: `Failed to load goal objective`,
+          description: `Toast shown when a file-backed goal cannot be loaded`
+        }))
+      } finally {
+        l(e), f(e), v(!0), s(null)
+      }
+    };
+  return (0, Xk.jsxs)(Ik, {
+    children: [(0, Xk.jsxs)(`div`, {
+      className: `flex items-center justify-between gap-2 px-3 py-row-y`,
+      children: [(0, Xk.jsxs)(`div`, {
+        className: `flex min-w-0 flex-1 items-center gap-2`,
+        children: [(0, Xk.jsx)(ch, {
+          className: `icon-2xs shrink-0 text-token-input-placeholder-foreground/70`,
+          "aria-hidden": !0
+        }), (0, Xk.jsx)(`div`, {
+          className: `text-size-chat flex min-w-0 flex-1 items-center overflow-hidden leading-4`,
+          children: (0, Xk.jsx)(Uk, {
+            objective: t.objective,
+            goal: t,
+            hideObjective: x,
+            onObjectiveTruncationChange: g
+          })
+        })]
+      }), (0, Xk.jsxs)(`div`, {
+        className: `flex shrink-0 items-center gap-2`,
+        children: [(0, Xk.jsx)(Rl, {
+          side: `top`,
+          tooltipContent: (0, Xk.jsx)(X, {
+            id: `composer.threadGoal.editTooltip`,
+            defaultMessage: `Edit goal`,
+            description: `Tooltip for button that edits the current goal.`
+          }),
+          children: (0, Xk.jsx)(go, {
+            size: `icon`,
+            color: `ghost`,
+            className: `[&>svg]:icon-2xs`,
+            disabled: o != null,
+            loading: o === `load-edit` || o === `edit`,
+            onClick: () => {
+              D()
+            },
+            "aria-label": a.formatMessage({
+              id: `composer.threadGoal.edit`,
+              defaultMessage: `Edit goal`,
+              description: `Button label to edit the current thread goal.`
+            }),
+            children: (0, Xk.jsx)(xy, {
+              className: `icon-2xs`,
+              "aria-hidden": !0
+            })
+          })
+        }), y == null ? null : (0, Xk.jsx)(Rl, {
+          side: `top`,
+          tooltipContent: y === `paused` ? (0, Xk.jsx)(X, {
+            id: `composer.threadGoal.pauseTooltip`,
+            defaultMessage: `Pause goal`,
+            description: `Tooltip for button that pauses an active goal.`
+          }) : (0, Xk.jsx)(X, {
+            id: `composer.threadGoal.resumeTooltip`,
+            defaultMessage: `Resume goal`,
+            description: `Tooltip for button that resumes a paused goal.`
+          }),
+          children: (0, Xk.jsx)(go, {
+            size: `icon`,
+            color: `ghost`,
+            className: `[&>svg]:icon-2xs`,
+            disabled: o != null,
+            loading: o === `status`,
+            onClick: () => {
+              w()
+            },
+            "aria-label": y === `paused` ? a.formatMessage({
+              id: `composer.threadGoal.pause`,
+              defaultMessage: `Pause goal`,
+              description: `Button label to pause an active thread goal.`
+            }) : a.formatMessage({
+              id: `composer.threadGoal.resume`,
+              defaultMessage: `Resume goal`,
+              description: `Button label to resume a paused thread goal.`
+            }),
+            children: y === `paused` ? (0, Xk.jsx)(Rg, {
+              className: `icon-2xs`,
+              "aria-hidden": !0
+            }) : (0, Xk.jsx)(Ph, {
+              className: `icon-2xs`,
+              "aria-hidden": !0
+            })
+          })
+        }), (0, Xk.jsx)(Rl, {
+          side: `top`,
+          tooltipContent: (0, Xk.jsx)(X, {
+            id: `composer.threadGoal.clearTooltip`,
+            defaultMessage: `Clear goal`,
+            description: `Tooltip for button that clears the current goal.`
+          }),
+          children: (0, Xk.jsx)(go, {
+            size: `icon`,
+            color: `ghost`,
+            className: `[&>svg]:icon-2xs`,
+            disabled: o != null,
+            loading: o === `clear`,
+            onClick: () => {
+              T()
+            },
+            "aria-label": a.formatMessage({
+              id: `composer.threadGoal.clear`,
+              defaultMessage: `Clear goal`,
+              description: `Button label to clear the current thread goal.`
+            }),
+            children: (0, Xk.jsx)(t_, {
+              className: `icon-2xs`,
+              "aria-hidden": !0
+            })
+          })
+        }), h ? (0, Xk.jsx)(Rl, {
+          side: `top`,
+          tooltipContent: x ? (0, Xk.jsx)(X, {
+            id: `composer.threadGoal.collapseObjectiveTooltip`,
+            defaultMessage: `Hide full goal`,
+            description: `Tooltip for button that collapses a full thread goal objective.`
+          }) : (0, Xk.jsx)(X, {
+            id: `composer.threadGoal.expandObjectiveTooltip`,
+            defaultMessage: `Show full goal`,
+            description: `Tooltip for button that expands a truncated thread goal objective.`
+          }),
+          children: (0, Xk.jsx)(go, {
+            size: `icon`,
+            color: `ghost`,
+            className: `[&>svg]:icon-2xs`,
+            "aria-expanded": x,
+            "aria-label": x ? a.formatMessage({
+              id: `composer.threadGoal.collapseObjective`,
+              defaultMessage: `Hide full goal`,
+              description: `Accessible label for button that collapses a full thread goal objective.`
+            }) : a.formatMessage({
+              id: `composer.threadGoal.expandObjective`,
+              defaultMessage: `Show full goal`,
+              description: `Accessible label for button that expands a truncated thread goal objective.`
+            }),
+            onClick: () => {
+              m(x ? null : t.objective)
+            },
+            children: (0, Xk.jsx)(Ii, {
+              className: Y(`icon-2xs transition-transform`, x && `rotate-90`),
+              "aria-hidden": !0
+            })
+          })
+        }) : null]
+      })]
+    }), x ? (0, Xk.jsx)(`div`, {
+      className: `text-size-chat max-h-30 overflow-y-auto px-3 pb-2 leading-5 break-words whitespace-pre-wrap text-token-description-foreground`,
+      children: t.objective
+    }) : null, (0, Xk.jsx)(Cl, {
+      open: _,
+      onOpenChange: e => {
+        !e && o !== `edit` && v(!1)
+      },
+      size: `compact`,
+      children: (0, Xk.jsxs)(Jo, {
+        as: `form`,
+        onSubmit: e => {
+          e.preventDefault(), E()
+        },
+        children: [(0, Xk.jsx)(as, {
+          children: (0, Xk.jsx)(Pl, {
+            icon: (0, Xk.jsx)(ch, {}),
+            title: (0, Xk.jsx)(X, {
+              id: `composer.threadGoal.editDialog.title`,
+              defaultMessage: `Edit goal`,
+              description: `Title for the dialog that edits a thread goal.`
+            })
+          })
+        }), (0, Xk.jsx)(as, {
+          children: (0, Xk.jsx)(Dl, {
+            children: (0, Xk.jsx)(`textarea`, {
+              rows: 3,
+              className: `min-h-[240px] w-full resize-none rounded-2xl border border-token-border px-3 py-2 text-token-input-foreground shadow-sm outline-none focus:ring-1 focus:ring-token-focus-border`,
+              autoFocus: !0,
+              "aria-label": a.formatMessage({
+                id: `composer.threadGoal.editDialog.ariaLabel`,
+                defaultMessage: `Goal`,
+                description: `Aria label for the goal edit dialog textarea.`
+              }),
+              value: c,
+              disabled: o === `edit`,
+              onKeyDown: e => {
+                e.key === `Enter` && (e.metaKey || e.ctrlKey) && (e.preventDefault(), e.currentTarget.form?.requestSubmit())
+              },
+              onChange: e => {
+                l(e.target.value)
+              }
+            })
+          })
+        }), (0, Xk.jsx)(as, {
+          children: (0, Xk.jsxs)(pl, {
+            children: [(0, Xk.jsx)(go, {
+              type: `button`,
+              color: `secondary`,
+              disabled: o === `edit`,
+              onClick: () => {
+                v(!1)
+              },
+              children: (0, Xk.jsx)(X, {
+                id: `composer.threadGoal.editDialog.cancel`,
+                defaultMessage: `Cancel`,
+                description: `Cancel button for the goal edit dialog.`
+              })
+            }), (0, Xk.jsx)(go, {
+              type: `submit`,
+              disabled: !S,
+              loading: o === `edit`,
+              children: (0, Xk.jsx)(X, {
+                id: `composer.threadGoal.editDialog.save`,
+                defaultMessage: `Save`,
+                description: `Save button for the goal edit dialog.`
+              })
+            })]
+          })
+        })]
+      })
+    })]
+  })
+}
+
+function Uk(e) {
+  let t = (0, Jk.c)(10),
+    {
+      goal: n,
+      hideObjective: r,
+      objective: i,
+      onObjectiveTruncationChange: a
+    } = e,
+    o;
+  t[0] === n.status ? o = t[1] : (o = (0, Xk.jsx)(`span`, {
+    className: `shrink-0 text-token-foreground`,
+    children: (0, Xk.jsx)(Wk, {
+      status: n.status
+    })
+  }), t[0] = n.status, t[1] = o);
+  let s;
+  t[2] !== n || t[3] !== r || t[4] !== i || t[5] !== a ? (s = (0, Xk.jsx)(Gk, {
+    goal: n,
+    hideObjective: r,
+    objective: i,
+    onObjectiveTruncationChange: a
+  }, i), t[2] = n, t[3] = r, t[4] = i, t[5] = a, t[6] = s) : s = t[6];
+  let c;
+  return t[7] !== o || t[8] !== s ? (c = (0, Xk.jsxs)(Xk.Fragment, {
+    children: [o, s]
+  }), t[7] = o, t[8] = s, t[9] = c) : c = t[9], c
+}
+
+function Wk(e) {
+  let t = (0, Jk.c)(6),
+    {
+      status: n
+    } = e;
+  switch (n) {
+    case `active`: {
+      let e;
+      return t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, Xk.jsx)(X, {
+        id: `composer.threadGoal.summary.active`,
+        defaultMessage: `Pursuing goal`,
+        description: `Summary label for an active thread goal above the composer.`
+      }), t[0] = e) : e = t[0], e
+    }
+    case `paused`: {
+      let e;
+      return t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, Xk.jsx)(X, {
+        id: `composer.threadGoal.summary.paused`,
+        defaultMessage: `Paused goal`,
+        description: `Summary label for a paused thread goal above the composer.`
+      }), t[1] = e) : e = t[1], e
+    }
+    case `blocked`: {
+      let e;
+      return t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, Xk.jsx)(X, {
+        id: `composer.threadGoal.summary.blocked`,
+        defaultMessage: `Goal blocked`,
+        description: `Summary label for a blocked thread goal above the composer.`
+      }), t[2] = e) : e = t[2], e
+    }
+    case `usageLimited`: {
+      let e;
+      return t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, Xk.jsx)(X, {
+        id: `composer.threadGoal.summary.usageLimited`,
+        defaultMessage: `Goal usage limited`,
+        description: `Summary label for a usage-limited thread goal above the composer.`
+      }), t[3] = e) : e = t[3], e
+    }
+    case `budgetLimited`: {
+      let e;
+      return t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, Xk.jsx)(X, {
+        id: `composer.threadGoal.summary.budgetLimited`,
+        defaultMessage: `Goal limited`,
+        description: `Summary label for a budget-limited thread goal above the composer.`
+      }), t[4] = e) : e = t[4], e
+    }
+    case `complete`: {
+      let e;
+      return t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, Xk.jsx)(X, {
+        id: `composer.threadGoal.summary.complete`,
+        defaultMessage: `Goal achieved`,
+        description: `Summary label for a completed thread goal above the composer.`
+      }), t[5] = e) : e = t[5], e
+    }
+  }
+}
+
+function Gk(e) {
+  let t = (0, Jk.c)(12),
+    {
+      goal: n,
+      hideObjective: r,
+      objective: i,
+      onObjectiveTruncationChange: a
+    } = e,
+    [o, s] = (0, Yk.useState)(!1),
+    c;
+  t[0] !== r || t[1] !== a ? (c = (e, t) => {
+    if (r) return;
+    let n = t.scrollWidth > t.clientWidth;
+    s(e => e === n ? e : n), a(n)
+  }, t[0] = r, t[1] = a, t[2] = c) : c = t[2];
+  let l = Tr(c),
+    u = r ? null : i,
+    d;
+  t[3] !== l || t[4] !== u ? (d = (0, Xk.jsx)(`span`, {
+    ref: l,
+    className: `ml-1 min-w-0 truncate text-token-description-foreground`,
+    children: u
+  }), t[3] = l, t[4] = u, t[5] = d) : d = t[5];
+  let f = !r && !o,
+    p;
+  t[6] !== n || t[7] !== f ? (p = (0, Xk.jsx)(Kk, {
+    goal: n,
+    showSeparator: f
+  }), t[6] = n, t[7] = f, t[8] = p) : p = t[8];
+  let m;
+  return t[9] !== d || t[10] !== p ? (m = (0, Xk.jsxs)(Xk.Fragment, {
+    children: [d, p]
+  }), t[9] = d, t[10] = p, t[11] = m) : m = t[11], m
+}
+
+function Kk(e) {
+  let t = (0, Jk.c)(10),
+    {
+      goal: n,
+      showSeparator: r
+    } = e,
+    i = Ld(),
+    [a, o] = (0, Yk.useState)(qk),
+    s;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (s = () => {
+    o(Date.now())
+  }, t[0] = s) : s = t[0], Ag(s, n.status === `active` ? 1e3 : null);
+  let c = n.status === `active` ? n.timeUsedSeconds * 1e3 + a - n.updatedAt * 1e3 : n.timeUsedSeconds * 1e3,
+    l = Math.max(c, 0),
+    u;
+  t[1] === l ? u = t[2] : (u = Uh(l), t[1] = l, t[2] = u);
+  let d = u,
+    f;
+  t[3] !== n.tokenBudget || t[4] !== n.tokensUsed || t[5] !== i ? (f = n.tokenBudget == null ? null : i.formatMessage({
+    id: `composer.threadGoal.tokenProgress`,
+    defaultMessage: `{used} / {budget}`,
+    description: `Token progress shown in goal status text.`
+  }, {
+    used: i.formatNumber(n.tokensUsed, {
+      notation: `compact`,
+      maximumFractionDigits: 1
+    }),
+    budget: i.formatNumber(n.tokenBudget, {
+      notation: `compact`,
+      maximumFractionDigits: 1
+    })
+  }), t[3] = n.tokenBudget, t[4] = n.tokensUsed, t[5] = i, t[6] = f) : f = t[6];
+  let p = f,
+    m = n.status === `active` || n.status === `budgetLimited` ? p ?? d : d,
+    h = r ? Zk : null,
+    g;
+  return t[7] !== m || t[8] !== h ? (g = (0, Xk.jsxs)(`span`, {
+    className: `ml-1.5 shrink-0 whitespace-nowrap text-token-description-foreground`,
+    children: [h, m]
+  }), t[7] = m, t[8] = h, t[9] = g) : g = t[9], g
+}
+
+function qk() {
+  return Date.now()
+}
+var Jk, Yk, Xk, Zk, Qk = e((() => {
+  Jk = q(), Ls(), R(), Yk = t(U(), 1), Fu(), Ni(), Ti(), di(), hc(), Ml(), Vk(), Ei(), H_(), Sy(), Fm(), gh(), yg(), Zm(), En(), c(), B_(), Jt(), et(), Vf(), Xk = J(), Zk = `• `
+}));
+
+function $k(e) {
+  let t = (0, eA.c)(52),
+    {
+      activeBrowserImageDragBrowserTabId: n,
+      addFileMentionsFromFiles: r,
+      addImages: i,
+      directBrowserConversationId: a,
+      dragCounterRef: o,
+      dropTargetPortalTarget: s,
+      isDragActive: c,
+      setIsDragActive: l,
+      setShowShiftOverlay: u
+    } = e,
+    d;
+  t[0] === n ? d = t[1] : (d = e => n != null || ut(e) || nn(e), t[0] = n, t[1] = d);
+  let f = d,
+    p;
+  t[2] !== o || t[3] !== l || t[4] !== u ? (p = () => {
+    o.current = 0, l(!1), u(!1)
+  }, t[2] = o, t[3] = l, t[4] = u, t[5] = p) : p = t[5];
+  let m = p,
+    h;
+  t[6] !== r || t[7] !== i ? (h = e => {
+    if (e.defaultPrevented) return;
+    let {
+      imageFiles: t,
+      otherFiles: n
+    } = zr(e.clipboardData);
+    t.length === 0 && n.length === 0 || (e.preventDefault(), t.length === 0 || i(t), n.length > 0 && r(n))
+  }, t[6] = r, t[7] = i, t[8] = h) : h = t[8];
+  let g = h,
+    _;
+  t[9] !== f || t[10] !== o || t[11] !== l || t[12] !== u ? (_ = e => {
+    let {
+      dataTransfer: t
+    } = e;
+    t == null || !f(t) || (u(!e.shiftKey), e.preventDefault(), e.stopPropagation(), t.dropEffect = `copy`, o.current += 1, l(!0))
+  }, t[9] = f, t[10] = o, t[11] = l, t[12] = u, t[13] = _) : _ = t[13];
+  let v = _,
+    y;
+  t[14] !== f || t[15] !== c || t[16] !== l || t[17] !== u ? (y = e => {
+    let {
+      dataTransfer: t
+    } = e;
+    t == null || !f(t) || (u(!e.shiftKey), e.preventDefault(), e.stopPropagation(), t.dropEffect = `copy`, c || l(!0))
+  }, t[14] = f, t[15] = c, t[16] = l, t[17] = u, t[18] = y) : y = t[18];
+  let b = y,
+    x;
+  t[19] !== f || t[20] !== o || t[21] !== l || t[22] !== u ? (x = e => {
+    f(e.dataTransfer) && (o.current = Math.max(0, o.current - 1), o.current === 0 && (l(!1), u(!1)))
+  }, t[19] = f, t[20] = o, t[21] = l, t[22] = u, t[23] = x) : x = t[23];
+  let S = x,
+    C;
+  t[24] !== n || t[25] !== r || t[26] !== i || t[27] !== a || t[28] !== m ? (C = e => {
+    m();
+    let {
+      imageFiles: t,
+      otherFiles: o
+    } = zr(e.dataTransfer), s = nn(e.dataTransfer);
+    if (t.length === 0 && o.length === 0 && !s) {
+      ut(e.dataTransfer) && e.preventDefault(), n != null && a != null && (e.preventDefault(), window.electronBridge?.sendMessageFromView?.({
+        type: `browser-sidebar-attach-dragged-image`,
+        browserTabId: n,
+        conversationId: a
+      }));
+      return
+    }
+    e.preventDefault(), t.length === 0 || i(t), (o.length > 0 || s && t.length === 0) && r(o, e.dataTransfer)
+  }, t[24] = n, t[25] = r, t[26] = i, t[27] = a, t[28] = m, t[29] = C) : C = t[29];
+  let w = C,
+    T;
+  t[30] === v ? T = t[31] : (T = e => {
+    v(e)
+  }, t[30] = v, t[31] = T);
+  let E = (0, tA.useEffectEvent)(T),
+    D;
+  t[32] === b ? D = t[33] : (D = e => {
+    b(e)
+  }, t[32] = b, t[33] = D);
+  let O = (0, tA.useEffectEvent)(D),
+    k;
+  t[34] === S ? k = t[35] : (k = e => {
+    S(e)
+  }, t[34] = S, t[35] = k);
+  let A = (0, tA.useEffectEvent)(k),
+    j;
+  t[36] === w ? j = t[37] : (j = e => {
+    w(e)
+  }, t[36] = w, t[37] = j);
+  let M = (0, tA.useEffectEvent)(j),
+    N;
+  t[38] !== s || t[39] !== E || t[40] !== A || t[41] !== O || t[42] !== M ? (N = () => {
+    if (s != null) return s.addEventListener(`dragenter`, E, !0), s.addEventListener(`dragover`, O, !0), s.addEventListener(`dragleave`, A, !0), s.addEventListener(`drop`, M, !0), () => {
+      s.removeEventListener(`dragenter`, E, !0), s.removeEventListener(`dragover`, O, !0), s.removeEventListener(`dragleave`, A, !0), s.removeEventListener(`drop`, M, !0)
+    }
+  }, t[38] = s, t[39] = E, t[40] = A, t[41] = O, t[42] = M, t[43] = N) : N = t[43];
+  let P;
+  t[44] === s ? P = t[45] : (P = [s], t[44] = s, t[45] = P), (0, tA.useEffect)(N, P);
+  let F;
+  return t[46] !== v || t[47] !== S || t[48] !== b || t[49] !== w || t[50] !== g ? (F = {
+    handleDragEnter: v,
+    handleDragLeave: S,
+    handleDragOver: b,
+    handleDrop: w,
+    handlePaste: g
+  }, t[46] = v, t[47] = S, t[48] = b, t[49] = w, t[50] = g, t[51] = F) : F = t[51], F
+}
+var eA, tA, nA = e((() => {
+  eA = q(), tA = t(U(), 1), er()
+}));
+
+function rA(e) {
+  let t = (0, aA.c)(5),
+    n = mt(e),
+    {
+      modelSettings: r
+    } = u_(e),
+    {
+      activeMode: i
+    } = Zg(e),
+    a;
+  t[0] === n.hostId ? a = t[1] : (a = {
+    hostId: n.hostId
+  }, t[0] = n.hostId, t[1] = a);
+  let {
+    data: o
+  } = Nh(a), s = i?.settings.model ?? r.model;
+  if (!s) return null;
+  let c;
+  return t[2] !== o?.models || t[3] !== s ? (c = o?.models.find(e => e.model === s), t[2] = o?.models, t[3] = s, t[4] = c) : c = t[4], c?.inputModalities ?? null
+}
+
+function iA(e, t) {
+  let n = (0, aA.c)(3),
+    r = rA(e),
+    i;
+  return n[0] !== r || n[1] !== t ? (i = r?.includes(t) ?? !0, n[0] = r, n[1] = t, n[2] = i) : i = n[2], i
+}
+var aA, oA = e((() => {
+  aA = q(), eh(), on(), Oh(), e_()
+}));
+
+function sA(e) {
+  let t = (0, cA.c)(11),
+    {
+      scope: n,
+      conversationId: r,
+      intl: i
+    } = e,
+    a = iA(r, `image`),
+    o;
+  t[0] === i ? o = t[1] : (o = i.formatMessage({
+    id: `composer.imageInputsUnsupported`,
+    defaultMessage: `This model does not support image inputs. Try a different model.`,
+    description: `Toast shown when a user tries to add images for a text-only model`
+  }), t[0] = i, t[1] = o);
+  let s = o,
+    c;
+  t[2] === i ? c = t[3] : (c = i.formatMessage({
+    id: `composer.submit.imageInputsUnsupported`,
+    defaultMessage: `Remove images or switch models to send this message`,
+    description: `Message shown when submit is blocked due to unsupported image inputs`
+  }), t[2] = i, t[3] = c);
+  let l = c,
+    u = (0, lA.useRef)(0),
+    d;
+  t[4] !== s || t[5] !== n ? (d = () => {
+    let e = Date.now();
+    e - u.current < 1e3 || (u.current = e, n.get(Ps).danger(s))
+  }, t[4] = s, t[5] = n, t[6] = d) : d = t[6];
+  let f = d,
+    p;
+  return t[7] !== l || t[8] !== f || t[9] !== a ? (p = {
+    imageInputUnsupportedReason: l,
+    notifyImageInputUnsupported: f,
+    supportsImageInputs: a
+  }, t[7] = l, t[8] = f, t[9] = a, t[10] = p) : p = t[10], p
+}
+var cA, lA, uA = e((() => {
+  cA = q(), lA = t(U(), 1), hc(), oA()
+}));
+
+function dA(e) {
+  let t = (0, fA.c)(17),
+    {
+      selectedModel: n
+    } = e,
+    {
+      data: r
+    } = hs(),
+    i = cC(),
+    a = vp(`3909937021`),
+    {
+      data: o
+    } = je(Ap),
+    s = qv(o, n),
+    c = r?.structure === `workspace`,
+    l = a && Vl(o?.plan_type),
+    u;
+  t[0] !== c || t[1] !== o ? (u = hv({
+    rateLimitStatus: o,
+    isWorkspaceAccount: c
+  }), t[0] = c, t[1] = o, t[2] = u) : u = t[2];
+  let d = u,
+    f;
+  t[3] === o ? f = t[4] : (f = hk(o), t[3] = o, t[4] = f);
+  let p = f,
+    m = l && wh(o) != null,
+    h = l && d,
+    _ = m || h,
+    {
+      data: v,
+      isSuccess: y
+    } = ry({
+      accountId: o?.account_id,
+      enabled: _
+    }),
+    b = v === void 0 ? null : v,
+    x = m && Um(o, b),
+    S = h && d_(o, b),
+    C;
+  t[5] !== c || t[6] !== o ? (C = Yh({
+    rateLimitStatus: o,
+    isWorkspaceAccount: c
+  }), t[5] = c, t[6] = o, t[7] = C) : C = t[7];
+  let w = C,
+    T = h && y,
+    E = T ? S : d,
+    D = T && !E,
+    O = !D && Jm({
+      rateLimitStatus: o,
+      isWorkspaceAccount: c,
+      isCreditsEnabled: i
+    }),
+    k = s && !D && !w && !E,
+    A = Zv(o),
+    j = iy(o),
+    M = uy(A, {
+      activeLimitName: j,
+      selectedModel: n
+    }),
+    N = ny(A, {
+      activeLimitName: j,
+      selectedModel: n
+    }),
+    P = Yv({
+      coreRateLimitBlocked: O,
+      selectedModelRateLimitReached: k
+    }),
+    F = P === `upsell`,
+    I = P === `model_limit`,
+    L = g(vk, p),
+    R = gk({
+      isEnabled: x && !E,
+      rateLimitStatus: o,
+      shownThreshold: L
+    }),
+    ee = i || E || R != null,
+    te = O && Qv(j),
+    ne = te ? null : M?.limitName ?? n ?? j,
+    z = te ? kh(o) : N?.resetsAt ?? oy(M),
+    B;
+  return t[8] !== ee || t[9] !== ne || t[10] !== z || t[11] !== o || t[12] !== R || t[13] !== F || t[14] !== I || t[15] !== E ? (B = {
+    isUsageBannerEnabled: ee,
+    modelLimitName: ne,
+    modelLimitResetAt: z,
+    rateLimit: o,
+    rateLimitWarningThreshold: R,
+    showCoreRateLimitUpsell: F,
+    showModelLimitBanner: I,
+    showWorkspaceUsageLimitBanner: E
+  }, t[8] = ee, t[9] = ne, t[10] = z, t[11] = o, t[12] = R, t[13] = F, t[14] = I, t[15] = E, t[16] = B) : B = t[16], B
+}
+var fA, pA = e((() => {
+  fA = q(), R(), na(), yk(), lC(), Kf(), Kv(), Dp(), fh(), Qa(), $v()
+}));
+
+function mA() {
+  let e = (0, hA.c)(7),
+    [t, n] = (0, gA.useState)(null),
+    [r, i] = (0, gA.useState)(0),
+    a;
+  e[0] === Symbol.for(`react.memo_cache_sentinel`) ? (a = e => {
+    n(Math.floor(e.contentRect.width))
+  }, e[0] = a) : a = e[0];
+  let o = Tr(a),
+    s;
+  e[1] === Symbol.for(`react.memo_cache_sentinel`) ? (s = e => {
+    i(Math.ceil(e.contentRect.width))
+  }, e[1] = s) : s = e[1];
+  let c = Tr(s),
+    l;
+  return e[2] !== o || e[3] !== c || e[4] !== t || e[5] !== r ? (l = {
+    setSingleLineInputMeasureRef: o,
+    setSingleLineTextMeasureRef: c,
+    singleLineInputWidth: t,
+    singleLineTextWidth: r
+  }, e[2] = o, e[3] = c, e[4] = t, e[5] = r, e[6] = l) : l = e[6], l
+}
+var hA, gA, _A = e((() => {
+  hA = q(), gA = t(U(), 1), En()
+}));
+
+function vA(e) {
+  let t = (0, yA.c)(14),
+    {
+      onStop: n,
+      turnId: r
+    } = e,
+    [i, a] = (0, bA.useState)(null),
+    o = (0, bA.useRef)(null),
+    s;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (s = () => {
+    o.current != null && (window.clearTimeout(o.current), o.current = null), a(null)
+  }, t[0] = s) : s = t[0];
+  let c = om(s),
+    l;
+  t[1] !== c || t[2] !== n ? (l = () => {
+    c(), n()
+  }, t[1] = c, t[2] = n, t[3] = l) : l = t[3];
+  let u = om(l),
+    d;
+  t[4] !== c || t[5] !== r ? (d = () => {
+    c(), a(r ?? null), o.current = window.setTimeout(c, 2e3)
+  }, t[4] = c, t[5] = r, t[6] = d) : d = t[6];
+  let f = om(d),
+    p = i != null && i === r,
+    m, h;
+  t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (m = () => () => {
+    o.current != null && window.clearTimeout(o.current)
+  }, h = [], t[7] = m, t[8] = h) : (m = t[7], h = t[8]), (0, bA.useEffect)(m, h);
+  let g;
+  return t[9] !== c || t[10] !== f || t[11] !== u || t[12] !== p ? (g = {
+    clearStopTurnConfirmation: c,
+    confirmStopTurn: f,
+    handleStop: u,
+    isStopTurnConfirmationVisible: p
+  }, t[9] = c, t[10] = f, t[11] = u, t[12] = p, t[13] = g) : g = t[13], g
+}
+var yA, bA, xA = e((() => {
+  yA = q(), bA = t(U(), 1), jm()
+}));
+
+function SA() {
+  let e = (0, CA.c)(7),
+    t = C(d),
+    n = Co(De.followUpQueueMode),
+    r = n === `interrupt` ? `steer` : n ?? `queue`,
+    i, a;
+  e[0] !== n || e[1] !== t ? (i = () => {
+    n === `interrupt` && Yi(t, De.followUpQueueMode, `steer`)
+  }, a = [n, t], e[0] = n, e[1] = t, e[2] = i, e[3] = a) : (i = e[2], a = e[3]), (0, wA.useEffect)(i, a);
+  let o = r === `queue`,
+    s;
+  return e[4] !== r || e[5] !== o ? (s = {
+    mode: r,
+    isQueueingEnabled: o
+  }, e[4] = r, e[5] = o, e[6] = s) : s = e[6], s
+}
+var CA, wA, TA = e((() => {
+  CA = q(), R(), k(), wA = t(U(), 1), c(), Wl()
+}));
+
+function EA() {
+  return Me(DA)
+}
+var DA, OA = e((() => {
+  _(), DA = V(!1)
+}));
+
+function kA(e) {
+  let t = (0, AA.c)(10),
+    n = e?.enabled ?? !0,
+    {
+      data: r,
+      isLoading: i
+    } = km(),
+    a = Co(De.runCodexInWsl),
+    o = n && r?.platform === `win32` && !r.isVsCodeRunningInsideWsl && a !== !0,
+    s;
+  t[0] === o ? s = t[1] : (s = {
+    enabled: o
+  }, t[0] = o, t[1] = s);
+  let {
+    data: c,
+    isError: l,
+    isPending: u,
+    refetch: d
+  } = _O(s), f = o && l === !0, p = n && i || o && u, m = null;
+  !p && o && (c === `notConfigured` ? m = `setup` : c === `updateRequired` && (m = `update`));
+  let h = m != null,
+    g;
+  t[2] === d ? g = t[3] : (g = () => {
+    d()
+  }, t[2] = d, t[3] = g);
+  let _;
+  return t[4] !== f || t[5] !== p || t[6] !== m || t[7] !== h || t[8] !== g ? (_ = {
+    hasError: f,
+    isPending: p,
+    isRequired: h,
+    requirement: m,
+    retry: g
+  }, t[4] = f, t[5] = p, t[6] = m, t[7] = h, t[8] = g, t[9] = _) : _ = t[9], _
+}
+var AA, jA = e((() => {
+  AA = q(), k(), fm(), TO(), Wl()
+}));
+
+function MA(e) {
+  let t = Qd(Hu(e).trim());
+  return t.length > 0 ? t : null
+}
+
+function NA(e, t, n) {
+  n != null && cn.updateTab(e, `sidechat:${t}`, {
+    title: n
+  })
+}
+var PA = e((() => {
+  Ct(), fp(), wf()
+}));
+
+function FA() {
+  return (0, IA.useContext)(RA)
+}
+var IA, LA, RA, zA = e((() => {
+    IA = t(U(), 1), LA = {
+      isEnabled: !1,
+      isLoading: !1,
+      shouldShow: !1
+    }, RA = (0, IA.createContext)(LA)
+  })),
+  BA, VA = e((() => {
+    R(), cm(), UC(), c(), uf(), qf(), BA = Se(d, (e, {
+      get: t
+    }) => t(Np, `2296472986`) && BC({
+      remoteControlConnectionsState: yp(t, `remote_control_connections_state`),
+      slingshotEnabled: t(Np, `1042620455`)
+    }) && t(Qp, {
+      hostId: e
+    }).data?.requirements?.computerUse?.allowLockedComputerUse !== !1)
+  })),
+  HA, UA, WA = e((() => {
+    t(U()), HA = J(), UA = e => (0, HA.jsxs)(`svg`, {
+      width: 18,
+      height: 18,
+      viewBox: `0 0 18 18`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: [(0, HA.jsx)(`path`, {
+        fillRule: `evenodd`,
+        clipRule: `evenodd`,
+        d: `M12.6673 9.45374C13.7358 9.45407 14.5577 10.3579 14.5579 11.4156V11.8239C15.1086 11.929 15.5247 12.4134 15.5247 12.9948V15.0504C15.5245 15.7084 14.9913 16.2418 14.3333 16.2418H11.0003C10.3423 16.2418 9.8081 15.7084 9.80789 15.0504V12.9948C9.80789 12.4134 10.2248 11.9291 10.7757 11.8239V11.4156C10.7759 10.3577 11.5984 9.45374 12.6673 9.45374ZM11.0003 12.8531C10.9221 12.8532 10.8587 12.9165 10.8587 12.9948V15.0504C10.8589 15.1285 10.9222 15.192 11.0003 15.192H14.3333C14.4114 15.192 14.4747 15.1285 14.4749 15.0504V12.9948C14.4749 12.9165 14.4115 12.8531 14.3333 12.8531H11.0003ZM12.6673 10.5045C12.2277 10.5045 11.8267 10.887 11.8264 11.4156V11.8024H13.5081V11.4156C13.5079 10.8873 13.1066 10.5049 12.6673 10.5045Z`,
+        fill: `currentColor`
+      }), (0, HA.jsx)(`path`, {
+        d: `M8.2659 9.84534C8.55342 9.80818 8.81657 10.011 8.85379 10.2985C8.89088 10.5859 8.68813 10.8491 8.40067 10.8864C6.26147 11.1628 4.57997 12.9025 4.39188 15.068C4.36673 15.3568 4.11136 15.5706 3.82254 15.5455C3.53398 15.5202 3.32001 15.2658 3.345 14.9772C3.57594 12.3179 5.63935 10.1848 8.2659 9.84534Z`,
+        fill: `currentColor`
+      }), (0, HA.jsx)(`path`, {
+        fillRule: `evenodd`,
+        clipRule: `evenodd`,
+        d: `M9.00028 2.31116C10.757 2.3113 12.1809 3.73602 12.1809 5.4928C12.1809 7.2495 10.757 8.67332 9.00028 8.67346C7.24346 8.67346 5.81872 7.24959 5.81863 5.4928C5.81863 3.73593 7.24341 2.31116 9.00028 2.31116ZM9.00028 3.36194C7.82331 3.36194 6.86942 4.31583 6.86942 5.4928C6.8695 6.66969 7.82336 7.62366 9.00028 7.62366C10.1771 7.62351 11.131 6.6696 11.1311 5.4928C11.1311 4.31592 10.1771 3.36208 9.00028 3.36194Z`,
+        fill: `currentColor`
+      })]
+    })
+  }));
+
+function GA(e) {
+  let t = (0, KA.c)(3),
+    {
+      ariaLabel: n,
+      icon: r
+    } = e,
+    i;
+  return t[0] !== n || t[1] !== r ? (i = (0, qA.jsx)(`span`, {
+    role: `img`,
+    "aria-label": n,
+    className: `flex h-7 w-7 items-center justify-center rounded-md text-token-description-foreground`,
+    children: r
+  }), t[0] = n, t[1] = r, t[2] = i) : i = t[2], i
+}
+var KA, qA, JA = e((() => {
+  KA = q(), qA = J()
+}));
+
+function YA(e) {
+  let t = (0, ZA.c)(58),
+    {
+      icon: n,
+      title: r,
+      description: i,
+      contentClassName: a,
+      descriptionClassName: o,
+      descriptionPlacement: s,
+      badges: c,
+      actions: l,
+      actionsPlacement: u,
+      onClick: d,
+      iconContainer: f,
+      iconContainerVariant: p,
+      iconPlacement: m,
+      isHighlighted: h,
+      className: g
+    } = e,
+    _ = s === void 0 ? `stacked` : s,
+    v = u === void 0 ? `top` : u,
+    y = f === void 0 ? !0 : f,
+    b = p === void 0 ? `filled` : p,
+    x = m === void 0 ? `outside` : m,
+    S = h === void 0 ? !1 : h,
+    C;
+  t[0] === d ? C = t[1] : (C = e => {
+    d && e.target === e.currentTarget && (e.key === `Enter` || e.key === ` `) && (e.preventDefault(), d())
+  }, t[0] = d, t[1] = C);
+  let w = C,
+    T = v === `center` && !!l,
+    E;
+  t[2] === l ? E = t[3] : (E = l ? (0, QA.jsx)(`div`, {
+    className: `flex shrink-0 items-center`,
+    children: l
+  }) : null, t[2] = l, t[3] = E);
+  let D = E,
+    O;
+  t[4] !== n || t[5] !== y || t[6] !== b ? (O = n ? y ? (0, QA.jsx)(`span`, {
+    className: Y(`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg`, b === `outline` ? `border border-token-border-default bg-transparent` : `bg-token-bg-primary`),
+    children: n
+  }) : (0, QA.jsx)(`span`, {
+    className: `shrink-0`,
+    children: n
+  }) : null, t[4] = n, t[5] = y, t[6] = b, t[7] = O) : O = t[7];
+  let k = O,
+    A = S && `bg-token-foreground/5`,
+    j = d ? `cursor-interaction` : null,
+    M;
+  t[8] !== g || t[9] !== A || t[10] !== j ? (M = Y(`border-token-border/40 flex flex-col gap-2.5 rounded-2xl border p-2.5 transition-colors hover:bg-token-foreground/5`, A, j, g), t[8] = g, t[9] = A, t[10] = j, t[11] = M) : M = t[11];
+  let N = S ? `true` : void 0,
+    P = d ? `button` : void 0,
+    F = d ? 0 : -1,
+    I = _ === `inline` && `gap-2`,
+    L;
+  t[12] === I ? L = t[13] : (L = Y(`flex items-center gap-3`, I), t[12] = I, t[13] = L);
+  let R = x === `outside` ? k : null,
+    ee = T ? `items-center gap-3` : null,
+    te;
+  t[14] === ee ? te = t[15] : (te = Y(`flex min-w-0 flex-1`, ee), t[14] = ee, t[15] = te);
+  let ne = _ === `stacked` ? `flex-col` : `items-center gap-3`,
+    z;
+  t[16] !== a || t[17] !== ne ? (z = Y(`flex min-w-0 flex-1 justify-center gap-0.5`, ne, a), t[16] = a, t[17] = ne, t[18] = z) : z = t[18];
+  let B = _ === `inline` && `w-28 shrink-0 sm:w-48`,
+    re = T || x === `inline` ? null : `justify-between`,
+    V;
+  t[19] !== B || t[20] !== re ? (V = Y(`flex min-w-0 items-center gap-2`, B, re), t[19] = B, t[20] = re, t[21] = V) : V = t[21];
+  let H = x === `inline` ? k : null,
+    U;
+  t[22] === r ? U = t[23] : (U = (0, QA.jsx)(`div`, {
+    className: `truncate font-medium text-token-foreground`,
+    children: r
+  }), t[22] = r, t[23] = U);
+  let ie;
+  t[24] === c ? ie = t[25] : (ie = c?.length ? (0, QA.jsx)(`div`, {
+    className: `flex shrink-0 items-center gap-1`,
+    children: c.map(XA)
+  }) : null, t[24] = c, t[25] = ie);
+  let ae;
+  t[26] !== U || t[27] !== ie ? (ae = (0, QA.jsxs)(`div`, {
+    className: `flex min-w-0 items-center gap-2`,
+    children: [U, ie]
+  }), t[26] = U, t[27] = ie, t[28] = ae) : ae = t[28];
+  let W = T ? null : D,
+    oe;
+  t[29] !== V || t[30] !== H || t[31] !== ae || t[32] !== W ? (oe = (0, QA.jsxs)(`div`, {
+    className: V,
+    children: [H, ae, W]
+  }), t[29] = V, t[30] = H, t[31] = ae, t[32] = W, t[33] = oe) : oe = t[33];
+  let G;
+  t[34] !== i || t[35] !== o || t[36] !== _ ? (G = i ? (0, QA.jsx)(`div`, {
+    className: Y(`text-token-text-secondary text-sm leading-relaxed`, _ === `inline` ? `min-w-0 flex-1 truncate text-left` : null, o ?? `line-clamp-3`),
+    children: i
+  }) : null, t[34] = i, t[35] = o, t[36] = _, t[37] = G) : G = t[37];
+  let se;
+  t[38] !== z || t[39] !== oe || t[40] !== G ? (se = (0, QA.jsxs)(`div`, {
+    className: z,
+    children: [oe, G]
+  }), t[38] = z, t[39] = oe, t[40] = G, t[41] = se) : se = t[41];
+  let ce = T ? D : null,
+    K;
+  t[42] !== te || t[43] !== se || t[44] !== ce ? (K = (0, QA.jsxs)(`div`, {
+    className: te,
+    children: [se, ce]
+  }), t[42] = te, t[43] = se, t[44] = ce, t[45] = K) : K = t[45];
+  let le;
+  t[46] !== L || t[47] !== R || t[48] !== K ? (le = (0, QA.jsxs)(`div`, {
+    className: L,
+    children: [R, K]
+  }), t[46] = L, t[47] = R, t[48] = K, t[49] = le) : le = t[49];
+  let ue;
+  return t[50] !== w || t[51] !== d || t[52] !== M || t[53] !== N || t[54] !== P || t[55] !== F || t[56] !== le ? (ue = (0, QA.jsx)(`div`, {
+    className: M,
+    "data-search-result-active": N,
+    role: P,
+    tabIndex: F,
+    onClick: d,
+    onKeyDown: w,
+    children: le
+  }), t[50] = w, t[51] = d, t[52] = M, t[53] = N, t[54] = P, t[55] = F, t[56] = le, t[57] = ue) : ue = t[57], ue
+}
+
+function XA(e, t) {
+  return typeof e == `string` ? (0, QA.jsx)(Kr, {
+    className: `border border-token-border-default bg-transparent px-1.5 py-0.5 text-xs font-medium text-token-text-secondary`,
+    children: e
+  }, e) : (0, QA.jsx)(`span`, {
+    className: `flex items-center`,
+    children: e
+  }, t)
+}
+var ZA, QA, $A = e((() => {
+    ZA = q(), Ls(), at(), QA = J()
+  })),
+  ej, tj, nj = e((() => {
+    t(U()), ej = J(), tj = e => (0, ej.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, ej.jsx)(`path`, {
+        d: `M13.3333 4.16663L6.66663 15.8333`,
+        stroke: `currentColor`,
+        strokeWidth: 1.33,
+        strokeLinecap: `round`
+      })
+    })
+  }));
+
+function rj(e) {
+  let t = (0, lj.c)(47),
+    {
+      app: n,
+      cardIcon: r,
+      cardIconContainer: i,
+      cardIconContainerVariant: a,
+      cardIconPlacement: o,
+      cardDescriptionPlacement: s,
+      badges: c,
+      blockedStatusLabel: l,
+      className: u,
+      connectedAccountEmail: d,
+      installBlockedReason: f,
+      installedStateAction: p,
+      installActionDisabled: m,
+      installActionLabel: h,
+      manageAction: g,
+      isConnectingApp: _,
+      showInstallAction: v,
+      updatingAppId: y,
+      onInstallApp: b,
+      onOpenAppTools: x,
+      onOpenAppUrl: S,
+      onSetAppEnabled: C
+    } = e,
+    w = i === void 0 ? !0 : i,
+    T = d === void 0 ? null : d,
+    E = f === void 0 ? null : f,
+    D = p === void 0 ? `check` : p,
+    O = m === void 0 ? !1 : m,
+    k = g === void 0 ? `button` : g,
+    A = v === void 0 ? !0 : v,
+    j = Ld(),
+    M;
+  t[0] !== h || t[1] !== j ? (M = h ?? j.formatMessage(dj.connectApp), t[0] = h, t[1] = j, t[2] = M) : M = t[2];
+  let N = M,
+    P = n.isEnabled,
+    F = E === `disabled-by-admin` && !n.isAccessible,
+    I = y === n.id,
+    L;
+  t[3] !== T || t[4] !== j ? (L = T == null ? null : j.formatMessage(dj.connectedTo, {
+    email: T
+  }), t[3] = T, t[4] = j, t[5] = L) : L = t[5];
+  let R = L,
+    ee;
+  t[6] !== c || t[7] !== R ? (ee = R == null ? c : [(0, uj.jsxs)(`span`, {
+    className: `inline-flex items-center gap-1`,
+    children: [c, (0, uj.jsx)(Rl, {
+      tooltipContent: R,
+      children: (0, uj.jsx)(`button`, {
+        type: `button`,
+        className: `inline-flex shrink-0 cursor-interaction items-center justify-center text-token-description-foreground hover:text-token-foreground`,
+        "aria-label": R,
+        onClick: cj,
+        children: (0, uj.jsx)(Mv, {
+          className: `icon-2xs`
+        })
+      })
+    })]
+  }, `connected-account-badge`)], t[6] = c, t[7] = R, t[8] = ee) : ee = t[8];
+  let te = ee,
+    ne;
+  t[9] === u ? ne = t[10] : (ne = Y(`group justify-center border-none`, u), t[9] = u, t[10] = ne);
+  let z;
+  t[11] !== n || t[12] !== r ? (z = r ?? (0, uj.jsx)(_i, {
+    alt: n.name,
+    appInfo: n,
+    className: `icon-md`,
+    fallback: (0, uj.jsx)(_o, {
+      className: `icon-sm text-token-text-secondary`
+    })
+  }), t[11] = n, t[12] = r, t[13] = z) : z = t[13];
+  let B;
+  t[14] === n.description ? B = t[15] : (B = n.description ?? (0, uj.jsx)(X, {
+    ...dj.noDescription
+  }), t[14] = n.description, t[15] = B);
+  let re;
+  t[16] !== n || t[17] !== x ? (re = x == null ? void 0 : () => {
+    x(n)
+  }, t[16] = n, t[17] = x, t[18] = re) : re = t[18];
+  let V;
+  t[19] !== n || t[20] !== l || t[21] !== N || t[22] !== O || t[23] !== D || t[24] !== j || t[25] !== _ || t[26] !== P || t[27] !== F || t[28] !== I || t[29] !== k || t[30] !== b || t[31] !== S || t[32] !== C || t[33] !== A ? (V = F && l != null ? (0, uj.jsx)(`span`, {
+    className: `flex h-7 w-7 shrink-0 items-center justify-center text-token-text-secondary`,
+    children: l
+  }) : n.isAccessible && D === `toggle` ? (0, uj.jsxs)(`div`, {
+    className: `flex items-center gap-2`,
+    children: [k === `menu` ? (0, uj.jsx)(`div`, {
+      onClick: sj,
+      onKeyDown: oj,
+      children: P ? (0, uj.jsxs)(vs, {
+        align: `end`,
+        contentWidth: `xs`,
+        triggerButton: (0, uj.jsxs)(go, {
+          className: `gap-1.5 text-sm`,
+          color: `outline`,
+          size: `toolbar`,
+          disabled: _ || I,
+          children: [(0, uj.jsxs)(`span`, {
+            className: `flex items-center gap-1.5`,
+            children: [(0, uj.jsx)(`span`, {
+              className: `size-1.5 shrink-0 rounded-full bg-token-charts-green`
+            }), (0, uj.jsx)(X, {
+              id: `skills.appsPage.apps.connected`,
+              defaultMessage: `Connected`,
+              description: `Button label shown for an app that is connected`
+            })]
+          }), (0, uj.jsx)(ws, {
+            className: `icon-2xs shrink-0 text-token-description-foreground`
+          })]
+        }),
+        children: [(0, uj.jsx)(Cc.Item, {
+          LeftIcon: Mh,
+          onSelect: () => {
+            b(n)
+          },
+          children: (0, uj.jsx)(X, {
+            id: `skills.appsPage.apps.reconnect`,
+            defaultMessage: `Reconnect`,
+            description: `Menu item label for reconnecting an app`
+          })
+        }), (0, uj.jsx)(Cc.Item, {
+          LeftIcon: kc,
+          className: `!text-token-charts-red`,
+          leftIconClassName: `icon-xs text-token-charts-red`,
+          onSelect: () => {
+            S?.(ao(n))
+          },
+          children: (0, uj.jsx)(X, {
+            id: `skills.appsPage.apps.disconnect`,
+            defaultMessage: `Disconnect`,
+            description: `Menu item label for disconnecting an app`
+          })
+        })]
+      }) : (0, uj.jsx)(go, {
+        className: `shrink-0`,
+        color: `outline`,
+        size: `toolbar`,
+        loading: I,
+        onClick: () => {
+          C?.({
+            appId: n.id,
+            enabled: !0
+          })
+        },
+        children: N
+      })
+    }) : (0, uj.jsx)(`div`, {
+      className: `invisible opacity-0 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100`,
+      children: (0, uj.jsx)(Rl, {
+        tooltipContent: (0, uj.jsx)(X, {
+          ...dj.manageOnChatGpt
+        }),
+        children: (0, uj.jsx)(go, {
+          color: `ghost`,
+          size: `icon`,
+          "aria-label": j.formatMessage(dj.manageOnChatGpt),
+          onClick: e => {
+            e.stopPropagation(), S?.(ao(n))
+          },
+          children: (0, uj.jsx)(si, {
+            className: `icon-sm`
+          })
+        })
+      })
+    }), k === `menu` ? null : (0, uj.jsx)(Rl, {
+      tooltipContent: P ? (0, uj.jsx)(X, {
+        ...dj.disableToggleTooltip
+      }) : (0, uj.jsx)(X, {
+        ...dj.enableToggleTooltip
+      }),
+      children: (0, uj.jsx)(`div`, {
+        onClick: aj,
+        onKeyDown: ij,
+        children: (0, uj.jsx)(oc, {
+          checked: P,
+          disabled: I,
+          onChange: e => {
+            C?.({
+              appId: n.id,
+              enabled: e
+            })
+          },
+          ariaLabel: j.formatMessage(dj.enableToggleAria)
+        })
+      })
+    })]
+  }) : A ? n.isAccessible ? (0, uj.jsx)(GA, {
+    ariaLabel: j.formatMessage(P ? dj.enabledStatus : dj.disabledStatus),
+    icon: P ? (0, uj.jsx)(La, {
+      className: `icon-sm`
+    }) : (0, uj.jsx)(tj, {
+      className: `icon-sm`
+    })
+  }) : (0, uj.jsx)(Rl, {
+    disabled: !F && !_,
+    tooltipContent: F ? (0, uj.jsx)(X, {
+      id: `plugins.install.disabledByAdmin`,
+      defaultMessage: `Disabled by admin`,
+      description: `Tooltip shown when plugin install is unavailable because all included connectors are disabled by admin`
+    }) : _ ? (0, uj.jsx)(X, {
+      ...dj.connectingApp
+    }) : N,
+    children: (0, uj.jsx)(`div`, {
+      children: (0, uj.jsx)(go, {
+        className: `shrink-0`,
+        color: `outline`,
+        size: `toolbar`,
+        disabled: F || O,
+        "aria-label": _ ? j.formatMessage(dj.connectingApp) : N,
+        onClick: e => {
+          e.stopPropagation(), !F && b(n)
+        },
+        children: _ ? (0, uj.jsx)(wi, {
+          className: `icon-xxs`
+        }) : N
+      })
+    })
+  }) : null, t[19] = n, t[20] = l, t[21] = N, t[22] = O, t[23] = D, t[24] = j, t[25] = _, t[26] = P, t[27] = F, t[28] = I, t[29] = k, t[30] = b, t[31] = S, t[32] = C, t[33] = A, t[34] = V) : V = t[34];
+  let H;
+  return t[35] !== n.name || t[36] !== te || t[37] !== s || t[38] !== w || t[39] !== a || t[40] !== o || t[41] !== ne || t[42] !== z || t[43] !== B || t[44] !== re || t[45] !== V ? (H = (0, uj.jsx)(YA, {
+    className: ne,
+    actionsPlacement: `center`,
+    iconContainer: w,
+    iconContainerVariant: a,
+    iconPlacement: o,
+    icon: z,
+    title: n.name,
+    badges: te,
+    description: B,
+    descriptionClassName: `line-clamp-1`,
+    descriptionPlacement: s,
+    onClick: re,
+    actions: V
+  }), t[35] = n.name, t[36] = te, t[37] = s, t[38] = w, t[39] = a, t[40] = o, t[41] = ne, t[42] = z, t[43] = B, t[44] = re, t[45] = V, t[46] = H) : H = t[46], H
+}
+
+function ij(e) {
+  e.stopPropagation()
+}
+
+function aj(e) {
+  e.stopPropagation()
+}
+
+function oj(e) {
+  e.stopPropagation()
+}
+
+function sj(e) {
+  e.stopPropagation()
+}
+
+function cj(e) {
+  e.stopPropagation()
+}
+var lj, uj, dj, fj = e((() => {
+  lj = q(), Ls(), Fu(), fi(), Ni(), JA(), $A(), Tl(), Oc(), Ia(), oi(), Ml(), sc(), Mc(), Pi(), kv(), oh(), To(), nj(), nl(), uj = J(), dj = Cu({
+    noDescription: {
+      id: `skills.appsPage.apps.noDescription`,
+      defaultMessage: `No description`,
+      description: `Fallback description for apps without description text on the Skills & Apps page`
+    },
+    manageOnChatGpt: {
+      id: `skills.appsPage.apps.manageOnChatGpt`,
+      defaultMessage: `Manage on ChatGPT`,
+      description: `Button label to manage an installed app on ChatGPT from the Skills & Apps page`
+    },
+    disableToggleTooltip: {
+      id: `skills.appsPage.apps.disableToggle`,
+      defaultMessage: `Disable app`,
+      description: `Tooltip label for disabling an app from the Skills & Apps page`
+    },
+    enableToggleTooltip: {
+      id: `skills.appsPage.apps.enableToggleTooltip`,
+      defaultMessage: `Enable app`,
+      description: `Tooltip label for enabling an app from the Skills & Apps page`
+    },
+    enableToggleAria: {
+      id: `skills.appsPage.apps.enableToggle`,
+      defaultMessage: `Enable app`,
+      description: `Accessible label for toggling whether an installed app is enabled from the Skills & Apps page`
+    },
+    connectingApp: {
+      id: `skills.appsPage.apps.connecting`,
+      defaultMessage: `Continue connecting app`,
+      description: `Accessible label for the button shown while an app OAuth flow is still finishing on the Skills & Apps page`
+    },
+    connectApp: {
+      id: `skills.appsPage.apps.connect`,
+      defaultMessage: `Connect`,
+      description: `Button label to connect an app from the Skills & Apps page`
+    },
+    enabledStatus: {
+      id: `skills.appsPage.apps.enabledStatus`,
+      defaultMessage: `App enabled`,
+      description: `Status label for an installed app that is enabled`
+    },
+    disabledStatus: {
+      id: `skills.appsPage.apps.disabledStatus`,
+      defaultMessage: `App disabled`,
+      description: `Status label for an installed app that is disabled`
+    },
+    connectedTo: {
+      id: `skills.appsPage.apps.connectedTo`,
+      defaultMessage: `Connected to {email}`,
+      description: `Tooltip shown for an app with the connected account email`
+    }
+  })
+}));
+
+function pj({
+  browserExtensionId: e
+}) {
+  return _e({
+    queryKey: e == null ? [`chrome-extension-installed-read`, `missing`] : ae(`chrome-extension-installed-read`, {
+      extensionId: e
+    }),
+    queryFn: async () => e == null ? {
+      installed: !1
+    } : ge(`chrome-extension-installed-read`, {
+      params: {
+        extensionId: e
+      }
+    }),
+    staleTime: we.FIVE_SECONDS
+  })
+}
+
+function mj(e) {
+  return e?.installed === !0
+}
+
+function hj(e) {
+  let t = (0, gj.c)(10),
+    {
+      browserExtensionId: n
+    } = e,
+    r = n != null,
+    i;
+  t[0] === n ? i = t[1] : (i = pj({
+    browserExtensionId: n
+  }), t[0] = n, t[1] = i);
+  let a;
+  t[2] !== r || t[3] !== i ? (a = {
+    enabled: r,
+    refetchOnWindowFocus: !0,
+    staleTime: we.FIVE_SECONDS,
+    ...i
+  }, t[2] = r, t[3] = i, t[4] = a) : a = t[4];
+  let {
+    data: o,
+    isLoading: s
+  } = W(a), c;
+  t[5] === o ? c = t[6] : (c = mj(o), t[5] = o, t[6] = c);
+  let l = n != null && s,
+    u;
+  return t[7] !== c || t[8] !== l ? (u = {
+    isConnected: c,
+    isLoading: l
+  }, t[7] = c, t[8] = l, t[9] = u) : u = t[9], u
+}
+var gj, _j = e((() => {
+  gj = q(), n(), pe(), G()
+}));
+async function vj({
+  codexHome: e,
+  hostId: t,
+  plugin: n,
+  queryClient: r
+}) {
+  try {
+    let i = Sj(e, n);
+    if (i == null) return [];
+    let a = {
+      hostId: t,
+      path: i
+    };
+    return await r.fetchQuery({
+      queryFn: async () => {
+        let t = await ge(`read-file`, {
+          params: a
+        });
+        return [wj({
+          codexHome: e,
+          extensionId: Mj.parse(JSON.parse(t.contents)).extensionId,
+          plugin: n
+        })]
+      },
+      queryKey: Ej(a),
+      retry: !1,
+      staleTime: we.INFINITE
+    })
+  } catch (e) {
+    return o.warning(`Failed to read plugin browser extension setup`, {
+      safe: {},
+      sensitive: {
+        error: e,
+        pluginId: n.plugin.id
+      }
+    }), []
+  }
+}
+
+function yj(e) {
+  let t = (0, Dj.c)(17),
+    {
+      enabled: n,
+      hostId: r,
+      plugin: i
+    } = e,
+    a = Ba(r),
+    o, s, c, l;
+  t[0] !== a || t[1] !== n || t[2] !== r || t[3] !== i ? (o = Sj(a, i), l = W, s = n && o != null, c = o == null ? [`plugins`, `browser-extension-setup`, `missing`] : Ej({
+    hostId: r,
+    path: o
+  }), t[0] = a, t[1] = n, t[2] = r, t[3] = i, t[4] = o, t[5] = s, t[6] = c, t[7] = l) : (o = t[4], s = t[5], c = t[6], l = t[7]);
+  let u;
+  t[8] !== a || t[9] !== o || t[10] !== r || t[11] !== i ? (u = async () => {
+    if (o == null || i == null) return [];
+    let e = await ge(`read-file`, {
+      params: {
+        hostId: r,
+        path: o
+      }
+    });
+    return [wj({
+      codexHome: a,
+      extensionId: Mj.parse(JSON.parse(e.contents)).extensionId,
+      plugin: i
+    })]
+  }, t[8] = a, t[9] = o, t[10] = r, t[11] = i, t[12] = u) : u = t[12];
+  let d;
+  t[13] !== s || t[14] !== c || t[15] !== u ? (d = {
+    enabled: s,
+    queryKey: c,
+    queryFn: u,
+    retry: !1,
+    staleTime: we.INFINITE
+  }, t[13] = s, t[14] = c, t[15] = u, t[16] = d) : d = t[16];
+  let {
+    data: f
+  } = l(d);
+  return f
+}
+async function bj({
+  authPolicy: e,
+  codexHome: t,
+  hostId: n,
+  plugin: r,
+  queryClient: i,
+  windowType: a
+}) {
+  if (e !== `ON_INSTALL` || a !== `electron` || Cj(r) == null) return [];
+  let o = await vj({
+    codexHome: t ?? (await ge(`codex-home`, {
+      params: {
+        hostId: n
+      }
+    })).codexHome,
+    hostId: n,
+    plugin: await xj({
+      hostId: n,
+      plugin: r
+    }),
+    queryClient: i
+  });
+  return (await Promise.all(o.map(async e => ({
+    browserExtension: e,
+    needsSetup: !mj(await i.fetchQuery({
+      ...pj({
+        browserExtensionId: e.id
+      }),
+      staleTime: 0
+    }))
+  })))).filter(({
+    needsSetup: e
+  }) => e).map(({
+    browserExtension: e
+  }) => e)
+}
+async function xj({
+  hostId: e,
+  plugin: t
+}) {
+  try {
+    return ki((await Jp(`read-plugin`, {
+      hostId: e,
+      ...rc(t)
+    })).plugin)
+  } catch (e) {
+    return o.warning(`Failed to read installed plugin browser extension setup`, {
+      safe: {},
+      sensitive: {
+        error: e,
+        pluginId: t.plugin.id
+      }
+    }), t
+  }
+}
+
+function Sj(e, t) {
+  return e == null || t?.plugin.source.type !== `local` || Cj(t) == null ? null : Id(Ue({
+    codexHome: e,
+    localVersion: t.plugin.localVersion,
+    marketplaceName: t.marketplaceName,
+    pluginName: t.plugin.name
+  }), kj)
+}
+
+function Cj(e) {
+  let t = jj.safeParse(e.plugin.name);
+  return !t.success || !e.plugin.id.startsWith(`${t.data}@`) ? null : t.data
+}
+
+function wj({
+  codexHome: e,
+  extensionId: t,
+  plugin: n
+}) {
+  return {
+    iconUrl: Tj(e == null || n.plugin.source.type !== `local` ? null : Id(Ue({
+      codexHome: e,
+      localVersion: n.plugin.localVersion,
+      marketplaceName: n.marketplaceName,
+      pluginName: n.plugin.name
+    }), Oj)) ?? Tj(n.logoPath),
+    id: t,
+    name: `Codex Chrome Extension`,
+    url: `${Aj}${t}`
+  }
+}
+
+function Tj(e) {
+  let t = e?.trim();
+  if (t == null || t.length === 0) return null;
+  let n = t.toLowerCase();
+  return n.startsWith(`app:`) || n.startsWith(`data:`) || n.startsWith(`http:`) || n.startsWith(`https:`) || n.startsWith(`/@fs`) ? t : l(t) ? window.location.protocol === `http:` || window.location.protocol === `https:` ? yy(t) : by(t) : null
+}
+
+function Ej({
+  hostId: e,
+  path: t
+}) {
+  return [`plugins`, `browser-extension-setup`, e, t]
+}
+var Dj, Oj, kj, Aj, jj, Mj, Nj = e((() => {
+    Dj = q(), n(), k(), Ie(), Fp(), Oa(), vy(), N(), Sd(), pe(), G(), _j(), Da(), Oj = `assets/google-chrome.png`, kj = `scripts/extension-id.json`, Aj = `https://chromewebstore.google.com/detail/codex/`, jj = Ve([`chrome`, `chrome-dev`, `chrome-internal`]), Mj = f({
+      extensionId: xe().trim().min(1)
+    })
+  })),
+  Pj, Fj = e((() => {
+    Fu(), Pj = Cu({
+      codexChromeDescription: {
+        id: `plugins.installModal.browserExtension.description`,
+        defaultMessage: `Install this extension in Chrome to let Codex connect to your browser`,
+        description: `Description for the required Chrome browser extension in the plugin finish setup modal`
+      }
+    })
+  }));
+
+function Ij(e) {
+  return e === Gj
+}
+
+function Lj(e) {
+  return Ij(e?.availability)
+}
+
+function Rj(e) {
+  let t = (0, Uj.c)(14),
+    {
+      hostId: n,
+      pluginApps: r,
+      pluginSummary: i,
+      marketplacePath: a,
+      pluginName: o,
+      remoteMarketplaceName: s
+    } = e,
+    c = r == null && (a != null || s != null) && o != null,
+    l = a ?? null,
+    u = o ?? null,
+    d = s ?? null,
+    f;
+  t[0] !== n || t[1] !== c || t[2] !== l || t[3] !== u || t[4] !== d ? (f = {
+    hostId: n,
+    marketplacePath: l,
+    pluginName: u,
+    remoteMarketplaceName: d,
+    enabled: c
+  }, t[0] = n, t[1] = c, t[2] = l, t[3] = u, t[4] = d, t[5] = f) : f = t[5];
+  let {
+    isLoading: p,
+    plugin: m
+  } = sl(f), h = r ?? m?.apps ?? [], g = i ?? m?.summary, _ = g?.source.type === `remote`, v = Array.from(new Set(h.map(Hj).filter(Vj))), y = v.length > 0, b;
+  t[6] !== n || t[7] !== y ? (b = {
+    enabled: y,
+    hostId: n
+  }, t[6] = n, t[7] = y, t[8] = b) : b = t[8];
+  let {
+    data: x,
+    isLoading: S,
+    loadError: C
+  } = Qc(b), w = x === void 0 ? [] : x, T = ke({
+    queries: v.map(Bj)
+  }), E;
+  t[9] !== T || t[10] !== S || t[11] !== p || t[12] !== c ? (E = c && p || S || T.some(zj), t[9] = T, t[10] = S, t[11] = p, t[12] = c, t[13] = E) : E = t[13];
+  let D = E,
+    O = !0,
+    k = 0,
+    A = {};
+  for (let [e, t] of v.entries()) {
+    let n = T[e],
+      r = !S && C == null && !w.some(e => e.id === t),
+      i = null;
+    n?.data?.status === Wj ? i = `disabled-by-admin` : (r || n != null && !n.isPending && n.error == null && n.data == null) && (i = `connector-unavailable`), A[t] = i, i != null && (k += 1), i !== `disabled-by-admin` && (O = !1)
+  }
+  let j = null;
+  return _ && Lj(g) ? j = `disabled-by-admin` : !_ && v.length > 0 && k === v.length && (j = O ? `disabled-by-admin` : `connector-unavailable`), {
+    blockedReasonsByConnectorId: A,
+    isConnectorAvailabilityLoading: D,
+    isLoading: !_ && D,
+    blockedReason: j
+  }
+}
+
+function zj(e) {
+  return e.isPending
+}
+
+function Bj(e) {
+  return Ol(e)
+}
+
+function Vj(e) {
+  return e.length > 0
+}
+
+function Hj(e) {
+  return e.id
+}
+var Uj, Wj, Gj, Kj = e((() => {
+  Uj = q(), n(), fi(), Us(), ys(), Wj = `DISABLED_BY_ADMIN`, Gj = `DISABLED_BY_ADMIN`
+}));
+
+function qj(e) {
+  return e?.map(e => e.trim()).find(e => e.length > 0) ?? null
+}
+
+function Jj({
+  defaultPrompt: e,
+  pluginDisplayName: t,
+  pluginId: n
+}) {
+  return `${`[@${t}](${xd(Ta(n))})`} ${e?.trim()??``}`
+}
+var Yj = e((() => {
+  Kl(), Md()
+}));
+
+function Xj(e) {
+  return Qj.get(e) ?? null
+}
+
+function Zj(e, t) {
+  return t === `connector-unavailable` && Xj(e) != null
+}
+var Qj, $j = e((() => {
+  Qj = new Map([
+    [`gmail`, `gmail`],
+    [`google-calendar`, `google-calendar`],
+    [`google-drive`, `google-drive`],
+    [`connector_gmail`, `gmail`],
+    [`connector_google_calendar`, `google-calendar`],
+    [`connector_google_drive`, `google-drive`]
+  ])
+}));
+
+function eM(e) {
+  let t = (0, iM.c)(9),
+    {
+      upsellId: n
+    } = e;
+  switch (n) {
+    case `gmail`: {
+      let e;
+      t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, aM.jsx)(rM, {
+        description: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.gmail.draftReplies.description`,
+          defaultMessage: `Codex can read the thread, understand the ask, and draft a useful response`,
+          description: `Description for the Gmail drafting benefit in the Google plugin upgrade install modal`
+        }),
+        title: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.gmail.draftReplies.title`,
+          defaultMessage: `Draft replies with the right context`,
+          description: `Title for the Gmail drafting benefit in the Google plugin upgrade install modal`
+        })
+      }), t[0] = e) : e = t[0];
+      let n;
+      t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, aM.jsx)(rM, {
+        description: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.gmail.emailTasks.description`,
+          defaultMessage: `Pull out action items, deadlines, owners, and next steps from messy threads`,
+          description: `Description for the Gmail task extraction benefit in the Google plugin upgrade install modal`
+        }),
+        title: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.gmail.emailTasks.title`,
+          defaultMessage: `Turn emails into tasks`,
+          description: `Title for the Gmail task extraction benefit in the Google plugin upgrade install modal`
+        })
+      }), t[1] = n) : n = t[1];
+      let r;
+      return t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, aM.jsxs)(nM, {
+        children: [e, n, (0, aM.jsx)(rM, {
+          description: (0, aM.jsx)(X, {
+            id: `plugins.installModal.googleUpgrade.gmail.findEmail.description`,
+            defaultMessage: `Search Gmail conversationally: "Find the vendor email with the updated contract from last month"`,
+            description: `Description for the Gmail search benefit in the Google plugin upgrade install modal`
+          }),
+          title: (0, aM.jsx)(X, {
+            id: `plugins.installModal.googleUpgrade.gmail.findEmail.title`,
+            defaultMessage: `Find the email you're thinking of`,
+            description: `Title for the Gmail search benefit in the Google plugin upgrade install modal`
+          })
+        })]
+      }), t[2] = r) : r = t[2], r
+    }
+    case `google-calendar`: {
+      let e;
+      t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, aM.jsx)(rM, {
+        description: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.googleCalendar.schedule.description`,
+          defaultMessage: `Pull together agenda, context, and questions before a call`,
+          description: `Description for the Google Calendar scheduling benefit in the Google plugin upgrade install modal`
+        }),
+        title: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.googleCalendar.schedule.title`,
+          defaultMessage: `Prepare for meetings`,
+          description: `Title for the Google Calendar scheduling benefit in the Google plugin upgrade install modal`
+        })
+      }), t[3] = e) : e = t[3];
+      let n;
+      t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, aM.jsx)(rM, {
+        description: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.googleCalendar.upcoming.description`,
+          defaultMessage: `See meetings, conflicts, and focus time at a glance`,
+          description: `Description for the Google Calendar planning benefit in the Google plugin upgrade install modal`
+        }),
+        title: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.googleCalendar.upcoming.title`,
+          defaultMessage: `Summarize your day`,
+          description: `Title for the Google Calendar planning benefit in the Google plugin upgrade install modal`
+        })
+      }), t[4] = n) : n = t[4];
+      let r;
+      return t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, aM.jsxs)(nM, {
+        children: [e, n, (0, aM.jsx)(rM, {
+          description: (0, aM.jsx)(X, {
+            id: `plugins.installModal.googleUpgrade.googleCalendar.changes.description`,
+            defaultMessage: `Turn events into reminders, notes, and next steps`,
+            description: `Description for the Google Calendar editing benefit in the Google plugin upgrade install modal`
+          }),
+          title: (0, aM.jsx)(X, {
+            id: `plugins.installModal.googleUpgrade.googleCalendar.changes.title`,
+            defaultMessage: `Organize follow-ups`,
+            description: `Title for the Google Calendar editing benefit in the Google plugin upgrade install modal`
+          })
+        })]
+      }), t[5] = r) : r = t[5], r
+    }
+    case `google-drive`: {
+      let e;
+      t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, aM.jsx)(rM, {
+        description: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.googleDrive.find.description`,
+          defaultMessage: `Search by project, topic, people, or recent context`,
+          description: `Description for the Google Drive search benefit in the Google plugin upgrade install modal`
+        }),
+        title: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.googleDrive.find.title`,
+          defaultMessage: `Find files faster`,
+          description: `Title for the Google Drive search benefit in the Google plugin upgrade install modal`
+        })
+      }), t[6] = e) : e = t[6];
+      let n;
+      t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, aM.jsx)(rM, {
+        description: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.googleDrive.context.description`,
+          defaultMessage: `Understand what matters without opening every file`,
+          description: `Description for the Google Drive context benefit in the Google plugin upgrade install modal`
+        }),
+        title: (0, aM.jsx)(X, {
+          id: `plugins.installModal.googleUpgrade.googleDrive.context.title`,
+          defaultMessage: `Summarize docs and folders`,
+          description: `Title for the Google Drive context benefit in the Google plugin upgrade install modal`
+        })
+      }), t[7] = n) : n = t[7];
+      let r;
+      return t[8] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, aM.jsxs)(nM, {
+        children: [e, n, (0, aM.jsx)(rM, {
+          description: (0, aM.jsx)(X, {
+            id: `plugins.installModal.googleUpgrade.googleDrive.update.description`,
+            defaultMessage: `Use existing files to create briefs, replies, and plans`,
+            description: `Description for the Google Drive file editing benefit in the Google plugin upgrade install modal`
+          }),
+          title: (0, aM.jsx)(X, {
+            id: `plugins.installModal.googleUpgrade.googleDrive.update.title`,
+            defaultMessage: `Draft from Drive context`,
+            description: `Title for the Google Drive file editing benefit in the Google plugin upgrade install modal`
+          })
+        })]
+      }), t[8] = r) : r = t[8], r
+    }
+  }
+}
+
+function tM() {
+  let e = (0, iM.c)(1),
+    t;
+  return e[0] === Symbol.for(`react.memo_cache_sentinel`) ? (t = (0, aM.jsxs)(Kr, {
+    className: `gap-1 !bg-token-charts-purple/10 px-1.5 py-1 text-xs font-medium !text-token-charts-purple`,
+    children: [(0, aM.jsx)(bh, {
+      className: `icon-xs`
+    }), (0, aM.jsx)(X, {
+      id: `plugins.googleUpgrade.badge`,
+      defaultMessage: `Upgrade to unlock`,
+      description: `Badge label shown on Google plugins that need a paid plan`
+    })]
+  }), e[0] = t) : t = e[0], t
+}
+
+function nM(e) {
+  let t = (0, iM.c)(2),
+    {
+      children: n
+    } = e,
+    r;
+  return t[0] === n ? r = t[1] : (r = (0, aM.jsx)(`div`, {
+    className: `flex flex-col gap-3 py-1`,
+    children: n
+  }), t[0] = n, t[1] = r), r
+}
+
+function rM(e) {
+  let t = (0, iM.c)(8),
+    {
+      description: n,
+      title: r
+    } = e,
+    i;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (i = (0, aM.jsx)(La, {
+    className: `icon-sm mt-0.5 shrink-0 text-token-text-secondary`
+  }), t[0] = i) : i = t[0];
+  let a;
+  t[1] === r ? a = t[2] : (a = (0, aM.jsx)(`div`, {
+    className: `font-semibold text-token-text-primary`,
+    children: r
+  }), t[1] = r, t[2] = a);
+  let o;
+  t[3] === n ? o = t[4] : (o = (0, aM.jsx)(`div`, {
+    className: `text-token-text-secondary`,
+    children: n
+  }), t[3] = n, t[4] = o);
+  let s;
+  return t[5] !== a || t[6] !== o ? (s = (0, aM.jsxs)(`div`, {
+    className: `flex gap-2 text-sm`,
+    children: [i, (0, aM.jsxs)(`div`, {
+      className: `flex min-w-0 flex-col`,
+      children: [a, o]
+    })]
+  }), t[5] = a, t[6] = o, t[7] = s) : s = t[7], s
+}
+var iM, aM, oM = e((() => {
+  iM = q(), Fu(), at(), sc(), Bh(), aM = J()
+}));
+
+function sM(e) {
+  let t = (0, JM.c)(142),
+    {
+      hostId: n,
+      isInstalling: r,
+      onConnectRequiredApp: i,
+      onInstall: a,
+      onOpenChange: o,
+      onRequiredAppConnected: s,
+      onRequiredAppOAuthStarted: c,
+      onTryInChat: l,
+      onViewDetails: u,
+      session: f
+    } = e,
+    p = r === void 0 ? !1 : r,
+    m = C(d),
+    [h, _] = (0, YM.useState)(null),
+    [v, y] = (0, YM.useState)(null),
+    {
+      platform: b
+    } = Cm(),
+    {
+      authMethod: x,
+      planAtLogin: S
+    } = _a(),
+    {
+      data: w
+    } = hs(),
+    T = x === `chatgpt`,
+    E;
+  t[0] === T ? E = t[1] : (E = {
+    queryConfig: {
+      enabled: T
+    }
+  }, t[0] = T, t[1] = E);
+  let {
+    data: D
+  } = Ce(`account-info`, E), O = w?.plan_type ?? D?.plan ?? S, k;
+  t[2] === O ? k = t[3] : (k = Bv(O)?.pricePlan ?? null, t[2] = O, t[3] = k);
+  let A = k,
+    j;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (j = {
+    logExposure: !0
+  }, t[4] = j) : j = t[4];
+  let M = zv(j),
+    N = fy(),
+    P = g(BA, n),
+    F = f.kind === `closed` ? null : f.plugin,
+    I;
+  t[5] !== f.kind || t[6] !== f.requiredApps ? (I = f.kind === `needsApps` ? f.requiredApps.map(pM) : void 0, t[5] = f.kind, t[6] = f.requiredApps, t[7] = I) : I = t[7];
+  let L = I,
+    R;
+  t[8] !== n || t[9] !== L || t[10] !== f.kind || t[11] !== f.plugin ? (R = f.kind === `details` ? {
+    hostId: n,
+    ...rc(f.plugin),
+    pluginSummary: f.plugin.plugin
+  } : {
+    hostId: n,
+    pluginApps: L
+  }, t[8] = n, t[9] = L, t[10] = f.kind, t[11] = f.plugin, t[12] = R) : R = t[12];
+  let {
+    blockedReasonsByConnectorId: ee,
+    blockedReason: te,
+    isConnectorAvailabilityLoading: ne,
+    isLoading: z
+  } = Rj(R), B = F != null && Lj(F.plugin), re = f.kind === `details` ? te : null, V = f.kind === `details` && z, H = B ? `disabled-by-admin` : re, U = H != null, ie = H === `disabled-by-admin`, ae = F?.marketplacePath ?? null, oe;
+  t[13] === F ? oe = t[14] : (oe = F == null ? null : ti(F), t[13] = F, t[14] = oe);
+  let G = F?.remoteMarketplaceName ?? null,
+    se = F != null,
+    ce;
+  t[15] !== n || t[16] !== G || t[17] !== se || t[18] !== ae || t[19] !== oe ? (ce = {
+    hostId: n,
+    marketplacePath: ae,
+    pluginName: oe,
+    remoteMarketplaceName: G,
+    enabled: se
+  }, t[15] = n, t[16] = G, t[17] = se, t[18] = ae, t[19] = oe, t[20] = ce) : ce = t[20];
+  let {
+    plugin: K
+  } = sl(ce), le = K?.apps, ue, de, q, fe, pe, me, he, ge;
+  t[21] !== ee || t[22] !== le || t[23] !== f.kind || t[24] !== f.plugin ? (ue = le?.filter(e => ee[e.id] !== `disabled-by-admin`), q = f.kind === `details` && f.plugin.plugin.authPolicy === `ON_INSTALL`, de = ue != null && ue.length > 0, ge = W, fe = `plugins`, pe = `install-modal`, me = `disclosure`, he = ue?.map(fM), t[21] = ee, t[22] = le, t[23] = f.kind, t[24] = f.plugin, t[25] = ue, t[26] = de, t[27] = q, t[28] = fe, t[29] = pe, t[30] = me, t[31] = he, t[32] = ge) : (ue = t[25], de = t[26], q = t[27], fe = t[28], pe = t[29], me = t[30], he = t[31], ge = t[32]);
+  let _e;
+  t[33] !== fe || t[34] !== pe || t[35] !== me || t[36] !== he ? (_e = [fe, pe, me, he], t[33] = fe, t[34] = pe, t[35] = me, t[36] = he, t[37] = _e) : _e = t[37];
+  let ve = q && de && !ne,
+    ye;
+  t[38] === ue ? ye = t[39] : (ye = async () => {
+    if (ue == null) throw Error(`plugin detail apps are required`);
+    let e = await Promise.all(ue.map(dM));
+    return {
+      blurbs: WM(e.flatMap(uM)),
+      personalizationToggles: e.flatMap(lM)
+    }
+  }, t[38] = ue, t[39] = ye);
+  let be;
+  t[40] !== _e || t[41] !== ve || t[42] !== ye ? (be = {
+    queryKey: _e,
+    enabled: ve,
+    staleTime: we.FIVE_MINUTES,
+    queryFn: ye
+  }, t[40] = _e, t[41] = ve, t[42] = ye, t[43] = be) : be = t[43];
+  let {
+    data: xe,
+    isLoading: Se
+  } = ge(be), J;
+  t[44] !== p || t[45] !== o ? (J = e => {
+    !e && p || (e || (_(null), y(null)), o(e))
+  }, t[44] = p, t[45] = o, t[46] = J) : J = t[46];
+  let Te = J;
+  if (f.kind === `closed`) return null;
+  if (f.kind === `connectApp`) {
+    let e;
+    t[47] === f.app ? e = t[48] : (e = zM(f.app), t[47] = f.app, t[48] = e);
+    let n = !f.closeOnOAuthStarted && f.app.status === `waitingForCallback`,
+      r;
+    t[49] !== s || t[50] !== f.app.appId ? (r = async () => {
+      await s(f.app.appId)
+    }, t[49] = s, t[50] = f.app.appId, t[51] = r) : r = t[51];
+    let i;
+    return t[52] !== o || t[53] !== c || t[54] !== f.closeOnOAuthStarted || t[55] !== e || t[56] !== n || t[57] !== r ? (i = (0, Q.jsx)(gi, {
+      app: e,
+      closeOnOAuthStarted: f.closeOnOAuthStarted,
+      isCompletingConnection: n,
+      onOpenChange: o,
+      onConnected: r,
+      onOAuthStarted: c
+    }), t[52] = o, t[53] = c, t[54] = f.closeOnOAuthStarted, t[55] = e, t[56] = n, t[57] = r, t[58] = i) : i = t[58], i
+  }
+  if (f.kind === `installing`) return null;
+  let Ee = f.kind === `needsApps` ? `needsApps` : `details`,
+    De = f.plugin,
+    Oe, ke, Ae, je;
+  if (t[59] !== P || t[60] !== xe?.personalizationToggles || t[61] !== v || t[62] !== h || t[63] !== Ee || t[64] !== b || t[65] !== De.plugin.id || t[66] !== q) {
+    Oe = h?.pluginId === De.plugin.id ? h.modes : {};
+    let e;
+    t[71] !== P || t[72] !== Ee || t[73] !== b || t[74] !== De.plugin.id ? (e = Ee === `details` && b === `macOS` && P && Bi(De.plugin.id), t[71] = P, t[72] = Ee, t[73] = b, t[74] = De.plugin.id, t[75] = e) : e = t[75], Ae = e, ke = v?.pluginId === De.plugin.id ? v.enabled : !0, je = GM({
+      draftModes: Oe,
+      personalizationToggles: q ? xe?.personalizationToggles : void 0
+    }), t[59] = P, t[60] = xe?.personalizationToggles, t[61] = v, t[62] = h, t[63] = Ee, t[64] = b, t[65] = De.plugin.id, t[66] = q, t[67] = Oe, t[68] = ke, t[69] = Ae, t[70] = je
+  } else Oe = t[67], ke = t[68], Ae = t[69], je = t[70];
+  let Me = je,
+    Ne = q && (ne || de && Se),
+    Pe;
+  t[76] !== H || t[77] !== De.plugin.name ? (Pe = Zj(De.plugin.name, H), t[76] = H, t[77] = De.plugin.name, t[78] = Pe) : Pe = t[78];
+  let Fe = Pe,
+    Ie;
+  t[79] !== De.plugin.name || t[80] !== Fe ? (Ie = Fe ? Xj(De.plugin.name) : null, t[79] = De.plugin.name, t[80] = Fe, t[81] = Ie) : Ie = t[81];
+  let Le = Ie,
+    Re = !p,
+    ze;
+  t[82] === Symbol.for(`react.memo_cache_sentinel`) ? (ze = {
+    "aria-describedby": void 0,
+    style: {
+      maxHeight: eN,
+      width: $M
+    }
+  }, t[82] = ze) : ze = t[82];
+  let Be = Ee === `needsApps` ? `top-5 right-5 text-token-text-secondary` : void 0,
+    Ve = Ee === `needsApps` ? `gap-0 overflow-hidden p-0` : `gap-6 overflow-hidden px-6 pt-8 pb-6`,
+    He;
+  t[83] === Ee ? He = t[84] : (He = Ee === `needsApps` ? {
+    maxHeight: eN,
+    padding: 0
+  } : {
+    maxHeight: eN
+  }, t[83] = Ee, t[84] = He);
+  let Ue;
+  t[85] !== Ee || t[86] !== De || t[87] !== Fe ? (Ue = Ee === `details` ? (0, Q.jsx)(mM, {
+    plugin: De,
+    showUpgradeBadge: Fe
+  }) : null, t[85] = Ee, t[86] = De, t[87] = Fe, t[88] = Ue) : Ue = t[88];
+  let We;
+  t[89] !== ee || t[90] !== Oe || t[91] !== Me || t[92] !== xe || t[93] !== Te || t[94] !== n || t[95] !== ke || t[96] !== z || t[97] !== Ne || t[98] !== i || t[99] !== l || t[100] !== u || t[101] !== Ee || t[102] !== De || t[103] !== K || t[104] !== le || t[105] !== Le || t[106] !== f.kind || t[107] !== f.requiredApps || t[108] !== f.requiredBrowserExtensions || t[109] !== q || t[110] !== Ae ? (We = Ee === `needsApps` ? (0, Q.jsx)(gM, {
+    appInstallBlockedReasonsById: ee,
+    appOrder: le?.map(cM),
+    isAppBlockedReasonLoading: z,
+    onConnectRequiredApp: i,
+    onOpenChange: Te,
+    onTryInChat: l,
+    onViewDetails: u,
+    plugin: De,
+    requiredApps: f.kind === `needsApps` ? f.requiredApps : [],
+    requiredBrowserExtensions: f.kind === `needsApps` ? f.requiredBrowserExtensions : []
+  }) : Ee === `details` ? (0, Q.jsx)($s, {
+    className: `relative grid min-h-0 flex-1 overflow-hidden`,
+    fadeClassName: `inset-x-0`,
+    scrollClassName: `min-h-0 overflow-y-auto group-data-[can-scroll-down=true]:pb-7`,
+    children: Le == null ? (0, Q.jsx)(yM, {
+      appPersonalizationModes: Me,
+      disclosureData: q ? xe : void 0,
+      hostId: n,
+      installLockedComputerUse: ke,
+      isLoadingDisclosureData: Ne,
+      onAppPersonalizationModeChange: e => {
+        let {
+          appId: t,
+          mode: n
+        } = e;
+        _({
+          modes: {
+            ...Oe,
+            [t]: n
+          },
+          pluginId: De.plugin.id
+        })
+      },
+      onInstallLockedComputerUseChange: e => {
+        y({
+          enabled: e,
+          pluginId: De.plugin.id
+        })
+      },
+      plugin: De,
+      pluginDetail: K,
+      shouldShowInstallDisclosure: q,
+      showLockedComputerUseInstall: Ae
+    }) : (0, Q.jsx)(eM, {
+      upsellId: Le
+    })
+  }) : null, t[89] = ee, t[90] = Oe, t[91] = Me, t[92] = xe, t[93] = Te, t[94] = n, t[95] = ke, t[96] = z, t[97] = Ne, t[98] = i, t[99] = l, t[100] = u, t[101] = Ee, t[102] = De, t[103] = K, t[104] = le, t[105] = Le, t[106] = f.kind, t[107] = f.requiredApps, t[108] = f.requiredBrowserExtensions, t[109] = q, t[110] = Ae, t[111] = We) : We = t[111];
+  let Ge;
+  t[112] !== Me || t[113] !== A || t[114] !== H || t[115] !== M || t[116] !== ke || t[117] !== V || t[118] !== ie || t[119] !== p || t[120] !== Ne || t[121] !== U || t[122] !== a || t[123] !== N || t[124] !== Ee || t[125] !== De || t[126] !== m || t[127] !== Fe || t[128] !== Ae ? (Ge = Ee === `details` ? (0, Q.jsx)(Rl, {
+    tooltipContent: H === `connector-unavailable` && !Fe ? (0, Q.jsx)(X, {
+      id: `plugins.install.connectorUnavailable`,
+      defaultMessage: `App unavailable`,
+      description: `Tooltip shown when plugin install is unavailable because the plugin's apps are not available in the current app directory`
+    }) : null,
+    disabled: H !== `connector-unavailable` || Fe,
+    children: (0, Q.jsx)(`div`, {
+      className: `flex w-full`,
+      children: (0, Q.jsx)(go, {
+        color: `primary`,
+        size: `large`,
+        className: `w-full justify-center`,
+        disabled: !Fe && U || V || !Fe && Ne,
+        loading: p,
+        onClick: e => {
+          if (Fe) {
+            N({
+              scope: m,
+              currentPlan: A,
+              event: e,
+              getPricingUrl: M,
+              source: `plugin_install_modal_upgrade_cta`
+            });
+            return
+          }
+          a(Me, Ae ? ke : void 0)
+        },
+        children: p ? (0, Q.jsx)(X, {
+          id: `plugins.installModal.installing`,
+          defaultMessage: `Installing {pluginName}`,
+          description: `Button label in the plugin install modal while installation is in progress`,
+          values: {
+            pluginName: jl(De)
+          }
+        }) : ie ? (0, Q.jsxs)(Q.Fragment, {
+          children: [(0, Q.jsx)(UA, {
+            className: `icon-sm`
+          }), (0, Q.jsx)(X, {
+            id: `plugins.detail.disabledByAdminButton`,
+            defaultMessage: `Disabled by admin`,
+            description: `Install button label shown when plugin install is unavailable because all included connectors are disabled by admin`
+          })]
+        }) : Fe ? (0, Q.jsxs)(Q.Fragment, {
+          children: [(0, Q.jsx)(bh, {
+            className: `icon-sm`
+          }), (0, Q.jsx)(X, {
+            id: `plugins.installModal.upgradeToUnlock`,
+            defaultMessage: `Upgrade to unlock`,
+            description: `Button label for upgrading when a Google plugin needs a paid plan`
+          })]
+        }) : (0, Q.jsx)(X, {
+          id: `plugins.installModal.install`,
+          defaultMessage: `Install {pluginName}`,
+          description: `Install button label in the plugin install modal`,
+          values: {
+            pluginName: jl(De)
+          }
+        })
+      })
+    })
+  }) : null, t[112] = Me, t[113] = A, t[114] = H, t[115] = M, t[116] = ke, t[117] = V, t[118] = ie, t[119] = p, t[120] = Ne, t[121] = U, t[122] = a, t[123] = N, t[124] = Ee, t[125] = De, t[126] = m, t[127] = Fe, t[128] = Ae, t[129] = Ge) : Ge = t[129];
+  let Ke;
+  t[130] !== Ve || t[131] !== He || t[132] !== Ue || t[133] !== We || t[134] !== Ge ? (Ke = (0, Q.jsxs)(Jo, {
+    className: Ve,
+    style: He,
+    children: [Ue, We, Ge]
+  }), t[130] = Ve, t[131] = He, t[132] = Ue, t[133] = We, t[134] = Ge, t[135] = Ke) : Ke = t[135];
+  let qe;
+  return t[136] !== Te || t[137] !== p || t[138] !== Re || t[139] !== Be || t[140] !== Ke ? (qe = (0, Q.jsx)(Cl, {
+    open: !0,
+    onOpenChange: Te,
+    shouldIgnoreClickOutside: p,
+    showDialogClose: Re,
+    size: `default`,
+    contentClassName: `h-fit max-w-[calc(100vw-2rem)] overflow-hidden`,
+    contentProps: ze,
+    dialogCloseClassName: Be,
+    children: Ke
+  }), t[136] = Te, t[137] = p, t[138] = Re, t[139] = Be, t[140] = Ke, t[141] = qe) : qe = t[141], qe
+}
+
+function cM(e) {
+  return e.id
+}
+
+function lM(e) {
+  let {
+    app: t,
+    connectorTos: n
+  } = e;
+  return n.personalization_toggle_blurb == null ? [] : [{
+    appId: t.id,
+    appName: t.name,
+    blurb: n.personalization_toggle_blurb,
+    defaultMode: n.personalization_default ?? `NO_PERSONALIZATION`
+  }]
+}
+
+function uM(e) {
+  let {
+    connectorTos: t
+  } = e;
+  return t.blurbs
+}
+async function dM(e) {
+  return {
+    app: e,
+    connectorTos: await Vu.safeGet(`/aip/connectors/{connector_id}/tos`, {
+      parameters: {
+        path: {
+          connector_id: e.id
+        }
+      },
+      additionalHeaders: {
+        [XM]: ZM
+      }
+    })
+  }
+}
+
+function fM(e) {
+  return e.id
+}
+
+function pM(e) {
+  return {
+    category: null,
+    description: e.description,
+    id: e.appId,
+    installUrl: e.installUrl,
+    name: e.name
+  }
+}
+
+function mM(e) {
+  let t = (0, JM.c)(19),
+    {
+      plugin: n,
+      showUpgradeBadge: r
+    } = e,
+    i;
+  t[0] === n.plugin.interface?.developerName ? i = t[1] : (i = n.plugin.interface?.developerName?.trim(), t[0] = n.plugin.interface?.developerName, t[1] = i);
+  let a = i,
+    o;
+  t[2] === n ? o = t[3] : (o = (0, Q.jsx)(hM, {
+    plugin: n
+  }), t[2] = n, t[3] = o);
+  let s;
+  t[4] === n ? s = t[5] : (s = jl(n), t[4] = n, t[5] = s);
+  let c;
+  t[6] === s ? c = t[7] : (c = (0, Q.jsx)(Fi, {
+    asChild: !0,
+    children: (0, Q.jsx)(`div`, {
+      className: `heading-dialog font-semibold`,
+      children: (0, Q.jsx)(X, {
+        id: `plugins.installModal.title`,
+        defaultMessage: `Install {pluginName}`,
+        description: `Title shown in the plugin install modal before installation starts`,
+        values: {
+          pluginName: s
+        }
+      })
+    })
+  }), t[6] = s, t[7] = c);
+  let l;
+  t[8] === a ? l = t[9] : (l = a ? (0, Q.jsx)(`div`, {
+    className: `text-sm text-token-text-secondary`,
+    children: (0, Q.jsx)(X, {
+      id: `plugins.installModal.developedBy`,
+      defaultMessage: `Developed by {developerName}`,
+      description: `Developer subtitle shown in the plugin install modal`,
+      values: {
+        developerName: a
+      }
+    })
+  }) : null, t[8] = a, t[9] = l);
+  let u;
+  t[10] === r ? u = t[11] : (u = r ? (0, Q.jsx)(tM, {}) : null, t[10] = r, t[11] = u);
+  let d;
+  t[12] !== c || t[13] !== l || t[14] !== u ? (d = (0, Q.jsxs)(`div`, {
+    className: `flex flex-col items-center gap-1 text-center`,
+    children: [c, l, u]
+  }), t[12] = c, t[13] = l, t[14] = u, t[15] = d) : d = t[15];
+  let f;
+  return t[16] !== o || t[17] !== d ? (f = (0, Q.jsxs)(`div`, {
+    className: `flex flex-col items-center gap-4`,
+    children: [o, d]
+  }), t[16] = o, t[17] = d, t[18] = f) : f = t[18], f
+}
+
+function hM(e) {
+  let t = (0, JM.c)(9),
+    {
+      plugin: n
+    } = e,
+    r;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, Q.jsx)(`span`, {
+    className: `flex size-14 shrink-0 items-center justify-center rounded-xl bg-black text-white shadow-sm`,
+    children: (0, Q.jsx)(Zo, {
+      className: `size-12`
+    })
+  }), t[0] = r) : r = t[0];
+  let i;
+  t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (i = (0, Q.jsxs)(`span`, {
+    className: `flex items-center gap-1`,
+    children: [(0, Q.jsx)(`span`, {
+      className: `size-1.5 rounded-full bg-token-border-default`
+    }), (0, Q.jsx)(`span`, {
+      className: `size-1.5 rounded-full bg-token-border-default`
+    }), (0, Q.jsx)(`span`, {
+      className: `size-1.5 rounded-full bg-token-border-default`
+    })]
+  }), t[1] = i) : i = t[1];
+  let a;
+  t[2] === n ? a = t[3] : (a = jl(n), t[2] = n, t[3] = a);
+  let o;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (o = (0, Q.jsx)(Ov, {
+    className: `icon-md text-token-text-secondary`
+  }), t[4] = o) : o = t[4];
+  let s;
+  return t[5] !== n.logoDarkPath || t[6] !== n.logoPath || t[7] !== a ? (s = (0, Q.jsxs)(`div`, {
+    className: `flex items-center gap-3`,
+    children: [r, i, (0, Q.jsx)(`span`, {
+      className: `bg-token-surface-tertiary flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-token-border-default shadow-sm`,
+      children: (0, Q.jsx)(_i, {
+        alt: a,
+        className: `size-full object-contain`,
+        logoDarkUrl: n.logoDarkPath,
+        logoUrl: n.logoPath,
+        fallback: o
+      })
+    })]
+  }), t[5] = n.logoDarkPath, t[6] = n.logoPath, t[7] = a, t[8] = s) : s = t[8], s
+}
+
+function gM(e) {
+  let t = (0, JM.c)(22),
+    {
+      appInstallBlockedReasonsById: n,
+      appOrder: r,
+      isAppBlockedReasonLoading: i,
+      onConnectRequiredApp: a,
+      onOpenChange: o,
+      onTryInChat: s,
+      onViewDetails: c,
+      plugin: l,
+      requiredApps: u,
+      requiredBrowserExtensions: d
+    } = e,
+    f;
+  t[0] === l ? f = t[1] : (f = (0, Q.jsx)(_M, {
+    plugin: l
+  }), t[0] = l, t[1] = f);
+  let p;
+  t[2] !== n || t[3] !== r || t[4] !== i || t[5] !== a || t[6] !== u ? (p = (0, Q.jsx)(AM, {
+    appInstallBlockedReasonsById: n,
+    appOrder: r,
+    isAppBlockedReasonLoading: i,
+    onConnectRequiredApp: a,
+    requiredApps: u
+  }), t[2] = n, t[3] = r, t[4] = i, t[5] = a, t[6] = u, t[7] = p) : p = t[7];
+  let m;
+  t[8] === d ? m = t[9] : (m = (0, Q.jsx)(MM, {
+    requiredBrowserExtensions: d
+  }), t[8] = d, t[9] = m);
+  let h;
+  t[10] !== p || t[11] !== m ? (h = (0, Q.jsxs)($s, {
+    className: `relative grid min-h-0 flex-1 px-6`,
+    fadeClassName: `inset-x-6`,
+    scrollClassName: `min-h-0 overflow-y-auto group-data-[can-scroll-down=true]:pb-6`,
+    children: [p, m]
+  }), t[10] = p, t[11] = m, t[12] = h) : h = t[12];
+  let g;
+  t[13] !== o || t[14] !== s || t[15] !== c || t[16] !== l ? (g = (0, Q.jsx)(vM, {
+    onOpenChange: o,
+    onTryInChat: s,
+    onViewDetails: c,
+    plugin: l
+  }), t[13] = o, t[14] = s, t[15] = c, t[16] = l, t[17] = g) : g = t[17];
+  let _;
+  return t[18] !== f || t[19] !== h || t[20] !== g ? (_ = (0, Q.jsxs)(`div`, {
+    className: `flex max-h-full flex-col overflow-hidden`,
+    children: [f, h, g]
+  }), t[18] = f, t[19] = h, t[20] = g, t[21] = _) : _ = t[21], _
+}
+
+function _M(e) {
+  let t = (0, JM.c)(19),
+    {
+      plugin: n
+    } = e,
+    r;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, Q.jsx)(`span`, {
+    className: `flex size-[60px] shrink-0 items-center justify-center rounded-2xl bg-black text-white shadow-sm`,
+    children: (0, Q.jsx)(Zo, {
+      className: `size-12`
+    })
+  }), t[0] = r) : r = t[0];
+  let i;
+  t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (i = (0, Q.jsxs)(`span`, {
+    className: `flex items-center gap-2`,
+    children: [(0, Q.jsx)(`span`, {
+      className: `size-1.5 rounded-full bg-token-border-default`
+    }), (0, Q.jsx)(`span`, {
+      className: `size-1.5 rounded-full bg-token-border-default`
+    }), (0, Q.jsx)(`span`, {
+      className: `size-1.5 rounded-full bg-token-border-default`
+    })]
+  }), t[1] = i) : i = t[1];
+  let a;
+  t[2] === n ? a = t[3] : (a = jl(n), t[2] = n, t[3] = a);
+  let o;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (o = (0, Q.jsx)(Ov, {
+    className: `icon-md text-token-text-secondary`
+  }), t[4] = o) : o = t[4];
+  let s;
+  t[5] !== n.logoDarkPath || t[6] !== n.logoPath || t[7] !== a ? (s = (0, Q.jsxs)(`div`, {
+    className: `flex items-center gap-4`,
+    children: [r, i, (0, Q.jsx)(`span`, {
+      className: `flex size-[60px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-token-bg-primary shadow-sm`,
+      children: (0, Q.jsx)(_i, {
+        alt: a,
+        className: `size-full object-contain`,
+        logoDarkUrl: n.logoDarkPath,
+        logoUrl: n.logoPath,
+        fallback: o
+      })
+    })]
+  }), t[5] = n.logoDarkPath, t[6] = n.logoPath, t[7] = a, t[8] = s) : s = t[8];
+  let c;
+  t[9] === n ? c = t[10] : (c = jl(n), t[9] = n, t[10] = c);
+  let l;
+  t[11] === c ? l = t[12] : (l = (0, Q.jsx)(Fi, {
+    asChild: !0,
+    children: (0, Q.jsx)(`div`, {
+      className: `text-lg leading-6 font-semibold text-token-text-primary`,
+      children: (0, Q.jsx)(X, {
+        id: `plugins.installModal.needsApps.title`,
+        defaultMessage: `Connect your apps to {pluginName}`,
+        description: `Title shown after plugin install when app connections are available`,
+        values: {
+          pluginName: c
+        }
+      })
+    })
+  }), t[11] = c, t[12] = l);
+  let u;
+  t[13] === Symbol.for(`react.memo_cache_sentinel`) ? (u = (0, Q.jsx)(`div`, {
+    className: `max-w-[432px] text-sm leading-5 text-token-text-secondary`,
+    children: (0, Q.jsx)(X, {
+      id: `plugins.installModal.needsApps.subtitle`,
+      defaultMessage: `Get more relevant help from the apps you already use. You can always do this later.`,
+      description: `Subtitle shown after plugin install when app connections are available`
+    })
+  }), t[13] = u) : u = t[13];
+  let d;
+  t[14] === l ? d = t[15] : (d = (0, Q.jsxs)(`div`, {
+    className: `flex flex-col items-center gap-1 text-center`,
+    children: [l, u]
+  }), t[14] = l, t[15] = d);
+  let f;
+  return t[16] !== s || t[17] !== d ? (f = (0, Q.jsxs)(`div`, {
+    className: `flex shrink-0 flex-col items-center gap-4 px-6 pt-9 pb-4`,
+    children: [s, d]
+  }), t[16] = s, t[17] = d, t[18] = f) : f = t[18], f
+}
+
+function vM(e) {
+  let t = (0, JM.c)(14),
+    {
+      onOpenChange: n,
+      onTryInChat: r,
+      onViewDetails: i,
+      plugin: a
+    } = e,
+    o = a.plugin.interface?.defaultPrompt,
+    s;
+  t[0] === o ? s = t[1] : (s = qj(o), t[0] = o, t[1] = s);
+  let c = s;
+  if (r == null && i == null) return null;
+  let l;
+  t[2] !== n || t[3] !== i || t[4] !== a ? (l = i == null ? null : (0, Q.jsx)(go, {
+    color: `outline`,
+    size: `default`,
+    className: `h-9 rounded-xl px-3 py-2 text-sm leading-5`,
+    style: {
+      borderRadius: 12
+    },
+    onClick: () => {
+      n(!1), i(a)
+    },
+    children: (0, Q.jsx)(X, {
+      id: `plugins.installModal.needsApps.viewDetails`,
+      defaultMessage: `View details`,
+      description: `Button label to close the plugin onboarding modal and view plugin details`
+    })
+  }), t[2] = n, t[3] = i, t[4] = a, t[5] = l) : l = t[5];
+  let u;
+  t[6] !== c || t[7] !== n || t[8] !== r || t[9] !== a ? (u = r == null ? null : (0, Q.jsxs)(go, {
+    color: `primary`,
+    size: `default`,
+    className: `h-9 rounded-xl px-3 py-2 text-sm leading-5`,
+    style: {
+      borderRadius: 12
+    },
+    onClick: () => {
+      n(!1), r(a, c)
+    },
+    children: [(0, Q.jsx)(Nt, {
+      className: `icon-sm`
+    }), (0, Q.jsx)(X, {
+      id: `plugins.installModal.needsApps.tryInChat`,
+      defaultMessage: `Try {pluginName} in chat`,
+      description: `Button label to close the plugin onboarding modal and try the plugin in chat`,
+      values: {
+        pluginName: jl(a)
+      }
+    })]
+  }), t[6] = c, t[7] = n, t[8] = r, t[9] = a, t[10] = u) : u = t[10];
+  let d;
+  return t[11] !== l || t[12] !== u ? (d = (0, Q.jsxs)(`div`, {
+    className: `flex h-[84px] shrink-0 items-center justify-end gap-2 bg-token-dropdown-background px-6 py-6`,
+    children: [l, u]
+  }), t[11] = l, t[12] = u, t[13] = d) : d = t[13], d
+}
+
+function yM(e) {
+  let t = (0, JM.c)(37),
+    {
+      appPersonalizationModes: n,
+      disclosureData: r,
+      hostId: i,
+      installLockedComputerUse: a,
+      isLoadingDisclosureData: o,
+      onAppPersonalizationModeChange: s,
+      onInstallLockedComputerUseChange: c,
+      plugin: l,
+      pluginDetail: u,
+      shouldShowInstallDisclosure: d,
+      showLockedComputerUseInstall: f
+    } = e,
+    p;
+  t[0] === l ? p = t[1] : (p = KM(l), t[0] = l, t[1] = p);
+  let m = p,
+    h;
+  t[2] === l.plugin.interface?.capabilities ? h = t[3] : (h = l.plugin.interface?.capabilities ?? [], t[2] = l.plugin.interface?.capabilities, t[3] = h);
+  let g = h,
+    _ = r != null && (r.blurbs.length > 0 || r.personalizationToggles.length > 0),
+    v = !d || !_,
+    y;
+  t[4] !== l || t[5] !== v ? (y = v ? (0, Q.jsx)(BM, {
+    plugin: l
+  }) : null, t[4] = l, t[5] = v, t[6] = y) : y = t[6];
+  let b;
+  t[7] !== m || t[8] !== v ? (b = v && m ? (0, Q.jsxs)(HM, {
+    children: [(0, Q.jsx)(`div`, {
+      className: `text-sm font-medium text-token-text-primary`,
+      children: (0, Q.jsx)(X, {
+        id: `plugins.installModal.about`,
+        defaultMessage: `About`,
+        description: `Section title for the plugin description in the plugin install modal`
+      })
+    }), (0, Q.jsx)(`div`, {
+      className: `text-sm text-token-text-secondary`,
+      children: m
+    })]
+  }) : null, t[7] = m, t[8] = v, t[9] = b) : b = t[9];
+  let x;
+  t[10] !== i || t[11] !== l || t[12] !== u || t[13] !== v ? (x = v && u != null ? (0, Q.jsx)(xM, {
+    hostId: i,
+    plugin: l,
+    pluginDetail: u
+  }) : null, t[10] = i, t[11] = l, t[12] = u, t[13] = v, t[14] = x) : x = t[14];
+  let S;
+  t[15] !== a || t[16] !== c || t[17] !== u || t[18] !== v || t[19] !== f ? (S = v && u != null && f ? (0, Q.jsx)(DM, {
+    enabled: a,
+    onChange: c
+  }) : null, t[15] = a, t[16] = c, t[17] = u, t[18] = v, t[19] = f, t[20] = S) : S = t[20];
+  let C;
+  t[21] !== g || t[22] !== v ? (C = v && g.length > 0 ? (0, Q.jsxs)(HM, {
+    children: [(0, Q.jsx)(`div`, {
+      className: `text-sm font-medium text-token-text-primary`,
+      children: (0, Q.jsx)(X, {
+        id: `plugins.installModal.capabilities`,
+        defaultMessage: `Capabilities`,
+        description: `Section title for the capability list in the plugin install modal`
+      })
+    }), (0, Q.jsx)(`div`, {
+      className: `flex flex-wrap gap-2`,
+      children: g.map(bM)
+    })]
+  }) : null, t[21] = g, t[22] = v, t[23] = C) : C = t[23];
+  let w;
+  t[24] !== n || t[25] !== r || t[26] !== o || t[27] !== s || t[28] !== d ? (w = d ? (0, Q.jsx)(kM, {
+    appPersonalizationModes: n,
+    disclosureData: r,
+    isLoadingDisclosureData: o,
+    onAppPersonalizationModeChange: s
+  }) : null, t[24] = n, t[25] = r, t[26] = o, t[27] = s, t[28] = d, t[29] = w) : w = t[29];
+  let T;
+  return t[30] !== y || t[31] !== b || t[32] !== x || t[33] !== S || t[34] !== C || t[35] !== w ? (T = (0, Q.jsxs)(`div`, {
+    className: `rounded-2xl border border-token-border-default px-4 py-2`,
+    children: [y, b, x, S, C, w]
+  }), t[30] = y, t[31] = b, t[32] = x, t[33] = S, t[34] = C, t[35] = w, t[36] = T) : T = t[36], T
+}
+
+function bM(e) {
+  return (0, Q.jsx)(Kr, {
+    className: `border border-token-border-default bg-transparent px-1.5 py-0.5 text-xs font-medium text-token-text-secondary`,
+    children: e
+  }, e)
+}
+
+function xM(e) {
+  let t = (0, JM.c)(20),
+    {
+      hostId: n,
+      plugin: r,
+      pluginDetail: i
+    } = e,
+    a;
+  t[0] !== n || t[1] !== r ? (a = {
+    enabled: !0,
+    hostId: n,
+    plugin: r
+  }, t[0] = n, t[1] = r, t[2] = a) : a = t[2];
+  let o = yj(a),
+    s = i.apps,
+    c, l, u, d, f;
+  if (t[3] !== o || t[4] !== i.apps || t[5] !== i.mcpServers || t[6] !== i.skills) {
+    f = Symbol.for(`react.early_return_sentinel`);
+    bb0: {
+      let e = [{
+        id: `apps`,
+        items: s.map(EM),
+        title: (0, Q.jsx)(X, {
+          id: `plugins.installModal.includes.apps`,
+          defaultMessage: `Apps`,
+          description: `Label for bundled apps in the plugin install modal`
+        })
+      }, {
+        id: `browserExtensions`,
+        items: (o ?? []).map(TM),
+        title: (0, Q.jsx)(X, {
+          id: `plugins.installModal.includes.browserExtensions`,
+          defaultMessage: `Browser extensions`,
+          description: `Label for bundled browser extensions in the plugin install modal`
+        })
+      }, {
+        id: `skills`,
+        items: i.skills.map(wM),
+        title: (0, Q.jsx)(X, {
+          id: `plugins.installModal.includes.skills`,
+          defaultMessage: `Skills`,
+          description: `Label for bundled skills in the plugin install modal`
+        })
+      }, {
+        id: `mcpServers`,
+        items: i.mcpServers,
+        title: (0, Q.jsx)(X, {
+          id: `plugins.installModal.includes.mcpServers`,
+          defaultMessage: `MCP servers`,
+          description: `Label for bundled MCP servers in the plugin install modal`
+        })
+      }].filter(CM);
+      if (e.length === 0) {
+        f = null;
+        break bb0
+      }
+      c = HM,
+      t[12] === Symbol.for(`react.memo_cache_sentinel`) ? (d = (0, Q.jsx)(`div`, {
+        className: `text-sm font-medium text-token-text-primary`,
+        children: (0, Q.jsx)(X, {
+          id: `plugins.installModal.includes`,
+          defaultMessage: `Includes`,
+          description: `Section title for bundled apps, skills, and MCP servers in the plugin install modal`
+        })
+      }), t[12] = d) : d = t[12],
+      l = `flex flex-col gap-3`,
+      u = e.map(SM)
+    }
+    t[3] = o, t[4] = i.apps, t[5] = i.mcpServers, t[6] = i.skills, t[7] = c, t[8] = l, t[9] = u, t[10] = d, t[11] = f
+  } else c = t[7], l = t[8], u = t[9], d = t[10], f = t[11];
+  if (f !== Symbol.for(`react.early_return_sentinel`)) return f;
+  let p;
+  t[13] !== l || t[14] !== u ? (p = (0, Q.jsx)(`div`, {
+    className: l,
+    children: u
+  }), t[13] = l, t[14] = u, t[15] = p) : p = t[15];
+  let m;
+  return t[16] !== c || t[17] !== d || t[18] !== p ? (m = (0, Q.jsxs)(c, {
+    children: [d, p]
+  }), t[16] = c, t[17] = d, t[18] = p, t[19] = m) : m = t[19], m
+}
+
+function SM(e) {
+  return (0, Q.jsxs)(`div`, {
+    className: `flex flex-col gap-2`,
+    children: [(0, Q.jsx)(`div`, {
+      className: `text-xs font-medium tracking-wide text-token-text-secondary uppercase`,
+      children: e.title
+    }), (0, Q.jsx)(`div`, {
+      className: `flex flex-wrap gap-2`,
+      children: e.items.map(t => (0, Q.jsx)(Kr, {
+        className: `border border-token-border-default bg-transparent px-1.5 py-0.5 text-xs font-medium text-token-text-secondary`,
+        children: t
+      }, `${e.id}-${t}`))
+    })]
+  }, e.id)
+}
+
+function CM(e) {
+  return e.items.length > 0
+}
+
+function wM(e) {
+  return qM(e)
+}
+
+function TM(e) {
+  return e.name
+}
+
+function EM(e) {
+  return e.name
+}
+
+function DM(e) {
+  let t = (0, JM.c)(8),
+    {
+      enabled: n,
+      onChange: r
+    } = e,
+    i = Ld(),
+    a;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (a = (0, Q.jsx)(`div`, {
+    className: `text-sm font-medium text-token-text-primary`,
+    children: (0, Q.jsx)(X, {
+      id: `plugins.installModal.lockedComputerUse.title`,
+      defaultMessage: `Locked Computer Use`,
+      description: `Title for the Locked Computer Use install option in the plugin install modal`
+    })
+  }), t[0] = a) : a = t[0];
+  let o;
+  t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (o = (0, Q.jsxs)(`div`, {
+    className: `flex flex-col gap-1`,
+    children: [a, (0, Q.jsx)(`div`, {
+      className: `text-sm text-token-text-secondary`,
+      children: (0, Q.jsx)(X, {
+        id: `plugins.installModal.lockedComputerUse.description`,
+        defaultMessage: `Let Codex use your Mac when it's locked. <a>Learn more</a>`,
+        description: `Description for the Locked Computer Use install option in the plugin install modal`,
+        values: {
+          a: OM
+        }
+      })
+    })]
+  }), t[1] = o) : o = t[1];
+  let s;
+  t[2] === i ? s = t[3] : (s = i.formatMessage({
+    id: `plugins.installModal.lockedComputerUse.toggle`,
+    defaultMessage: `Install Locked Computer Use`,
+    description: `Accessible label for the Locked Computer Use install option in the plugin install modal`
+  }), t[2] = i, t[3] = s);
+  let c;
+  return t[4] !== n || t[5] !== r || t[6] !== s ? (c = (0, Q.jsx)(HM, {
+    children: (0, Q.jsxs)(`div`, {
+      className: `flex items-center justify-between gap-4`,
+      children: [o, (0, Q.jsx)(oc, {
+        checked: n,
+        ariaLabel: s,
+        onChange: r
+      })]
+    })
+  }), t[4] = n, t[5] = r, t[6] = s, t[7] = c) : c = t[7], c
+}
+
+function OM(e) {
+  return (0, Q.jsx)(`a`, {
+    className: `inline-flex text-token-text-link-foreground`,
+    href: qg,
+    target: `_blank`,
+    rel: `noreferrer`,
+    children: e
+  })
+}
+
+function kM(e) {
+  let t = (0, JM.c)(6),
+    {
+      appPersonalizationModes: n,
+      disclosureData: r,
+      isLoadingDisclosureData: i,
+      onAppPersonalizationModeChange: a
+    } = e;
+  if (i) {
+    let e;
+    return t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, Q.jsx)(HM, {
+      children: (0, Q.jsx)(FM, {})
+    }), t[0] = e) : e = t[0], e
+  }
+  if (r == null || r.blurbs.length === 0 && r.personalizationToggles.length === 0) return null;
+  let o;
+  return t[1] !== n || t[2] !== r.blurbs || t[3] !== r.personalizationToggles || t[4] !== a ? (o = (0, Q.jsx)(HM, {
+    children: (0, Q.jsx)(LM, {
+      appPersonalizationModes: n,
+      blurbs: r.blurbs,
+      onAppPersonalizationModeChange: a,
+      personalizationToggles: r.personalizationToggles
+    })
+  }), t[1] = n, t[2] = r.blurbs, t[3] = r.personalizationToggles, t[4] = a, t[5] = o) : o = t[5], o
+}
+
+function AM(e) {
+  let t = (0, JM.c)(23),
+    {
+      appInstallBlockedReasonsById: n,
+      appOrder: r,
+      isAppBlockedReasonLoading: i,
+      onConnectRequiredApp: a,
+      requiredApps: o
+    } = e,
+    s = Ld(),
+    c;
+  t[0] === r ? c = t[1] : (c = new Map(r?.map(jM)), t[0] = r, t[1] = c);
+  let l = c,
+    u, d, f;
+  if (t[2] !== n || t[3] !== l || t[4] !== s || t[5] !== i || t[6] !== a || t[7] !== o) {
+    f = Symbol.for(`react.early_return_sentinel`);
+    bb0: {
+      let e;t[11] === n ? e = t[12] : (e = e => n[e.appId] !== `disabled-by-admin`, t[11] = n, t[12] = e);
+      let r = o.filter(e),
+        c;
+      if (t[13] === l ? c = t[14] : (c = (e, t) => (l.get(e.appId) ?? 2 ** 53 - 1) - (l.get(t.appId) ?? 2 ** 53 - 1), t[13] = l, t[14] = c), r.sort(c), r.length === 0) {
+        f = null;
+        break bb0
+      }
+      u = `flex flex-col`;
+      let p;t[15] !== n || t[16] !== s || t[17] !== i || t[18] !== a ? (p = e => {
+        let t = n[e.appId];
+        return (0, Q.jsx)(rj, {
+          app: zM(e),
+          cardIconContainerVariant: `outline`,
+          className: `min-h-[72px] px-0 py-3 hover:!bg-transparent`,
+          installActionDisabled: i || t != null || e.status !== `pending`,
+          installActionLabel: RM(e.status, s),
+          isConnectingApp: e.status === `launching` || e.status === `waitingForCallback`,
+          updatingAppId: null,
+          onInstallApp: () => a(e.appId)
+        }, e.appId)
+      }, t[15] = n, t[16] = s, t[17] = i, t[18] = a, t[19] = p) : p = t[19],
+      d = r.map(p)
+    }
+    t[2] = n, t[3] = l, t[4] = s, t[5] = i, t[6] = a, t[7] = o, t[8] = u, t[9] = d, t[10] = f
+  } else u = t[8], d = t[9], f = t[10];
+  if (f !== Symbol.for(`react.early_return_sentinel`)) return f;
+  let p;
+  return t[20] !== u || t[21] !== d ? (p = (0, Q.jsx)(`div`, {
+    className: u,
+    children: d
+  }), t[20] = u, t[21] = d, t[22] = p) : p = t[22], p
+}
+
+function jM(e, t) {
+  return [e, t]
+}
+
+function MM(e) {
+  let t = (0, JM.c)(4),
+    {
+      requiredBrowserExtensions: n
+    } = e;
+  if (n.length === 0) return null;
+  let r;
+  t[0] === n ? r = t[1] : (r = n.map(NM), t[0] = n, t[1] = r);
+  let i;
+  return t[2] === r ? i = t[3] : (i = (0, Q.jsx)(`div`, {
+    className: `flex flex-col`,
+    children: r
+  }), t[2] = r, t[3] = i), i
+}
+
+function NM(e) {
+  return (0, Q.jsxs)(`div`, {
+    className: `flex min-h-[72px] items-center justify-between gap-4 py-3`,
+    children: [(0, Q.jsxs)(`div`, {
+      className: `flex min-w-0 flex-1 items-center gap-4`,
+      children: [(0, Q.jsx)(`span`, {
+        className: `flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-token-border-default bg-token-bg-primary`,
+        children: (0, Q.jsx)(_i, {
+          alt: e.name,
+          className: `size-8 object-contain`,
+          fallback: (0, Q.jsx)(Ov, {
+            className: `icon-md text-token-text-secondary`
+          }),
+          logoUrl: e.iconUrl
+        })
+      }), (0, Q.jsxs)(`div`, {
+        className: `min-w-0 flex-1`,
+        children: [(0, Q.jsx)(`div`, {
+          className: `truncate text-sm leading-6 font-medium text-token-text-primary`,
+          children: e.name
+        }), (0, Q.jsx)(`div`, {
+          className: `truncate text-sm leading-5 text-token-text-tertiary`,
+          children: (0, Q.jsx)(X, {
+            ...Pj.codexChromeDescription
+          })
+        })]
+      })]
+    }), (0, Q.jsx)(go, {
+      color: `outline`,
+      size: `toolbar`,
+      className: `h-9 min-w-20 shrink-0 justify-center rounded-xl px-3 text-sm`,
+      onClick: t => {
+        qs({
+          event: t,
+          href: e.url,
+          initiator: `open_in_browser_bridge`,
+          openTarget: `external-browser`
+        })
+      },
+      children: (0, Q.jsx)(X, {
+        id: `plugins.installModal.openBrowserExtension`,
+        defaultMessage: `Open`,
+        description: `Button label to open a browser extension setup URL`
+      })
+    })]
+  }, e.id)
+}
+
+function PM(e) {
+  let t = (0, JM.c)(10),
+    {
+      children: n,
+      url: r
+    } = e,
+    i;
+  t[0] === r ? i = t[1] : (i = r?.trim(), t[0] = r, t[1] = i);
+  let a = i;
+  if (!a) {
+    let e;
+    return t[2] === n ? e = t[3] : (e = (0, Q.jsx)(Q.Fragment, {
+      children: n
+    }), t[2] = n, t[3] = e), e
+  }
+  let o;
+  t[4] === a ? o = t[5] : (o = e => {
+    qs({
+      event: e,
+      href: a,
+      initiator: `open_in_browser_bridge`
+    })
+  }, t[4] = a, t[5] = o);
+  let s;
+  return t[6] !== n || t[7] !== a || t[8] !== o ? (s = (0, Q.jsx)(`a`, {
+    href: a,
+    className: `underline underline-offset-2 hover:no-underline`,
+    onClick: o,
+    children: n
+  }), t[6] = n, t[7] = a, t[8] = o, t[9] = s) : s = t[9], s
+}
+
+function FM() {
+  let e = (0, JM.c)(1),
+    t;
+  return e[0] === Symbol.for(`react.memo_cache_sentinel`) ? (t = (0, Q.jsx)(`div`, {
+    children: Array.from({
+      length: 3
+    }).map(IM)
+  }), e[0] = t) : t = e[0], t
+}
+
+function IM(e, t) {
+  return (0, Q.jsxs)(`div`, {
+    className: `flex flex-col gap-1 border-t border-token-border-default py-2.5 first:border-none first:pt-0 last:pb-0`,
+    children: [(0, Q.jsx)(`div`, {
+      className: `h-3 w-36 rounded bg-token-border-default`
+    }), (0, Q.jsx)(`div`, {
+      className: `h-2.5 w-full rounded bg-token-border-default`
+    }), (0, Q.jsx)(`div`, {
+      className: `h-2.5 w-4/5 rounded bg-token-border-default`
+    })]
+  }, t)
+}
+
+function LM(e) {
+  let t = (0, JM.c)(17),
+    {
+      appPersonalizationModes: n,
+      blurbs: r,
+      onAppPersonalizationModeChange: i,
+      personalizationToggles: a
+    } = e,
+    o = Ld(),
+    s;
+  if (t[0] !== n || t[1] !== o || t[2] !== i || t[3] !== a) {
+    let e;
+    t[5] !== n || t[6] !== o || t[7] !== i ? (e = e => (0, Q.jsxs)(`div`, {
+      className: `flex items-start justify-between gap-4 border-t border-token-border-default py-2.5 first:border-none first:pt-0 last:pb-0`,
+      children: [(0, Q.jsxs)(`div`, {
+        className: `min-w-0 flex-1`,
+        children: [(0, Q.jsx)(`div`, {
+          className: `font-medium text-token-text-primary`,
+          children: e.blurb.title
+        }), (0, Q.jsx)(`div`, {
+          children: UM(e.blurb.description)
+        })]
+      }), (0, Q.jsx)(oc, {
+        checked: n[e.appId] === `PERSONALIZE_ALWAYS`,
+        ariaLabel: o.formatMessage({
+          id: `plugins.installModal.personalizationToggle`,
+          defaultMessage: `Allow ChatGPT to use reference memories and chats for {appName}`,
+          description: `Accessible label for the personalization toggle in the plugin install modal`
+        }, {
+          appName: e.appName
+        }),
+        onChange: t => {
+          i({
+            appId: e.appId,
+            mode: t ? `PERSONALIZE_ALWAYS` : `NO_PERSONALIZATION`
+          })
+        }
+      })]
+    }, e.appId), t[5] = n, t[6] = o, t[7] = i, t[8] = e) : e = t[8], s = a.map(e), t[0] = n, t[1] = o, t[2] = i, t[3] = a, t[4] = s
+  } else s = t[4];
+  let c;
+  if (t[9] !== r || t[10] !== a.length) {
+    let e;
+    t[12] === a.length ? e = t[13] : (e = (e, t) => (0, Q.jsxs)(`div`, {
+      className: a.length > 0 || t > 0 ? `flex flex-col gap-1 border-t border-token-border-default py-2.5 last:pb-0` : `flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0`,
+      children: [(0, Q.jsx)(`div`, {
+        className: `font-medium text-token-text-primary`,
+        children: e.title
+      }), (0, Q.jsx)(`div`, {
+        children: UM(e.description)
+      })]
+    }, `${e.title}-${t}`), t[12] = a.length, t[13] = e), c = r.map(e), t[9] = r, t[10] = a.length, t[11] = c
+  } else c = t[11];
+  let l;
+  return t[14] !== s || t[15] !== c ? (l = (0, Q.jsxs)(`div`, {
+    className: `text-sm text-token-text-secondary`,
+    children: [s, c]
+  }), t[14] = s, t[15] = c, t[16] = l) : l = t[16], l
+}
+
+function RM(e, t) {
+  switch (e) {
+    case `connected`:
+      return t.formatMessage({
+        id: `plugins.installModal.requiredApps.connected`,
+        defaultMessage: `Connected`,
+        description: `Button label shown for a required app that is already connected`
+      });
+    case `launching`:
+    case `waitingForCallback`:
+      return t.formatMessage({
+        id: `plugins.installModal.requiredApps.connecting`,
+        defaultMessage: `Opened link`,
+        description: `Button label shown after the required app connection flow has been opened`
+      });
+    case `pending`:
+      return t.formatMessage({
+        id: `plugins.installModal.requiredApps.connect`,
+        defaultMessage: `Connect`,
+        description: `Button label shown for a required app that still needs to be connected`
+      })
+  }
+}
+
+function zM(e) {
+  return {
+    appMetadata: null,
+    branding: null,
+    description: e.description,
+    distributionChannel: null,
+    id: e.appId,
+    installUrl: e.installUrl,
+    isAccessible: !1,
+    isEnabled: !1,
+    labels: null,
+    logoUrl: e.logoUrl,
+    logoUrlDark: null,
+    name: e.name,
+    pluginDisplayNames: []
+  }
+}
+
+function BM(e) {
+  let t = (0, JM.c)(14),
+    {
+      plugin: n
+    } = e,
+    r;
+  t[0] === n ? r = t[1] : (r = jl(n), t[0] = n, t[1] = r);
+  let i;
+  t[2] === r ? i = t[3] : (i = (0, Q.jsx)(`div`, {
+    className: `text-sm font-medium text-token-text-primary`,
+    children: r
+  }), t[2] = r, t[3] = i);
+  let a;
+  t[4] === n.marketplaceName ? a = t[5] : (a = n.marketplaceName.length > 0 ? (0, Q.jsx)(Kr, {
+    className: `border border-token-border-default bg-transparent px-1.5 py-0.5 text-xs font-medium text-token-text-secondary`,
+    children: n.marketplaceName
+  }) : null, t[4] = n.marketplaceName, t[5] = a);
+  let o;
+  t[6] !== i || t[7] !== a ? (o = (0, Q.jsxs)(`div`, {
+    className: `flex flex-wrap items-center gap-2`,
+    children: [i, a]
+  }), t[6] = i, t[7] = a, t[8] = o) : o = t[8];
+  let s;
+  t[9] === n ? s = t[10] : (s = (0, Q.jsx)(VM, {
+    plugin: n
+  }), t[9] = n, t[10] = s);
+  let c;
+  return t[11] !== o || t[12] !== s ? (c = (0, Q.jsxs)(HM, {
+    children: [o, s]
+  }), t[11] = o, t[12] = s, t[13] = c) : c = t[13], c
+}
+
+function VM(e) {
+  let t = (0, JM.c)(11),
+    {
+      plugin: n
+    } = e,
+    r;
+  t[0] === n.plugin.interface?.developerName ? r = t[1] : (r = n.plugin.interface?.developerName?.trim(), t[0] = n.plugin.interface?.developerName, t[1] = r);
+  let i = r,
+    a;
+  t[2] === n.plugin.interface?.category ? a = t[3] : (a = n.plugin.interface?.category?.trim(), t[2] = n.plugin.interface?.category, t[3] = a);
+  let o = a;
+  if (i == null && o == null) return null;
+  let s;
+  t[4] === i ? s = t[5] : (s = i ? (0, Q.jsx)(`div`, {
+    children: (0, Q.jsx)(X, {
+      id: `plugins.installModal.metadata.developer`,
+      defaultMessage: `By {developerName}`,
+      description: `Developer metadata shown in the plugin install modal`,
+      values: {
+        developerName: i
+      }
+    })
+  }) : null, t[4] = i, t[5] = s);
+  let c;
+  t[6] === o ? c = t[7] : (c = o ? (0, Q.jsx)(`div`, {
+    children: (0, Q.jsx)(X, {
+      id: `plugins.installModal.metadata.category`,
+      defaultMessage: `Category: {category}`,
+      description: `Category metadata shown in the plugin install modal`,
+      values: {
+        category: o
+      }
+    })
+  }) : null, t[6] = o, t[7] = c);
+  let l;
+  return t[8] !== s || t[9] !== c ? (l = (0, Q.jsxs)(`div`, {
+    className: `flex flex-col gap-1 text-sm text-token-text-secondary`,
+    children: [s, c]
+  }), t[8] = s, t[9] = c, t[10] = l) : l = t[10], l
+}
+
+function HM(e) {
+  let t = (0, JM.c)(2),
+    {
+      children: n
+    } = e,
+    r;
+  return t[0] === n ? r = t[1] : (r = (0, Q.jsx)(`div`, {
+    className: `flex flex-col gap-2 border-b border-token-border-default py-3 last:border-none`,
+    children: n
+  }), t[0] = n, t[1] = r), r
+}
+
+function UM(e) {
+  let t = [],
+    n = 0,
+    r;
+  for (;
+    (r = QM.exec(e)) != null;) {
+    r.index > n && t.push(e.slice(n, r.index));
+    let [i, a, o] = r, s = o.trim();
+    if (s.length === 0) {
+      t.push(a), n = r.index + i.length;
+      continue
+    }
+    t.push((0, Q.jsx)(PM, {
+      url: s,
+      children: a
+    }, `${s}-${r.index}`)), n = r.index + i.length
+  }
+  return n < e.length && t.push(e.slice(n)), t.length === 0 ? e : t.length === 1 ? t[0] : t
+}
+
+function WM(e) {
+  let t = new Set;
+  return e.flatMap(e => {
+    let n = `${e.title}\u0000${e.description}`;
+    return t.has(n) ? [] : (t.add(n), [{
+      description: e.description,
+      title: e.title
+    }])
+  })
+}
+
+function GM({
+  draftModes: e,
+  personalizationToggles: t
+}) {
+  let n = {
+    ...e
+  };
+  if (t == null) return n;
+  for (let e of t) n[e.appId] ??= e.defaultMode;
+  return n
+}
+
+function KM(e) {
+  return e.plugin.interface?.longDescription?.trim() || e.plugin.interface?.shortDescription?.trim() || e.description?.trim() || null
+}
+
+function qM(e) {
+  return e.interface?.displayName?.trim() || nd(e.name.split(`:`).pop() || e.name)
+}
+var JM, YM, Q, XM, ZM, QM, $M, eN, tN = e((() => {
+  JM = q(), n(), R(), YM = t(U(), 1), Fu(), Qi(), na(), at(), Ni(), Tl(), Ti(), di(), wc(), Ca(), oi(), Ml(), Vh(), VA(), Iv(), _m(), Dv(), _r(), Bh(), _l(), WA(), ys(), c(), Sl(), Vv(), Jv(), fj(), fd(), pe(), Iu(), G(), Nj(), Fj(), Kj(), lo(), Yj(), $j(), oM(), Da(), Q = J(), XM = `OAI-Product-Sku`, ZM = `CODEX`, QM = /\[([^\]]+)\]\(([^)]+)\)/g, $M = 480, eN = `min(720px, calc(100vh - 2rem))`
+}));
+async function nN({
+  hostId: e,
+  queryClient: t,
+  refreshAppsList: n
+}) {
+  let r = t.getQueryData([`apps`, `list`, e]),
+    i = await n();
+  return rN({
+    previousApps: r,
+    nextApps: i
+  }) ? (await Promise.all(aN.map(t => ge(`ambient-suggestions-refresh`, {
+    params: {
+      domain: t,
+      hostId: e,
+      projectRoot: ze(`~`),
+      mode: `first-plugin-connect`
+    }
+  }))), await Promise.all([t.invalidateQueries({
+    queryKey: ae(`ambient-suggestions`)
+  }), t.invalidateQueries({
+    queryKey: ae(`ambient-suggestions-refresh`)
+  })]), i) : i
+}
+
+function rN({
+  previousApps: e,
+  nextApps: t
+}) {
+  return e != null && !e.some(iN) && t.some(iN)
+}
+
+function iN(e) {
+  return e.isAccessible && e.isEnabled
+}
+var aN, oN = e((() => {
+  k(), G(), aN = [null, `science`]
+}));
+async function sN(e) {
+  return ge(`computer-use-app-approval-remove`, {
+    params: {
+      bundleIdentifier: e
+    }
+  })
+}
+async function cN(e) {
+  return (await ge(`computer-use-sound-mode-write`, {
+    params: {
+      value: e
+    }
+  })).value
+}
+async function lN(e) {
+  return (await ge(`computer-use-background-auth-write`, {
+    params: {
+      enabled: e
+    }
+  })).enabled
+}
+var uN, dN, fN, pN, mN = e((() => {
+  c(), pe(), G(), uN = Fe(d, `computer-use-app-approvals-visibility`, {
+    refetchOnMount: `always`,
+    refetchOnWindowFocus: !0,
+    staleTime: we.FIVE_SECONDS
+  }), dN = Fe(d, `computer-use-app-approvals-read`, {
+    refetchOnMount: `always`,
+    refetchOnWindowFocus: !0,
+    staleTime: we.ONE_MINUTE
+  }), fN = Fe(d, `computer-use-sound-mode-read`, {
+    refetchOnMount: `always`,
+    refetchOnWindowFocus: !0,
+    select: ({
+      value: e
+    }) => e,
+    staleTime: we.FIVE_SECONDS
+  }), pN = Fe(d, `computer-use-background-auth-read`, {
+    refetchOnMount: `always`,
+    refetchOnWindowFocus: !0,
+    staleTime: we.FIVE_SECONDS
+  }), Oe(d, `chrome-extension-installed-read`, e => ({
+    enabled: e != null,
+    params: e == null ? void 0 : {
+      extensionId: e
+    },
+    refetchOnMount: !0,
+    refetchOnWindowFocus: !0,
+    staleTime: we.FIVE_SECONDS
+  }))
+}));
+
+function hN(e) {
+  let t = (0, gN.c)(19),
+    {
+      onClose: n,
+      onTryInChat: r,
+      plugin: i
+    } = e,
+    a;
+  t[0] === i ? a = t[1] : (a = jl(i), t[0] = i, t[1] = a);
+  let o = a,
+    s;
+  t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (s = (0, _N.jsx)(Ov, {
+    className: `icon-xs text-token-text-secondary`
+  }), t[2] = s) : s = t[2];
+  let c;
+  t[3] !== i.logoDarkPath || t[4] !== i.logoPath || t[5] !== o ? (c = (0, _N.jsx)(`div`, {
+    className: `flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-md`,
+    children: (0, _N.jsx)(_i, {
+      alt: o,
+      className: `size-5`,
+      logoDarkUrl: i.logoDarkPath,
+      logoUrl: i.logoPath,
+      fallback: s
+    })
+  }), t[3] = i.logoDarkPath, t[4] = i.logoPath, t[5] = o, t[6] = c) : c = t[6];
+  let l;
+  t[7] === o ? l = t[8] : (l = (0, _N.jsx)(`span`, {
+    className: `shrink-0`,
+    children: (0, _N.jsx)(X, {
+      id: `plugins.install.success`,
+      defaultMessage: `{pluginName} plugin installed`,
+      description: `Toast shown after a plugin is installed`,
+      values: {
+        pluginName: o
+      }
+    })
+  }), t[7] = o, t[8] = l);
+  let u;
+  t[9] === Symbol.for(`react.memo_cache_sentinel`) ? (u = (0, _N.jsx)(X, {
+    id: `plugins.install.tryInChatToast`,
+    defaultMessage: `Try in chat`,
+    description: `Button label in the plugin-installed toast that starts a new chat with the plugin`
+  }), t[9] = u) : u = t[9];
+  let d;
+  t[10] === r ? d = t[11] : (d = (0, _N.jsx)(go, {
+    color: `secondary`,
+    size: `composerSm`,
+    onClick: r,
+    children: u
+  }), t[10] = r, t[11] = d);
+  let f;
+  t[12] !== c || t[13] !== l || t[14] !== d ? (f = (0, _N.jsxs)(`div`, {
+    className: `flex items-center gap-2 pr-1`,
+    children: [c, l, d]
+  }), t[12] = c, t[13] = l, t[14] = d, t[15] = f) : f = t[15];
+  let p;
+  return t[16] !== n || t[17] !== f ? (p = (0, _N.jsx)(Kn, {
+    className: `!items-center !rounded-[14px] !border-token-border !py-1.5 !text-sm !leading-[18px] [&>button]:!mt-0`,
+    level: `success`,
+    onRemove: n,
+    children: f
+  }), t[16] = n, t[17] = f, t[18] = p) : p = t[18], p
+}
+var gN, _N, vN = e((() => {
+  gN = q(), Fu(), Ni(), Tl(), jn(), Dv(), lo(), _N = J()
+}));
+
+function yN(e, t, n) {
+  return e != null && e.hostId === t && e.plugin.plugin.id === n ? e.progressPercent : null
+}
+
+function bN(e, t, n) {
+  return e != null && e.hostId === t && e.plugin.plugin.id === n ? e.phase : null
+}
+var xN = e((() => {}));
+
+function SN({
+  forceReloadPlugins: e,
+  hostId: t,
+  onRequiredAppConnected: n
+}) {
+  let r = C(d),
+    i = Ld(),
+    a = $u(),
+    c = ce(),
+    l = Ba(t),
+    u = r.query.snapshot(pN),
+    f = mm(),
+    [, p] = rp(`composer_prefill`),
+    m = iC(),
+    h = vp(`2761268526`),
+    {
+      data: _
+    } = g(xm, t),
+    {
+      clearPendingAppConnect: v,
+      isAppConnectPending: y,
+      markAppConnectOAuthPending: b
+    } = ul(),
+    {
+      cancelPluginInstallAppPreparation: x,
+      claimPluginInstall: S,
+      closePluginInstallAppConnectBeforeInstall: w,
+      closePluginInstallAppConnect: T,
+      closePluginInstall: E,
+      markRequiredAppStatus: D,
+      openPluginInstallDetails: O,
+      openPluginInstall: k,
+      openPluginInstallAppConnectBeforeInstall: A,
+      openRequiredAppConnect: j,
+      preparePluginInstallAppConnect: M,
+      session: N,
+      setPluginInstallProgress: F,
+      setPluginInstallNeedsApps: I,
+      startPluginInstallAfterAppPreparation: L,
+      startPluginInstallAfterAppConnect: R
+    } = Ms(),
+    {
+      data: ee = [],
+      hardRefetchAppsList: te
+    } = Qc({
+      enabled: N.kind === `needsApps` || N.kind === `connectApp` || N.kind === `connectAppBeforeInstall`,
+      hostId: t
+    }),
+    ne = N.kind === `needsApps` || N.kind === `connectApp` ? N.requiredApps.map(e => e.app) : N.kind === `connectAppBeforeInstall` ? [N.app] : void 0,
+    z = N.kind === `details` || N.kind === `installing` || N.kind === `preparingApp` || N.kind === `connectAppBeforeInstall` ? N.plugin : null,
+    B = z == null || z.marketplacePath == null && z.plugin.remotePluginId == null ? null : rc(z),
+    {
+      blockedReasonsByConnectorId: re
+    } = Rj({
+      hostId: t,
+      pluginApps: ne
+    }),
+    {
+      blockedReason: V,
+      isLoading: H
+    } = Rj(z == null ? {
+      hostId: t
+    } : B == null ? {
+      hostId: t,
+      pluginSummary: z.plugin
+    } : {
+      hostId: t,
+      ...B,
+      pluginSummary: z.plugin
+    }),
+    U = Jc({
+      hostId: t
+    }),
+    ie = Wo({
+      hostId: t
+    }),
+    ae = ol({
+      hostId: t
+    }),
+    W = U.available,
+    oe = ie.available,
+    G = ae.available,
+    [se, K] = (0, EN.useState)(!1),
+    le = Re({
+      mutationFn: async e => {
+        let n = await Jp(`install-plugin`, {
+          hostId: t,
+          ...rc(e)
+        });
+        return await cs({
+          hostId: t,
+          marketplacePath: e.marketplacePath,
+          pluginName: e.plugin.name
+        }), n
+      }
+    }),
+    ue = se || le.isPending,
+    de = ue || N.kind === `installing` || N.kind === `preparingApp`,
+    q = wN({
+      apps: ee,
+      appInstallBlockedReasonsById: re,
+      isAppConnectPending: y,
+      session: N
+    }),
+    fe = q.kind === `needsApps` && q.requiredBrowserExtensions.length === 0 && q.requiredApps.length > 0 && q.requiredApps.every(e => e.status === `connected`),
+    pe = (0, EN.useEffectEvent)((e, t) => {
+      if (t != null) {
+        m({
+          prefillPrompt: e,
+          prefillCwd: t.prefillCwd,
+          startInSidebar: t.startInSidebar
+        });
+        return
+      }
+      p({
+        text: e
+      })
+    }),
+    me = (e, t) => {
+      m({
+        prefillPrompt: Jj({
+          defaultPrompt: qj(e.plugin.interface?.defaultPrompt),
+          pluginDisplayName: jl(e),
+          pluginId: e.plugin.id
+        }),
+        prefillCwd: t,
+        startInSidebar: !0
+      })
+    },
+    he = async n => {
+      try {
+        return await e(), Za({
+          enabled: !0,
+          installed: !0,
+          queryClient: c,
+          hostId: t,
+          pluginId: n.plugin.id
+        }), !0
+      } catch (e) {
+        return o.error(`Failed to refresh plugins after install`, {
+          safe: {},
+          sensitive: {
+            error: e
+          }
+        }), r.get(Ps).danger(i.formatMessage({
+          id: `plugins.install.refreshError`,
+          defaultMessage: `Installed {pluginName}, but failed to refresh the plugin list`,
+          description: `Toast shown when a plugin installs successfully but the plugin list refresh fails`
+        }, {
+          pluginName: jl(n)
+        })), !1
+      }
+    }, ge = ({
+      plugin: e,
+      postInstallComposerPrefill: t,
+      tryInChatCwd: n
+    }) => {
+      t?.trim() || r.get(Ps).custom({
+        content: ({
+          close: t
+        }) => (0, EN.createElement)(hN, {
+          onClose: t,
+          onTryInChat: () => {
+            t(), me(e, n)
+          },
+          plugin: e
+        }),
+        duration: DN,
+        id: `plugin-added:${e.plugin.id}`,
+        level: `success`
+      })
+    }, _e = (0, EN.useEffectEvent)(t => {
+      E();
+      let n = t.postInstallComposerPrefill?.trim();
+      n && pe(n, t.postInstallNewConversation), e().then(() => {
+        ge({
+          plugin: t.plugin,
+          postInstallComposerPrefill: n,
+          tryInChatCwd: t.tryInChatCwd
+        })
+      }).catch(e => {
+        o.error(`Failed to refresh plugins after plugin app setup`, {
+          safe: {},
+          sensitive: {
+            error: e
+          }
+        })
+      })
+    }), ve = e => {
+      CN({
+        action: Rd.CODEX_NEW_CHAT_SUGGESTION_ACTION_REQUIRED_APP_CONNECTED,
+        appId: e.app.id,
+        pluginId: e.plugin.plugin.id,
+        scope: r,
+        telemetry: e.telemetry
+      }), v({
+        appId: e.app.id,
+        resumeTarget: AN
+      }), R({
+        appId: e.app.id,
+        hostId: e.hostId,
+        pluginId: e.plugin.plugin.id
+      })
+    }, ye = (0, EN.useEffectEvent)(ve);
+  (0, EN.useEffect)(() => {
+    if (N.kind === `connectAppBeforeInstall` && N.status === `connected`) {
+      ye(N);
+      return
+    }!fe || q.kind !== `needsApps` || _e(q)
+  }, [fe, q, N]);
+  let be = e => !(!W && Bi(e.plugin.id) || !oe && ha(e.plugin.id) || !G && Xi(e.plugin.id)),
+    xe = async ({
+      installLockedComputerUse: e = !1,
+      options: a,
+      plugin: d
+    }) => {
+      if (ue || H || !be(d)) {
+        E();
+        return
+      }
+      K(!0);
+      try {
+        if (Lj(d.plugin) || V === `disabled-by-admin`) {
+          O(d, a);
+          return
+        }
+        let p;
+        try {
+          p = await le.mutateAsync(d), Za({
+            enabled: !0,
+            installed: !0,
+            queryClient: c,
+            hostId: t,
+            pluginId: d.plugin.id
+          }), F(ON), CN({
+            action: Rd.CODEX_NEW_CHAT_SUGGESTION_ACTION_PLUGIN_INSTALLED,
+            pluginId: d.plugin.id,
+            scope: r,
+            telemetry: a.telemetry
+          }), a.origin === `setup_codex` && pu(r, Yl.CODEX_ONBOARDING_WIZARD_PHASE_PLUGIN_INSTALL, md.CODEX_ONBOARDING_WIZARD_ACTION_COMPLETED)
+        } catch (e) {
+          let t = d.marketplacePath == null ? {
+            pluginName: d.plugin.remotePluginId ?? d.plugin.name,
+            remoteMarketplaceName: d.remoteMarketplaceName
+          } : {
+            marketplacePath: d.marketplacePath,
+            pluginName: d.plugin.name
+          };
+          o.error(`manual_plugin_install_failed`, {
+            safe: {
+              ...P(t),
+              errorCategory: Ke(e)
+            },
+            sensitive: {
+              ...s(t),
+              error: e
+            }
+          }), r.get(Ps).danger(i.formatMessage({
+            id: `plugins.install.error`,
+            defaultMessage: `Failed to install plugin`,
+            description: `Toast shown when installing a plugin fails`
+          })), E();
+          return
+        }
+        let m = Jd(d.plugin.id);
+        if (m != null && (await pa(r, m, !1), await Jp(`batch-write-config-value`, {
+            hostId: t,
+            edits: Vd({
+              pluginId: d.plugin.id,
+              enabled: !0
+            }),
+            filePath: _?.configWriteTarget?.filePath ?? null,
+            expectedVersion: null,
+            reloadUserConfig: !0
+          })), e && Bi(d.plugin.id)) {
+          let e = !1;
+          try {
+            let t = await lN(!0);
+            u.setData(e => ({
+              computerIconDataURL: e?.computerIconDataURL ?? null,
+              enabled: t,
+              lockIconDataURL: e?.lockIconDataURL ?? null
+            })), e = t !== !0
+          } catch (t) {
+            o.error(`Failed to enable Locked Computer Use after install`, {
+              safe: {},
+              sensitive: {
+                error: t
+              }
+            }), e = !0
+          }
+          e && r.get(Ps).danger(i.formatMessage({
+            id: `plugins.install.lockedComputerUseError`,
+            defaultMessage: `Installed Computer Use, but failed to enable Locked Computer Use`,
+            description: `Toast shown when Computer Use installs but Locked Computer Use cannot be enabled`
+          }))
+        }
+        let h = he(d);
+        d.plugin.authPolicy === `ON_INSTALL` && nN({
+          hostId: t,
+          queryClient: c,
+          refreshAppsList: te
+        }).catch(e => {
+          o.error(`Failed to refresh apps after plugin install`, {
+            safe: {},
+            sensitive: {
+              error: e
+            }
+          })
+        }), Promise.all([f(Ds), f(Uc)]).catch(e => {
+          o.error(`Failed to refresh plugin skills and hooks after install`, {
+            safe: {},
+            sensitive: {
+              error: e
+            }
+          })
+        }), F(kN);
+        let g = await bj({
+          authPolicy: p.authPolicy,
+          codexHome: l,
+          hostId: t,
+          plugin: d,
+          queryClient: c,
+          windowType: `electron`
+        });
+        if (F(100), await new Promise(e => setTimeout(e, 650)), n == null && p.authPolicy === `ON_USE` || p.appsNeedingAuth.length === 0 && g.length === 0) {
+          let e = a.postInstallComposerPrefill?.trim();
+          e && pe(e, a.postInstallNewConversation), E(), n?.(), await h && ge({
+            plugin: d,
+            postInstallComposerPrefill: e,
+            tryInChatCwd: a.tryInChatCwd
+          });
+          return
+        }
+        I({
+          apps: p.appsNeedingAuth,
+          browserExtensions: g,
+          connectingAppId: p.appsNeedingAuth.length === 1 && g.length === 0 && (p.authPolicy === `ON_INSTALL` || n != null) ? p.appsNeedingAuth[0]?.id : void 0,
+          options: a,
+          plugin: d
+        })
+      } finally {
+        K(!1)
+      }
+    }, Se = (0, EN.useEffectEvent)(e => {
+      S({
+        hostId: t,
+        pluginId: e.plugin.plugin.id
+      }) && xe({
+        options: {
+          origin: e.origin,
+          postInstallComposerPrefill: e.postInstallComposerPrefill,
+          postInstallNewConversation: e.postInstallNewConversation,
+          tryInChatCwd: e.tryInChatCwd,
+          telemetry: e.telemetry
+        },
+        plugin: e.plugin
+      })
+    });
+  (0, EN.useEffect)(() => {
+    N.kind !== `installing` || N.installStarted || H || Se(N)
+  }, [H, N]);
+  let Ce = async (e, n, a) => {
+    try {
+      let r = a ?? (await Jp(`read-plugin`, {
+        hostId: t,
+        ...rc(e)
+      })).plugin;
+      if (r == null) throw Error(`Plugin detail was not found.`);
+      let i = r.apps.length === 1 ? r.apps[0] : null;
+      if (i == null) {
+        L({
+          hostId: t,
+          pluginId: e.plugin.id
+        });
+        return
+      }
+      let {
+        link: o
+      } = await Vu.safeGet(`/aip/connectors/{connector_id}/link`, {
+        parameters: {
+          path: {
+            connector_id: i.id
+          }
+        }
+      });
+      if (o != null) {
+        L({
+          hostId: t,
+          pluginId: e.plugin.id
+        });
+        return
+      }
+      A({
+        app: i,
+        hostId: t,
+        options: n,
+        plugin: e
+      })
+    } catch (n) {
+      o.error(`Failed to load canonical plugin app before install`, {
+        safe: {},
+        sensitive: {
+          error: n
+        }
+      }), r.get(Ps).danger(i.formatMessage({
+        id: `plugins.install.loadAppError`,
+        defaultMessage: `Failed to load plugin connection`,
+        description: `Toast shown when Codex cannot load the app that must connect before installing a canonical plugin`
+      })), x({
+        hostId: t,
+        pluginId: e.plugin.id
+      })
+    }
+  }, J = (e, n = {}) => {
+    if (!(de || !be(e))) {
+      if (le.reset(), e.plugin.authPolicy === `ON_INSTALL`) {
+        if (Lj(e.plugin) || V === `disabled-by-admin`) {
+          we(e, n);
+          return
+        }
+        M(t, e, n), Ce(e, n, c.getQueryData(Qr({
+          hostId: t,
+          marketplacePath: e.marketplacePath,
+          pluginName: ti(e),
+          remoteMarketplaceName: e.remoteMarketplaceName
+        })) ?? null);
+        return
+      }
+      k(t, e, n)
+    }
+  }, we = (e, t = {}) => {
+    de || !be(e) || (le.reset(), O(e, t))
+  };
+  return {
+    closePluginInstall: () => {
+      if (!de) {
+        if (le.reset(), N.kind === `connectAppBeforeInstall`) {
+          N.status === `waitingForCallback` && v({
+            appId: N.app.id,
+            resumeTarget: AN
+          }), w();
+          return
+        }
+        if (N.kind === `connectApp`) {
+          T();
+          return
+        }
+        E()
+      }
+    },
+    connectRequiredApp: async e => {
+      if (q.kind !== `needsApps`) return;
+      let t = q.requiredApps.find(t => t.appId === e);
+      if (t == null || re[e] != null || t.status === `connected` || t.status === `launching` || t.status === `waitingForCallback`) return;
+      CN({
+        action: Rd.CODEX_NEW_CHAT_SUGGESTION_ACTION_REQUIRED_APP_CONNECT_STARTED,
+        appId: e,
+        pluginId: q.plugin.plugin.id,
+        scope: r,
+        telemetry: N.kind === `needsApps` ? N.telemetry : void 0
+      });
+      let n = t.installUrl?.trim();
+      if (!h && n) {
+        ns({
+          href: n,
+          initiator: `open_in_browser_bridge`,
+          openTarget: `external-browser`
+        });
+        return
+      }
+      v({
+        appId: e
+      }), j(e)
+    },
+    handleRequiredAppConnected: async e => {
+      if (N.kind === `connectAppBeforeInstall` && N.app.id === e) {
+        N.status === `pending` && CN({
+          action: Rd.CODEX_NEW_CHAT_SUGGESTION_ACTION_REQUIRED_APP_CONNECT_STARTED,
+          appId: e,
+          pluginId: N.plugin.plugin.id,
+          scope: r,
+          telemetry: N.telemetry
+        }), ve(N);
+        return
+      }(N.kind === `needsApps` || N.kind === `connectApp`) && CN({
+        action: Rd.CODEX_NEW_CHAT_SUGGESTION_ACTION_REQUIRED_APP_CONNECTED,
+        appId: e,
+        pluginId: N.plugin.plugin.id,
+        scope: r,
+        telemetry: N.telemetry
+      }), D({
+        appId: e,
+        status: `connected`
+      }), N.kind === `connectApp` && N.requiredApps.length === 1 && N.requiredBrowserExtensions.length === 0 && n?.();
+      try {
+        await nN({
+          hostId: t,
+          queryClient: c,
+          refreshAppsList: te
+        })
+      } catch (e) {
+        o.error(`Failed to refresh apps after plugin app connect`, {
+          safe: {},
+          sensitive: {
+            error: e
+          }
+        })
+      }
+    },
+    handleRequiredAppOAuthStarted: ({
+      app: e,
+      redirectUrl: n
+    }) => {
+      N.kind === `connectAppBeforeInstall` && N.app.id === e.id && CN({
+        action: Rd.CODEX_NEW_CHAT_SUGGESTION_ACTION_REQUIRED_APP_CONNECT_STARTED,
+        appId: e.id,
+        pluginId: N.plugin.plugin.id,
+        scope: r,
+        telemetry: N.telemetry
+      }), D({
+        appId: e.id,
+        status: `waitingForCallback`
+      }), b({
+        app: e,
+        hostId: t,
+        redirectUrl: n,
+        returnTo: `${a.pathname}${a.search}${a.hash}`,
+        resumeTarget: AN
+      })
+    },
+    installPlugin: async (e = {}, t = !1) => {
+      N.kind === `details` && await xe({
+        installLockedComputerUse: t,
+        options: {
+          origin: N.origin,
+          postInstallComposerPrefill: N.postInstallComposerPrefill,
+          postInstallNewConversation: N.postInstallNewConversation,
+          tryInChatCwd: N.tryInChatCwd,
+          telemetry: N.telemetry
+        },
+        plugin: N.plugin
+      })
+    },
+    isInstalling: de,
+    openPluginInstall: J,
+    openPluginInstallDetails: we,
+    session: q
+  }
+}
+
+function CN({
+  action: e,
+  appId: t,
+  pluginId: n,
+  scope: r,
+  telemetry: i
+}) {
+  i?.source === `new_chat_page_suggestions` && su(r, wu, {
+    action: e,
+    appId: t,
+    pluginId: n,
+    suggestionId: i.suggestionId
+  })
+}
+
+function wN({
+  apps: e,
+  isAppConnectPending: t,
+  appInstallBlockedReasonsById: n,
+  session: r
+}) {
+  if (r.kind === `closed`) return r;
+  if (r.kind === `details`) return {
+    kind: `details`,
+    postInstallComposerPrefill: r.postInstallComposerPrefill,
+    postInstallNewConversation: r.postInstallNewConversation,
+    plugin: r.plugin
+  };
+  if (r.kind === `installing`) return {
+    hostId: r.hostId,
+    kind: `installing`,
+    phase: `installing`,
+    plugin: r.plugin,
+    progressPercent: r.progressPercent
+  };
+  if (r.kind === `preparingApp`) return {
+    hostId: r.hostId,
+    kind: `installing`,
+    phase: `loading`,
+    plugin: r.plugin,
+    progressPercent: 0
+  };
+  let i = new Map;
+  if (e.forEach(e => {
+      i.set(e.id, e)
+    }), r.kind === `connectAppBeforeInstall`) return {
+    closeOnOAuthStarted: !1,
+    kind: `connectApp`,
+    plugin: r.plugin,
+    app: TN({
+      appInstallBlockedReasonsById: n,
+      appsById: i,
+      isAppConnectPending: t,
+      preserveWaitingForCallback: !0,
+      resumeTarget: AN,
+      requiredApp: {
+        app: r.app,
+        status: r.status
+      }
+    })
+  };
+  let a = r.requiredApps.map(e => TN({
+    appInstallBlockedReasonsById: n,
+    appsById: i,
+    isAppConnectPending: t,
+    requiredApp: e
+  }));
+  if (r.kind === `connectApp`) {
+    let e = a.find(e => e.appId === r.app.id) ?? TN({
+      appInstallBlockedReasonsById: n,
+      appsById: i,
+      isAppConnectPending: t,
+      requiredApp: {
+        app: r.app,
+        status: `pending`
+      }
+    });
+    return {
+      closeOnOAuthStarted: !0,
+      kind: `connectApp`,
+      plugin: r.plugin,
+      app: e
+    }
+  }
+  return {
+    kind: `needsApps`,
+    postInstallComposerPrefill: r.postInstallComposerPrefill,
+    postInstallNewConversation: r.postInstallNewConversation,
+    plugin: r.plugin,
+    requiredBrowserExtensions: r.requiredBrowserExtensions,
+    requiredApps: a,
+    tryInChatCwd: r.tryInChatCwd
+  }
+}
+
+function TN({
+  appInstallBlockedReasonsById: e,
+  appsById: t,
+  isAppConnectPending: n,
+  preserveWaitingForCallback: r = !1,
+  resumeTarget: i,
+  requiredApp: a
+}) {
+  let o = t.get(a.app.id),
+    s = a.status;
+  return o?.isAccessible === !0 || e[a.app.id] === `disabled-by-admin` ? s = `connected` : !r && a.status === `waitingForCallback` && !n(a.app.id, i) && (s = `pending`), {
+    appId: a.app.id,
+    description: o?.description ?? a.app.description,
+    installUrl: o?.installUrl ?? a.app.installUrl,
+    logoUrl: o?.logoUrl ?? null,
+    name: o?.name ?? a.app.name,
+    status: s
+  }
+}
+var EN, DN, ON, kN, AN, jN = e((() => {
+  Uu(), n(), R(), k(), EN = t(U(), 1), Fu(), Up(), Fp(), uc(), oN(), wc(), hc(), Oa(), Sc(), _s(), jo(), sC(), Rp(), bd(), Us(), cm(), Nm(), ys(), c(), mN(), Fo(), nf(), Ic(), Dp(), N(), Iu(), Nj(), Ki(), Kj(), Ll(), lo(), vN(), gd(), xN(), Rs(), Yj(), Da(), DN = 8, ON = 55, kN = 90, AN = {
+    kind: `plugin-install`
+  }
+}));
+
+function MN(e) {
+  let t = (0, NN.c)(25),
+    {
+      hostId: n,
+      onRequiredAppConnected: r,
+      roots: i
+    } = e,
+    a = yu(),
+    {
+      session: o
+    } = Ms(),
+    s = o.kind !== `closed`,
+    c;
+  t[0] === s ? c = t[1] : (c = {
+    enabled: s
+  }, t[0] = s, t[1] = c);
+  let {
+    forceReload: l
+  } = Bl(n, i, c), u;
+  t[2] !== l || t[3] !== n || t[4] !== r ? (u = {
+    forceReloadPlugins: l,
+    hostId: n,
+    onRequiredAppConnected: r
+  }, t[2] = l, t[3] = n, t[4] = r, t[5] = u) : u = t[5];
+  let {
+    closePluginInstall: d,
+    connectRequiredApp: f,
+    handleRequiredAppConnected: p,
+    handleRequiredAppOAuthStarted: m,
+    installPlugin: h,
+    isInstalling: g,
+    session: _
+  } = SN(u), v;
+  t[6] === d ? v = t[7] : (v = e => {
+    e || d()
+  }, t[6] = d, t[7] = v);
+  let y = om(v),
+    b;
+  t[8] === h ? b = t[9] : (b = async (e, t) => {
+    await h(e, t)
+  }, t[8] = h, t[9] = b);
+  let x = om(b),
+    S;
+  t[10] === f ? S = t[11] : (S = async e => {
+    await f(e)
+  }, t[10] = f, t[11] = S);
+  let C = om(S),
+    w;
+  t[12] !== n || t[13] !== a ? (w = e => {
+    a(ro(e, {
+      hostId: n
+    }))
+  }, t[12] = n, t[13] = a, t[14] = w) : w = t[14];
+  let T;
+  return t[15] !== C || t[16] !== x || t[17] !== y || t[18] !== p || t[19] !== m || t[20] !== n || t[21] !== g || t[22] !== _ || t[23] !== w ? (T = (0, PN.jsx)(sM, {
+    hostId: n,
+    session: _,
+    isInstalling: g,
+    onOpenChange: y,
+    onInstall: x,
+    onConnectRequiredApp: C,
+    onRequiredAppConnected: p,
+    onRequiredAppOAuthStarted: m,
+    onViewDetails: w
+  }), t[15] = C, t[16] = x, t[17] = y, t[18] = p, t[19] = m, t[20] = n, t[21] = g, t[22] = _, t[23] = w, t[24] = T) : T = t[24], T
+}
+var NN, PN, FN = e((() => {
+  NN = q(), Up(), jm(), Oo(), tN(), Rs(), jN(), Da(), PN = J()
+}));
+
+function IN() {
+  let e = (0, LN.c)(3),
+    t = B(RN),
+    n, r;
+  return e[0] === t ? (n = e[1], r = e[2]) : (n = e => {
+    t(e.prompts)
+  }, r = [t], e[0] = t, e[1] = n, e[2] = r), qe(`custom-prompts-updated`, n, r), x(RN)
+}
+var LN, RN, zN = e((() => {
+  LN = q(), _(), H(), RN = V([])
+}));
+
+function BN({
+  location: e,
+  locationState: t,
+  navigate: n,
+  scope: r
+}) {
+  let i = t?.sidebarOnboardingChecklistCompletionOnSubmit;
+  if (i == null) return;
+  let a = Ty(r.get(Dy), i.accountId);
+  n({
+    hash: e.hash,
+    pathname: e.pathname,
+    search: e.search
+  }, {
+    replace: !0,
+    state: HN(t, Ey(a, i.itemId, !1))
+  })
+}
+
+function VN({
+  location: e,
+  locationState: t,
+  navigate: n,
+  scope: r
+}) {
+  let i = t?.sidebarOnboardingChecklistCompletionOnSubmit;
+  i != null && ky(r, i.accountId, i.itemId);
+  let a = HN(t, !0);
+  a != null && n({
+    hash: e.hash,
+    pathname: e.pathname,
+    search: e.search
+  }, {
+    replace: !0,
+    state: a
+  })
+}
+
+function HN(e, t) {
+  if (e == null) return null;
+  let {
+    focusComposerNonce: n,
+    prefillComposerMode: r,
+    prefillCwd: i,
+    prefillPrompt: a,
+    sidebarOnboardingChecklistCompletionOnSubmit: o,
+    ...s
+  } = e;
+  return !t && s.hideHomeSuggestionsForCurrentEntry !== !0 ? s : {
+    ...s,
+    hideHomeSuggestionsForCurrentEntry: !0
+  }
+}
+var UN = e((() => {
+  Oy()
+}));
+
+function WN({
+  comments: e,
+  prompt: t
+}) {
+  if (e.length === 0) return t;
+  let n = e.map((e, t) => `${t+1}. (x: ${GN(e.x)}, y: ${GN(e.y)}) ${e.text}`),
+    r = t.trim();
+  return r.length > 0 && n.push(``, r), n.join(`
+`)
+}
+
+function GN(e) {
+  return `${(Math.min(Math.max(e,0),1)*100).toFixed(1)}%`
+}
+var KN = e((() => {}));
+async function qN(e, t, n) {
+  let r = t.trim();
+  if (r.length === 0) return;
+  for (let t of [`right`, `bottom`]) {
+    let n = vn(t),
+      i = e.get(n.activeTab$),
+      a = i?.tabId.startsWith(`sidechat:`) === !0 ? i : e.get(n.tabs$).find(e => e.tabId.startsWith(`sidechat:`));
+    if (a == null) continue;
+    let o = Le(a.tabId.slice(9));
+    co(e, o, r), n.activateTab(e, a.tabId), vr(e, t), JN(o);
+    return
+  }
+  let i = await n();
+  i != null && (co(e, i, r), JN(i))
+}
+
+function JN(e) {
+  requestAnimationFrame(() => {
+    Wr(e)?.parentElement?.querySelector(`[data-codex-composer]`)?.focus()
+  })
+}
+var YN = e((() => {
+  k(), Pt(), it(), Gi()
+}));
+
+function XN({
+  isProjectlessComposerCwd: e,
+  isProjectlessConversation: t,
+  projectlessWorkspaceRoot: n,
+  resolvedCwd: r,
+  workspaceRootPaths: i
+}) {
+  return e || t ? n == null ? ZN : [n] : [r]
+}
+var ZN, QN = e((() => {
+  ZN = []
+}));
+
+function $N(e) {
+  let t = (0, eP.c)(16),
+    {
+      faviconUrl: n,
+      selectedText: r,
+      onRemove: i
+    } = e,
+    a = Ld(),
+    o;
+  t[0] === n ? o = t[1] : (o = n == null ? (0, tP.jsx)(ps, {
+    className: `icon-2xs`
+  }) : (0, tP.jsx)(X_, {
+    className: `icon-2xs`,
+    src: n
+  }), t[0] = n, t[1] = o);
+  let s;
+  t[2] === a ? s = t[3] : (s = a.formatMessage({
+    id: `composer.chromeExtensionPageSelection.label`,
+    defaultMessage: `1 selection`,
+    description: `Attachment pill label for selected text included from the active Chrome tab`
+  }), t[2] = a, t[3] = s);
+  let c;
+  t[4] !== a || t[5] !== i ? (c = i == null ? void 0 : a.formatMessage({
+    id: `composer.chromeExtensionPageSelection.removeAriaLabel`,
+    defaultMessage: `Remove selected text attachment`,
+    description: `Aria label for removing selected text attached from the active Chrome tab`
+  }), t[4] = a, t[5] = i, t[6] = c) : c = t[6];
+  let l;
+  t[7] === r ? l = t[8] : (l = (0, tP.jsx)(mh, {
+    selections: [r]
+  }), t[7] = r, t[8] = l);
+  let u;
+  t[9] === Symbol.for(`react.memo_cache_sentinel`) ? (u = {
+    maxWidth: `min(20rem, var(--radix-popover-content-available-width), calc(100vw - 16px))`
+  }, t[9] = u) : u = t[9];
+  let d;
+  return t[10] !== i || t[11] !== o || t[12] !== s || t[13] !== c || t[14] !== l ? (d = (0, tP.jsx)(Lh, {
+    icon: o,
+    label: s,
+    onRemove: i,
+    onRemoveAriaLabel: c,
+    popoverClassName: `w-fit gap-2 px-2 py-1`,
+    popoverContent: l,
+    popoverStyle: u
+  }), t[10] = i, t[11] = o, t[12] = s, t[13] = c, t[14] = l, t[15] = d) : d = t[15], d
+}
+var eP, tP, nP = e((() => {
+    eP = q(), Fu(), Es(), Ng(), Rm(), cg(), tP = J()
+  })),
+  rP, iP, aP = e((() => {
+    t(U()), rP = J(), iP = e => (0, rP.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, rP.jsx)(`path`, {
+        d: `M2.66803 6.66694C2.66803 7.03421 2.9658 7.33198 3.33307 7.33198C3.70034 7.33198 3.99811 7.03421 3.99811 6.66694C3.99811 5.84915 4.00379 5.57038 4.06061 5.35834L4.09576 5.24116C4.29229 4.66455 4.76489 4.22052 5.35846 4.06147L5.53717 4.02729C5.74323 4.00174 6.05312 3.99897 6.66607 3.99897C7.03323 3.99897 7.33094 3.70105 7.33111 3.33393C7.33111 2.96666 7.03334 2.66889 6.66607 2.66889C6.02574 2.66889 5.56566 2.66429 5.17682 2.7392L5.01373 2.77631C3.98983 3.05071 3.17582 3.81772 2.83697 4.81244L2.77545 5.01459C2.66196 5.43834 2.66803 5.93492 2.66803 6.66694ZM16.001 6.66694C16.001 7.0341 16.299 7.3318 16.6661 7.33198C17.0333 7.33198 17.3311 7.03421 17.3311 6.66694C17.3311 6.02609 17.3359 5.56574 17.2608 5.1767L17.2237 5.01459C16.9493 3.99067 16.1823 3.17672 15.1876 2.83784L14.9854 2.77631C14.6677 2.6912 14.309 2.67359 13.8409 2.66987L13.3331 2.66889L13.1993 2.68256C12.8962 2.74452 12.668 3.01252 12.668 3.33393C12.6682 3.70105 12.9659 3.99897 13.3331 3.99897L13.8526 3.99994C14.2859 4.00421 14.4826 4.01886 14.6417 4.06147L14.7588 4.09662C15.3353 4.29313 15.7794 4.76499 15.9385 5.35834L15.9727 5.53705C15.9983 5.74315 16.001 6.05313 16.001 6.66694ZM10.8331 8.99897L10.9669 8.9853C11.2699 8.92341 11.498 8.65524 11.4981 8.33393C11.4981 8.01252 11.27 7.74452 10.9669 7.68256L10.8331 7.66889L7.50006 7.66889C7.13279 7.66889 6.83502 7.96666 6.83502 8.33393C6.8352 8.70105 7.1329 8.99897 7.50006 8.99897L10.8331 8.99897ZM12.5001 12.332L12.6338 12.3183C12.9368 12.2563 13.1651 11.9883 13.1651 11.6669C13.1651 11.3456 12.9368 11.0776 12.6338 11.0156L12.5001 11.0019H7.50006C7.13279 11.0019 6.83502 11.2997 6.83502 11.6669C6.83502 12.0342 7.13279 12.332 7.50006 12.332H12.5001ZM2.66803 13.3339C2.66803 14.0659 2.66191 14.5625 2.77545 14.9863L2.83697 15.1884C3.17589 16.183 3.98989 16.9502 5.01373 17.2246L5.17682 17.2617C5.56565 17.3366 6.02577 17.332 6.66607 17.332C7.03334 17.332 7.33111 17.0342 7.33111 16.6669C7.33111 16.2997 7.03334 16.0019 6.66607 16.0019C6.05316 16.0019 5.74323 15.9991 5.53717 15.9736L5.35846 15.9394C4.76469 15.7803 4.29217 15.3356 4.09576 14.7587L4.06061 14.6415C4.00387 14.4296 3.99811 14.1511 3.99811 13.3339C3.99811 12.9667 3.70034 12.6689 3.33307 12.6689C2.9658 12.6689 2.66803 12.9667 2.66803 13.3339ZM16.001 13.3339C16.001 13.9469 15.9983 14.2568 15.9727 14.4628L15.9385 14.6415C15.7795 15.2351 15.3354 15.7077 14.7588 15.9042L14.6417 15.9394C14.4826 15.982 14.2859 15.9957 13.8526 15.9999L13.3331 16.0019L13.1993 16.0156C12.8961 16.0775 12.668 16.3455 12.668 16.6669C12.668 17.0342 12.9658 17.332 13.3331 17.332L13.8409 17.331C14.309 17.3273 14.6677 17.3096 14.9854 17.2246L15.1876 17.163C16.1823 16.8242 16.9493 16.0102 17.2237 14.9863L17.2608 14.8232C17.3357 14.4343 17.3311 13.9743 17.3311 13.3339C17.3311 12.9667 17.0333 12.6689 16.6661 12.6689C16.299 12.6691 16.001 12.9668 16.001 13.3339Z`,
+        fill: `currentColor`
+      })
+    })
+  }));
+
+function oP(e) {
+  let t = (0, cP.c)(15),
+    {
+      isPending: n,
+      onClick: r,
+      onRemove: i,
+      onShowInTextField: a,
+      preview: o
+    } = e,
+    s = n === void 0 ? !1 : n,
+    c = Ld(),
+    l;
+  t[0] !== c || t[1] !== o ? (l = o.length > 0 ? o : c.formatMessage({
+    id: `composer.pastedTextAttachment.title`,
+    defaultMessage: `Pasted text`,
+    description: `Title for an attached large text paste without displayable text`
+  }), t[0] = c, t[1] = o, t[2] = l) : l = t[2];
+  let u = l,
+    d;
+  t[3] !== c || t[4] !== i ? (d = i == null ? void 0 : c.formatMessage({
+    id: `composer.pastedTextAttachment.removeAriaLabel`,
+    defaultMessage: `Remove pasted text attachment`,
+    description: `Aria label for removing an attached large text paste`
+  }), t[3] = c, t[4] = i, t[5] = d) : d = t[5];
+  let f;
+  t[6] !== s || t[7] !== a ? (f = sP({
+    isPending: s,
+    onShowInTextField: a
+  }), t[6] = s, t[7] = a, t[8] = f) : f = t[8];
+  let p;
+  return t[9] !== u || t[10] !== r || t[11] !== i || t[12] !== d || t[13] !== f ? (p = (0, lP.jsx)(Ro, {
+    filename: u,
+    Icon: iP,
+    layout: `card`,
+    onClick: r,
+    onRemove: i,
+    onRemoveAriaLabel: d,
+    subtitle: f
+  }), t[9] = u, t[10] = r, t[11] = i, t[12] = d, t[13] = f, t[14] = p) : p = t[14], p
+}
+
+function sP({
+  isPending: e,
+  onShowInTextField: t
+}) {
+  return e ? (0, lP.jsx)(X, {
+    id: `composer.pastedTextAttachment.adding`,
+    defaultMessage: `Adding pasted text…`,
+    description: `Subtitle shown while a large text paste is becoming an attachment`
+  }) : t == null ? (0, lP.jsx)(X, {
+    id: `composer.pastedTextAttachment.identity`,
+    defaultMessage: `Pasted text`,
+    description: `Subtitle identifying a large text paste attachment`
+  }) : (0, lP.jsxs)(`button`, {
+    type: `button`,
+    className: `pointer-events-auto inline-flex cursor-interaction items-center gap-0.5 text-token-text-secondary underline underline-offset-2 hover:text-token-foreground`,
+    onClick: t,
+    children: [(0, lP.jsx)(X, {
+      id: `composer.pastedTextAttachment.showInTextField`,
+      defaultMessage: `Show in text field`,
+      description: `Action that restores an attached large text paste into the composer editor`
+    }), (0, lP.jsx)(Ii, {
+      className: `icon-2xs shrink-0`,
+      "aria-hidden": !0
+    })]
+  })
+}
+var cP, lP, uP = e((() => {
+  cP = q(), Fu(), Ei(), aP(), ko(), lP = J()
+}));
+
+function dP(e) {
+  let t = (0, EP.c)(148),
+    {
+      imageAttachments: n,
+      imageComments: r,
+      appshotContexts: i,
+      pendingAppshotCaptures: a,
+      pendingFileAttachments: o,
+      pendingPastedTextAttachments: s,
+      fileAttachments: c,
+      pastedTextAttachments: l,
+      onRemoveImage: u,
+      onRemoveAppshotContext: d,
+      onRemoveFileAttachment: f,
+      onRemovePastedTextAttachment: p,
+      onShowPastedTextInTextField: m,
+      onRemovePendingFileAttachment: h,
+      onRemovePendingPastedTextAttachment: g,
+      onRemoveFile: _,
+      onOpenFile: v,
+      addedFiles: y,
+      commentAttachments: b,
+      mcpAppModelContextAttachments: x,
+      selectedTextAttachments: S,
+      chromeExtensionPageSelection: C,
+      pullRequestChecks: w,
+      pullRequestMergeConflict: T,
+      onRemoveAllPullRequestChecks: E,
+      onRemovePullRequestMergeConflict: D,
+      onRemoveAllBrowserCommentAttachments: O,
+      onRemoveAllDiffCommentAttachments: k,
+      onRemoveAllImageComments: A,
+      onRemoveAllMcpAppModelContextAttachments: j,
+      onRemoveAllSelectedTextAttachments: M,
+      onRemoveChromeExtensionPageSelection: N,
+      priorConversation: P,
+      onRemovePriorConversation: F,
+      cwd: I,
+      hostId: L,
+      fileAttachmentHostId: R
+    } = e,
+    ee;
+  t[0] === r ? ee = t[1] : (ee = r === void 0 ? [] : r, t[0] = r, t[1] = ee);
+  let te = ee,
+    ne;
+  t[2] === a ? ne = t[3] : (ne = a === void 0 ? [] : a, t[2] = a, t[3] = ne);
+  let z = ne,
+    B;
+  t[4] === o ? B = t[5] : (B = o === void 0 ? [] : o, t[4] = o, t[5] = B);
+  let re = B,
+    V;
+  t[6] === s ? V = t[7] : (V = s === void 0 ? [] : s, t[6] = s, t[7] = V);
+  let H = V,
+    U;
+  t[8] === l ? U = t[9] : (U = l === void 0 ? [] : l, t[8] = l, t[9] = U);
+  let ie = U,
+    ae = T === void 0 ? null : T,
+    W = R === void 0 ? L : R,
+    oe = Ld(),
+    G, se, ce, K, le, ue, de, q, pe, me, he, ge, _e, ve, ye, be;
+  if (t[10] !== y || t[11] !== i || t[12] !== C || t[13] !== b || t[14] !== I || t[15] !== c || t[16] !== L || t[17] !== n || t[18] !== te || t[19] !== oe || t[20] !== x || t[21] !== O || t[22] !== k || t[23] !== A || t[24] !== j || t[25] !== M || t[26] !== d || t[27] !== N || t[28] !== u || t[29] !== F || t[30] !== ie || t[31] !== z || t[32] !== re || t[33] !== H || t[34] !== P || t[35] !== w[0] || t[36] !== w.length || t[37] !== ae || t[38] !== S) {
+    be = Symbol.for(`react.early_return_sentinel`);
+    bb0: {
+      let {
+        annotationCommentAttachments: e,
+        designTweakCommentAttachments: r,
+        diffCommentAttachments: a
+      } = wk(b),
+      o = [...e, ...r],
+      s = o.map(Yp),
+      l;t[55] === Symbol.for(`react.memo_cache_sentinel`) ? (l = typeof window > `u` || !Gn(window.location.pathname), t[55] = l) : l = t[55];
+      let f = l,
+        p = n.map(xP),
+        m = n.map(bP),
+        h = x.filter(yP),
+        g = h.flatMap(vP);i.forEach(e => {
+        let t = e.imageDataUrl ?? e.imagePath;
+        t != null && (p.push({
+          alt: `User attachment`,
+          src: t
+        }), m.push({
+          alt: `User attachment`,
+          accessibilityText: e.axTree,
+          src: t
+        }))
+      });
+      let _ = p.length;p.push(...g.map(_P)),
+      m.push(...g.map(gP)),
+      G = w[0];
+      let v = P != null || te.length > 0 || o.length > 0 || a.length > 0 || h.length > 0 || S.length > 0 || C != null || w.length > 0 || ae != null || c.length > 0 || re.length > 0 || ie.length > 0 || H.length > 0 || y.length > 0;
+      if (!(n.length > 0 || i.length > 0 || z.length > 0 || v)) {
+        be = null;
+        break bb0
+      }
+      ve = `hide-scrollbar w-full overflow-x-auto p-px`,
+      ye = !0,
+      se = `flex min-w-max items-end gap-2`,
+      ce = n.map((e, t) => (0, DP.jsx)(Hg, {
+        src: CP(e),
+        filename: e.filename,
+        alt: `User attachment`,
+        loading: e.uploadStatus === `uploading`,
+        previewEnabled: f,
+        previewIndex: t,
+        previewItems: p,
+        compact: v,
+        onRemove: () => u(e.id)
+      }, e.id)),
+      t[56] === z ? K = t[57] : (K = z.map(hP), t[56] = z, t[57] = K),
+      le = i.map((e, t) => {
+        let r = e.imageDataUrl ?? e.imagePath;
+        return r == null ? null : (0, DP.jsx)(Gc, {
+          screenshotSrc: r,
+          transitionSnapshotSrc: e.transitionSnapshotDataUrl,
+          transitionSnapshotHeight: e.transitionSnapshotHeight,
+          appName: e.appName,
+          accessibilityText: e.axTree,
+          windowTitle: e.windowTitle,
+          previewEnabled: f,
+          previewIndex: n.length + i.slice(0, t).filter(mP).length,
+          previewItems: m,
+          onRemove: () => d(t)
+        }, `${e.bundleIdentifier}-${e.imageName??t}`)
+      }),
+      t[58] !== oe || t[59] !== F || t[60] !== P ? (ue = P ? (0, DP.jsx)(Ho, {
+        Icon: Ao,
+        layout: `card`,
+        onRemove: F,
+        onRemoveAriaLabel: F ? oe.formatMessage({
+          id: `composer.priorContext.removeAriaLabel`,
+          defaultMessage: `Remove previous context`,
+          description: `Aria label for removing a prior context attachment pill`
+        }) : void 0,
+        children: (0, DP.jsx)(X, {
+          id: `composer.priorContext.label`,
+          defaultMessage: `Previous context`,
+          description: `Attachment pill label for including the prior conversation context`
+        })
+      }) : null, t[58] = oe, t[59] = F, t[60] = P, t[61] = ue) : ue = t[61],
+      de = o.length > 0 ? (0, DP.jsx)(ng, {
+        count: o.length,
+        attachmentKind: `annotation`,
+        onRemove: O,
+        icon: Td(s),
+        tooltipContent: (0, DP.jsx)(Qg, {
+          commentAttachments: o,
+          cwd: I,
+          hostId: L
+        })
+      }) : null,
+      t[62] !== te || t[63] !== A ? (q = te.length > 0 ? (0, DP.jsx)(ng, {
+        count: te.length,
+        attachmentKind: `comment`,
+        icon: `image-comment`,
+        onRemove: A,
+        tooltipContent: (0, DP.jsx)(`ol`, {
+          className: `flex flex-col gap-2 text-sm`,
+          children: te.map(pP)
+        })
+      }) : null, t[62] = te, t[63] = A, t[64] = q) : q = t[64],
+      t[65] !== I || t[66] !== a || t[67] !== L || t[68] !== k ? (pe = a.length > 0 ? (0, DP.jsx)(ng, {
+        count: a.length,
+        attachmentKind: `comment`,
+        onRemove: k,
+        tooltipContent: (0, DP.jsx)(Qg, {
+          commentAttachments: a,
+          cwd: I,
+          hostId: L
+        })
+      }) : null, t[65] = I, t[66] = a, t[67] = L, t[68] = k, t[69] = pe) : pe = t[69],
+      t[70] !== M || t[71] !== S ? (me = S.length > 0 ? (0, DP.jsx)(j_, {
+        selections: S.map(fP),
+        onRemove: M
+      }) : null, t[70] = M, t[71] = S, t[72] = me) : me = t[72],
+      t[73] !== C || t[74] !== N ? (he = C == null ? null : (0, DP.jsx)($N, {
+        faviconUrl: C.faviconUrl,
+        selectedText: C.selectedText,
+        onRemove: N
+      }), t[73] = C, t[74] = N, t[75] = he) : he = t[75],
+      ge = h.length > 0 ? (0, DP.jsx)(Ho, {
+        Icon: Ao,
+        layout: SP(h),
+        onRemove: j,
+        onRemoveAriaLabel: oe.formatMessage({
+          id: `composer.mcpAppModelContext.removeAriaLabel`,
+          defaultMessage: `Remove app context attachment`,
+          description: `Aria label for removing MCP app model context attachments`
+        }),
+        children: h.length === 1 ? h[0]?.composerLabel ?? (0, DP.jsx)(X, {
+          id: `composer.mcpAppModelContext.singleLabel`,
+          defaultMessage: `From {title}`,
+          description: `Attachment pill label for one MCP app model context`,
+          values: {
+            title: h[0]?.title
+          }
+        }) : (0, DP.jsx)(X, {
+          id: `composer.mcpAppModelContext.multipleLabel`,
+          defaultMessage: `{count} app updates`,
+          description: `Attachment pill label for multiple MCP app model context attachments`,
+          values: {
+            count: h.length
+          }
+        })
+      }) : null,
+      _e = g.map((e, t) => (0, DP.jsx)(Hg, {
+        src: e.src,
+        alt: e.alt,
+        previewEnabled: f,
+        previewIndex: _ + t,
+        previewItems: p
+      }, e.id))
+    }
+    t[10] = y, t[11] = i, t[12] = C, t[13] = b, t[14] = I, t[15] = c, t[16] = L, t[17] = n, t[18] = te, t[19] = oe, t[20] = x, t[21] = O, t[22] = k, t[23] = A, t[24] = j, t[25] = M, t[26] = d, t[27] = N, t[28] = u, t[29] = F, t[30] = ie, t[31] = z, t[32] = re, t[33] = H, t[34] = P, t[35] = w[0], t[36] = w.length, t[37] = ae, t[38] = S, t[39] = G, t[40] = se, t[41] = ce, t[42] = K, t[43] = le, t[44] = ue, t[45] = de, t[46] = q, t[47] = pe, t[48] = me, t[49] = he, t[50] = ge, t[51] = _e, t[52] = ve, t[53] = ye, t[54] = be
+  } else G = t[39], se = t[40], ce = t[41], K = t[42], le = t[43], ue = t[44], de = t[45], q = t[46], pe = t[47], me = t[48], he = t[49], ge = t[50], _e = t[51], ve = t[52], ye = t[53], be = t[54];
+  if (be !== Symbol.for(`react.early_return_sentinel`)) return be;
+  let xe;
+  t[76] !== G || t[77] !== oe || t[78] !== E || t[79] !== w.length ? (xe = G == null ? null : (0, DP.jsx)(Ro, {
+    filename: oe.formatMessage({
+      id: `pullRequestChecksAttachments.numChecks`,
+      defaultMessage: `{count, plural, one {# failing check} other {# failing checks}}`,
+      description: `Number of failing pull request checks attached to the message`
+    }, {
+      count: w.length
+    }),
+    Icon: P_,
+    onRemove: E,
+    layout: `card`,
+    subtitle: w.length === 1 ? G.name : oe.formatMessage({
+      id: `pullRequestChecksAttachments.subtitle`,
+      defaultMessage: `{checkName} +{count} more`,
+      description: `Subtitle for failing pull request checks showing the first check name and how many other checks are attached`
+    }, {
+      checkName: G.name,
+      count: w.length - 1
+    }),
+    onRemoveAriaLabel: oe.formatMessage({
+      id: `pullRequestChecksAttachments.removeAriaLabel`,
+      defaultMessage: `Remove failing checks attachment`,
+      description: `Aria label for removing the failing pull request checks attachment`
+    })
+  }), t[76] = G, t[77] = oe, t[78] = E, t[79] = w.length, t[80] = xe) : xe = t[80];
+  let Se;
+  t[81] !== oe || t[82] !== D || t[83] !== ae ? (Se = ae == null ? null : (0, DP.jsx)(Ro, {
+    filename: oe.formatMessage({
+      id: `pullRequestMergeConflictAttachment.title`,
+      defaultMessage: `Merge conflicts`,
+      description: `Attachment pill label for a pull request merge conflict fix task`
+    }),
+    Icon: P_,
+    onRemove: D,
+    layout: `card`,
+    subtitle: (0, DP.jsx)(X, {
+      id: `pullRequestMergeConflictAttachment.subtitle`,
+      defaultMessage: `PR {number}`,
+      description: `Subtitle for a pull request merge conflict attachment`,
+      values: {
+        number: ae.number
+      }
+    }),
+    onRemoveAriaLabel: oe.formatMessage({
+      id: `pullRequestMergeConflictAttachment.removeAriaLabel`,
+      defaultMessage: `Remove merge conflict attachment`,
+      description: `Aria label for removing a pull request merge conflict attachment`
+    })
+  }), t[81] = oe, t[82] = D, t[83] = ae, t[84] = Se) : Se = t[84];
+  let Ce;
+  if (t[85] !== W || t[86] !== c || t[87] !== v || t[88] !== f) {
+    let e;
+    t[90] !== W || t[91] !== v || t[92] !== f ? (e = (e, t) => (0, DP.jsx)(Ro, {
+      filename: yc(e.label, TP(e)),
+      resourcePath: e.path,
+      folderPath: e.fsPath,
+      folderHostId: W,
+      lineInfo: TP(e),
+      onClick: () => v(e, W),
+      onRemove: () => f(t),
+      layout: `card`
+    }, `attachment-${Lf(e)}`), t[90] = W, t[91] = v, t[92] = f, t[93] = e) : e = t[93], Ce = c.map(e), t[85] = W, t[86] = c, t[87] = v, t[88] = f, t[89] = Ce
+  } else Ce = t[89];
+  let J;
+  if (t[94] !== W || t[95] !== v || t[96] !== p || t[97] !== m || t[98] !== ie) {
+    let e;
+    t[100] !== W || t[101] !== v || t[102] !== p || t[103] !== m ? (e = (e, t) => (0, DP.jsx)(oP, {
+      preview: e.preview,
+      onClick: () => v(e.file, du(e, W)),
+      onRemove: p == null ? void 0 : () => p(t),
+      onShowInTextField: m != null && fe(e.characterCount) ? () => m(t) : void 0
+    }, e.file.path), t[100] = W, t[101] = v, t[102] = p, t[103] = m, t[104] = e) : e = t[104], J = ie.map(e), t[94] = W, t[95] = v, t[96] = p, t[97] = m, t[98] = ie, t[99] = J
+  } else J = t[99];
+  let we;
+  if (t[105] !== g || t[106] !== H) {
+    let e;
+    t[108] === g ? e = t[109] : (e = e => (0, DP.jsx)(oP, {
+      isPending: !0,
+      preview: e.preview,
+      onRemove: g == null ? void 0 : () => g(e.id)
+    }, e.id), t[108] = g, t[109] = e), we = H.map(e), t[105] = g, t[106] = H, t[107] = we
+  } else we = t[107];
+  let Te;
+  if (t[110] !== h || t[111] !== re) {
+    let e;
+    t[113] === h ? e = t[114] : (e = e => (0, DP.jsx)(Ro, {
+      filename: e.label,
+      onRemove: () => h(e.id),
+      subtitle: (0, DP.jsx)(X, {
+        id: `composer.fileAttachment.uploading`,
+        defaultMessage: `Uploading…`,
+        description: `Subtitle shown while a local file is being copied to a remote host`
+      }),
+      layout: `card`
+    }, e.id), t[113] = h, t[114] = e), Te = re.map(e), t[110] = h, t[111] = re, t[112] = Te
+  } else Te = t[112];
+  let Ee;
+  if (t[115] !== y || t[116] !== W || t[117] !== v || t[118] !== _) {
+    let e;
+    t[120] !== W || t[121] !== v || t[122] !== _ ? (e = (e, t) => (0, DP.jsx)(Ro, {
+      filename: yc(e.label, TP(e)),
+      resourcePath: e.path,
+      folderPath: e.fsPath,
+      folderHostId: W,
+      lineInfo: TP(e),
+      onClick: () => v(e, W),
+      onRemove: () => _(t),
+      layout: `card`
+    }, `added-${Lf(e)}`), t[120] = W, t[121] = v, t[122] = _, t[123] = e) : e = t[123], Ee = y.map(e), t[115] = y, t[116] = W, t[117] = v, t[118] = _, t[119] = Ee
+  } else Ee = t[119];
+  let De;
+  t[124] !== se || t[125] !== ce || t[126] !== K || t[127] !== le || t[128] !== ue || t[129] !== de || t[130] !== q || t[131] !== pe || t[132] !== me || t[133] !== he || t[134] !== ge || t[135] !== _e || t[136] !== xe || t[137] !== Se || t[138] !== Ce || t[139] !== J || t[140] !== we || t[141] !== Te || t[142] !== Ee ? (De = (0, DP.jsxs)(`div`, {
+    className: se,
+    children: [ce, K, le, ue, de, q, pe, me, he, ge, _e, xe, Se, Ce, J, we, Te, Ee]
+  }), t[124] = se, t[125] = ce, t[126] = K, t[127] = le, t[128] = ue, t[129] = de, t[130] = q, t[131] = pe, t[132] = me, t[133] = he, t[134] = ge, t[135] = _e, t[136] = xe, t[137] = Se, t[138] = Ce, t[139] = J, t[140] = we, t[141] = Te, t[142] = Ee, t[143] = De) : De = t[143];
+  let Oe;
+  return t[144] !== ve || t[145] !== ye || t[146] !== De ? (Oe = (0, DP.jsx)(`div`, {
+    className: ve,
+    "data-composer-attachments-row": ye,
+    children: De
+  }), t[144] = ve, t[145] = ye, t[146] = De, t[147] = Oe) : Oe = t[147], Oe
+}
+
+function fP(e) {
+  let {
+    text: t
+  } = e;
+  return t
+}
+
+function pP(e, t) {
+  return (0, DP.jsxs)(`li`, {
+    className: `flex min-w-0 gap-2`,
+    children: [(0, DP.jsx)(`span`, {
+      className: `shrink-0 text-token-text-tertiary`,
+      children: (0, DP.jsx)(X, {
+        id: `attachmentsRow.imageCommentSummaryNumber`,
+        defaultMessage: `{commentNumber}.`,
+        description: `Ordinal label for an image comment in the composer attachment summary.`,
+        values: {
+          commentNumber: t + 1
+        }
+      })
+    }), (0, DP.jsx)(`span`, {
+      className: `min-w-0 break-words`,
+      children: e.text
+    })]
+  }, e.id)
+}
+
+function mP(e) {
+  return (e.imageDataUrl ?? e.imagePath) != null
+}
+
+function hP(e) {
+  let {
+    requestId: t,
+    transitionSnapshotHeight: n,
+    transitionSnapshotHeightResolved: r,
+    transitionSpringDampingFraction: i,
+    transitionSpringResponse: a
+  } = e, o = $o(n), s = r ? o : 0, c = wP({
+    transitionSpringDampingFraction: i,
+    transitionSpringResponse: a
+  });
+  return (0, DP.jsx)(Gs.div, {
+    "aria-hidden": `true`,
+    className: `composer-attachment-surface relative flex-shrink-0 overflow-hidden rounded-2xl`,
+    "data-pending-appshot-capture-request-id": t,
+    initial: {
+      height: 0,
+      marginRight: -8,
+      width: 0
+    },
+    animate: {
+      height: s,
+      marginRight: 0,
+      width: 232
+    },
+    transition: {
+      height: c,
+      marginRight: c,
+      width: c
+    },
+    "data-pending-appshot-capture": !0
+  }, `pending-appshot-capture-${t}`)
+}
+
+function gP(e) {
+  let {
+    alt: t,
+    src: n
+  } = e;
+  return {
+    alt: t,
+    src: n
+  }
+}
+
+function _P(e) {
+  let {
+    alt: t,
+    src: n
+  } = e;
+  return {
+    alt: t,
+    src: n
+  }
+}
+
+function vP(e) {
+  return e.imageAttachments.map((t, n) => ({
+    alt: e.title,
+    id: `${e.id}-${n}`,
+    src: t.src
+  }))
+}
+
+function yP(e) {
+  return e.showInComposer !== !1
+}
+
+function bP(e) {
+  return {
+    alt: `User attachment`,
+    src: CP(e)
+  }
+}
+
+function xP(e) {
+  return {
+    alt: `User attachment`,
+    src: CP(e)
+  }
+}
+
+function SP(e) {
+  return e.length === 1 ? e[0]?.composerAttachmentLayout ?? `card` : `card`
+}
+
+function CP(e) {
+  return e.previewSrc ?? e.src
+}
+
+function wP({
+  transitionSpringDampingFraction: e,
+  transitionSpringResponse: t
+}) {
+  return {
+    type: `spring`,
+    visualDuration: t ?? .35,
+    bounce: 1 - (e ?? .73),
+    delay: .15
+  }
+}
+
+function TP(e) {
+  if (e.startLine != null) return e.endLine != null && e.endLine !== e.startLine ? `${e.startLine}-${e.endLine}` : `${e.startLine}`
+}
+var EP, DP, OP = e((() => {
+  EP = q(), Po(), k(), Fu(), Hs(), Tc(), nP(), fg(), Wa(), ko(), T_(), uP(), cg(), Dk(), Uo(), n_(), fu(), vg(), lf(), rl(), Ju(), Sr(), mu(), DP = J()
+}));
+
+function kP(e) {
+  if (e == null) return [];
+  let t = new Map;
+  for (let n of ad(e))
+    for (let e of n.items) {
+      if (e.type !== `collabAgentToolCall` || e.tool !== `spawnAgent`) continue;
+      let n = VP(e);
+      for (let r of e.receiverThreadIds) {
+        let e = Le(r);
+        t.has(e) || t.set(e, {
+          conversationId: e,
+          thread: n.get(r) ?? null
+        })
+      }
+    }
+  return Array.from(t.values())
+}
+
+function AP(e, t) {
+  return e == null ? qP(t) === `inProgress` : e.status !== `done`
+}
+
+function jP(e) {
+  let t = e.getConversation(e.conversationId);
+  return AP(e.rowsByConversationId.get(e.conversationId), t) ? !0 : kP(t).some(t => jP({
+    ...e,
+    conversationId: t.conversationId
+  }))
+}
+
+function MP(e) {
+  let t = [];
+  for (let n of e.memberships) {
+    let r = e.getConversation(n.conversationId);
+    if (AP(e.rowsByConversationId.get(n.conversationId), r)) {
+      t.push(n.conversationId);
+      continue
+    }
+    t.push(...MP({
+      ...e,
+      memberships: kP(r)
+    }))
+  }
+  return t
+}
+
+function NP(e) {
+  if (e.conversation == null || e.memberships.length === 0) return new Map;
+  let t = new Map;
+  for (let n of e.memberships) t.set(n.conversationId, n);
+  let n = new Map,
+    r = ad(e.conversation);
+  for (let e = 0; e < r.length; e += 1) {
+    let i = r[e];
+    if (i != null)
+      for (let r of i.items) {
+        if (r.type !== `collabAgentToolCall`) continue;
+        let a = VP(r),
+          o = FP(i, e);
+        for (let e of r.receiverThreadIds) {
+          let i = Le(e),
+            s = t.get(i),
+            c = n.get(i);
+          s != null && n.set(i, {
+            tool: r.tool === `wait` ? c?.tool ?? r.tool : r.tool,
+            parentTurnKey: o,
+            thread: a.get(e) ?? c?.thread ?? s.thread,
+            agentState: r.agentsStates[e] ?? c?.agentState ?? null,
+            spawnModel: r.tool === `spawnAgent` ? r.model ?? c?.spawnModel ?? null : c?.spawnModel ?? null
+          })
+        }
+      }
+  }
+  return n
+}
+
+function PP(e) {
+  if (e == null) return `0`;
+  let t = Od(e);
+  if (t == null) return `0`;
+  let n = ad(e),
+    r = n.findIndex(e => e === t);
+  return FP(t, r >= 0 ? r : n.length - 1)
+}
+
+function FP(e, t) {
+  return e?.turnId == null ? `${t+1}` : e.turnId
+}
+
+function IP(e) {
+  if (e == null) return null;
+  let t = e.replace(/^\s*(?:>\s*|#{1,6}\s+|(?:[-*+]|\d+\.)\s+)*/u, ``).replace(/\*/gu, ``).replace(/\s+/gu, ` `).trim();
+  return t = KP(t), t = t.replace(/^(?:i['’]m|i am)\s+/iu, ``), t = t.replace(/[.!?;,:]+$/u, ``).trim(), t.replace(/[*_`]/gu, ``).trim().length === 0 ? null : (/^\p{Lu}\p{Ll}/u.test(t) && (t = `${t[0]?.toLowerCase()??``}${t.slice(1)}`), t)
+}
+
+function LP(e) {
+  let t = YP(e);
+  if (t?.status !== `inProgress`) return null;
+  for (let e = t.items.length - 1; e >= 0; --e) {
+    let n = t.items[e];
+    if (n?.type === `reasoning`)
+      for (let e = n.summary.length - 1; e >= 0; --e) {
+        let t = IP(n.summary[e]);
+        if (t != null) return t
+      }
+  }
+  return null
+}
+
+function RP(e) {
+  if (e.isSuppressedAfterArchive) return null;
+  let t = e.latestReference;
+  if (t == null) return null;
+  let n = XP(t.agentState?.status ?? null);
+  if (t.tool === `closeAgent` || n === `hidden`) return null;
+  let r = t.parentTurnKey === e.currentParentTurnKey,
+    i = qP(e.childConversation),
+    a = n === `unknown` && r && e.isCurrentParentTurnInProgress,
+    o = i === `inProgress` || n === `active` && r || a,
+    s = !o && n === `waiting`,
+    c = s || !o && !s && r && n !== `done`,
+    l = !o && !c && (n === `done` || i === `notInProgress`);
+  if (!o && !c && !l) return null;
+  let u = HP({
+      membership: e.membership,
+      latestReference: t,
+      childConversation: e.childConversation
+    }),
+    d = WP({
+      membership: e.membership,
+      latestReference: t,
+      childConversation: e.childConversation
+    }),
+    f = JP(e.childConversation);
+  return l ? {
+    conversationId: e.membership.conversationId,
+    displayName: u,
+    agentRole: d,
+    spawnModel: t.spawnModel,
+    status: `done`,
+    statusSummary: null,
+    diffStats: f
+  } : c ? {
+    conversationId: e.membership.conversationId,
+    displayName: u,
+    agentRole: d,
+    spawnModel: t.spawnModel,
+    status: `waiting`,
+    statusSummary: null,
+    diffStats: f
+  } : {
+    conversationId: e.membership.conversationId,
+    displayName: u,
+    agentRole: d,
+    spawnModel: t.spawnModel,
+    status: `active`,
+    statusSummary: LP(e.childConversation),
+    diffStats: f
+  }
+}
+
+function zP(e) {
+  let t = NP({
+      conversation: e.conversation,
+      memberships: e.memberships
+    }),
+    n = PP(e.conversation),
+    r = qP(e.conversation) === `inProgress`,
+    i = [];
+  for (let a = 0; a < e.memberships.length; a += 1) {
+    let o = e.memberships[a];
+    if (o == null) continue;
+    let s = e.childConversations[a] ?? null,
+      c = s == null ? null : {
+        source: s.source,
+        turns: ad(s)
+      },
+      l = RP({
+        membership: o,
+        latestReference: t.get(o.conversationId) ?? null,
+        childConversation: c,
+        isSuppressedAfterArchive: e.childConversationSuppressedStates[a] ?? !1,
+        currentParentTurnKey: n,
+        isCurrentParentTurnInProgress: r
+      });
+    l != null && i.push(l)
+  }
+  return i
+}
+
+function BP(e) {
+  for (let t = 0; t < e.memberships.length; t += 1) {
+    let n = e.memberships[t],
+      r = e.childConversations[t] ?? null;
+    if (n == null || r == null || n.conversationId === e.activeConversationId) continue;
+    let i = kp(r);
+    if (i != null) return {
+      conversationId: n.conversationId,
+      mentionLabel: UP({
+        membership: n,
+        childConversation: r
+      }),
+      pendingRequest: i
+    }
+  }
+  return null
+}
+
+function VP(e) {
+  return new Map(e.receiverThreads.map(e => [e.threadId, e.thread]))
+}
+
+function HP(e) {
+  return GP(Zf(e.latestReference.thread) ?? Zf(e.membership.thread) ?? Cd(e.childConversation?.source)?.agentNickname ?? `${e.membership.conversationId}`)
+}
+
+function UP(e) {
+  return GP(Zf(e.membership.thread) ?? Cd(e.childConversation?.source)?.agentNickname ?? `Agent`)
+}
+
+function WP(e) {
+  let t = e.latestReference.thread?.agentRole ?? e.membership.thread?.agentRole ?? Cd(e.childConversation?.source)?.agentRole;
+  if (t == null) return null;
+  let n = t.trim();
+  return n.length === 0 || n === `default` ? null : n
+}
+
+function GP(e) {
+  let t = e.trim();
+  return t.startsWith(`@`) ? t.slice(1) : t
+}
+
+function KP(e) {
+  let t = e;
+  for (;;) {
+    let e = t.replace(/^\*\*(.+)\*\*$/u, `$1`).replace(/^__(.+)__$/u, `$1`).replace(/^\*(.+)\*$/u, `$1`).replace(/^_(.+)_$/u, `$1`).replace(/^`(.+)`$/u, `$1`).trim();
+    if (e === t) return t;
+    t = e
+  }
+}
+
+function qP(e) {
+  let t = YP(e);
+  return t == null ? `unknown` : t.status === `inProgress` ? `inProgress` : `notInProgress`
+}
+
+function JP(e) {
+  let t = YP(e);
+  if (t?.diff == null) return null;
+  let n = {
+    linesAdded: 0,
+    linesRemoved: 0
+  };
+  for (let e of lt(t.diff)) n.linesAdded += e.additions, n.linesRemoved += e.deletions;
+  return n.linesAdded === 0 && n.linesRemoved === 0 ? null : n
+}
+
+function YP(e) {
+  return e == null ? null : Od(e)
+}
+
+function XP(e) {
+  switch (e) {
+    case `pendingInit`:
+      return `waiting`;
+    case `running`:
+      return `active`;
+    case `completed`:
+      return `done`;
+    case `interrupted`:
+    case `errored`:
+    case `shutdown`:
+    case `notFound`:
+      return `hidden`;
+    case null:
+    case void 0:
+      return `unknown`
+  }
+}
+var ZP = e((() => {
+  k(), Bf(), lu(), hp(), tn(), cp()
+}));
+
+function QP(e) {
+  let t = (0, eF.c)(30),
+    {
+      bodyClassName: n,
+      headerActionsClassName: r,
+      children: i,
+      collapseButtonAriaLabel: a,
+      collapsedSummary: o,
+      expandedSummary: s,
+      headerActions: c,
+      expandButtonAriaLabel: l
+    } = e,
+    u = r === void 0 ? `gap-2` : r,
+    d = s === void 0 ? o : s,
+    [f, p] = (0, tF.useState)(!1),
+    m = f ? d : o,
+    h;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (h = () => {
+    p($P)
+  }, t[0] = h) : h = t[0];
+  let g = h,
+    _;
+  t[1] !== f || t[2] !== m ? (_ = (0, nF.jsx)(`button`, {
+    type: `button`,
+    className: `flex min-w-0 flex-1 cursor-interaction items-center gap-2 text-left`,
+    "aria-expanded": f,
+    onClick: g,
+    children: m
+  }), t[1] = f, t[2] = m, t[3] = _) : _ = t[3];
+  let v;
+  t[4] === u ? v = t[5] : (v = Y(`flex shrink-0 items-center`, u), t[4] = u, t[5] = v);
+  let y;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (y = e => {
+    g(), e.detail > 0 && e.currentTarget.blur()
+  }, t[6] = y) : y = t[6];
+  let b = f ? a : l,
+    x = f && `rotate-90`,
+    S;
+  t[7] === x ? S = t[8] : (S = Y(`icon-2xs shrink-0 text-current transition-transform duration-300`, x), t[7] = x, t[8] = S);
+  let C;
+  t[9] === S ? C = t[10] : (C = (0, nF.jsx)(Ii, {
+    className: S,
+    "aria-hidden": !0
+  }), t[9] = S, t[10] = C);
+  let w;
+  t[11] !== C || t[12] !== b ? (w = (0, nF.jsx)(go, {
+    size: `icon`,
+    color: `ghost`,
+    className: `[&>svg]:icon-2xs`,
+    onClick: y,
+    "aria-label": b,
+    children: C
+  }), t[11] = C, t[12] = b, t[13] = w) : w = t[13];
+  let T;
+  t[14] !== c || t[15] !== w || t[16] !== v ? (T = (0, nF.jsxs)(`div`, {
+    className: v,
+    children: [c, w]
+  }), t[14] = c, t[15] = w, t[16] = v, t[17] = T) : T = t[17];
+  let E;
+  t[18] !== T || t[19] !== _ ? (E = (0, nF.jsxs)(`div`, {
+    className: `flex items-center justify-between gap-2 px-3 py-row-y`,
+    children: [_, T]
+  }), t[18] = T, t[19] = _, t[20] = E) : E = t[20];
+  let D;
+  t[21] !== n || t[22] !== i || t[23] !== f ? (D = f ? (0, nF.jsx)(Gs.div, {
+    initial: {
+      height: 0,
+      opacity: 0
+    },
+    animate: {
+      height: `auto`,
+      opacity: 1,
+      transitionEnd: {
+        overflow: `visible`
+      }
+    },
+    exit: {
+      height: 0,
+      opacity: 0,
+      overflow: `hidden`,
+      pointerEvents: `none`
+    },
+    transition: tl,
+    className: `overflow-hidden`,
+    children: (0, nF.jsx)(`div`, {
+      className: n,
+      children: i
+    })
+  }) : null, t[21] = n, t[22] = i, t[23] = f, t[24] = D) : D = t[24];
+  let O;
+  t[25] === D ? O = t[26] : (O = (0, nF.jsx)(Ec, {
+    initial: !1,
+    children: D
+  }), t[25] = D, t[26] = O);
+  let k;
+  return t[27] !== E || t[28] !== O ? (k = (0, nF.jsxs)(Ik, {
+    children: [E, O]
+  }), t[27] = E, t[28] = O, t[29] = k) : k = t[29], k
+}
+
+function $P(e) {
+  return !e
+}
+var eF, tF, nF, rF = e((() => {
+  eF = q(), Ls(), Po(), tF = t(U(), 1), Ni(), Ei(), us(), Vk(), nF = J()
+}));
+
+function iF(e) {
+  let t = (0, aF.c)(32),
+    n, r, i, a, o, s, c, l;
+  t[0] === e ? (n = t[1], r = t[2], i = t[3], a = t[4], o = t[5], s = t[6], c = t[7], l = t[8]) : ({
+    actions: n,
+    className: r,
+    icon: i,
+    meta: a,
+    title: s,
+    titleClassName: c,
+    trailing: l,
+    ...o
+  } = e, t[0] = e, t[1] = n, t[2] = r, t[3] = i, t[4] = a, t[5] = o, t[6] = s, t[7] = c, t[8] = l);
+  let u;
+  t[9] === r ? u = t[10] : (u = Y(`group flex min-w-0 items-center justify-between gap-2 py-0.5 text-sm`, r), t[9] = r, t[10] = u);
+  let d;
+  t[11] === i ? d = t[12] : (d = i == null ? null : (0, oF.jsx)(`span`, {
+    className: `flex h-4 shrink-0 items-center justify-center`,
+    children: i
+  }), t[11] = i, t[12] = d);
+  let f;
+  t[13] === c ? f = t[14] : (f = Y(`min-w-0 flex-1 leading-4`, c), t[13] = c, t[14] = f);
+  let p;
+  t[15] === a ? p = t[16] : (p = a == null ? null : (0, oF.jsx)(`span`, {
+    className: `ml-1 text-token-description-foreground`,
+    children: a
+  }), t[15] = a, t[16] = p);
+  let m;
+  t[17] !== f || t[18] !== p || t[19] !== s ? (m = (0, oF.jsxs)(`div`, {
+    className: f,
+    children: [s, p]
+  }), t[17] = f, t[18] = p, t[19] = s, t[20] = m) : m = t[20];
+  let h;
+  t[21] !== d || t[22] !== m ? (h = (0, oF.jsxs)(`div`, {
+    className: `flex min-w-0 flex-1 items-center gap-1.5`,
+    children: [d, m]
+  }), t[21] = d, t[22] = m, t[23] = h) : h = t[23];
+  let g;
+  t[24] !== n || t[25] !== l ? (g = l != null || n != null ? (0, oF.jsxs)(`div`, {
+    className: `flex shrink-0 items-center gap-1`,
+    children: [l, n]
+  }) : null, t[24] = n, t[25] = l, t[26] = g) : g = t[26];
+  let _;
+  return t[27] !== o || t[28] !== u || t[29] !== h || t[30] !== g ? (_ = (0, oF.jsxs)(`div`, {
+    ...o,
+    className: u,
+    children: [h, g]
+  }), t[27] = o, t[28] = u, t[29] = h, t[30] = g, t[31] = _) : _ = t[31], _
+}
+var aF, oF, sF = e((() => {
+  aF = q(), Ls(), oF = J()
+}));
+
+function cF(e) {
+  let t = (0, fF.c)(39),
+    {
+      canStopAll: n,
+      onOpenThread: r,
+      onStopAll: i,
+      rows: a
+    } = e,
+    o = Ld();
+  if (a.length === 0) return null;
+  let s;
+  t[0] === a ? s = t[1] : (s = a.reduce(lF, {
+    linesAdded: 0,
+    linesRemoved: 0
+  }), t[0] = a, t[1] = s);
+  let c = s,
+    l = c.linesAdded !== 0 || c.linesRemoved !== 0,
+    u, d;
+  if (t[2] !== o || t[3] !== a.length) {
+    u = o.formatMessage({
+      id: `composer.backgroundSubagents.summary`,
+      defaultMessage: `{count, plural, one {# background agent} other {# background agents}}`,
+      description: `Summary label for the background subagents panel header.`
+    }, {
+      count: a.length
+    });
+    let e = o.formatMessage({
+      id: `composer.backgroundSubagents.invokeAgents`,
+      defaultMessage: `(@ to tag agents)`,
+      description: `Hint shown after the background agent summary when the panel is expanded.`
+    });
+    d = o.formatMessage({
+      id: `composer.backgroundSubagents.summary.expanded`,
+      defaultMessage: `{summary} {hint}`,
+      description: `Background agent summary label when the panel is expanded.`
+    }, {
+      summary: u,
+      hint: e
+    }), t[2] = o, t[3] = a.length, t[4] = u, t[5] = d
+  } else u = t[4], d = t[5];
+  let f = d,
+    p;
+  t[6] === o ? p = t[7] : (p = o.formatMessage({
+    id: `composer.backgroundSubagents.collapse`,
+    defaultMessage: `Collapse background agent details`,
+    description: `Aria label for button that collapses background agent progress details.`
+  }), t[6] = o, t[7] = p);
+  let m;
+  t[8] === Symbol.for(`react.memo_cache_sentinel`) ? (m = (0, pF.jsx)(wy, {
+    className: `icon-2xs shrink-0 text-token-input-placeholder-foreground/70`,
+    "aria-hidden": !0
+  }), t[8] = m) : m = t[8];
+  let h;
+  t[9] === u ? h = t[10] : (h = (0, pF.jsxs)(pF.Fragment, {
+    children: [m, (0, pF.jsx)(`span`, {
+      className: `text-size-chat min-w-0 truncate leading-4 text-token-description-foreground`,
+      children: u
+    })]
+  }), t[9] = u, t[10] = h);
+  let g;
+  t[11] === Symbol.for(`react.memo_cache_sentinel`) ? (g = (0, pF.jsx)(wy, {
+    className: `icon-2xs shrink-0 text-token-input-placeholder-foreground/70`,
+    "aria-hidden": !0
+  }), t[11] = g) : g = t[11];
+  let _;
+  t[12] === f ? _ = t[13] : (_ = (0, pF.jsxs)(pF.Fragment, {
+    children: [g, (0, pF.jsx)(`span`, {
+      className: `text-size-chat min-w-0 truncate leading-4 text-token-description-foreground`,
+      children: f
+    })]
+  }), t[12] = f, t[13] = _);
+  let v;
+  t[14] !== l || t[15] !== c.linesAdded || t[16] !== c.linesRemoved ? (v = l ? (0, pF.jsx)(Kg, {
+    linesAdded: c.linesAdded,
+    linesRemoved: c.linesRemoved,
+    variant: `monochrome`,
+    className: `text-size-chat`
+  }) : null, t[14] = l, t[15] = c.linesAdded, t[16] = c.linesRemoved, t[17] = v) : v = t[17];
+  let y;
+  t[18] !== n || t[19] !== o || t[20] !== i ? (y = n ? (0, pF.jsx)(Rl, {
+    side: `top`,
+    tooltipContent: (0, pF.jsx)(X, {
+      id: `composer.backgroundSubagents.stopAllTooltip`,
+      defaultMessage: `Stop all subagents in this chat`,
+      description: `Tooltip for button that stops all descendant subagents for the current thread.`
+    }),
+    children: (0, pF.jsx)(`button`, {
+      type: `button`,
+      className: `flex size-4 shrink-0 cursor-interaction items-center justify-center border-0 bg-transparent p-0 text-token-text-tertiary hover:text-token-foreground focus:outline-none`,
+      onClick: i,
+      "aria-label": o.formatMessage({
+        id: `composer.backgroundSubagents.stopAll`,
+        defaultMessage: `Stop all`,
+        description: `Button label to stop all descendant subagents for the current thread.`
+      }),
+      children: (0, pF.jsx)(Sh, {
+        className: `icon-xs`,
+        "aria-hidden": !0
+      })
+    })
+  }) : null, t[18] = n, t[19] = o, t[20] = i, t[21] = y) : y = t[21];
+  let b;
+  t[22] !== v || t[23] !== y ? (b = (0, pF.jsxs)(pF.Fragment, {
+    children: [v, y]
+  }), t[22] = v, t[23] = y, t[24] = b) : b = t[24];
+  let x;
+  t[25] === o ? x = t[26] : (x = o.formatMessage({
+    id: `composer.backgroundSubagents.expand`,
+    defaultMessage: `Expand background agent details`,
+    description: `Aria label for button that expands background agent progress details.`
+  }), t[25] = o, t[26] = x);
+  let S;
+  if (t[27] !== r || t[28] !== a) {
+    let e;
+    t[30] === r ? e = t[31] : (e = e => (0, pF.jsx)(uF, {
+      row: e,
+      onOpenThread: () => r(e.conversationId)
+    }, e.conversationId), t[30] = r, t[31] = e), S = a.map(e), t[27] = r, t[28] = a, t[29] = S
+  } else S = t[29];
+  let C;
+  return t[32] !== b || t[33] !== x || t[34] !== S || t[35] !== p || t[36] !== h || t[37] !== _ ? (C = (0, pF.jsx)(QP, {
+    bodyClassName: `vertical-scroll-fade-mask flex max-h-24 flex-col gap-0.5 overflow-y-auto px-3 pb-2 [--edge-fade-distance:1rem]`,
+    collapseButtonAriaLabel: p,
+    collapsedSummary: h,
+    expandedSummary: _,
+    headerActions: b,
+    expandButtonAriaLabel: x,
+    children: S
+  }), t[32] = b, t[33] = x, t[34] = S, t[35] = p, t[36] = h, t[37] = _, t[38] = C) : C = t[38], C
+}
+
+function lF(e, t) {
+  return {
+    linesAdded: e.linesAdded + (t.diffStats?.linesAdded ?? 0),
+    linesRemoved: e.linesRemoved + (t.diffStats?.linesRemoved ?? 0)
+  }
+}
+
+function uF(e) {
+  let t = (0, fF.c)(32),
+    {
+      onOpenThread: n,
+      row: r
+    } = e,
+    i = Ld(),
+    a;
+  t[0] !== r.agentRole || t[1] !== r.spawnModel ? (a = r.agentRole == null && r.spawnModel == null ? null : (0, pF.jsxs)(`span`, {
+    className: `flex flex-col gap-0.5`,
+    children: [r.agentRole == null ? null : (0, pF.jsx)(`span`, {
+      children: r.agentRole
+    }), r.spawnModel == null ? null : (0, pF.jsx)(`span`, {
+      children: (0, pF.jsx)(X, {
+        id: `composer.backgroundSubagents.row.modelTooltip`,
+        defaultMessage: `Uses {model}`,
+        description: `Tooltip line that shows the model used by a background subagent.`,
+        values: {
+          model: uv(r.spawnModel)
+        }
+      })
+    })]
+  }), t[0] = r.agentRole, t[1] = r.spawnModel, t[2] = a) : a = t[2];
+  let o = a,
+    s = o == null,
+    c = r.status === `active`,
+    l;
+  t[3] !== r.conversationId || t[4] !== c ? (l = (0, pF.jsx)(xt, {
+    active: c,
+    seed: r.conversationId,
+    className: `icon-2xs pointer-events-none`,
+    "aria-hidden": !0
+  }), t[3] = r.conversationId, t[4] = c, t[5] = l) : l = t[5];
+  let u;
+  t[6] === r.displayName ? u = t[7] : (u = (0, pF.jsx)(`span`, {
+    className: `min-w-0 truncate`,
+    children: r.displayName
+  }), t[6] = r.displayName, t[7] = u);
+  let d;
+  t[8] !== l || t[9] !== u ? (d = (0, pF.jsxs)(`span`, {
+    className: `flex min-w-0 items-center gap-1.5 text-token-foreground`,
+    children: [l, u]
+  }), t[8] = l, t[9] = u, t[10] = d) : d = t[10];
+  let f = r.status === `active` && `loading-shimmer-pure-text`,
+    p;
+  t[11] === f ? p = t[12] : (p = Y(`shrink-0 whitespace-nowrap text-token-description-foreground`, f), t[11] = f, t[12] = p);
+  let m;
+  t[13] !== i || t[14] !== r.status ? (m = dF(r.status, i), t[13] = i, t[14] = r.status, t[15] = m) : m = t[15];
+  let h;
+  t[16] !== p || t[17] !== m ? (h = (0, pF.jsx)(`span`, {
+    className: p,
+    children: m
+  }), t[16] = p, t[17] = m, t[18] = h) : h = t[18];
+  let g;
+  t[19] !== n || t[20] !== h || t[21] !== d ? (g = (0, pF.jsxs)(`button`, {
+    type: `button`,
+    className: `flex max-w-full min-w-0 cursor-interaction items-center gap-1 bg-transparent p-0`,
+    onClick: n,
+    children: [d, h]
+  }), t[19] = n, t[20] = h, t[21] = d, t[22] = g) : g = t[22];
+  let _;
+  t[23] !== g || t[24] !== s || t[25] !== o ? (_ = (0, pF.jsx)(Rl, {
+    disabled: s,
+    tooltipContent: o,
+    children: g
+  }), t[23] = g, t[24] = s, t[25] = o, t[26] = _) : _ = t[26];
+  let v;
+  t[27] === r.diffStats ? v = t[28] : (v = r.diffStats == null ? null : (0, pF.jsx)(Kg, {
+    linesAdded: r.diffStats.linesAdded,
+    linesRemoved: r.diffStats.linesRemoved,
+    className: `mr-0.5`
+  }), t[27] = r.diffStats, t[28] = v);
+  let y;
+  return t[29] !== _ || t[30] !== v ? (y = (0, pF.jsx)(iF, {
+    titleClassName: `text-size-chat min-w-0 text-token-description-foreground`,
+    title: _,
+    trailing: v
+  }), t[29] = _, t[30] = v, t[31] = y) : y = t[31], y
+}
+
+function dF(e, t) {
+  switch (e) {
+    case `active`:
+      return t.formatMessage({
+        id: `composer.backgroundSubagents.row.activeLabel`,
+        defaultMessage: `is working`,
+        description: `Active status text shown after a background subagent mention label.`
+      });
+    case `waiting`:
+      return t.formatMessage({
+        id: `composer.backgroundSubagents.row.waitingLabel`,
+        defaultMessage: `is awaiting instruction`,
+        description: `Waiting status text shown after a background subagent mention label.`
+      });
+    case `done`:
+      return t.formatMessage({
+        id: `composer.backgroundSubagents.row.doneLabel`,
+        defaultMessage: `is done`,
+        description: `Done status text shown after a background subagent mention label.`
+      })
+  }
+}
+var fF, pF, mF = e((() => {
+  fF = q(), Ls(), Fu(), Ml(), k_(), Cy(), Dh(), Mt(), Cg(), rF(), sF(), pF = J()
+}));
+
+function hF({
+  commentAttachments: e,
+  isDirectSubmit: t
+}) {
+  let n = e.filter(hd),
+    r = n.length,
+    i = n.filter(e => e.localBrowserDesignChange != null).length;
+  if (t) return {
+    browser_comment_count: r,
+    browser_comment_with_design_tweak_count: i,
+    browser_comment_send_mode: r === 0 ? `none` : `direct`
+  };
+  let a;
+  return a = r === 0 ? `none` : r === 1 ? `saved_single` : `saved_batch`, {
+    browser_comment_count: r,
+    browser_comment_with_design_tweak_count: i,
+    browser_comment_send_mode: a
+  }
+}
+var gF = e((() => {
+  sv()
+}));
+async function _F({
+  scope: e,
+  composerController: t,
+  transcript: n,
+  submitPrompt: r
+}) {
+  let i, a;
+  t.view.dom.isConnected ? (t.appendText(n), i = t.getText(), a = t.getPersistedText()) : (a = ds(e.get(Ul), n), i = Eu(a), Ja(e, a)), await r({
+    persistedPrompt: a,
+    prompt: i
+  })
+}
+var vF = e((() => {
+  ll(), Gi(), Md()
+}));
+
+function yF(e) {
+  return IF.get(e) ?? null
+}
+
+function bF({
+  imagesOnly: e
+} = {}) {
+  return new Promise(t => {
+    let n = document.createElement(`input`);
+    n.type = `file`, n.multiple = !0, e && (n.accept = `image/*`), n.style.position = `fixed`, n.style.opacity = `0`, n.style.pointerEvents = `none`, n.style.width = `1px`, n.style.height = `1px`;
+    let r = e => {
+      n.remove(), t(e)
+    };
+    n.addEventListener(`change`, () => {
+      r(n.files == null ? [] : Array.from(n.files))
+    }, {
+      once: !0
+    }), n.addEventListener(`cancel`, () => {
+      r([])
+    }, {
+      once: !0
+    }), (document.body ?? document.documentElement).append(n), n.click()
+  })
+}
+async function xF(e, t, n = {}) {
+  return Promise.all(e.map(async e => {
+    let r = e.name.trim() || `attachment`,
+      i = OF(e) ? qd(await AF(e)) : null,
+      a = n.createAttachmentFromLocalFile == null ? await t({
+        contentsBase64: i ?? qd(await AF(e)),
+        label: r
+      }) : await kF({
+        createAttachmentFromLocalFile: n.createAttachmentFromLocalFile,
+        file: e,
+        fileName: r,
+        label: r
+      });
+    return i != null && IF.set(a, {
+      contentsBase64: i,
+      mimeType: e.type || null
+    }), a
+  }))
+}
+
+function SF(e, {
+  copyFromLocalFile: t
+}) {
+  return xF(e, e => Jp(`create-file-attachment-for-host`, {
+    hostId: hf,
+    ...e
+  }), t ? {
+    createAttachmentFromLocalFile: e => Jp(`copy-local-file-attachment-for-host`, {
+      hostId: hf,
+      ...e
+    })
+  } : void 0)
+}
+async function CF({
+  copyFromLocalFile: e,
+  imagesOnly: t
+}) {
+  return SF(await bF({
+    imagesOnly: t
+  }), {
+    copyFromLocalFile: e
+  })
+}
+async function wF(e, t) {
+  let [n] = await t([e]);
+  return n?.fsPath ?? null
+}
+
+function TF(e) {
+  if (e.name.trim().length > 0) return e.name;
+  let t = DF(e.type || `image/png`);
+  return `pasted-image-${Ru().slice(0,8)}.${t}`
+}
+async function EF(e, {
+  hostConfig: t,
+  hostId: n
+}) {
+  let [r] = await Jp(`upload-local-file-attachments-for-host`, {
+    hostId: n,
+    attachments: [{
+      label: Pu(e),
+      path: e,
+      fsPath: e
+    }],
+    allowSftpUpload: re(t)
+  });
+  return r?.fsPath ?? null
+}
+
+function DF(e) {
+  let t = e.split(`/`)[1] || `png`;
+  return t === `jpeg` ? `jpg` : t
+}
+
+function OF(e) {
+  return e.type.startsWith(`image/`) || h(e.name)
+}
+async function kF({
+  createAttachmentFromLocalFile: e,
+  file: t,
+  fileName: n,
+  label: r
+}) {
+  let i = MF(await jF({
+    fileName: n,
+    type: Yd
+  }));
+  if (!i.ok) throw Error(i.error);
+  let a = !1;
+  try {
+    for (let e = 0; e < t.size; e += FF) {
+      let n = await AF(t.slice(e, e + FF)),
+        r = PF(await jF({
+          assetId: i.assetId,
+          dataBase64: qd(n),
+          type: Hd
+        }));
+      if (!r.ok) throw Error(r.error)
+    }
+    let n = NF(await jF({
+      assetId: i.assetId,
+      type: vd
+    }));
+    if (!n.ok) throw Error(n.error);
+    return a = !0, await e({
+      label: r,
+      sourcePath: n.path
+    })
+  } catch (e) {
+    throw a || await jF({
+      assetId: i.assetId,
+      type: Wd
+    }).catch(() => void 0), e
+  } finally {
+    a && await jF({
+      assetId: i.assetId,
+      type: Ql
+    }).catch(() => void 0)
+  }
+}
+async function AF(e) {
+  return typeof e.arrayBuffer == `function` ? new Uint8Array(await e.arrayBuffer()) : new Promise((t, n) => {
+    let r = new FileReader;
+    r.onerror = () => {
+      n(r.error ?? Error(`Unable to read file`))
+    }, r.onload = () => {
+      let {
+        result: e
+      } = r;
+      if (!(e instanceof ArrayBuffer)) {
+        n(Error(`Unable to read file`));
+        return
+      }
+      t(new Uint8Array(e))
+    }, r.readAsArrayBuffer(e)
+  })
+}
+async function jF(e) {
+  let t = globalThis.chrome?.runtime;
+  if (t?.sendMessage == null) throw Error(`Chrome runtime messaging is unavailable.`);
+  return t.sendMessage(e)
+}
+
+function MF(e) {
+  let t = RF.safeParse(e);
+  if (t.success) return t.data;
+  throw Error(`Unable to create browser file attachment asset.`)
+}
+
+function NF(e) {
+  let t = zF.safeParse(e);
+  if (t.success) return t.data;
+  throw Error(`Unable to finish browser file attachment asset.`)
+}
+
+function PF(e) {
+  let t = BF.safeParse(e);
+  if (t.success) return t.data;
+  throw Error(`Unable to update browser file attachment asset.`)
+}
+var FF, IF, LF, RF, zF, BF, VF = e((() => {
+  zu(), k(), pp(), Ie(), Fp(), _d(), Jl(), Sd(), FF = 18 * 1024, IF = new WeakMap, LF = r({
+    error: xe().optional().transform(e => e ?? `Unknown error`),
+    ok: F(!1)
+  }), RF = We(`ok`, [r({
+    assetId: xe(),
+    ok: F(!0),
+    path: xe()
+  }), LF]), zF = RF, BF = We(`ok`, [r({
+    ok: F(!0)
+  }), LF])
+}));
+
+function HF({
+  attachmentGeneration: e,
+  canceledPendingFileAttachmentIds: t,
+  canCopyBrowserFileAttachments: n,
+  composerMode: r,
+  executionHostConfig: i,
+  executionHostId: o,
+  getRestrictedRemoteHostImageSizeContext: s,
+  intl: c,
+  notifyImageInputUnsupported: l,
+  scope: u,
+  setAddedFiles: d,
+  setFileAttachments: f,
+  setImageAttachments: p,
+  setPendingFileAttachments: m,
+  supportsImageInputs: h
+}) {
+  let g = ({
+      additionalImageDataUrls: e = [],
+      additionalImageSizeBytes: t = 0
+    }) => !0,
+    _ = (t, n) => {
+      Ac({
+        dataUrl: t.uploadSrc ?? t.src,
+        filename: t.filename ?? `image-${t.id}.png`
+      }).then(r => {
+        e.current === n && p(e => e.map(e => e.id === t.id ? {
+          ...e,
+          ...r
+        } : e))
+      }).catch(() => {
+        e.current === n && (u.get(Ps).danger(c.formatMessage({
+          id: `composer.imageUploadFailed`,
+          defaultMessage: `Failed to upload image`,
+          description: `Toast shown when an image fails to upload`
+        })), u.get(xa)?.attachmentId === t.id ? Zc(u, t.id) : p(e => e.filter(e => e.id !== t.id)))
+      })
+    },
+    v = ({
+      src: e,
+      localPath: t,
+      filename: n,
+      generation: i
+    }) => {
+      let a = Ru(),
+        o = {
+          id: a,
+          src: e,
+          localPath: t,
+          filename: n,
+          uploadStatus: r === `cloud` ? `uploading` : `idle`
+        };
+      return p(e => [...e, o]), r === `cloud` && _(o, i), a
+    },
+    y = t => {
+      if (!h) return l(), !1;
+      if (t.length === 0) return !0;
+      if (!g({
+          additionalImageSizeBytes: t.reduce((e, t) => e + t.size, 0)
+        })) return !1;
+      let a = e.current;
+      for (let s of t) {
+        let t = new FileReader,
+          c = window.electronBridge?.getPathForFile,
+          l = TF(s),
+          u = r !== `cloud`,
+          d = u && n ? e => wF(e, S) : void 0,
+          f = Gt(s, c, u ? Ep.fileAttachments.persistImageFileToTemp : void 0, u && o !== `local` ? e => EF(e, {
+            hostConfig: i,
+            hostId: o
+          }) : void 0, d);
+        t.onload = t => {
+          if (e.current !== a) return;
+          let n = t.target?.result;
+          if (typeof n != `string`) return;
+          let r = v({
+            src: n,
+            filename: l,
+            generation: a
+          });
+          f.then(t => {
+            e.current !== a || t == null || p(e => e.map(e => e.id === r ? {
+              ...e,
+              localPath: t
+            } : e))
+          }).catch(() => {})
+        }, t.readAsDataURL(s)
+      }
+      return !0
+    },
+    b = t => {
+      if (t.length === 0 || !g({
+          additionalImageDataUrls: t.map(e => e.dataUrl)
+        })) return;
+      let n = e.current;
+      for (let e of t) v({
+        src: e.dataUrl,
+        localPath: e.localPath,
+        filename: e.filename,
+        generation: n
+      })
+    },
+    x = e => {
+      e.length !== 0 && d(t => {
+        let n = t;
+        for (let t of e) n.some(e => Au(e.fsPath) === Au(t.fsPath) && e.startLine === t.startLine && e.endLine === t.endLine) || (n = [...n, t]);
+        return n
+      })
+    },
+    S = e => SF(e, {
+      copyFromLocalFile: n
+    }),
+    C = async n => {
+      if (o === `local`) {
+        f(e => [...e, ...n]);
+        return
+      }
+      let r = n.filter(e => !a(e));
+      if (r.length !== n.length && u.get(Ps).danger(c.formatMessage({
+          id: `composer.fileAttachment.remoteFolderUnsupported`,
+          defaultMessage: `Folders can only be attached to local conversations`,
+          description: `Toast shown when a local folder cannot be attached to a conversation running on a remote host`
+        })), r.length === 0) return;
+      let s = r.map(e => ({
+          id: Ru(),
+          label: e.label
+        })),
+        l = e.current;
+      m(e => [...e, ...s]);
+      try {
+        let n = await Jp(`upload-local-file-attachments-for-host`, {
+          hostId: o,
+          attachments: r,
+          allowSftpUpload: re(i)
+        });
+        if (e.current === l) {
+          let e = n.filter((e, n) => {
+            let r = s[n];
+            return r != null && !t.has(r.id)
+          });
+          e.length > 0 && f(t => [...t, ...e])
+        }
+      } catch {
+        u.get(Ps).danger(c.formatMessage({
+          id: `composer.fileAttachment.uploadError`,
+          defaultMessage: `Unable to upload file`,
+          description: `Toast shown when copying a local file to a remote host fails`
+        }))
+      } finally {
+        Jf(hf, r);
+        let e = new Set(s.map(e => e.id));
+        m(t => t.filter(t => !e.has(t.id)));
+        for (let n of e) t.delete(n)
+      }
+    };
+  return {
+    addFileDescriptorsAsMentions: x,
+    addFileMentionsFromFiles: (e, t) => {
+      let r = window.electronBridge?.getPathForFile,
+        i = ht(e, r, t),
+        a = n ? e.filter(e => e.size > 0 && pt(e, r) == null) : [];
+      if (a.length > 0) {
+        (async () => {
+          try {
+            let e = await S(a);
+            i.length > 0 && x(i), f(t => [...t, ...e])
+          } catch {
+            u.get(Ps).danger(c.formatMessage({
+              id: `composer.fileAttachment.browserFileCopyError`,
+              defaultMessage: `Unable to attach file`,
+              description: `Toast shown when copying a browser-selected file to a local attachment path fails`
+            }))
+          }
+        })();
+        return
+      }
+      if (o !== `local`) {
+        C(i);
+        return
+      }
+      if (n && e.length === 0) {
+        f(e => [...e, ...i]);
+        return
+      }
+      x(i)
+    },
+    addImageDataUrls: b,
+    addImages: y,
+    pickBrowserFileDescriptors: async ({
+      imagesOnly: e
+    }) => CF({
+      copyFromLocalFile: n,
+      imagesOnly: e
+    }),
+    uploadImageAttachment: _,
+    uploadLocalFileAttachments: C
+  }
+}
+var UF = e((() => {
+  k(), pp(), Fp(), hc(), Gi(), cl(), tp(), _d(), Sd(), VF(), er(), Cf(), Ss()
+}));
+
+function WF(e) {
+  let t = oo(),
+    n = os(t);
+  return GF(n == null ? void 0 : t?.repo_map?.[n]?.clone_url, e)
+}
+
+function GF(e, t) {
+  let n = (0, YF.c)(7),
+    r = t?.enabled ?? !0,
+    i = r ? e : void 0,
+    a;
+  n[0] === i ? a = n[1] : (a = Symbol(i), n[0] = i, n[1] = a);
+  let o = a,
+    [s, c] = (0, ZF.useState)(null),
+    l, u;
+  return n[2] !== e || n[3] !== r || n[4] !== o ? (l = () => {
+    if (!e || !r) return;
+    let t = !1;
+    return KF(e).then(e => {
+      t || c({
+        lookupKey: o,
+        gitRoot: e
+      })
+    }), () => {
+      t = !0
+    }
+  }, u = [e, r, o], n[2] = e, n[3] = r, n[4] = o, n[5] = l, n[6] = u) : (l = n[5], u = n[6]), (0, ZF.useEffect)(l, u), r && s?.lookupKey === o ? s.gitRoot : null
+}
+async function KF(e) {
+  let t = await ge(`active-workspace-roots`);
+  if (!e || !t) return null;
+  let n = await ge(`git-origins`, {
+    source: `git_root_lookup`
+  });
+  return qF(e, t.roots, n.origins)
+}
+async function qF(e, t, n) {
+  let r = Fl(e),
+    i = (n ?? []).find(e => e.originUrl ? (0, XF.default)(Fl(e.originUrl), r) : !1);
+  return i ? i.root : (o.warning(`No matching origin found`, {
+    safe: {},
+    sensitive: {
+      originUrl: e
+    }
+  }), t[0] ?? null)
+}
+
+function JF(e, t) {
+  let n = (0, YF.c)(15),
+    r = !!e && (t?.enabled ?? !0),
+    i;
+  n[0] !== e || n[1] !== r || n[2] !== t.hostId ? (i = !r || e == null ? {
+    dirs: []
+  } : t?.hostId == null ? {
+    dirs: [e]
+  } : {
+    dirs: [e],
+    hostId: t.hostId
+  }, n[0] = e, n[1] = r, n[2] = t.hostId, n[3] = i) : i = n[3];
+  let a = i,
+    o;
+  n[4] !== t.source || n[5] !== a ? (o = {
+    params: a,
+    source: t.source
+  }, n[4] = t.source, n[5] = a, n[6] = o) : o = n[6];
+  let {
+    data: s,
+    isLoading: c
+  } = g(Pa, o), l;
+  n[7] !== e || n[8] !== s?.origins ? (l = s?.origins.find(t => t.dir === e)?.root ?? s?.origins[0]?.root ?? null, n[7] = e, n[8] = s?.origins, n[9] = l) : l = n[9];
+  let u = l,
+    d;
+  n[10] === u ? d = n[11] : (d = u ? Ee(u) : null, n[10] = u, n[11] = d);
+  let f;
+  return n[12] !== c || n[13] !== d ? (f = {
+    gitRoot: d,
+    isLoading: c
+  }, n[12] = c, n[13] = d, n[14] = f) : f = n[14], f
+}
+var YF, XF, ZF, QF = e((() => {
+  YF = q(), XF = t(b(), 1), R(), k(), ZF = t(U(), 1), ic(), G(), N(), ml(), kl()
+}));
+async function $F(e, t, n) {
+  switch (t.startingState.type) {
+    case `branch`:
+      return {
+        ref: t.startingState.branchName, startingDiff: null
+      };
+    case `fork-local-task`:
+    case `fork-cloud-task`:
+    case `working-tree`: {
+      if (n == null) throw Error(`Unable to determine project root for task`);
+      let t = await Jp(`get-git-diff-to-remote-for-host`, {
+        cwd: n,
+        hostId: e
+      });
+      return {
+        ref: t.sha,
+        startingDiff: t?.diff
+      }
+    }
+  }
+}
+
+function eI(e, t, n) {
+  switch (e?.type) {
+    case void 0:
+      return {
+        type: `new-task`, startingState: t
+      };
+    case `cloud`:
+      return tI(e, n);
+    case `local`:
+      return {
+        type: `new-task`, startingState: {
+          type: `fork-local-task`,
+          conversationId: e.localConversationId
+        }
+      }
+  }
+}
+
+function tI(e, t) {
+  switch (t) {
+    case `direct-follow-up`:
+      return {
+        type: `follow-up`, taskId: e.taskDetails.task.id, turnId: e.selectedTurnId
+      };
+    case `working-tree`:
+      return {
+        type: `new-task`, startingState: {
+          type: `fork-cloud-task`,
+          taskDetails: e.selectedTurn && e.selectedTurn.id !== e.taskDetails.current_assistant_turn?.id ? {
+            ...e.taskDetails,
+            current_assistant_turn: e.selectedTurn,
+            current_diff_task_turn: e.selectedTurn
+          } : e.taskDetails
+        }
+      }
+  }
+}
+
+function nI(e) {
+  return rr.getState(e)?.active === !0
+}
+
+function rI(e) {
+  switch (e?.type) {
+    case `userInput`:
+      return e.item.requestId;
+    case `optionPicker`:
+    case `setupCodexContextPicker`:
+    case `setupCodexStep`:
+      return e.requestId;
+    case `approval`:
+      return e.item.approvalRequestId ?? e.item.callId;
+    case `permissionRequest`:
+      return e.item.requestId;
+    case `implementPlan`:
+      return e.turnId;
+    case `mcpServerElicitation`:
+      return e.requestId;
+    case void 0:
+      return null
+  }
+}
+
+function iI(e, t, n) {
+  return t == null || e?.type !== `mcpServerElicitation` || e.elicitation.kind !== `connectorAuth` || !n(e.elicitation.connector.connector_id, {
+    kind: `connector-auth-elicitation`,
+    conversationId: t,
+    requestId: e.requestId
+  }) ? e : null
+}
+var aI = e((() => {
+  Fp(), Nr()
+}));
+async function oI(e) {
+  let t = await xu(e.commentAttachments, Is);
+  return t == null ? e : {
+    ...e,
+    commentAttachments: t
+  }
+}
+async function sI({
+  appshotContexts: e,
+  hostId: t,
+  imageAttachments: n,
+  queryClient: r
+}) {
+  let i = n.map(e => e.pointer).filter(e => e !== void 0),
+    a = await Promise.all((e ?? []).map(async e => {
+      let n = e.imageDataUrl ?? await xo(e.imagePath, t, r);
+      return n == null ? null : Is(n, e.imageName ?? `appshot.png`)
+    }));
+  return i.concat(a.filter(e => e != null))
+}
+var cI = e((() => {
+  yd(), qi(), fc()
+}));
+async function lI({
+  scope: e,
+  codeEnvironment: t,
+  context: n,
+  createCloudTask: r,
+  followUp: i,
+  followUpToCloudTask: a,
+  isWorktreeSnapshotsEnabled: o,
+  mcpManagerHostId: s,
+  queryClient: c,
+  selectedModel: l
+}) {
+  n.cloudTaskType.type === `new-task` && n.cloudTaskType.startingState.type === `fork-local-task` && await Jp(`ensure-conversation-history-loaded`, {
+    conversationId: n.cloudTaskType.startingState.conversationId,
+    dependentConversationIds: []
+  });
+  let u = await oI(n),
+    d;
+  switch (u.cloudTaskType.type) {
+    case `new-task`:
+      d = await uI({
+        scope: e,
+        codeEnvironment: t,
+        context: u,
+        createCloudTask: r,
+        followUp: i,
+        isWorktreeSnapshotsEnabled: o,
+        mcpManagerHostId: s,
+        queryClient: c,
+        selectedModel: l,
+        taskType: u.cloudTaskType
+      });
+      break;
+    case `follow-up`:
+      await dI({
+        context: u,
+        followUpToCloudTask: a,
+        queryClient: c,
+        selectedModel: l,
+        taskId: u.cloudTaskType.taskId,
+        turnId: u.cloudTaskType.turnId
+      }), d = {
+        type: `none`
+      };
+      break
+  }
+  return c.invalidateQueries({
+    queryKey: [`tasks`]
+  }), d
+}
+async function uI({
+  scope: e,
+  codeEnvironment: t,
+  context: n,
+  createCloudTask: r,
+  followUp: i,
+  isWorktreeSnapshotsEnabled: a,
+  mcpManagerHostId: o,
+  queryClient: s,
+  selectedModel: c,
+  taskType: l
+}) {
+  let u = n.repo?.clone_url,
+    d = u ? await KF(u) : null,
+    f = null;
+  if (!t) {
+    if (d == null) throw Error(`Unable to determine project root for task`);
+    if (!a) throw Error(`No environment selected`);
+    let e = await ge(`prepare-worktree-snapshot`, {
+        source: `composer_content`,
+        params: {
+          gitRoot: d,
+          snapshotBranch: l.startingState.type === `branch` ? l.startingState.branchName : null
+        }
+      }),
+      t = await Do({
+        repoName: e.repoName,
+        filename: e.tarballFilename,
+        contentType: e.contentType,
+        anticipatedFileSize: e.tarballSize
+      });
+    if (!(await ge(`upload-worktree-snapshot`, {
+        source: `composer_content`,
+        params: {
+          tarballPath: e.tarballPath,
+          uploadUrl: t.upload_url,
+          contentLength: e.tarballSize,
+          contentType: e.contentType
+        }
+      })).success) throw Error(`Failed to upload worktree snapshot`);
+    let n = await ua({
+      fileId: t.file_id,
+      etag: t.etag
+    });
+    f = {
+      repos: [{
+        kind: `local_worktree`,
+        name: e.repoName,
+        remotes: e.remotes,
+        commit_sha: e.commitSha,
+        branch: e.snapshotBranch,
+        file_id: n.file_id
+      }]
+    }
+  } else if (l.startingState.type !== `branch` && d == null) throw Error(`Unable to determine project root for task`);
+  let p = fI({
+      scope: e,
+      taskType: l
+    }),
+    m = Tu(n),
+    {
+      ref: h,
+      startingDiff: g
+    } = await $F(o, l, d),
+    _ = await sI({
+      appshotContexts: n.appshotContexts,
+      hostId: hf,
+      imageAttachments: n.imageAttachments,
+      queryClient: s
+    }),
+    v = await r({
+      environmentId: t?.id ?? null,
+      environment: f,
+      prompt: n.prompt,
+      ideContext: m,
+      ref: h,
+      startingDiff: g,
+      priorConversation: p,
+      images: _,
+      runEnvironmentInQaMode: !1,
+      commentAttachments: n.commentAttachments,
+      modelSlug: c
+    });
+  return i?.type === `local` ? (Jp(`add-cloud-task-synthetic-item`, {
+    conversationId: i.localConversationId,
+    taskId: v.task.id
+  }), {
+    type: `none`
+  }) : {
+    type: `created-task`,
+    taskId: v.task.id
+  }
+}
+async function dI({
+  context: e,
+  followUpToCloudTask: t,
+  queryClient: n,
+  selectedModel: r,
+  taskId: i,
+  turnId: a
+}) {
+  let o = Tu(e),
+    s = await sI({
+      appshotContexts: e.appshotContexts,
+      hostId: hf,
+      imageAttachments: e.imageAttachments,
+      queryClient: n
+    });
+  await t({
+    taskId: i,
+    turnId: a,
+    prompt: e.prompt,
+    ideContext: o,
+    images: s,
+    runEnvironmentInQaMode: !1,
+    priorConversation: null,
+    commentAttachments: e.commentAttachments,
+    modelSlug: r
+  }), n.invalidateQueries({
+    queryKey: [`task`, i]
+  })
+}
+
+function fI({
+  scope: e,
+  taskType: t
+}) {
+  switch (t.startingState.type) {
+    case `working-tree`:
+    case `branch`:
+      return null;
+    case `fork-local-task`: {
+      let n = t.startingState.conversationId,
+        r = e.get(Sf, n),
+        i = e.get(xf, n);
+      if (r == null || i == null) throw Error(`Conversation not found: ${n}`);
+      return Ra(r, i)
+    }
+    case `fork-cloud-task`:
+      return Ea(t.startingState.taskDetails)
+  }
+}
+var pI = e((() => {
+  Qu(), Fp(), na(), ba(), fp(), _d(), QF(), G(), aI(), cI()
+}));
+
+function mI(e) {
+  let t = (0, hI.c)(6),
+    {
+      className: n
+    } = e,
+    r;
+  t[0] === n ? r = t[1] : (r = Y(`pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-token-editor-group-drop-background/60`, n), t[0] = n, t[1] = r);
+  let i;
+  t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (i = (0, gI.jsx)(dc, {
+    extension: !0,
+    children: (0, gI.jsx)(X, {
+      id: `composer.dropOverlay.holdShift`,
+      defaultMessage: `Hold {key} to drop`,
+      description: `Overlay shown while dragging image without holding Shift`,
+      values: {
+        key: (0, gI.jsx)(`span`, {
+          className: `inline-flex items-center rounded-md border border-token-editor-group-drop-into-prompt-foreground/40 px-1.5 py-0.5 text-sm`,
+          children: (0, gI.jsx)(X, {
+            id: `composer.dropOverlay.shiftKey`,
+            defaultMessage: `Shift`,
+            description: `Label for Shift keycap in drag overlay`
+          })
+        })
+      }
+    })
+  }), t[2] = i) : i = t[2];
+  let a;
+  t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (a = (0, gI.jsxs)(`div`, {
+    className: `inline-flex items-center gap-1 rounded-md border border-token-border/50 bg-token-editor-group-drop-into-prompt-background px-3 py-1 text-sm text-token-editor-group-drop-into-prompt-foreground shadow`,
+    children: [i, (0, gI.jsx)(dc, {
+      electron: !0,
+      children: (0, gI.jsx)(X, {
+        id: `composer.dropOverlay.dropToAttach`,
+        defaultMessage: `Drop to attach`,
+        description: `Overlay shown while dragging a file over a drop target`
+      })
+    })]
+  }), t[3] = a) : a = t[3];
+  let o;
+  return t[4] === r ? o = t[5] : (o = (0, gI.jsx)(`div`, {
+    className: r,
+    children: a
+  }), t[4] = r, t[5] = o), o
+}
+var hI, gI, _I = e((() => {
+    hI = q(), Ls(), Fu(), dl(), gI = J()
+  })),
+  vI, yI, bI = e((() => {
+    vI = t(U(), 1), yI = (0, vI.createContext)(null)
+  }));
+
+function xI(e) {
+  switch (e?.type) {
+    case `local`:
+      return e.localConversationId;
+    case `cloud`:
+      return e.taskDetails.task.id;
+    case void 0:
+      return null
+  }
+}
+var SI = e((() => {}));
+
+function CI(e, t) {
+  return t !== `cloud` && !(e.kind === `local` && e.placement === `side`)
+}
+var wI = e((() => {}));
+
+function TI(e, t) {
+  return Array.isArray(e) ? t === MI ? e : NI : e[t] ?? NI
+}
+
+function EI(e, t, n) {
+  if (n.trim().length === 0) return e;
+  let r = [...TI(e, t), n],
+    i = r.length <= jI ? r : r.slice(r.length - jI);
+  return Array.isArray(e) && t === MI ? i : {
+    ...Array.isArray(e) ? {
+      [MI]: e
+    } : e,
+    [t]: i
+  }
+}
+
+function DI(e, t, n) {
+  let r = (0, kI.c)(19),
+    [i, a] = Me(wg),
+    o = t ?? MI,
+    s;
+  r[0] !== i || r[1] !== o ? (s = TI(i, o), r[0] = i, r[1] = o, r[2] = s) : s = r[2];
+  let c = s,
+    l = (0, AI.useRef)(null),
+    u, d;
+  r[3] !== e || r[4] !== c ? (u = () => _c(e.view, () => {
+    let t = l.current;
+    t != null && c[t] !== e.getPersistedText() && (l.current = null)
+  }), d = [e, c], r[3] = e, r[4] = c, r[5] = u, r[6] = d) : (u = r[5], d = r[6]), (0, AI.useEffect)(u, d);
+  let f, p;
+  r[7] !== e || r[8] !== c || r[9] !== n ? (f = () => {
+    let t = t => {
+        let n = c[t];
+        n != null && (l.current = t, Xc(n) ? e.setPromptText(n) : e.setText(n), e.focus())
+      },
+      r = n => {
+        if (c.length === 0) return !1;
+        let r = l.current;
+        return r == null ? e.getPersistedText().trim().length > 0 || n === `down` ? !1 : (t(c.length - 1), !0) : n === `down` && r === c.length - 1 ? (l.current = null, e.setText(``), e.focus(), !0) : (t((r + (n === `up` ? -1 : 1) + c.length) % c.length), !0)
+      },
+      i = OI,
+      a = t => !i(t) && e.isCursorAtEnd(),
+      o = Ot(e.view, {
+        ArrowUp: e => {
+          if (!a(e)) return !1;
+          if (n?.()) return e.preventDefault(), e.stopPropagation(), !0;
+          let t = r(`up`);
+          return t && (e.preventDefault(), e.stopPropagation()), t
+        },
+        ArrowDown: e => {
+          if (!a(e)) return !1;
+          let t = r(`down`);
+          return t && (e.preventDefault(), e.stopPropagation()), t
+        }
+      });
+    return () => {
+      o()
+    }
+  }, p = [e, c, n], r[7] = e, r[8] = c, r[9] = n, r[10] = f, r[11] = p) : (f = r[10], p = r[11]), (0, AI.useEffect)(f, p);
+  let m;
+  r[12] !== i || r[13] !== o || r[14] !== a ? (m = e => {
+    a(EI(i, o, e))
+  }, r[12] = i, r[13] = o, r[14] = a, r[15] = m) : m = r[15];
+  let h = m,
+    g;
+  r[16] === Symbol.for(`react.memo_cache_sentinel`) ? (g = () => {
+    l.current = null
+  }, r[16] = g) : g = r[16];
+  let _ = g,
+    v;
+  return r[17] === h ? v = r[18] : (v = {
+    appendPromptToHistory: h,
+    resetHistorySelection: _
+  }, r[17] = h, r[18] = v), v
+}
+
+function OI(e) {
+  return e.altKey || e.ctrlKey || e.metaKey || e.shiftKey
+}
+var kI, AI, jI, MI, NI, PI = e((() => {
+    kI = q(), _(), AI = t(U(), 1), Wh(), mr(), rs(), Vs(), jI = 20, MI = `global`, NI = []
+  })),
+  FI, II, LI = e((() => {
+    t(U()), FI = J(), II = e => (0, FI.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, FI.jsx)(`path`, {
+        d: `M10.6878 9.46029L10.8421 9.49545L17.2913 11.43L17.4642 11.4974C18.2215 11.8649 18.2705 12.9544 17.5492 13.388L17.3822 13.4701L14.5872 14.5872L13.4701 17.3822C13.1135 18.2734 11.8913 18.2756 11.4974 17.4642L11.43 17.2913L9.49544 10.8421C9.26342 10.0687 9.92452 9.34418 10.6878 9.46029ZM12.4984 16.2288L13.3929 13.9954L13.4388 13.8949C13.5579 13.6675 13.7549 13.4891 13.9954 13.3929L16.2288 12.4984L10.9007 10.9007L12.4984 16.2288ZM5.90365 12.9749C6.16329 12.7153 6.58436 12.7154 6.84408 12.9749C7.10378 13.2346 7.10378 13.6557 6.84408 13.9154L5.0765 15.6829C4.8168 15.9426 4.39577 15.9426 4.13607 15.6829C3.87654 15.4232 3.87643 15.0022 4.13607 14.7425L5.90365 12.9749ZM2.83724 7.3265L5.25228 7.97299L5.37826 8.02084C5.65484 8.1591 5.80597 8.47712 5.72298 8.78744C5.63984 9.09774 5.34997 9.298 5.04134 9.27963L4.90853 9.25814L2.49349 8.61068L2.36752 8.56283C2.09082 8.42452 1.93961 8.10666 2.02279 7.79623C2.10599 7.4859 2.39574 7.28652 2.70443 7.30502L2.83724 7.3265ZM14.847 4.05111C15.1051 3.88059 15.4556 3.90894 15.6829 4.13607C15.9426 4.39577 15.9426 4.8168 15.6829 5.0765L13.9154 6.84408C13.6557 7.10378 13.2346 7.10378 12.9749 6.84408C12.7154 6.58437 12.7153 6.16329 12.9749 5.90365L14.7425 4.13607L14.847 4.05111ZM7.79623 2.02279C8.15098 1.92773 8.51562 2.13874 8.61068 2.49349L9.25814 4.90853L9.27962 5.04135C9.298 5.34998 9.09774 5.63984 8.78744 5.72299C8.47713 5.80592 8.15908 5.65484 8.02084 5.37826L7.97298 5.25228L7.3265 2.83724L7.30502 2.70443C7.28652 2.39577 7.48595 2.10603 7.79623 2.02279Z`,
+        fill: `currentColor`
+      })
+    })
+  })),
+  RI, zI, BI = e((() => {
+    t(U()), RI = J(), zI = e => (0, RI.jsxs)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: [(0, RI.jsx)(`path`, {
+        fillRule: `evenodd`,
+        clipRule: `evenodd`,
+        d: `M5.69336 11.0557C7.05891 11.1944 8.12484 12.3479 8.125 13.75L8.11035 14.0273C7.97144 15.3928 6.81814 16.459 5.41602 16.459L5.13965 16.4443C3.86514 16.3149 2.85128 15.3018 2.72168 14.0273L2.70801 13.75C2.70818 12.2546 3.92061 11.0423 5.41602 11.042L5.69336 11.0557ZM5.41602 12.3721C4.65515 12.3724 4.03826 12.9891 4.03809 13.75C4.03826 14.5109 4.65515 15.1286 5.41602 15.1289C6.17714 15.1289 6.79475 14.5111 6.79492 13.75C6.79475 12.9889 6.17714 12.3721 5.41602 12.3721Z`,
+        fill: `currentColor`
+      }), (0, RI.jsx)(`path`, {
+        d: `M16.8008 13.0986C17.1036 13.1608 17.3311 13.4288 17.3311 13.75C17.3311 14.0712 17.1036 14.3392 16.8008 14.4014L16.666 14.415H10.833C10.4659 14.4149 10.168 14.1172 10.168 13.75C10.168 13.3828 10.4659 13.0851 10.833 13.085H16.666L16.8008 13.0986Z`,
+        fill: `currentColor`
+      }), (0, RI.jsx)(`path`, {
+        d: `M16.8008 5.59863C17.1036 5.66081 17.3311 5.92879 17.3311 6.25C17.3311 6.57121 17.1036 6.83919 16.8008 6.90137L16.666 6.91504H10.833C10.4659 6.91491 10.168 6.61719 10.168 6.25C10.168 5.88281 10.4659 5.58509 10.833 5.58496H16.666L16.8008 5.59863Z`,
+        fill: `currentColor`
+      }), (0, RI.jsx)(`path`, {
+        d: `M7.13311 3.76578C7.35346 3.47216 7.771 3.4128 8.06475 3.63297C8.35843 3.85336 8.41789 4.27084 8.19757 4.56461L5.19757 8.56461C5.0819 8.71866 4.90439 8.81462 4.71221 8.82828C4.5201 8.84178 4.33083 8.77209 4.19464 8.6359L2.69464 7.1359C2.43512 6.87623 2.43512 6.45415 2.69464 6.19449C2.95429 5.93484 3.37633 5.93493 3.63604 6.19449L4.59307 7.15152L7.13311 3.76578Z`,
+        fill: `currentColor`
+      })]
+    })
+  })),
+  VI, HI, UI = e((() => {
+    t(U()), VI = J(), HI = e => (0, VI.jsx)(`svg`, {
+      width: 28,
+      height: 28,
+      viewBox: `0 0 28 28`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, VI.jsx)(`path`, {
+        fillRule: `evenodd`,
+        clipRule: `evenodd`,
+        d: `M11.1299 0C17.2767 0.000131938 22.2598 4.98304 22.2598 11.1299C22.2598 17.2767 17.2767 22.2596 11.1299 22.2598C4.98295 22.2598 0 17.2768 0 11.1299C0 4.98295 4.98295 0 11.1299 0ZM7.84473 16.9736L9.08984 20.7881C9.74808 20.9264 10.4305 21 11.1299 21C11.8103 21 12.4746 20.9309 13.1162 20.7998L14.3662 16.9707L13.0391 15.1436H9.17676L7.84473 16.9736ZM1.30273 12.0391C1.44361 13.5812 1.93796 15.0207 2.70605 16.2754L3.0498 16.2803L6.98047 16.3428L8.31738 14.5029L6.91895 10.5127L4.48242 9.7207L1.30273 12.0391ZM15.4688 10.4102L14.0645 14.7354L15.2285 16.3379L19.5566 16.2695C20.3016 15.0506 20.7897 13.6579 20.9453 12.166L17.5908 9.7207L15.4688 10.4102ZM7.15625 2.09375C5.77695 2.70115 4.56382 3.61489 3.60156 4.74902L3.66211 4.94531L4.81738 8.70508L7.25977 9.49902L10.5801 7.09375V4.57324L7.15625 2.09375ZM14.6494 2.1582L11.6504 4.26465V7.08789L14.9961 9.43945L17.2559 8.70508L18.5205 4.5918C17.5274 3.47006 16.2845 2.57524 14.877 1.99707L14.6494 2.1582Z`,
+        fill: `currentColor`,
+        transform: `translate(2.84473 2.87012)`
+      })
+    })
+  })),
+  WI, GI, KI = e((() => {
+    WI = t(U(), 1), GI = (0, WI.createContext)(!1)
+  }));
+
+function qI(e) {
+  let t = (0, YI.c)(30),
+    {
+      contextUsage: n
+    } = e,
+    r = Ld(),
+    i = n.percent == null ? 0 : Math.max(0, Math.min(n.percent, 100)),
+    a = Math.round(i),
+    o = Math.max(0, 100 - a),
+    s = a >= 50,
+    c;
+  t[0] === n.usedTokens ? c = t[1] : (c = n.usedTokens == null ? null : Math.round(n.usedTokens / 1e3), t[0] = n.usedTokens, t[1] = c);
+  let l = c,
+    u;
+  t[2] === n.contextWindow ? u = t[3] : (u = n.contextWindow == null ? null : Math.round(n.contextWindow / 1e3), t[2] = n.contextWindow, t[3] = u);
+  let d = u,
+    f;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (f = (0, XI.jsx)(X, {
+    id: `composer.contextWindowUsageLabel`,
+    defaultMessage: `Context window:`,
+    description: `Label describing the context window usage tooltip content`,
+    children: JI
+  }), t[4] = f) : f = t[4];
+  let p = s ? `text-token-input-placeholder-foreground` : void 0,
+    m;
+  t[5] !== o || t[6] !== a || t[7] !== s ? (m = s ? (0, XI.jsx)(X, {
+    id: `composer.contextWindowUsageStatusFull`,
+    defaultMessage: `{usage}% full`,
+    description: `Context window usage percent indicating how full it is`,
+    values: {
+      usage: (0, XI.jsx)(id, {
+        value: a
+      })
+    }
+  }) : (0, XI.jsx)(X, {
+    id: `composer.contextWindowUsageStatusLeft`,
+    defaultMessage: `{usage}% used ({remaining}% left)`,
+    description: `Context window usage percent indicating how much is left`,
+    values: {
+      remaining: (0, XI.jsx)(id, {
+        value: o
+      }),
+      usage: (0, XI.jsx)(id, {
+        value: a
+      })
+    }
+  }), t[5] = o, t[6] = a, t[7] = s, t[8] = m) : m = t[8];
+  let h;
+  t[9] !== p || t[10] !== m ? (h = (0, XI.jsx)(`span`, {
+    className: p,
+    children: m
+  }), t[9] = p, t[10] = m, t[11] = h) : h = t[11];
+  let g;
+  t[12] !== d || t[13] !== l ? (g = l != null && d != null ? (0, XI.jsx)(X, {
+    id: `composer.contextWindowUsageTooltip`,
+    defaultMessage: `{usedTokens}k / {contextWindow}k tokens used`,
+    description: `Tooltip shown in the composer footer indicating context window usage in thousands`,
+    values: {
+      contextWindow: (0, XI.jsx)(id, {
+        value: d
+      }),
+      usedTokens: (0, XI.jsx)(id, {
+        value: l
+      })
+    }
+  }) : null, t[12] = d, t[13] = l, t[14] = g) : g = t[14];
+  let _;
+  t[15] !== h || t[16] !== g ? (_ = (0, XI.jsxs)(`div`, {
+    className: `flex w-38 flex-col gap-0.5 text-center`,
+    children: [f, h, g]
+  }), t[15] = h, t[16] = g, t[17] = _) : _ = t[17];
+  let v;
+  t[18] !== i || t[19] !== n.percent || t[20] !== r ? (v = n.percent == null ? r.formatMessage({
+    id: `composer.contextUsageIndicator.unavailableAriaLabel`,
+    defaultMessage: `Context usage unavailable`,
+    description: `Accessible label for the composer context usage donut when token usage is not available`
+  }) : r.formatMessage({
+    id: `composer.contextUsageIndicator.ariaLabel`,
+    defaultMessage: `Context usage: {percent}%`,
+    description: `Accessible label for the composer context usage donut`
+  }, {
+    percent: r.formatNumber(i, {
+      maximumFractionDigits: 0
+    })
+  }), t[18] = i, t[19] = n.percent, t[20] = r, t[21] = v) : v = t[21];
+  let y;
+  t[22] === i ? y = t[23] : (y = (0, XI.jsx)(__, {
+    percent: i
+  }), t[22] = i, t[23] = y);
+  let b;
+  t[24] !== y || t[25] !== v ? (b = (0, XI.jsx)(`span`, {
+    "aria-label": v,
+    className: `icon-xs inline-flex items-center justify-center text-token-description-foreground`,
+    role: `img`,
+    children: y
+  }), t[24] = y, t[25] = v, t[26] = b) : b = t[26];
+  let x;
+  return t[27] !== b || t[28] !== _ ? (x = (0, XI.jsx)(Rl, {
+    tooltipContent: _,
+    side: `top`,
+    align: `center`,
+    sideOffset: 4,
+    children: b
+  }), t[27] = b, t[28] = _, t[29] = x) : x = t[29], x
+}
+
+function JI(e) {
+  return (0, XI.jsx)(`span`, {
+    className: `whitespace-pre-line text-token-input-placeholder-foreground`,
+    children: e
+  })
+}
+var YI, XI, ZI = e((() => {
+    YI = q(), Fu(), $g(), Ml(), XI = J()
+  })),
+  QI, $I, eL, tL, nL, rL = e((() => {
+    QI = `_multilineSurface_1u8sk_2`, $I = `_attachmentsDefault_1u8sk_2`, eL = `_footer_1u8sk_2`, tL = `_footerLabel_1u8sk_2`, nL = {
+      multilineSurface: QI,
+      attachmentsDefault: $I,
+      footer: eL,
+      footerLabel: tL
+    }
+  }));
+
+function iL(e) {
+  let t = (0, vL.c)(13),
+    {
+      children: n,
+      className: r,
+      externalFooterVariant: i,
+      inert: a,
+      isDragActive: o,
+      layout: s,
+      onDragEnter: c,
+      onDragLeave: l,
+      onDragOver: u,
+      onDrop: d
+    } = e,
+    f = i === void 0 ? `default` : i,
+    p = o === void 0 ? !1 : o,
+    m = s === void 0 ? `multiline` : s,
+    h = f === `home` && `z-10`,
+    g = m === `single-line` ? `overflow-visible rounded-full` : nL.multilineSurface,
+    _ = p && `bg-token-dropdown-background/50`,
+    v;
+  t[0] !== r || t[1] !== h || t[2] !== g || t[3] !== _ ? (v = Y(`composer-surface-chrome relative flex flex-col bg-token-input-background/90 backdrop-blur-lg electron:dark:bg-token-dropdown-background`, h, g, _, r), t[0] = r, t[1] = h, t[2] = g, t[3] = _, t[4] = v) : v = t[4];
+  let y;
+  return t[5] !== n || t[6] !== a || t[7] !== c || t[8] !== l || t[9] !== u || t[10] !== d || t[11] !== v ? (y = (0, yL.jsx)(Gs.div, {
+    inert: a,
+    className: v,
+    onDragEnter: c,
+    onDragOver: u,
+    onDragLeave: l,
+    onDrop: d,
+    children: n
+  }), t[5] = n, t[6] = a, t[7] = c, t[8] = l, t[9] = u, t[10] = d, t[11] = v, t[12] = y) : y = t[12], y
+}
+
+function aL(e) {
+  let t = (0, vL.c)(7),
+    {
+      children: n,
+      hasVisibleAttachments: r,
+      ref: i,
+      spacing: a
+    } = e,
+    o = r === void 0 ? !1 : r,
+    s = a === void 0 ? `default` : a,
+    c = s === `flush` && o && `mb-[5px]`,
+    l = s === `default` && nL.attachmentsDefault,
+    u;
+  t[0] !== c || t[1] !== l ? (u = Y(c, l), t[0] = c, t[1] = l, t[2] = u) : u = t[2];
+  let d;
+  return t[3] !== n || t[4] !== i || t[5] !== u ? (d = (0, yL.jsx)(`div`, {
+    ref: i,
+    className: u,
+    children: n
+  }), t[3] = n, t[4] = i, t[5] = u, t[6] = d) : d = t[6], d
+}
+
+function oL(e) {
+  let t = (0, vL.c)(7),
+    {
+      children: n,
+      layout: r,
+      ref: i,
+      spacing: a
+    } = e,
+    o = r === void 0 ? `multiline` : r,
+    s = a === void 0 ? `default` : a,
+    c = o === `single-line` ? `min-w-0` : `mb-1 flex-grow overflow-y-auto`,
+    l = o === `multiline` && (s === `flush` ? `px-0` : `px-3`),
+    u;
+  t[0] !== c || t[1] !== l ? (u = Y(c, l), t[0] = c, t[1] = l, t[2] = u) : u = t[2];
+  let d;
+  return t[3] !== n || t[4] !== i || t[5] !== u ? (d = (0, yL.jsx)(`div`, {
+    ref: i,
+    className: u,
+    children: n
+  }), t[3] = n, t[4] = i, t[5] = u, t[6] = d) : d = t[6], d
+}
+
+function sL(e) {
+  let t = (0, vL.c)(8),
+    {
+      children: n,
+      isVisible: r,
+      variant: i
+    } = e;
+  if (i !== `home`) {
+    let e;
+    return t[0] !== n || t[1] !== r ? (e = r ? (0, yL.jsx)(yL.Fragment, {
+      children: n
+    }) : null, t[0] = n, t[1] = r, t[2] = e) : e = t[2], e
+  }
+  let a;
+  t[3] !== n || t[4] !== r ? (a = r ? (0, yL.jsx)(Gs.div, {
+    initial: {
+      y: `-100%`
+    },
+    animate: {
+      y: 0
+    },
+    exit: {
+      y: `-100%`,
+      pointerEvents: `none`
+    },
+    transition: bL,
+    className: `relative z-0 -mt-2`,
+    children: n
+  }, `home-external-footer`) : null, t[3] = n, t[4] = r, t[5] = a) : a = t[5];
+  let o;
+  return t[6] === a ? o = t[7] : (o = (0, yL.jsx)(Ec, {
+    initial: !1,
+    mode: `popLayout`,
+    children: a
+  }), t[6] = a, t[7] = o), o
+}
+
+function cL(e) {
+  let t = (0, vL.c)(12),
+    {
+      children: n,
+      layout: r,
+      responsive: i,
+      spacing: a
+    } = e,
+    o = r === void 0 ? `multiline` : r,
+    s = i === void 0 ? !1 : i,
+    c = a === void 0 ? `default` : a;
+  if (o === `single-line`) {
+    let e = s && nL.footer,
+      r;
+    t[0] === e ? r = t[1] : (r = Y(e, `grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2 py-1 select-none`), t[0] = e, t[1] = r);
+    let i;
+    return t[2] !== n || t[3] !== r ? (i = (0, yL.jsx)(`div`, {
+      className: r,
+      children: n
+    }), t[2] = n, t[3] = r, t[4] = i) : i = t[4], i
+  }
+  let l = s && nL.footer,
+    u = c === `flush` ? `mb-0` : `mb-2`,
+    d = c === `flush` ? `px-0` : `px-2`,
+    f;
+  t[5] !== l || t[6] !== u || t[7] !== d ? (f = Y(l, `grid grid-cols-[minmax(0,auto)_auto_minmax(0,1fr)] items-center gap-[5px] select-none`, u, d), t[5] = l, t[6] = u, t[7] = d, t[8] = f) : f = t[8];
+  let p;
+  return t[9] !== n || t[10] !== f ? (p = (0, yL.jsx)(`div`, {
+    className: f,
+    children: n
+  }), t[9] = n, t[10] = f, t[11] = p) : p = t[11], p
+}
+
+function lL(e) {
+  let t = (0, vL.c)(3),
+    {
+      children: n,
+      ref: r
+    } = e,
+    i;
+  return t[0] !== n || t[1] !== r ? (i = (0, yL.jsx)(`div`, {
+    ref: r,
+    className: `flex items-center`,
+    onPointerDown: uL,
+    children: n
+  }), t[0] = n, t[1] = r, t[2] = i) : i = t[2], i
+}
+
+function uL(e) {
+  return e.stopPropagation()
+}
+
+function dL(e) {
+  let t = (0, vL.c)(3),
+    {
+      children: n,
+      ref: r
+    } = e,
+    i;
+  return t[0] !== n || t[1] !== r ? (i = (0, yL.jsx)(`div`, {
+    ref: r,
+    className: `flex shrink-0 items-center gap-2`,
+    children: n
+  }), t[0] = n, t[1] = r, t[2] = i) : i = t[2], i
+}
+
+function fL(e) {
+  let t = (0, vL.c)(6),
+    {
+      children: n,
+      layout: r,
+      ref: i
+    } = e,
+    a = (r === void 0 ? `multiline` : r) === `multiline` ? `w-full` : `shrink-0 gap-2`,
+    o;
+  t[0] === a ? o = t[1] : (o = Y(`flex min-w-0 items-center justify-end`, a), t[0] = a, t[1] = o);
+  let s;
+  return t[2] !== n || t[3] !== i || t[4] !== o ? (s = (0, yL.jsx)(`div`, {
+    ref: i,
+    className: o,
+    children: n
+  }), t[2] = n, t[3] = i, t[4] = o, t[5] = s) : s = t[5], s
+}
+
+function pL(e) {
+  let t = (0, vL.c)(6),
+    {
+      children: n,
+      gap: r,
+      ref: i
+    } = e,
+    a = (r === void 0 ? `compact` : r) === `compact` ? `gap-1` : `gap-[5px]`,
+    o;
+  t[0] === a ? o = t[1] : (o = Y(`flex min-w-0 items-center`, a), t[0] = a, t[1] = o);
+  let s;
+  return t[2] !== n || t[3] !== i || t[4] !== o ? (s = (0, yL.jsx)(`div`, {
+    ref: i,
+    className: o,
+    children: n
+  }), t[2] = n, t[3] = i, t[4] = o, t[5] = s) : s = t[5], s
+}
+
+function mL(e) {
+  let t = (0, vL.c)(2),
+    {
+      children: n
+    } = e,
+    r;
+  return t[0] === n ? r = t[1] : (r = (0, yL.jsx)(`div`, {
+    className: `flex min-w-0 flex-1 justify-end`,
+    children: n
+  }), t[0] = n, t[1] = r), r
+}
+
+function hL() {
+  let e = (0, vL.c)(1),
+    t;
+  return e[0] === Symbol.for(`react.memo_cache_sentinel`) ? (t = (0, yL.jsx)(`div`, {
+    className: `h-4 w-px bg-token-border/70`
+  }), e[0] = t) : t = e[0], t
+}
+
+function gL(e) {
+  let t = (0, vL.c)(7),
+    {
+      children: n,
+      width: r
+    } = e,
+    i = r === `narrow` && `max-w-16`,
+    a = r === `medium` && `max-w-20`,
+    o = r === `wide` && `max-w-28`,
+    s;
+  t[0] !== i || t[1] !== a || t[2] !== o ? (s = Y(nL.footerLabel, `truncate`, i, a, o), t[0] = i, t[1] = a, t[2] = o, t[3] = s) : s = t[3];
+  let c;
+  return t[4] !== n || t[5] !== s ? (c = (0, yL.jsx)(`span`, {
+    className: s,
+    children: n
+  }), t[4] = n, t[5] = s, t[6] = c) : c = t[6], c
+}
+
+function _L(e) {
+  let t = (0, vL.c)(2),
+    {
+      children: n
+    } = e,
+    r;
+  return t[0] === n ? r = t[1] : (r = (0, yL.jsx)(`div`, {
+    className: `relative z-10 flex min-h-0 flex-1 flex-col`,
+    children: n
+  }), t[0] = n, t[1] = r), r
+}
+var vL, yL, bL, xL, SL = e((() => {
+  vL = q(), Ls(), Po(), rL(), yL = J(), bL = {
+    type: `spring`,
+    duration: .35,
+    bounce: .1
+  }, xL = Object.assign(iL, {
+    Attachments: aL,
+    Body: _L,
+    ExternalFooterSlot: sL,
+    Footer: cL,
+    FooterAction: lL,
+    FooterActions: dL,
+    FooterControls: fL,
+    FooterDivider: hL,
+    FooterExpandingControls: mL,
+    FooterInlineControls: pL,
+    FooterLabel: gL,
+    Input: oL
+  })
+}));
+
+function CL(e) {
+  switch (e) {
+    case `enter`:
+      return `CmdOrCtrl+Enter`;
+    case `cmdIfMultiline`:
+    case `cmdAlways`:
+      return `CmdOrCtrl+Shift+Enter`
+  }
+}
+
+function wL({
+  followUpType: e,
+  isResponseInProgress: t,
+  canStopFromEscape: n,
+  isComposerFocused: r,
+  hasActiveMentionMenu: i
+}) {
+  return (e === `local` || e === `cloud`) && t && n && r && !i
+}
+
+function TL({
+  isDictating: e,
+  restrictedSessionPhase: t,
+  followUpType: n,
+  isResponseInProgress: r,
+  canStopFromEscape: i,
+  isComposerFocused: a,
+  hasFocusedComposer: o,
+  hasActiveMentionMenu: s,
+  isTerminalTarget: c,
+  hasActiveApprovalSurface: l,
+  isStopTurnConfirmationVisible: u
+}) {
+  return e ? `abort-dictation` : wL({
+    followUpType: n,
+    isResponseInProgress: r,
+    canStopFromEscape: i,
+    isComposerFocused: a,
+    hasActiveMentionMenu: s
+  }) ? u ? `stop-turn` : `confirm-stop-turn` : o || c || l ? null : `focus-composer`
+}
+
+function EL({
+  hasPlanMode: e,
+  hasDefaultMode: t,
+  isPlanMode: n,
+  setSelectedMode: r
+}) {
+  return e ? n ? t ? (r(`default`), !0) : (r(null), !0) : (r(`plan`), !0) : !1
+}
+
+function DL({
+  event: e,
+  isComposerFocused: t,
+  hasActiveMentionMenu: n,
+  activateArtifactPluginSuggestion: r,
+  hasPlanMode: i,
+  hasDefaultMode: a,
+  isPlanMode: o,
+  isSelectionAtStart: s,
+  setSelectedMode: c,
+  handleEscape: l
+}) {
+  return t ? e.key === `Backspace` && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && o && s ? (e.preventDefault(), e.stopPropagation(), c(a ? `default` : null), !0) : e.key === `Escape` && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey ? n ? !1 : (e.preventDefault(), e.stopPropagation(), l(), !0) : e.key === `Tab` && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && (r?.() || EL({
+    hasPlanMode: i,
+    hasDefaultMode: a,
+    isPlanMode: o,
+    setSelectedMode: c
+  })) ? (e.preventDefault(), e.stopPropagation(), !0) : !1 : !1
+}
+var OL = e((() => {}));
+
+function kL(e) {
+  let t = e?.modelContextWindow ?? null,
+    n = e?.last.totalTokens ?? null;
+  if (t == null || t <= 0 || n == null || n < 0) return {
+    percent: null,
+    usedTokens: null,
+    contextWindow: null,
+    remainingTokens: null
+  };
+  let r = Math.min(n, t),
+    i = r / t * 100;
+  return Number.isFinite(i) ? {
+    percent: i,
+    usedTokens: r,
+    contextWindow: t,
+    remainingTokens: Math.max(t - r, 0)
+  } : {
+    percent: null,
+    usedTokens: null,
+    contextWindow: null,
+    remainingTokens: null
+  }
+}
+var AL = e((() => {}));
+
+function jL({
+  conversationId: e,
+  resumeState: t,
+  turnCount: n
+}) {
+  return e == null ? `not-thread` : n == null || t !== `resumed` ? `pending` : n === 0 ? `empty` : `has-turns`
+}
+var ML, NL = e((() => {
+    R(), c(), Qu(), ML = Se(d, (e, {
+      get: t
+    }) => jL({
+      conversationId: e,
+      resumeState: t(Yf, e) ?? void 0,
+      turnCount: t(Rf, e)
+    }))
+  })),
+  PL, FL, IL = e((() => {
+    t(U()), PL = J(), FL = e => (0, PL.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, PL.jsx)(`path`, {
+        d: `M5.15265 5.1067L5.15249 5.07797C5.15249 1.94468 10 1.98209 10 5.14295M5.15265 5.1067C2.86325 5.43539 1.95642 7.54498 3.57746 9.14006C2.13674 10.5577 2.64974 13.9055 4.5551 14.6301M5.15265 5.1067C5.65427 5.10296 6.07518 5.23205 6.5 5.5M10 5.14295V14.8441M10 5.14295C10 1.98209 14.8475 1.94468 14.8475 5.07797L14.8473 5.1067C17.1367 5.43539 18.0436 7.54498 16.4225 9.14006M16.4225 9.14006C17.8633 10.5577 17.3503 13.9055 15.4449 14.6301M16.4225 9.14006C16.0155 9.55318 15.5515 9.8173 15 10M15.4449 14.6301C14.8475 17.6527 10.8056 18.4821 10 14.8441M15.4449 14.6301C14.7053 14.8875 13.936 14.9026 13.2195 14.5622M10 14.8441C9.19444 18.4821 5.15249 17.6527 4.5551 14.6301M4.5551 14.6301C5.30044 14.872 5.97165 14.8815 6.71286 14.6301M3.55286 9.19444C4.06138 8.69613 4.75784 8.38889 5.52606 8.38889M10 10.8056C10.5085 10.3072 11.2318 10 12 10M7 11C7.5 12.5 9.02282 12.6094 10 12.1452M8 7C8.5 6.5 9.59453 6.50623 9.59453 6.50623M14.8344 5.16667C14.8344 6.11941 14.2831 6.94338 13.482 7.33695`,
+        stroke: `currentColor`,
+        strokeWidth: 1.33,
+        strokeLinecap: `round`,
+        strokeLinejoin: `round`
+      })
+    })
+  })),
+  LL, RL, zL = e((() => {
+    t(U()), LL = J(), RL = e => (0, LL.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, LL.jsx)(`path`, {
+        d: `M3.57746 9.14006L4.04387 9.61406C4.17091 9.48906 4.24246 9.31829 4.24246 9.14006C4.24246 8.96183 4.17091 8.79106 4.04387 8.66605L3.57746 9.14006ZM5.15265 5.1067L5.24716 5.76495C5.576 5.71774 5.81955 5.43508 5.81764 5.10288L5.15265 5.1067ZM5.15249 5.07797L4.48747 5.07797L4.4875 5.08179L5.15249 5.07797ZM14.8475 5.07797L15.5125 5.08179V5.07797H14.8475ZM14.8473 5.1067L14.1824 5.10288C14.1805 5.43509 14.424 5.71774 14.7528 5.76495L14.8473 5.1067ZM16.4225 9.14006L15.9561 8.66605C15.8291 8.79106 15.7575 8.96183 15.7575 9.14006C15.7575 9.31829 15.8291 9.48906 15.9561 9.61406L16.4225 9.14006ZM15.4449 14.6301L15.2085 14.0085C14.9942 14.09 14.837 14.2762 14.7925 14.5011L15.4449 14.6301ZM4.5551 14.6301L5.20748 14.5011C5.16302 14.2762 5.00581 14.09 4.79149 14.0085L4.5551 14.6301ZM3.08743 8.71947C2.82511 8.97653 2.82084 9.39756 3.07789 9.65988C3.33494 9.9222 3.75597 9.92647 4.01829 9.66941L3.55286 9.19444L3.08743 8.71947ZM5.52606 9.05389C5.89333 9.05389 6.19106 8.75616 6.19106 8.38889C6.19106 8.02162 5.89333 7.72389 5.52606 7.72389V8.38889V9.05389ZM9.53457 10.3306C9.27225 10.5876 9.26798 11.0087 9.52503 11.271C9.78208 11.5333 10.2031 11.5376 10.4654 11.2805L10 10.8056L9.53457 10.3306ZM11.9732 10.665C12.3405 10.665 12.6382 10.3673 12.6382 10C12.6382 9.63273 12.3405 9.335 11.9732 9.335V10V10.665ZM17.9123 12.0141C17.9123 11.6468 17.6146 11.3491 17.2473 11.3491C16.88 11.3491 16.5823 11.6468 16.5823 12.0141H17.2473H17.9123ZM13.5049 13.9616C13.1731 13.804 12.7764 13.9451 12.6189 14.2769C12.4613 14.6086 12.6024 15.0053 12.9342 15.1629L13.2195 14.5622L13.5049 13.9616ZM7.86868 11.5445C7.53694 11.3869 7.14026 11.5281 6.98267 11.8598C6.82507 12.1915 6.96625 12.5882 7.29799 12.7458L7.58333 12.1452L7.86868 11.5445ZM10.2853 12.7458C10.6171 12.5882 10.7583 12.1915 10.6007 11.8598C10.4431 11.5281 10.0464 11.3869 9.71465 11.5445L10 12.1452L10.2853 12.7458ZM8.10085 6.17688C7.76911 6.33448 7.62793 6.73116 7.78552 7.0629C7.94312 7.39464 8.3398 7.53581 8.67154 7.37822L8.38619 6.77755L8.10085 6.17688ZM9.59453 7.17123C9.96179 7.17123 10.2595 6.8735 10.2595 6.50623C10.2595 6.13896 9.96179 5.84123 9.59453 5.84123V6.50623V7.17123ZM15.4994 5.16667C15.4994 4.7994 15.2017 4.50167 14.8344 4.50167C14.4671 4.50167 14.1694 4.7994 14.1694 5.16667H14.8344H15.4994ZM13.1888 6.7401C12.8592 6.90206 12.7232 7.30057 12.8852 7.6302C13.0472 7.95983 13.4457 8.09576 13.7753 7.9338L13.4821 7.33695L13.1888 6.7401ZM5.15249 5.07797L4.4875 5.08179L4.48766 5.11052L5.15265 5.1067L5.81764 5.10288L5.81747 5.07414L5.15249 5.07797ZM14.8473 5.1067L15.5123 5.11052L15.5125 5.08179L14.8475 5.07797L14.1825 5.07415L14.1824 5.10288L14.8473 5.1067ZM10 5.14295H9.335V14.8441H10H10.665V5.14295H10ZM4.5551 14.6301L3.90272 14.759C4.25542 16.5436 5.64061 17.7324 7.12679 17.8958C7.8764 17.9783 8.6507 17.7972 9.29938 17.2972C9.94755 16.7975 10.4211 16.0184 10.6493 14.9879L10 14.8441L9.35073 14.7003C9.17613 15.4888 8.84234 15.9702 8.48741 16.2438C8.133 16.517 7.70844 16.6218 7.27219 16.5738C6.38665 16.4764 5.45217 15.7392 5.20748 14.5011L4.5551 14.6301ZM10 14.8441L9.35073 14.9879C9.57891 16.0184 10.0524 16.7975 10.7006 17.2972C11.3493 17.7972 12.1236 17.9783 12.8732 17.8958C14.3594 17.7324 15.7446 16.5436 16.0973 14.759L15.4449 14.6301L14.7925 14.5011C14.5478 15.7392 13.6134 16.4764 12.7278 16.5738C12.2916 16.6218 11.867 16.517 11.5126 16.2438C11.1577 15.9702 10.8239 15.4888 10.6493 14.7003L10 14.8441ZM3.57746 9.14006L3.11104 8.66605C2.18352 9.57872 1.94758 11.0213 2.15576 12.2555C2.36354 13.4874 3.06106 14.7733 4.31871 15.2516L4.5551 14.6301L4.79149 14.0085C4.14378 13.7622 3.63213 13.0119 3.46724 12.0343C3.30276 11.0592 3.53068 10.119 4.04387 9.61406L3.57746 9.14006ZM5.15265 5.1067L5.05814 4.44845C3.73273 4.63874 2.69968 5.36578 2.28207 6.39936C1.85523 7.45578 2.14106 8.65961 3.11104 9.61406L3.57746 9.14006L4.04387 8.66605C3.39282 8.02542 3.32155 7.37692 3.51521 6.89761C3.71811 6.39545 4.28317 5.90335 5.24716 5.76495L5.15265 5.1067ZM16.4225 9.14006L16.889 9.61406C17.8589 8.65961 18.1448 7.45578 17.7179 6.39936C17.3003 5.36578 16.2673 4.63874 14.9419 4.44845L14.8473 5.1067L14.7528 5.76495C15.7168 5.90335 16.2819 6.39545 16.4848 6.89761C16.6785 7.37692 16.6072 8.02542 15.9561 8.66605L16.4225 9.14006ZM15.4449 14.6301L15.6813 15.2516C16.9389 14.7733 17.6365 13.4874 17.8442 12.2556C18.0524 11.0213 17.8165 9.57872 16.889 8.66605L16.4225 9.14006L15.9561 9.61406C16.4693 10.119 16.6972 11.0592 16.5328 12.0343C16.3679 13.0119 15.8562 13.7622 15.2085 14.0085L15.4449 14.6301ZM14.8475 5.07797H15.5125C15.5125 4.10684 15.1294 3.33433 14.5217 2.81587C13.9281 2.30941 13.1595 2.07735 12.4167 2.08519C11.6737 2.09304 10.9081 2.34139 10.3186 2.85899C9.71615 3.38803 9.335 4.16711 9.335 5.14295H10H10.665C10.665 4.53836 10.8898 4.12744 11.1962 3.85839C11.5156 3.57791 11.962 3.42007 12.4308 3.41512C12.8999 3.41017 13.3432 3.55869 13.6585 3.82767C13.9597 4.08466 14.1825 4.48245 14.1825 5.07797H14.8475ZM10 5.14295H10.665C10.665 4.16711 10.2839 3.38803 9.68135 2.85899C9.09187 2.34138 8.32633 2.09304 7.58327 2.08519C6.84051 2.07735 6.07193 2.30941 5.4783 2.81587C4.87061 3.33433 4.48749 4.10684 4.48749 5.07797H5.15249H5.81749C5.81749 4.48245 6.0403 4.08466 6.34152 3.82767C6.6568 3.55869 7.1001 3.41016 7.56922 3.41512C8.03803 3.42007 8.48437 3.57791 8.8038 3.85839C9.11021 4.12744 9.335 4.53836 9.335 5.14295H10ZM3.55286 9.19444L4.01829 9.66941C4.40755 9.28797 4.93881 9.05389 5.52606 9.05389V8.38889V7.72389C4.57687 7.72389 3.71521 8.1043 3.08743 8.71947L3.55286 9.19444ZM10 10.8056L10.4654 11.2805C10.8547 10.8991 11.3859 10.665 11.9732 10.665V10V9.335C11.024 9.335 10.1624 9.71541 9.53457 10.3306L10 10.8056ZM17.2473 12.0141H16.5823C16.5823 13.204 15.6177 14.1686 14.4279 14.1686V14.8336V15.4986C16.3523 15.4986 17.9123 13.9385 17.9123 12.0141H17.2473ZM14.4279 14.8336V14.1686C14.0962 14.1686 13.7838 14.0941 13.5049 13.9616L13.2195 14.5622L12.9342 15.1629C13.3877 15.3783 13.8947 15.4986 14.4279 15.4986V14.8336ZM8.79167 12.4165V11.7515C8.46002 11.7515 8.14763 11.677 7.86868 11.5445L7.58333 12.1452L7.29799 12.7458C7.75149 12.9613 8.25847 13.0815 8.79167 13.0815V12.4165ZM10 12.1452L9.71465 11.5445C9.4357 11.677 9.12331 11.7515 8.79167 11.7515V12.4165V13.0815C9.32487 13.0815 9.83184 12.9613 10.2853 12.7458L10 12.1452ZM8.38619 6.77755L8.67154 7.37822C8.95049 7.24571 9.26288 7.17123 9.59453 7.17123V6.50623V5.84123C9.06133 5.84123 8.55435 5.96145 8.10085 6.17688L8.38619 6.77755ZM14.8344 5.16667H14.1694C14.1694 5.85626 13.771 6.45405 13.1888 6.7401L13.4821 7.33695L13.7753 7.9338C14.7951 7.43272 15.4994 6.38256 15.4994 5.16667H14.8344Z`,
+        fill: `currentColor`
+      })
+    })
+  })),
+  BL, VL, HL = e((() => {
+    t(U()), BL = J(), VL = e => (0, BL.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, BL.jsx)(`path`, {
+        d: `M3.57715 9.14006L4.04365 9.61398C4.17064 9.48898 4.24215 9.31824 4.24215 9.14006C4.24215 8.96187 4.17064 8.79114 4.04365 8.66614L3.57715 9.14006ZM5.15176 5.1067L5.2463 5.76495C5.57512 5.71772 5.81866 5.43507 5.81675 5.10288L5.15176 5.1067ZM5.15159 5.07797L4.48658 5.07797L4.4866 5.08179L5.15159 5.07797ZM14.843 5.07797L15.508 5.08179V5.07797H14.843ZM14.8429 5.1067L14.1779 5.10288C14.176 5.43508 14.4195 5.71772 14.7483 5.76495L14.8429 5.1067ZM16.4175 9.14006L15.951 8.66614C15.824 8.79114 15.7525 8.96187 15.7525 9.14006C15.7525 9.31824 15.824 9.48898 15.951 9.61398L16.4175 9.14006ZM15.4402 14.6301L15.2037 14.0085C14.9894 14.0901 14.8322 14.2762 14.7878 14.5012L15.4402 14.6301ZM4.55443 14.6301L5.20682 14.5012C5.16237 14.2762 5.00519 14.0901 4.79089 14.0085L4.55443 14.6301ZM3.09513 8.71956C2.83286 8.97666 2.82866 9.39769 3.08576 9.65997C3.34287 9.92224 3.7639 9.92643 4.02617 9.66933L3.56065 9.19444L3.09513 8.71956ZM5.53312 9.05389C5.90039 9.05389 6.19812 8.75616 6.19812 8.38889C6.19812 8.02162 5.90039 7.72389 5.53312 7.72389V8.38889V9.05389ZM17.915 12.0141C17.915 11.6468 17.6173 11.3491 17.25 11.3491C16.8827 11.3491 16.585 11.6468 16.585 12.0141H17.25H17.915ZM13.5092 13.9616C13.1774 13.804 12.7807 13.9451 12.6231 14.2768C12.4655 14.6085 12.6066 15.0052 12.9383 15.1629L13.2237 14.5622L13.5092 13.9616ZM15.4949 5.16667C15.4949 4.7994 15.1972 4.50167 14.8299 4.50167C14.4626 4.50167 14.1649 4.7994 14.1649 5.16667H14.8299H15.4949ZM13.1847 6.74014C12.8551 6.90215 12.7192 7.30068 12.8813 7.63029C13.0433 7.9599 13.4418 8.09576 13.7714 7.93376L13.4781 7.33695L13.1847 6.74014ZM5.15159 5.07797L4.4866 5.08179L4.48677 5.11052L5.15176 5.1067L5.81675 5.10288L5.81658 5.07415L5.15159 5.07797ZM14.8429 5.1067L15.5078 5.11052L15.508 5.08179L14.843 5.07797L14.178 5.07415L14.1779 5.10288L14.8429 5.1067ZM9.9973 5.14295H9.3323V14.8441H9.9973H10.6623V5.14295H9.9973ZM4.55443 14.6301L3.90204 14.759C4.25458 16.5434 5.63923 17.7323 7.12511 17.8958C7.87456 17.9783 8.64869 17.7972 9.29719 17.2971C9.94516 16.7974 10.4185 16.0183 10.6466 14.9878L9.9973 14.8441L9.34802 14.7004C9.17348 15.4889 8.83979 15.9703 8.48503 16.2439C8.13082 16.517 7.70652 16.6218 7.27056 16.5738C6.38561 16.4764 5.45144 15.7394 5.20682 14.5012L4.55443 14.6301ZM9.9973 14.8441L9.34802 14.9878C9.57611 16.0183 10.0494 16.7974 10.6974 17.2971C11.3459 17.7972 12.12 17.9783 12.8695 17.8958C14.3554 17.7323 15.74 16.5434 16.0926 14.759L15.4402 14.6301L14.7878 14.5012C14.5432 15.7394 13.609 16.4764 12.7241 16.5738C12.2881 16.6218 11.8638 16.517 11.5096 16.2439C11.1548 15.9703 10.8211 15.4889 10.6466 14.7004L9.9973 14.8441ZM3.57715 9.14006L3.11064 8.66614C2.18346 9.57881 1.94764 11.0213 2.15573 12.2555C2.36341 13.4872 3.06063 14.7733 4.31796 15.2516L4.55443 14.6301L4.79089 14.0085C4.14357 13.7623 3.63207 13.0121 3.46722 12.0344C3.3028 11.0592 3.53066 10.1189 4.04365 9.61398L3.57715 9.14006ZM5.15176 5.1067L5.05722 4.44845C3.73212 4.63877 2.69942 5.3659 2.28198 6.39944C1.85534 7.45575 2.141 8.6595 3.11064 9.61398L3.57715 9.14006L4.04365 8.66614C3.39287 8.02554 3.32155 7.37696 3.51519 6.89753C3.71803 6.39533 4.28285 5.90332 5.2463 5.76495L5.15176 5.1067ZM16.4175 9.14006L16.884 9.61398C17.8536 8.6595 18.1393 7.45575 17.7126 6.39944C17.2952 5.3659 16.2625 4.63877 14.9374 4.44846L14.8429 5.1067L14.7483 5.76495C15.7118 5.90332 16.2766 6.39533 16.4794 6.89753C16.6731 7.37696 16.6017 8.02554 15.951 8.66614L16.4175 9.14006ZM15.4402 14.6301L15.6766 15.2516C16.934 14.7733 17.6312 13.4872 17.8389 12.2555C18.047 11.0213 17.8111 9.57881 16.884 8.66614L16.4175 9.14006L15.951 9.61398C16.464 10.1189 16.6918 11.0592 16.5274 12.0344C16.3625 13.0121 15.851 13.7623 15.2037 14.0085L15.4402 14.6301ZM14.843 5.07797H15.508C15.508 4.10693 15.1251 3.33444 14.5176 2.81595C13.9241 2.30945 13.1557 2.07735 12.4131 2.08519C11.6702 2.09304 10.9049 2.34143 10.3156 2.85907C9.71327 3.38814 9.3323 4.1672 9.3323 5.14295H9.9973H10.6623C10.6623 4.53827 10.8871 4.12733 11.1933 3.85831C11.5126 3.57787 11.9587 3.42007 12.4272 3.41512C12.896 3.41017 13.3391 3.55865 13.6542 3.82759C13.9552 4.08455 14.178 4.48236 14.178 5.07797H14.843ZM9.9973 5.14295H10.6623C10.6623 4.1672 10.2813 3.38814 9.67903 2.85907C9.08973 2.34143 8.32438 2.09304 7.58147 2.08519C6.83888 2.07735 6.07048 2.30945 5.47703 2.81595C4.86953 3.33444 4.48659 4.10693 4.48659 5.07797H5.15159H5.81659C5.81659 4.48236 6.03937 4.08455 6.34044 3.82759C6.65556 3.55865 7.09859 3.41017 7.56742 3.41512C8.03594 3.42007 8.48203 3.57787 8.80129 3.85831C9.10756 4.12733 9.3323 4.53827 9.3323 5.14295H9.9973ZM3.56065 9.19444L4.02617 9.66933C4.41526 9.28791 4.94623 9.05389 5.53312 9.05389V8.38889V7.72389C4.58414 7.72389 3.7227 8.10436 3.09513 8.71956L3.56065 9.19444ZM17.25 12.0141H16.585C16.585 13.2042 15.6207 14.1686 14.4316 14.1686V14.8336V15.4986C16.3557 15.4986 17.915 13.9383 17.915 12.0141H17.25ZM14.4316 14.8336V14.1686C14.1002 14.1686 13.788 14.0941 13.5092 13.9616L13.2237 14.5622L12.9383 15.1629C13.3917 15.3783 13.8985 15.4986 14.4316 15.4986V14.8336ZM14.8299 5.16667H14.1649C14.1649 5.85639 13.7666 6.45415 13.1847 6.74014L13.4781 7.33695L13.7714 7.93376C14.791 7.43261 15.4949 6.38243 15.4949 5.16667H14.8299Z`,
+        fill: `currentColor`
+      })
+    })
+  })),
+  UL, WL, GL = e((() => {
+    t(U()), UL = J(), WL = e => (0, UL.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, UL.jsx)(`path`, {
+        d: `M3.57746 9.14006L4.04387 9.61406C4.17091 9.48906 4.24246 9.31829 4.24246 9.14006C4.24246 8.96183 4.17091 8.79106 4.04387 8.66605L3.57746 9.14006ZM5.15265 5.1067L5.24716 5.76495C5.576 5.71774 5.81955 5.43508 5.81764 5.10288L5.15265 5.1067ZM5.15249 5.07797L4.48747 5.07797L4.4875 5.08179L5.15249 5.07797ZM14.8475 5.07797L15.5125 5.08179V5.07797H14.8475ZM14.8473 5.1067L14.1824 5.10288C14.1805 5.43509 14.424 5.71774 14.7528 5.76495L14.8473 5.1067ZM16.4225 9.14006L15.9561 8.66605C15.8291 8.79106 15.7575 8.96183 15.7575 9.14006C15.7575 9.31829 15.8291 9.48906 15.9561 9.61406L16.4225 9.14006ZM15.4449 14.6301L15.2085 14.0085C14.9942 14.09 14.837 14.2762 14.7925 14.5011L15.4449 14.6301ZM4.5551 14.6301L5.20748 14.5011C5.16302 14.2762 5.00581 14.09 4.79149 14.0085L4.5551 14.6301ZM3.08743 8.71947C2.82511 8.97653 2.82084 9.39756 3.07789 9.65988C3.33494 9.9222 3.75597 9.92647 4.01829 9.66942L3.55286 9.19444L3.08743 8.71947ZM5.52606 9.05389C5.89333 9.05389 6.19106 8.75616 6.19106 8.38889C6.19106 8.02162 5.89333 7.72389 5.52606 7.72389V8.38889V9.05389ZM17.9123 12.0141C17.9123 11.6468 17.6146 11.3491 17.2473 11.3491C16.88 11.3491 16.5823 11.6468 16.5823 12.0141H17.2473H17.9123ZM14.4279 14.1686C14.0606 14.1686 13.7629 14.4663 13.7629 14.8336C13.7629 15.2008 14.0606 15.4986 14.4279 15.4986V14.8336V14.1686ZM7.86868 11.5445C7.53694 11.3869 7.14026 11.5281 6.98267 11.8598C6.82507 12.1915 6.96625 12.5882 7.29799 12.7458L7.58333 12.1452L7.86868 11.5445ZM10.2853 12.7458C10.6171 12.5882 10.7583 12.1915 10.6007 11.8598C10.4431 11.5281 10.0464 11.3869 9.71465 11.5445L10 12.1452L10.2853 12.7458ZM15.4994 5.16667C15.4994 4.7994 15.2017 4.50167 14.8344 4.50167C14.4671 4.50167 14.1694 4.7994 14.1694 5.16667H14.8344H15.4994ZM13.1888 6.7401C12.8592 6.90206 12.7232 7.30057 12.8852 7.6302C13.0472 7.95983 13.4457 8.09576 13.7753 7.9338L13.482 7.33695L13.1888 6.7401ZM11.3077 10.009C11.675 10.009 11.9727 9.71123 11.9727 9.34396C11.9727 8.97669 11.675 8.67896 11.3077 8.67896L11.3077 9.34396L11.3077 10.009ZM5.15249 5.07797L4.4875 5.08179L4.48766 5.11052L5.15265 5.1067L5.81764 5.10288L5.81747 5.07414L5.15249 5.07797ZM14.8473 5.1067L15.5123 5.11052L15.5125 5.08179L14.8475 5.07797L14.1825 5.07415L14.1824 5.10288L14.8473 5.1067ZM4.5551 14.6301L3.90272 14.759C4.25542 16.5436 5.64061 17.7324 7.12679 17.8958C7.8764 17.9783 8.6507 17.7972 9.29938 17.2972C9.94755 16.7975 10.4211 16.0184 10.6493 14.9879L10 14.8441L9.35073 14.7003C9.17613 15.4888 8.84234 15.9702 8.48741 16.2438C8.133 16.517 7.70844 16.6218 7.27219 16.5738C6.38665 16.4764 5.45217 15.7392 5.20748 14.5011L4.5551 14.6301ZM10 14.8441L9.35073 14.9879C9.57891 16.0184 10.0524 16.7975 10.7006 17.2972C11.3493 17.7972 12.1236 17.9783 12.8732 17.8958C14.3594 17.7324 15.7446 16.5436 16.0973 14.759L15.4449 14.6301L14.7925 14.5011C14.5478 15.7392 13.6134 16.4764 12.7278 16.5738C12.2916 16.6218 11.867 16.517 11.5126 16.2438C11.1577 15.9702 10.8239 15.4888 10.6493 14.7003L10 14.8441ZM3.57746 9.14006L3.11104 8.66605C2.18352 9.57872 1.94758 11.0213 2.15576 12.2556C2.36354 13.4874 3.06106 14.7733 4.31871 15.2516L4.5551 14.6301L4.79149 14.0085C4.14378 13.7622 3.63213 13.0119 3.46724 12.0343C3.30276 11.0592 3.53068 10.119 4.04387 9.61406L3.57746 9.14006ZM5.15265 5.1067L5.05814 4.44845C3.73273 4.63874 2.69968 5.36578 2.28207 6.39936C1.85523 7.45578 2.14106 8.65961 3.11104 9.61406L3.57746 9.14006L4.04387 8.66605C3.39282 8.02542 3.32155 7.37692 3.51522 6.89761C3.71811 6.39545 4.28317 5.90335 5.24716 5.76495L5.15265 5.1067ZM16.4225 9.14006L16.889 9.61406C17.8589 8.65961 18.1448 7.45578 17.7179 6.39936C17.3003 5.36578 16.2673 4.63874 14.9419 4.44845L14.8473 5.1067L14.7528 5.76495C15.7168 5.90335 16.2819 6.39545 16.4848 6.89761C16.6785 7.37692 16.6072 8.02543 15.9561 8.66605L16.4225 9.14006ZM15.4449 14.6301L15.6813 15.2516C16.9389 14.7733 17.6365 13.4874 17.8442 12.2556C18.0524 11.0213 17.8165 9.57872 16.889 8.66605L16.4225 9.14006L15.9561 9.61406C16.4693 10.119 16.6972 11.0592 16.5328 12.0343C16.3679 13.0119 15.8562 13.7622 15.2085 14.0085L15.4449 14.6301ZM14.8475 5.07797H15.5125C15.5125 4.10684 15.1294 3.33433 14.5217 2.81587C13.9281 2.30941 13.1595 2.07735 12.4167 2.08519C11.6737 2.09304 10.9081 2.34139 10.3186 2.85899C9.71615 3.38803 9.335 4.16712 9.335 5.14295H10H10.665C10.665 4.53836 10.8898 4.12744 11.1962 3.85839C11.5156 3.57791 11.962 3.42007 12.4308 3.41512C12.8999 3.41017 13.3432 3.55869 13.6585 3.82767C13.9597 4.08466 14.1825 4.48245 14.1825 5.07797H14.8475ZM10 5.14295H10.665C10.665 4.16711 10.2839 3.38803 9.68135 2.85899C9.09187 2.34138 8.32633 2.09304 7.58327 2.08519C6.84051 2.07735 6.07193 2.30941 5.4783 2.81587C4.87061 3.33433 4.48749 4.10684 4.48749 5.07797H5.15249H5.81749C5.81749 4.48245 6.0403 4.08466 6.34152 3.82767C6.6568 3.55869 7.1001 3.41016 7.56922 3.41512C8.03803 3.42007 8.48437 3.57791 8.8038 3.85839C9.11021 4.12744 9.335 4.53836 9.335 5.14295H10ZM3.55286 9.19444L4.01829 9.66942C4.40755 9.28797 4.93881 9.05389 5.52606 9.05389V8.38889V7.72389C4.57687 7.72389 3.71521 8.1043 3.08743 8.71947L3.55286 9.19444ZM17.2473 12.0141H16.5823C16.5823 13.204 15.6177 14.1686 14.4279 14.1686V14.8336V15.4986C16.3523 15.4986 17.9123 13.9385 17.9123 12.0141H17.2473ZM8.79167 12.4165V11.7515C8.46002 11.7515 8.14763 11.677 7.86868 11.5445L7.58333 12.1452L7.29799 12.7458C7.75149 12.9613 8.25847 13.0815 8.79167 13.0815V12.4165ZM10 12.1452L9.71465 11.5445C9.4357 11.677 9.12331 11.7515 8.79167 11.7515V12.4165V13.0815C9.32487 13.0815 9.83184 12.9613 10.2853 12.7458L10 12.1452ZM14.8344 5.16667H14.1694C14.1694 5.85626 13.771 6.45405 13.1888 6.7401L13.482 7.33695L13.7753 7.9338C14.7951 7.43272 15.4994 6.38256 15.4994 5.16667H14.8344ZM10 5.14295H9.335V9.99353H10H10.665V5.14295H10ZM10 9.99353H9.335V14.8441H10H10.665V9.99353H10ZM10 9.99353L10.5453 10.3741C10.566 10.3445 10.6529 10.245 10.7997 10.1558C10.9392 10.0709 11.1103 10.009 11.3077 10.009L11.3077 9.34396L11.3077 8.67896C10.3455 8.67896 9.69036 9.27525 9.45467 9.61295L10 9.99353Z`,
+        fill: `currentColor`
+      })
+    })
+  })),
+  KL, qL, JL = e((() => {
+    t(U()), KL = J(), qL = e => (0, KL.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, KL.jsx)(`path`, {
+        d: `M10 5.14295V14.8441M10 5.14295C10 1.98209 14.8475 1.94468 14.8475 5.07797L14.8473 5.1067C17.1367 5.43539 18.0436 7.54498 16.4225 9.14006C17.8633 10.5577 17.3503 13.9054 15.4449 14.6301C14.8475 17.6527 10.8056 18.4821 10 14.8441M10 5.14295C10 1.98209 5.15249 1.94468 5.15249 5.07797L5.15265 5.1067C2.86325 5.43539 1.95642 7.54498 3.57746 9.14006C2.13674 10.5577 2.64974 13.9054 4.5551 14.6301C5.15249 17.6527 9.19444 18.4821 10 14.8441`,
+        stroke: `currentColor`,
+        strokeWidth: 1.33,
+        strokeLinejoin: `round`
+      })
+    })
+  }));
+
+function YL(e) {
+  return XL[e]
+}
+var XL, ZL = e((() => {
+  IL(), zL(), HL(), GL(), JL(), XL = {
+    none: qL,
+    minimal: qL,
+    low: VL,
+    medium: WL,
+    high: RL,
+    xhigh: FL,
+    max: FL,
+    ultra: FL
+  }
+}));
+
+function QL() {
+  let e = (0, $L.c)(6),
+    [t, n] = (0, eR.useState)(!1),
+    [r, i] = (0, eR.useState)(!1),
+    a = (0, eR.useRef)(null),
+    o = (0, eR.useRef)(!1),
+    s;
+  e[0] === Symbol.for(`react.memo_cache_sentinel`) ? (s = () => {
+    i(!0), o.current = !0, a.current?.blur(), n(!1)
+  }, e[0] = s) : s = e[0];
+  let c = s,
+    l = t || r ? !1 : void 0,
+    u, d;
+  e[1] === Symbol.for(`react.memo_cache_sentinel`) ? (u = () => {
+    if (o.current) {
+      o.current = !1;
+      return
+    }
+    i(!1)
+  }, d = () => {
+    o.current = !1, i(!1)
+  }, e[1] = u, e[2] = d) : (u = e[1], d = e[2]);
+  let f;
+  return e[3] !== t || e[4] !== l ? (f = {
+    isOpen: t,
+    setIsOpen: n,
+    tooltipOpen: l,
+    triggerRef: a,
+    onTriggerBlur: u,
+    onTriggerPointerLeave: d,
+    handleSelectAndClose: c
+  }, e[3] = t, e[4] = l, e[5] = f) : f = e[5], f
+}
+var $L, eR, tR = e((() => {
+  $L = q(), eR = t(U(), 1)
+}));
+
+function nR(e) {
+  return window.requestAnimationFrame(() => {
+    document.querySelector(e)?.focus()
+  })
+}
+
+function rR({
+  conversationId: e,
+  hideLabel: t
+}) {
+  let n = C(d),
+    r = mt(e),
+    i = $a(r.hostId),
+    a = Os(),
+    {
+      data: o,
+      status: s
+    } = Nh({
+      hostId: r.hostId
+    }),
+    c = o?.models,
+    {
+      modelSettings: l,
+      setModelAndReasoningEffort: u
+    } = u_(e),
+    f = l.model;
+  g(Ff, e);
+  let {
+    data: p
+  } = g(sg, {
+    cwd: r.cwd,
+    hostId: r.hostId
+  }), {
+    serviceTierSettings: m,
+    setServiceTier: h
+  } = Jh(e), {
+    isServiceTierAllowed: _
+  } = ih({
+    hostId: r.hostId
+  }), v = g(ML, e), y = g(oR, e), {
+    isOpen: b,
+    setIsOpen: x,
+    tooltipOpen: S,
+    triggerRef: w,
+    onTriggerBlur: T,
+    onTriggerPointerLeave: E,
+    handleSelectAndClose: D
+  } = QL(), O = !Ch(s) || l.isLoading || v === `pending`, k = i?.authMethod === `copilot`, A = !O && !k, j = bg(c, f), M = kg(l.reasoningEffort, j), N = vp(sR), P = vp(`2700454473`), F = P ? `icon-xs` : `icon-2xs`, I = YL(M), L = Hm(c, f), R = m.selectedServiceTier, ee = m.availableOptions.find(e => e.value === R), te = m.availableOptions.find(e => e.iconKind === `fast`)?.value, ne = ee?.iconKind ?? null, z = ne != null && Ud(L, R), B = _ && m.availableOptions.length > 1, re = g(Ye, `composer.openModelPicker`), V = (0, iR.useRef)(!1), H = (0, iR.useRef)(!0);
+  OE(`composer.openModelPicker`, () => {
+    if (b) {
+      nR(`[data-reasoning-slider], [data-reasoning-selected='true']`);
+      return
+    }
+    H.current = !0, x(!0)
+  }, {
+    enabled: !O
+  }), OE(`composer.toggleFastMode`, () => {
+    te != null && h(Gd(R) ? null : te, `composer_menu`)
+  }, {
+    enabled: _ && !O && te != null
+  });
+  let U = e => {
+    let t = z_(M, j, e);
+    t !== M && (su(n, rd, {
+      reasoningEffort: t
+    }), u(l.model, t))
+  };
+  return OE(`composer.increaseReasoningEffort`, () => {
+    U(`increase`)
+  }, {
+    enabled: A
+  }), OE(`composer.decreaseReasoningEffort`, () => {
+    U(`decrease`)
+  }, {
+    enabled: A
+  }), OE(`composer.cycleReasoningEffort`, () => {
+    let e = w_(M, j);
+    e !== M && (su(n, rd, {
+      reasoningEffort: e
+    }), u(l.model, e))
+  }, {
+    enabled: A
+  }), (0, iR.useEffect)(() => {
+    if (!b || !H.current) return;
+    let e = nR(`[data-reasoning-slider], [data-reasoning-selected='true']`);
+    return () => {
+      window.cancelAnimationFrame(e)
+    }
+  }, [b, !0]), O ? null : (0, aR.jsx)(og, {
+    align: `end`,
+    open: b,
+    onOpenChange: e => {
+      e || (H.current = !0), x(e)
+    },
+    onCloseAutoFocus: e => {
+      V.current && (V.current = !1, e.preventDefault(), a.focus())
+    },
+    onEscapeKeyDown: () => {
+      V.current = !0
+    },
+    model: f,
+    models: c,
+    modelOptionsDisabled: s === `error`,
+    reasoningEffort: l.reasoningEffort,
+    reasoningEffortDisabled: k,
+    selectedServiceTier: R,
+    selectedServiceTierIconKind: ne,
+    serviceTierOptions: B ? m.availableOptions : [],
+    serviceTierOptionsLoading: m.isLoading,
+    showReasoningEffortControls: !0,
+    showReasoningEffortSlider: N,
+    onSelectComplete: () => {
+      D(), a.focus()
+    },
+    onSelectModel: (t, r) => {
+      su(n, zf, {
+        model: t
+      }), y && t !== l.model && n.get(Ps).info((0, aR.jsx)(X, {
+        id: `composer.modelChangeDuringConversationWarning.toast`,
+        defaultMessage: `Changing models mid-conversation will degrade performance.`,
+        description: `Warning toast shown when user changes model during an ongoing conversation`
+      }), {
+        id: `composer.modelChangeDuringConversationWarning.${e}`
+      }), u(t, r)
+    },
+    onSelectReasoningEffort: e => {
+      su(n, rd, {
+        reasoningEffort: e
+      }), u(l.model, e)
+    },
+    onSelectServiceTier: B ? e => {
+      h(e, `composer_menu`)
+    } : void 0,
+    triggerButton: (0, aR.jsx)(Rl, {
+      open: S,
+      triggerRef: w,
+      shortcut: re,
+      tooltipContent: N ? (0, aR.jsx)(X, {
+        id: `composer.intelligenceDropdown.tooltipWithEffortSlider`,
+        defaultMessage: `Select model and effort`,
+        description: `Tooltip for the gated intelligence selector with model and reasoning effort slider controls in the composer`
+      }) : (0, aR.jsx)(X, {
+        id: `composer.intelligenceDropdown.tooltip`,
+        defaultMessage: `Select model`,
+        description: `Tooltip for the intelligence selector in the composer`
+      }),
+      children: (0, aR.jsxs)(go, {
+        size: `composer`,
+        color: `ghost`,
+        className: `min-w-0`,
+        "data-codex-intelligence-trigger": !0,
+        "data-selected-reasoning-effort": M,
+        onPointerDown: e => {
+          e.button === 0 && !e.ctrlKey && (H.current = !1)
+        },
+        onPointerLeave: E,
+        onBlur: T,
+        children: [t ? (0, aR.jsx)(I, {
+          className: F
+        }) : null, t ? null : (0, aR.jsxs)(`span`, {
+          className: Y(`flex max-w-40 min-w-0 items-center gap-1.5`, P && `[&_svg]:size-4`),
+          children: [(0, aR.jsx)(eg, {
+            model: f,
+            displayName: L?.displayName,
+            labelClassName: `text-token-foreground`,
+            serviceTierIconKind: z ? ne : null,
+            stripGptPrefix: !0
+          }), (0, aR.jsx)(rh, {
+            collapse: `sm`,
+            className: `shrink-0 text-token-description-foreground`,
+            children: (0, aR.jsx)(Z_, {
+              effort: M
+            })
+          })]
+        }), (0, aR.jsx)(ws, {
+          className: Y(F, `text-token-input-placeholder-foreground`)
+        })]
+      })
+    })
+  })
+}
+var iR, aR, oR, sR, cR = e((() => {
+  Uu(), Ls(), R(), iR = t(U(), 1), Fu(), Qu(), NL(), tg(), Qi(), xr(), Ni(), dg(), hc(), Ml(), eh(), Gh(), Km(), on(), Mc(), ea(), bd(), Oh(), c(), Dp(), c_(), Bu(), $m(), Gi(), Fg(), ms(), ZL(), g_(), NE(), tR(), aR = J(), oR = Se(d, (e, {
+    get: t
+  }) => (t(Rf, e) ?? 0) > 0), sR = `2336618021`
+}));
+
+function lR(e) {
+  return uR?.agentModesByHostId[e]
+}
+var uR, dR = e((() => {
+    uR = null
+  })),
+  fR, pR, mR = e((() => {
+    t(U()), fR = J(), pR = e => (0, fR.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, fR.jsx)(`path`, {
+        d: `M12.6683 4.16699C12.6683 3.84391 12.4065 3.58203 12.0834 3.58203C11.7603 3.58203 11.4984 3.84391 11.4984 4.16699V7.91699L11.4847 8.05078C11.4227 8.35375 11.1547 8.58203 10.8334 8.58203C10.4662 8.58203 10.1685 8.28411 10.1683 7.91699V3.75C10.1683 3.42691 9.90646 3.16504 9.58337 3.16504C9.26029 3.16504 8.99841 3.42691 8.99841 3.75V7.91699C8.99824 8.28411 8.70053 8.58203 8.33337 8.58203C7.96621 8.58203 7.66851 8.28411 7.66833 7.91699V5C7.66833 4.67691 7.40646 4.41504 7.08337 4.41504C6.76029 4.41504 6.49841 4.67691 6.49841 5V9.30371C6.53326 9.3429 6.56715 9.38359 6.59998 9.42578L8.02478 11.2588C8.25005 11.5486 8.19821 11.9659 7.90857 12.1914C7.6187 12.4169 7.20048 12.365 6.97498 12.0752L5.55017 10.2432C5.15812 9.7391 4.41813 9.73637 4.01501 10.1924C4.04396 10.426 4.11486 10.8323 4.25525 11.3486C4.44664 12.0525 4.75404 12.9113 5.21619 13.7383C6.14103 15.3931 7.62465 16.835 10.0004 16.835C12.8545 16.8348 15.1682 14.5211 15.1683 11.667V6.25C15.1683 5.92691 14.9065 5.66504 14.5834 5.66504C14.2603 5.66504 13.9984 5.92691 13.9984 6.25V9.16699C13.9982 9.53411 13.7005 9.83203 13.3334 9.83203C12.9662 9.83203 12.6685 9.53411 12.6683 9.16699V4.16699ZM13.9984 4.42578C14.1828 4.36671 14.3794 4.33496 14.5834 4.33496C15.641 4.33496 16.4984 5.19237 16.4984 6.25V11.667C16.4982 15.2557 13.589 18.1649 10.0004 18.165C6.95953 18.165 5.10939 16.2734 4.05505 14.3867C3.52774 13.4431 3.1843 12.4787 2.97205 11.6982C2.76447 10.9349 2.66834 10.2954 2.66833 10C2.66833 9.87959 2.70117 9.76148 2.76306 9.6582C3.28988 8.78018 4.26555 8.40372 5.16833 8.56152V5C5.16833 3.94237 6.02575 3.08496 7.08337 3.08496C7.31706 3.08496 7.54039 3.12845 7.74744 3.20508C7.98218 2.41297 8.7151 1.83496 9.58337 1.83496C10.1836 1.83496 10.7186 2.11176 11.0697 2.54395C11.3639 2.35978 11.7107 2.25195 12.0834 2.25195C13.141 2.25195 13.9984 3.10937 13.9984 4.16699V4.42578Z`,
+        fill: `currentColor`
+      })
+    })
+  }));
+
+function hR(e) {
+  return gR[e]
+}
+var gR, _R = e((() => {
+  Fu(), gR = Cu({
+    appearance: {
+      id: `settings.nav.appearance`,
+      defaultMessage: `Appearance`,
+      description: `Title for appearance settings section`
+    },
+    pets: {
+      id: `settings.nav.pets`,
+      defaultMessage: `Pets`,
+      description: `Title for pets settings section`
+    },
+    "general-settings": {
+      id: `settings.nav.general-settings`,
+      defaultMessage: `General`,
+      description: `Title for general settings section`
+    },
+    "linux-desktop": {
+      id: `settings.nav.linux-desktop`,
+      defaultMessage: `Linux desktop`,
+      description: `Title for Linux desktop settings section`
+    },
+    import: {
+      id: `settings.nav.import`,
+      defaultMessage: `Import`,
+      description: `Title for import settings section`
+    },
+    profile: {
+      id: `settings.nav.profile`,
+      defaultMessage: `Profile`,
+      description: `Title for profile section`
+    },
+    "keyboard-shortcuts": {
+      id: `settings.nav.keyboard-shortcuts`,
+      defaultMessage: `Keyboard shortcuts`,
+      description: `Title for keyboard shortcuts settings section`
+    },
+    "codex-micro": {
+      id: `settings.nav.codex-micro`,
+      defaultMessage: `Codex Micro`,
+      description: `Title for Codex Micro settings section`
+    },
+    appshots: {
+      id: `settings.nav.appshots`,
+      defaultMessage: `Appshots`,
+      description: `Title for appshots settings section`
+    },
+    agent: {
+      id: `settings.nav.agent`,
+      defaultMessage: `Configuration`,
+      description: `Title for configuration settings section`
+    },
+    "git-settings": {
+      id: `settings.nav.git-settings`,
+      defaultMessage: `Git`,
+      description: `Title for git settings section`
+    },
+    "data-controls": {
+      id: `settings.nav.data-controls`,
+      defaultMessage: `Archived chats`,
+      description: `Title for archived threads settings section`
+    },
+    "code-review": {
+      id: `settings.nav.codeReview`,
+      defaultMessage: `Code review`,
+      description: `Title for code review settings section`
+    },
+    "cloud-settings": {
+      id: `settings.nav.cloudSettings`,
+      defaultMessage: `Cloud preferences`,
+      description: `Title for cloud settings section`
+    },
+    "cloud-environments": {
+      id: `settings.nav.cloudEnvironments`,
+      defaultMessage: `Cloud environments`,
+      description: `Title for cloud environments settings section`
+    },
+    personalization: {
+      id: `settings.nav.personalization`,
+      defaultMessage: `Personalization`,
+      description: `Title for personalization settings section`
+    },
+    usage: {
+      id: `settings.nav.usage`,
+      defaultMessage: `Usage & billing`,
+      description: `Title for usage and billing settings section`
+    },
+    "computer-use": {
+      id: `settings.nav.computer-use`,
+      defaultMessage: `Computer use`,
+      description: `Title for computer use settings section`
+    },
+    "browser-use": {
+      id: `settings.nav.browser-use`,
+      defaultMessage: `Browser`,
+      description: `Title for in-app browser settings section`
+    },
+    "local-environments": {
+      id: `settings.nav.local-environments`,
+      defaultMessage: `Environments`,
+      description: `Title for environments settings section`
+    },
+    worktrees: {
+      id: `settings.nav.worktrees`,
+      defaultMessage: `Worktrees`,
+      description: `Title for worktrees settings section`
+    },
+    environments: {
+      id: `settings.nav.environments`,
+      defaultMessage: `Cloud Environments`,
+      description: `Title for environments settings section`
+    },
+    "mcp-settings": {
+      id: `settings.nav.mcp-settings`,
+      defaultMessage: `MCP servers`,
+      description: `Title for MCP servers settings section`
+    },
+    "hooks-settings": {
+      id: `settings.nav.hooks-settings`,
+      defaultMessage: `Hooks`,
+      description: `Title for hooks settings section`
+    },
+    connections: {
+      id: `settings.nav.connections`,
+      defaultMessage: `Connections`,
+      description: `Title for connections settings section`
+    },
+    "plugins-settings": {
+      id: `settings.nav.plugins-settings`,
+      defaultMessage: `Plugins`,
+      description: `Title for plugins settings section`
+    },
+    "skills-settings": {
+      id: `settings.nav.skills-settings`,
+      defaultMessage: `Skills`,
+      description: `Title for skills settings section`
+    }
+  })
+}));
+
+function vR(e) {
+  let t = (0, SR.c)(24),
+    n, r, i, a, o, s;
+  t[0] === e ? (n = t[1], r = t[2], i = t[3], a = t[4], o = t[5], s = t[6]) : ({
+    children: r,
+    className: i,
+    contentClassName: a,
+    chevronClassName: n,
+    color: s,
+    ...o
+  } = e, t[0] = e, t[1] = n, t[2] = r, t[3] = i, t[4] = a, t[5] = o, t[6] = s);
+  let c = s === void 0 ? `secondary` : s,
+    l;
+  t[7] === i ? l = t[8] : (l = Y(`w-[240px] justify-between`, i), t[7] = i, t[8] = l);
+  let u;
+  t[9] === a ? u = t[10] : (u = Y(`flex min-w-0 flex-1 items-center gap-1.5`, a), t[9] = a, t[10] = u);
+  let d;
+  t[11] !== r || t[12] !== u ? (d = (0, CR.jsx)(`span`, {
+    className: u,
+    children: r
+  }), t[11] = r, t[12] = u, t[13] = d) : d = t[13];
+  let f;
+  t[14] === n ? f = t[15] : (f = Y(`icon-2xs shrink-0 text-token-input-placeholder-foreground`, n), t[14] = n, t[15] = f);
+  let p;
+  t[16] === f ? p = t[17] : (p = (0, CR.jsx)(ws, {
+    className: f
+  }), t[16] = f, t[17] = p);
+  let m;
+  return t[18] !== c || t[19] !== o || t[20] !== l || t[21] !== d || t[22] !== p ? (m = (0, CR.jsxs)(go, {
+    color: c,
+    size: `toolbar`,
+    className: l,
+    ...o,
+    children: [d, p]
+  }), t[18] = c, t[19] = o, t[20] = l, t[21] = d, t[22] = p, t[23] = m) : m = t[23], m
+}
+
+function yR(e) {
+  let t = (0, SR.c)(4),
+    {
+      slug: n
+    } = e,
+    r;
+  t[0] === n ? r = t[1] : (r = hR(n), t[0] = n, t[1] = r);
+  let i;
+  return t[2] === r ? i = t[3] : (i = (0, CR.jsx)(X, {
+    ...r
+  }), t[2] = r, t[3] = i), i
+}
+
+function bR(e) {
+  let t = (0, SR.c)(26),
+    {
+      slug: n
+    } = e;
+  switch (n) {
+    case `appshots`: {
+      let e;
+      return t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.appshots`,
+        defaultMessage: `Appshots`,
+        description: `Title for appshots settings section`
+      }), t[0] = e) : e = t[0], e
+    }
+    case `appearance`: {
+      let e;
+      return t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.appearance`,
+        defaultMessage: `Appearance`,
+        description: `Title for appearance settings section`
+      }), t[1] = e) : e = t[1], e
+    }
+    case `pets`: {
+      let e;
+      return t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.pets`,
+        defaultMessage: `Pets`,
+        description: `Title for pets settings section`
+      }), t[2] = e) : e = t[2], e
+    }
+    case `general-settings`: {
+      let e;
+      return t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.general-settings`,
+        defaultMessage: `General`,
+        description: `Title for general settings section`
+      }), t[3] = e) : e = t[3], e
+    }
+    case `linux-desktop`: {
+      return (0, CR.jsx)(X, {
+        id: `settings.section.linux-desktop`,
+        defaultMessage: `Linux desktop`,
+        description: `Title for Linux desktop settings section`
+      })
+    }
+    case `import`: {
+      let e;
+      return t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.import`,
+        defaultMessage: `Import`,
+        description: `Title for import settings section`
+      }), t[4] = e) : e = t[4], e
+    }
+    case `profile`: {
+      let e;
+      return t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.profile`,
+        defaultMessage: `Profile`,
+        description: `Title for profile section`
+      }), t[5] = e) : e = t[5], e
+    }
+    case `keyboard-shortcuts`: {
+      let e;
+      return t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.keyboard-shortcuts`,
+        defaultMessage: `Keyboard shortcuts`,
+        description: `Title for keyboard shortcuts settings section`
+      }), t[6] = e) : e = t[6], e
+    }
+    case `codex-micro`: {
+      let e;
+      return t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.codex-micro`,
+        defaultMessage: `Codex Micro`,
+        description: `Title for Codex Micro settings section`
+      }), t[7] = e) : e = t[7], e
+    }
+    case `agent`: {
+      let e;
+      return t[8] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.agent`,
+        defaultMessage: `Configuration`,
+        description: `Title for configuration settings section`
+      }), t[8] = e) : e = t[8], e
+    }
+    case `git-settings`: {
+      let e;
+      return t[9] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.git-settings`,
+        defaultMessage: `Git`,
+        description: `Title for git settings section`
+      }), t[9] = e) : e = t[9], e
+    }
+    case `data-controls`: {
+      let e;
+      return t[10] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.data-controls`,
+        defaultMessage: `Archived chats`,
+        description: `Title for archived threads settings section`
+      }), t[10] = e) : e = t[10], e
+    }
+    case `code-review`: {
+      let e;
+      return t[11] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.codeReview`,
+        defaultMessage: `Code review`,
+        description: `Title for code review settings section`
+      }), t[11] = e) : e = t[11], e
+    }
+    case `cloud-settings`: {
+      let e;
+      return t[12] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.cloudSettings`,
+        defaultMessage: `Cloud preferences`,
+        description: `Title for cloud settings section`
+      }), t[12] = e) : e = t[12], e
+    }
+    case `cloud-environments`: {
+      let e;
+      return t[13] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.cloudEnvironments`,
+        defaultMessage: `Cloud environments`,
+        description: `Title for cloud environments settings section`
+      }), t[13] = e) : e = t[13], e
+    }
+    case `personalization`: {
+      let e;
+      return t[14] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.personalization`,
+        defaultMessage: `Personalization`,
+        description: `Title for personalization settings section`
+      }), t[14] = e) : e = t[14], e
+    }
+    case `usage`: {
+      let e;
+      return t[15] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.usage`,
+        defaultMessage: `Usage & billing`,
+        description: `Title for usage and billing settings section`
+      }), t[15] = e) : e = t[15], e
+    }
+    case `computer-use`: {
+      let e;
+      return t[16] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `computerUse.label`,
+        defaultMessage: `Computer use`,
+        description: `Label for the Computer Use feature`
+      }), t[16] = e) : e = t[16], e
+    }
+    case `browser-use`: {
+      let e;
+      return t[17] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.browser-use`,
+        defaultMessage: `Browser`,
+        description: `Title for in-app browser settings section`
+      }), t[17] = e) : e = t[17], e
+    }
+    case `local-environments`: {
+      let e;
+      return t[18] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.local-environments`,
+        defaultMessage: `Environments`,
+        description: `Title for environments settings section`
+      }), t[18] = e) : e = t[18], e
+    }
+    case `worktrees`: {
+      let e;
+      return t[19] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.worktrees`,
+        defaultMessage: `Worktrees`,
+        description: `Title for worktrees settings section`
+      }), t[19] = e) : e = t[19], e
+    }
+    case `environments`: {
+      let e;
+      return t[20] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.environments`,
+        defaultMessage: `Cloud Environments`,
+        description: `Title for environments settings section`
+      }), t[20] = e) : e = t[20], e
+    }
+    case `mcp-settings`: {
+      let e;
+      return t[21] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.mcp-settings`,
+        defaultMessage: `MCP servers`,
+        description: `Title for MCP servers settings section`
+      }), t[21] = e) : e = t[21], e
+    }
+    case `hooks-settings`: {
+      let e;
+      return t[22] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.hooks-settings`,
+        defaultMessage: `Hooks`,
+        description: `Title for hooks settings section`
+      }), t[22] = e) : e = t[22], e
+    }
+    case `connections`: {
+      let e;
+      return t[23] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.connections`,
+        defaultMessage: `Connections`,
+        description: `Title for connections settings section`
+      }), t[23] = e) : e = t[23], e
+    }
+    case `plugins-settings`: {
+      let e;
+      return t[24] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.plugins-settings`,
+        defaultMessage: `Plugins`,
+        description: `Title for plugins settings section`
+      }), t[24] = e) : e = t[24], e
+    }
+    case `skills-settings`: {
+      let e;
+      return t[25] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+        id: `settings.section.skills-settings`,
+        defaultMessage: `Skills`,
+        description: `Title for skills settings section`
+      }), t[25] = e) : e = t[25], e
+    }
+  }
+}
+
+function xR(e) {
+  let t = (0, SR.c)(2),
+    {
+      slug: n
+    } = e;
+  if (n === `mcp-settings`) {
+    let e;
+    t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, CR.jsx)(X, {
+      id: `settings.section.mcp-settings.subtitle`,
+      defaultMessage: `Connect external tools and data sources. `,
+      description: `Subtitle for MCP settings section`
+    }), t[0] = e) : e = t[0];
+    let n;
+    return t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, CR.jsxs)(`div`, {
+      children: [e, (0, CR.jsx)(`a`, {
+        className: `inline-flex items-center gap-1 text-base text-token-text-link-foreground`,
+        href: hg,
+        target: `_blank`,
+        rel: `noreferrer`,
+        children: (0, CR.jsx)(X, {
+          id: `settings.section.mcp-settings.learnMore`,
+          defaultMessage: `Learn more.`,
+          description: `Label for MCP docs link`
+        })
+      })]
+    }), t[1] = n) : n = t[1], n
+  }
+  return null
+}
+var SR, CR, wR = e((() => {
+  SR = q(), Ls(), Fu(), Ni(), Vh(), Mc(), _R(), CR = J()
+}));
+
+function TR(e) {
+  return e ?? AR
+}
+
+function ER({
+  mode: e,
+  visible: t,
+  settings: n
+}) {
+  return {
+    ...TR(n),
+    [e]: t
+  }
+}
+
+function DR({
+  canShowDefaultPermissions: e,
+  canSelectGuardianMode: t,
+  canShowConfigCustom: n,
+  canShowConfigFullAccess: r,
+  canShowGuardianOption: i,
+  selectionAgentModes: a,
+  visibleAgentModes: o
+}) {
+  let s = r && o.includes(`full-access`),
+    c = n && a.includes(`custom`),
+    l = i;
+  return {
+    canShowCustom: c,
+    canShowFullAccess: s,
+    optionCount: (e ? 1 : 0) + (l && t ? 1 : 0) + (s ? 1 : 0) + (c ? 1 : 0),
+    showGuardianOption: l
+  }
+}
+
+function OR({
+  availableAgentModes: e,
+  visibility: t
+}) {
+  return e.filter(e => {
+    switch (e) {
+      case `guardian-approvals`:
+        return t[`guardian-approvals`];
+      case `full-access`:
+        return t[`full-access`];
+      case `custom`:
+        return !1;
+      case `auto`:
+      case `granular`:
+      case `read-only`:
+        return !0
+    }
+  })
+}
+
+function kR({
+  availableAgentModes: e,
+  visibleAgentModes: t
+}) {
+  return e.includes(`custom`) ? [...t, `custom`] : t
+}
+var AR, jR, MR = e((() => {
+  Mf(), AR = {
+    "guardian-approvals": !0,
+    "full-access": !0
+  }, jR = Of(`composer-permission-mode-visibility`, AR)
+}));
+
+function NR(e) {
+  let t = (0, zR.c)(109),
+    {
+      conversationId: n,
+      hostId: r,
+      cwdOverride: i,
+      configDataOverride: a,
+      permissionProfilesOverride: o,
+      defaultOpen: s,
+      stateScope: c,
+      DropdownContainer: l,
+      hideLabel: u
+    } = e,
+    f = s === void 0 ? !1 : s,
+    p = u === void 0 ? !1 : u,
+    m = C(d),
+    h = vp(`2700454473`),
+    _ = c === `global-default`,
+    v = Ld(),
+    y;
+  t[0] !== n || t[1] !== i || t[2] !== r ? (y = {
+    conversationId: n,
+    hostId: r,
+    cwdOverride: i
+  }, t[0] = n, t[1] = i, t[2] = r, t[3] = y) : y = t[3];
+  let b = A_(y),
+    x = a ?? b,
+    S = g(Vp, n),
+    w = je(Em),
+    T = je(ym),
+    E = i !== void 0,
+    D = E && i == null || !E && S == null && T,
+    O = E ? i ?? null : S ?? w,
+    k;
+  t[4] !== r || t[5] !== O ? (k = {
+    hostId: r,
+    cwd: O
+  }, t[4] = r, t[5] = O, t[6] = k) : k = t[6];
+  let A = o == null && !D,
+    j;
+  t[7] === A ? j = t[8] : (j = {
+    enabled: A
+  }, t[7] = A, t[8] = j);
+  let {
+    data: M
+  } = g(v_, k, j), N = o ?? (D || M === void 0 ? [] : M), P = typeof x.resolvedConfig?.default_permissions == `string` ? x.resolvedConfig.default_permissions : null, {
+    defaultProfileId: F,
+    profiles: I
+  } = Wg(N, x.requirements, P), L = _ ? [] : I.filter(FR), R = Pg(), ee = Xh(R, x), te = $h(F, ee), ne = TR(je(jR)), [z, B] = (0, BR.useState)(f), re;
+  t[9] !== n || t[10] !== i || t[11] !== r || t[12] !== c ? (re = {
+    conversationId: n,
+    cwdOverride: i,
+    hostId: r,
+    stateScope: c
+  }, t[9] = n, t[10] = i, t[11] = r, t[12] = c, t[13] = re) : re = t[13];
+  let {
+    agentMode: V,
+    hasSetInitialAgentMode: H,
+    permissionProfileId: U,
+    shouldSendPermissionOverrides: ie,
+    shouldUseAppServerPermissionDefault: ae,
+    setAgentMode: W,
+    setHasSetInitialAgentMode: oe,
+    setPermissionProfileId: G
+  } = ag(re), se;
+  t[14] === U ? se = t[15] : (se = U != null && !U.startsWith(`:`) ? U : null, t[14] = U, t[15] = se);
+  let ce = se ?? (!ie && L.length === 1 ? L[0].id : null),
+    [K, le] = Me(cv),
+    ue = FA().isEnabled && r === `local`,
+    de;
+  t[16] === ue ? de = t[17] : (de = {
+    enabled: ue
+  }, t[16] = ue, t[17] = de);
+  let {
+    isRequired: q
+  } = kA(de), fe = te != null && te !== `full-access` ? te : ug({
+    defaultWorkspaceWriteMode: ee,
+    isWindowsSandboxRequired: q
+  }), pe = q ? `read-only` : null, me;
+  t[18] !== r || t[19] !== V ? (me = V === `guardian-approvals` && lR(r) === `guardian-approvals`, t[18] = r, t[19] = V, t[20] = me) : me = t[20];
+  let {
+    availableAgentModes: he,
+    canShowCustom: ge,
+    canUnlock: _e,
+    customEquivalentMode: ve,
+    isConfigDataPending: ye,
+    configNonFullAccessMode: be,
+    showGuardianOption: xe
+  } = G_({
+    ...x,
+    defaultWorkspaceWriteMode: ee,
+    hasAuthoritativeGuardianApprovalDefault: me
+  }), Se = OR({
+    availableAgentModes: he,
+    visibility: ne
+  }), Ce = kR({
+    availableAgentModes: he,
+    visibleAgentModes: Se
+  }), J = lh(x.requirements), we;
+  t[21] !== n || t[22] !== i || t[23] !== r || t[24] !== c ? (we = {
+    conversationId: n,
+    cwdOverride: i,
+    hostId: r,
+    stateScope: c
+  }, t[21] = n, t[22] = i, t[23] = r, t[24] = c, t[25] = we) : we = t[25];
+  let {
+    preferredNonFullAccessMode: Te,
+    setPreferredNonFullAccessMode: Ee
+  } = ph(we), {
+    canSelectGuardianMode: De,
+    resolvedNonFullAccessMode: Oe,
+    validPreferredNonFullAccessMode: ke,
+    shouldClearPreferredNonFullAccessMode: Ae
+  } = y_({
+    availableAgentModes: Ce,
+    preferredNonFullAccessMode: Te,
+    isGuardianModeAvailable: Ce.includes(`guardian-approvals`),
+    isConfigDataPending: ye,
+    configNonFullAccessMode: be
+  }), {
+    canShowCustom: Ne,
+    canShowFullAccess: Pe,
+    optionCount: Fe,
+    showGuardianOption: Ie
+  } = DR({
+    canShowDefaultPermissions: J,
+    canSelectGuardianMode: De,
+    canShowConfigCustom: ge,
+    canShowConfigFullAccess: _e,
+    canShowGuardianOption: xe && ne[`guardian-approvals`],
+    selectionAgentModes: Ce,
+    visibleAgentModes: Se
+  }), Le = Fe + L.length, Re = ye || Le <= 1 && (L.length === 0 || ce != null), ze = !Pe, Be = ce == null && J && V !== `guardian-approvals` && V !== `full-access` && V !== `custom`, Ve, He, Ue;
+  if (ce != null) {
+    Ue = (0, VR.jsx)(VR.Fragment, {
+      children: ce
+    });
+    let e;
+    t[26] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, VR.jsx)(si, {
+      className: `icon-xs shrink-0`
+    }), t[26] = e) : e = t[26], He = e
+  } else if (Be) {
+    let e;
+    t[27] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, VR.jsx)(X, {
+      id: `composer.permissionsDropdown.default.shortLabel`,
+      defaultMessage: `Ask for approval`,
+      description: `Short trigger label for the default approvals mode`
+    }), t[27] = e) : e = t[27], Ue = e;
+    let n;
+    t[28] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, VR.jsx)(pR, {
+      className: `icon-xs shrink-0`
+    }), t[28] = n) : n = t[28], He = n
+  } else if (V === `full-access`) {
+    Ve = HR;
+    let e;
+    t[29] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, VR.jsx)(X, {
+      id: `composer.permissionsDropdown.fullAccess.shortLabel`,
+      defaultMessage: `Full access`,
+      description: `Short trigger label for the full access approvals mode`
+    }), t[29] = e) : e = t[29], Ue = e;
+    let n;
+    t[30] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, VR.jsx)(zy, {
+      className: Y(`icon-xs shrink-0`, HR)
+    }), t[30] = n) : n = t[30], He = n
+  } else if (V === `guardian-approvals`) {
+    Ve = UR;
+    let e;
+    t[31] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, VR.jsx)(X, {
+      id: `composer.permissionsDropdown.guardianApproval.triggerLabel`,
+      defaultMessage: `Approve for me`,
+      description: `Short trigger label for the Review for me approvals mode`
+    }), t[31] = e) : e = t[31], Ue = e;
+    let n;
+    t[32] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, VR.jsx)(ev, {
+      className: Y(`icon-xs shrink-0`, UR)
+    }), t[32] = n) : n = t[32], He = n
+  } else {
+    let e;
+    t[33] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, VR.jsx)(X, {
+      id: `composer.permissionsDropdown.custom.shortLabel`,
+      defaultMessage: `Custom`,
+      description: `Short trigger label for the custom approvals mode`
+    }), t[33] = e) : e = t[33], Ue = e;
+    let n;
+    t[34] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, VR.jsx)(si, {
+      className: `icon-xs shrink-0`
+    }), t[34] = n) : n = t[34], He = n
+  }
+  let We = g(ML, n),
+    Ge;
+  t[35] !== V || t[36] !== m ? (Ge = e => {
+    su(m, Zu, {
+      startAgentMode: V,
+      endAgentMode: e
+    })
+  }, t[35] = V, t[36] = m, t[37] = Ge) : Ge = t[37];
+  let Ke = Ge;
+  (0, BR.useEffect)(() => {
+    Ae && Ee(null)
+  }, [Ee, Ae]);
+  let qe = te ?? Fh(Ce, ve, Oe, ke, pe),
+    Je = Im(V, ke, Oe, Ce, ve, fe, J, pe),
+    Ye = pe == null && qe !== `custom` && F_(V, Ce, ve);
+  (0, BR.useEffect)(() => {
+    if (ye || n != null && ae || r_(H, We)) return;
+    if (!H) {
+      if (Ye) {
+        oe(!0);
+        return
+      }
+      if (V !== qe) {
+        W(qe);
+        return
+      }
+      oe(!0);
+      return
+    }
+    let e = Ce.includes(V);
+    (V === `full-access` || V === `custom`) && e || Je != null && V !== Je && W(Je)
+  }, [n, H, qe, ye, V, Je, Ye, ae, Ce, oe, W, We]);
+  let Xe = () => {
+      Ke(fe), Ee(null), W(fe), B(!1)
+    },
+    Ze = () => {
+      De && (Ke(`guardian-approvals`), Ee(`guardian-approvals`), W(`guardian-approvals`), B(!1))
+    },
+    Qe;
+  t[38] !== ze || t[39] !== Ke || t[40] !== m || t[41] !== W || t[42] !== B || t[43] !== le || t[44] !== K ? (Qe = () => {
+    if (!ze) {
+      if (!K) {
+        yi(m, IR, {
+          onConfirm: () => {
+            Ke(`full-access`), W(`full-access`), le(!0)
+          }
+        });
+        return
+      }
+      Ke(`full-access`), W(`full-access`), B(!1)
+    }
+  }, t[38] = ze, t[39] = Ke, t[40] = m, t[41] = W, t[42] = B, t[43] = le, t[44] = K, t[45] = Qe) : Qe = t[45];
+  let $e = Qe,
+    et = () => {
+      Ne && (Ke(`custom`), Ee(null), W(`custom`), B(!1))
+    },
+    tt;
+  t[46] === v ? tt = t[47] : (tt = v.formatMessage({
+    id: `composer.permissionsDropdown.disabled.requirements`,
+    defaultMessage: `Permissions are locked by requirements.toml`,
+    description: `Tooltip shown when the permissions dropdown is disabled by requirements`
+  }), t[46] = v, t[47] = tt);
+  let nt = tt,
+    rt;
+  t[48] === v ? rt = t[49] : (rt = v.formatMessage({
+    id: `composer.permissionsDropdown.trigger.tooltip`,
+    defaultMessage: `Change permissions`,
+    description: `Tooltip shown on the permissions dropdown trigger`
+  }), t[48] = v, t[49] = rt);
+  let it = rt,
+    at;
+  t[50] === Symbol.for(`react.memo_cache_sentinel`) ? (at = Y(`block`, `text-left`), t[50] = at) : at = t[50];
+  let ot;
+  t[51] === it ? ot = t[52] : (ot = (0, VR.jsx)(`span`, {
+    className: at,
+    children: it
+  }), t[51] = it, t[52] = ot);
+  let st = ot,
+    ct;
+  if (_) {
+    let e = ye ? `loading-shimmer` : void 0,
+      n;
+    t[53] !== Re || t[54] !== e || t[55] !== Ue ? (n = (0, VR.jsx)(vR, {
+      disabled: Re,
+      contentClassName: e,
+      children: Ue
+    }), t[53] = Re, t[54] = e, t[55] = Ue, t[56] = n) : n = t[56], ct = n
+  } else if (p) {
+    let e = ye ? `loading-shimmer` : void 0,
+      n;
+    t[57] !== e || t[58] !== He || t[59] !== it ? (n = (0, VR.jsx)(go, {
+      size: `composer`,
+      color: `ghost`,
+      uniform: !0,
+      className: e,
+      "aria-label": it,
+      children: He
+    }), t[57] = e, t[58] = He, t[59] = it, t[60] = n) : n = t[60], ct = n
+  } else {
+    let e = He,
+      n = ye && `loading-shimmer`,
+      r;
+    t[61] !== n || t[62] !== Ve ? (r = Y(`max-w-40 truncate whitespace-nowrap text-left`, Ve, n), t[61] = n, t[62] = Ve, t[63] = r) : r = t[63];
+    let i;
+    t[64] !== r || t[65] !== Ue ? (i = (0, VR.jsx)(rh, {
+      collapse: `xs`,
+      className: r,
+      children: Ue
+    }), t[64] = r, t[65] = Ue, t[66] = i) : i = t[66];
+    let a = h ? `icon-xs` : `icon-2xs`,
+      o = Ve ?? `text-token-input-placeholder-foreground`,
+      s;
+    t[67] !== a || t[68] !== o ? (s = Y(a, `shrink-0`, o), t[67] = a, t[68] = o, t[69] = s) : s = t[69];
+    let c;
+    t[70] === s ? c = t[71] : (c = (0, VR.jsx)(ws, {
+      className: s
+    }), t[70] = s, t[71] = c);
+    let l;
+    t[72] !== i || t[73] !== c || t[74] !== He ? (l = (0, VR.jsxs)(go, {
+      size: `composerSm`,
+      color: `ghost`,
+      className: `min-w-0`,
+      children: [e, i, c]
+    }), t[72] = i, t[73] = c, t[74] = He, t[75] = l) : l = t[75], ct = l
+  }
+  let lt;
+  if (Re && !ye) {
+    let e;
+    t[76] === Symbol.for(`react.memo_cache_sentinel`) ? (e = Y(`block`, `text-left`), t[76] = e) : e = t[76];
+    let n;
+    t[77] === nt ? n = t[78] : (n = (0, VR.jsx)(`span`, {
+      className: e,
+      children: nt
+    }), t[77] = nt, t[78] = n);
+    let r;
+    t[79] !== n || t[80] !== ct ? (r = (0, VR.jsx)(Rl, {
+      tooltipContent: n,
+      children: ct
+    }), t[79] = n, t[80] = ct, t[81] = r) : r = t[81], lt = r
+  } else if (Re) lt = ct;
+  else {
+    let e = z ? !1 : void 0,
+      n;
+    t[82] !== e || t[83] !== ct || t[84] !== st ? (n = (0, VR.jsx)(Rl, {
+      open: e,
+      tooltipContent: st,
+      children: ct
+    }), t[82] = e, t[83] = ct, t[84] = st, t[85] = n) : n = t[85], lt = n
+  }
+  if (!_ && R === `STEPS_PROSE` && Le <= 1 && J) return null;
+  let ut = vs,
+    dt = `start`,
+    ft = lt,
+    pt;
+  t[86] === Symbol.for(`react.memo_cache_sentinel`) ? (pt = (0, VR.jsx)(`span`, {
+    children: (0, VR.jsx)(X, {
+      id: `composer.permissionsDropdown.title`,
+      defaultMessage: `How should Codex actions be approved?`,
+      description: `Title for the composer permissions dropdown`
+    })
+  }), t[86] = pt) : pt = t[86];
+  let mt;
+  t[87] === Symbol.for(`react.memo_cache_sentinel`) ? (mt = (0, VR.jsx)(Cc.Title, {
+    children: (0, VR.jsxs)(`div`, {
+      className: `flex items-center justify-between gap-8`,
+      children: [pt, (0, VR.jsx)(`button`, {
+        type: `button`,
+        className: `cursor-interaction underline underline-offset-2 hover:text-token-description-foreground`,
+        onClick: PR,
+        children: (0, VR.jsx)(X, {
+          defaultMessage: `Learn more`,
+          description: `Label on a button that opens the docs page for Codex action permissions and escalation.`,
+          id: `composer.permissionsDropdown.learnMore`
+        })
+      })]
+    })
+  }), t[87] = mt) : mt = t[87];
+  let ht = J ? (0, VR.jsx)(Cc.Item, {
+      LeftIcon: pR,
+      RightIcon: Be ? La : void 0,
+      onClick: Xe,
+      allowWrap: !0,
+      SubText: (0, VR.jsx)(`span`, {
+        className: `text-token-description-foreground`,
+        children: (0, VR.jsx)(X, {
+          id: `composer.permissionsDropdown.default.description`,
+          defaultMessage: `Always ask to edit external files and use the internet`,
+          description: `Description for the default approvals option in the composer approvals dropdown`
+        })
+      }),
+      children: (0, VR.jsx)(X, {
+        id: `composer.permissionsDropdown.default.approvalOptionLabel`,
+        defaultMessage: `Ask for approval`,
+        description: `Dropdown option for the default approvals mode`
+      })
+    }) : null,
+    gt = Ie ? (0, VR.jsx)(Cc.Item, {
+      LeftIcon: ev,
+      RightIcon: ce == null && V === `guardian-approvals` ? La : void 0,
+      onClick: Ze,
+      disabled: !De,
+      allowWrap: !0,
+      SubText: (0, VR.jsx)(`span`, {
+        className: `text-token-description-foreground`,
+        children: De ? (0, VR.jsx)(X, {
+          id: `composer.permissionsDropdown.guardianApproval.description`,
+          defaultMessage: `Only ask for actions detected as potentially unsafe`,
+          description: `Description for the Auto-review option in the composer approvals dropdown`
+        }) : (0, VR.jsx)(X, {
+          id: `composer.permissionsDropdown.guardianApproval.disabledDescription`,
+          defaultMessage: `Requires default sandboxed permissions in this workspace`,
+          description: `Description explaining why Auto-review is unavailable in the composer approvals dropdown`
+        })
+      }),
+      children: (0, VR.jsx)(X, {
+        id: `composer.permissionsDropdown.guardianApproval.optionLabel`,
+        defaultMessage: `Approve for me`,
+        description: `Dropdown option for the Review for me approvals mode`
+      })
+    }) : null,
+    _t = ne[`full-access`] ? (0, VR.jsx)(Cc.Item, {
+      LeftIcon: zy,
+      RightIcon: ce == null && V === `full-access` ? La : void 0,
+      onClick: $e,
+      disabled: ze,
+      allowWrap: !0,
+      SubText: (0, VR.jsx)(`span`, {
+        className: `text-token-description-foreground`,
+        children: ze ? (0, VR.jsx)(X, {
+          id: `composer.permissionsDropdown.fullAccess.disabledDescription`,
+          defaultMessage: `Disabled by requirements.toml`,
+          description: `Description explaining why full access is unavailable in the composer approvals dropdown`
+        }) : (0, VR.jsx)(X, {
+          id: `composer.permissionsDropdown.fullAccess.description`,
+          defaultMessage: `Unrestricted access to the internet and any file on your computer`,
+          description: `Description for the full access option in the composer approvals dropdown`
+        })
+      }),
+      children: (0, VR.jsx)(X, {
+        id: `composer.permissionsDropdown.fullAccess.optionLabel`,
+        defaultMessage: `Full access`,
+        description: `Dropdown option for the full access permissions mode`
+      })
+    }) : null,
+    vt = L.map(e => (0, VR.jsx)(Cc.Item, {
+      LeftIcon: si,
+      RightIcon: ce === e.id ? La : void 0,
+      onClick: () => {
+        Ee(null), B(!1), G(e.id)
+      },
+      allowWrap: !0,
+      SubText: e.description == null ? void 0 : (0, VR.jsx)(`span`, {
+        className: `text-token-description-foreground`,
+        children: e.description
+      }),
+      children: e.id
+    }, e.id)),
+    yt;
+  t[88] !== ce || t[89] !== Ne || t[90] !== et || t[91] !== V ? (yt = Ne ? (0, VR.jsx)(Cc.Item, {
+    LeftIcon: si,
+    RightIcon: ce == null && V === `custom` ? La : void 0,
+    onClick: et,
+    allowWrap: !0,
+    SubText: (0, VR.jsx)(`span`, {
+      className: `text-token-description-foreground`,
+      children: (0, VR.jsx)(X, {
+        id: `composer.permissionsDropdown.custom.description`,
+        defaultMessage: `Uses permissions defined in config.toml`,
+        description: `Description for the custom option in the composer approvals dropdown`
+      })
+    }),
+    children: (0, VR.jsx)(X, {
+      id: `composer.permissionsDropdown.custom.optionLabel`,
+      defaultMessage: `Custom (config.toml)`,
+      description: `Dropdown option for the custom permissions mode`
+    })
+  }) : null, t[88] = ce, t[89] = Ne, t[90] = et, t[91] = V, t[92] = yt) : yt = t[92];
+  let bt;
+  t[93] !== ut || t[94] !== Re || t[95] !== z || t[96] !== B || t[97] !== dt || t[98] !== mt || t[99] !== ht || t[100] !== gt || t[101] !== _t || t[102] !== vt || t[103] !== yt || t[104] !== lt ? (bt = (0, VR.jsx)(VR.Fragment, {
+    children: (0, VR.jsxs)(ut, {
+      open: z,
+      onOpenChange: B,
+      disabled: Re,
+      align: dt,
+      triggerButton: ft,
+      children: [mt, ht, gt, _t, vt, yt]
+    })
+  }), t[93] = ut, t[94] = Re, t[95] = z, t[96] = B, t[97] = dt, t[98] = mt, t[99] = ht, t[100] = gt, t[101] = _t, t[102] = vt, t[103] = yt, t[104] = lt, t[105] = bt) : bt = t[105];
+  let xt = bt;
+  if (l == null) return xt;
+  let St;
+  return t[106] !== l || t[107] !== xt ? (St = (0, VR.jsx)(l, {
+    children: xt
+  }), t[106] = l, t[107] = xt, t[108] = St) : St = t[108], St
+}
+
+function PR(e) {
+  qs({
+    event: e,
+    href: lv,
+    initiator: `open_in_browser_bridge`
+  })
+}
+
+function FR(e) {
+  let {
+    id: t
+  } = e;
+  return !t.startsWith(`:`)
+}
+
+function IR(e) {
+  let t = (0, zR.c)(23),
+    {
+      onClose: n,
+      onConfirm: r
+    } = e,
+    i;
+  t[0] !== n || t[1] !== r ? (i = () => {
+    r(), n()
+  }, t[0] = n, t[1] = r, t[2] = i) : i = t[2];
+  let a = i,
+    o;
+  t[3] === n ? o = t[4] : (o = e => {
+    e || n()
+  }, t[3] = n, t[4] = o);
+  let s;
+  t[5] === a ? s = t[6] : (s = e => {
+    e.preventDefault(), a()
+  }, t[5] = a, t[6] = s);
+  let c;
+  t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (c = (0, VR.jsx)(as, {
+    children: (0, VR.jsx)(Pl, {
+      titleSize: `base`,
+      title: (0, VR.jsx)(X, {
+        id: `composer.mode.agentMode.fullAccessConfirm.warningTitle`,
+        defaultMessage: `Are you sure?`,
+        description: `Title for confirmation dialog when switching to full-access permissions mode`
+      })
+    })
+  }), t[7] = c) : c = t[7];
+  let l;
+  t[8] === Symbol.for(`react.memo_cache_sentinel`) ? (l = (0, VR.jsx)(as, {
+    children: (0, VR.jsx)(`p`, {
+      className: `text-pretty`,
+      children: (0, VR.jsx)(X, {
+        id: `composer.mode.agentMode.fullAccessConfirm.warningDescription`,
+        defaultMessage: `Full access lets Codex access the internet and edit any file on your computer without asking for your approval. This comes with risks like data loss and prompt injection. <link>Learn more.</link>`,
+        description: `Body text in the confirmation dialog shown before enabling full-access permissions mode. The link opens documentation about Codex permissions and sandboxing.`,
+        values: {
+          link: LR
+        }
+      })
+    })
+  }), t[8] = l) : l = t[8];
+  let u;
+  t[9] === n ? u = t[10] : (u = () => {
+    n()
+  }, t[9] = n, t[10] = u);
+  let d;
+  t[11] === Symbol.for(`react.memo_cache_sentinel`) ? (d = (0, VR.jsx)(X, {
+    id: `composer.mode.agentMode.fullAccessConfirm.goBack`,
+    defaultMessage: `Cancel`,
+    description: `Button to cancel enabling full-access`
+  }), t[11] = d) : d = t[11];
+  let f;
+  t[12] === u ? f = t[13] : (f = (0, VR.jsx)(go, {
+    color: `secondary`,
+    size: `large`,
+    onClick: u,
+    children: d
+  }), t[12] = u, t[13] = f);
+  let p;
+  t[14] === Symbol.for(`react.memo_cache_sentinel`) ? (p = (0, VR.jsxs)(go, {
+    color: `danger`,
+    size: `large`,
+    type: `submit`,
+    children: [(0, VR.jsx)(ah, {
+      className: `icon-xs shrink-0`
+    }), (0, VR.jsx)(X, {
+      id: `composer.mode.agentMode.fullAccessConfirm.turnOnButton`,
+      defaultMessage: `Turn on full access`,
+      description: `Primary button in the confirmation dialog that enables full-access permissions mode`
+    })]
+  }), t[14] = p) : p = t[14];
+  let m;
+  t[15] === f ? m = t[16] : (m = (0, VR.jsx)(as, {
+    children: (0, VR.jsxs)(pl, {
+      children: [f, p]
+    })
+  }), t[15] = f, t[16] = m);
+  let h;
+  t[17] !== m || t[18] !== s ? (h = (0, VR.jsxs)(Jo, {
+    as: `form`,
+    onSubmit: s,
+    children: [c, l, m]
+  }), t[17] = m, t[18] = s, t[19] = h) : h = t[19];
+  let g;
+  return t[20] !== h || t[21] !== o ? (g = (0, VR.jsx)(Cl, {
+    open: !0,
+    onOpenChange: o,
+    contentClassName: `!w-[450px]`,
+    children: h
+  }), t[20] = h, t[21] = o, t[22] = g) : g = t[22], g
+}
+
+function LR(e) {
+  return (0, VR.jsx)(`button`, {
+    type: `button`,
+    className: `cursor-interaction underline underline-offset-2 hover:text-token-description-foreground`,
+    onClick: RR,
+    children: e
+  })
+}
+
+function RR(e) {
+  qs({
+    event: e,
+    href: lv,
+    initiator: `open_in_browser_bridge`
+  })
+}
+var zR, BR, VR, HR, UR, WR = e((() => {
+  zR = q(), Uu(), Ls(), _(), R(), BR = t(U(), 1), Fu(), Qu(), NL(), dR(), Ni(), Ti(), di(), Oc(), wc(), uo(), Ml(), Vh(), jA(), sc(), Mc(), mR(), To(), dv(), Ry(), nh(), zA(), bd(), D_(), c(), gm(), wR(), h_(), _d(), Dp(), Wh(), $m(), Vg(), MR(), sh(), VR = J(), HR = `text-token-editor-warning-foreground`, UR = `text-token-text-link-foreground`
+}));
+
+function GR(e, t) {
+  return e && t
+}
+var KR = e((() => {}));
+
+function qR(e) {
+  let t = (0, ez.c)(24),
+    {
+      availableWidth: n,
+      containerRef: r,
+      items: i
+    } = e,
+    a;
+  t[0] === i ? a = t[1] : (a = () => XR(i), t[0] = i, t[1] = a);
+  let [o, s] = (0, tz.useState)(a), c;
+  t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (c = new Map, t[2] = c) : c = t[2];
+  let l = (0, tz.useRef)(c),
+    u;
+  t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (u = new Map, t[3] = u) : u = t[3];
+  let d = (0, tz.useRef)(u),
+    f;
+  t[4] !== o || t[5] !== r || t[6] !== i ? (f = e => {
+    if (r.current == null) return;
+    let t = i.filter(YR),
+      n = XR(i),
+      a = QR(r.current);
+    if (t.length === 0) {
+      ZR(n, o) || s(n);
+      return
+    }
+    t.forEach(e => {
+      let t = e.ref.current?.offsetWidth ?? null;
+      t != null && t > 0 && (o[e.id]?.hideLabel === !0 ? d.current.set(e.id, t) : l.current.set(e.id, t))
+    });
+    let c = t.map(e => {
+        let t = l.current.get(e.id) ?? d.current.get(e.id) ?? 0,
+          n = d.current.get(e.id) ?? t;
+        return {
+          item: e,
+          expandedWidth: t,
+          compactWidth: e.canHideLabel ? Math.min(t, n) : t,
+          hasMeasuredCompactWidth: d.current.has(e.id)
+        }
+      }),
+      u = c.reduce(JR, 0) + a * Math.max(0, c.length - 1);
+    if (u <= 0) return;
+    let f = u;
+    if (c.forEach(t => {
+        let {
+          item: r,
+          expandedWidth: i,
+          compactWidth: a
+        } = t;
+        r.canHideLabel && e < f && (n[r.id].hideLabel = !0, f -= i - a)
+      }), t.some(e => n[e.id].hideLabel !== (o[e.id]?.hideLabel === !0))) {
+      ZR(n, o) || s(n);
+      return
+    }
+    let p = c.length;
+    c.forEach(t => {
+      let {
+        item: r,
+        expandedWidth: i,
+        compactWidth: o,
+        hasMeasuredCompactWidth: s
+      } = t, c = n[r.id].hideLabel ? o : i;
+      n[r.id].hideLabel && !s || e < f && (n[r.id].hideControl = !0, f = f - c - (p > 1 ? a : 0), --p)
+    }), ZR(n, o) || s(n)
+  }, t[4] = o, t[5] = r, t[6] = i, t[7] = f) : f = t[7];
+  let p = (0, tz.useEffectEvent)(f),
+    m;
+  t[8] !== n || t[9] !== p ? (m = () => {
+    n <= 0 || p(n)
+  }, t[8] = n, t[9] = p, t[10] = m) : m = t[10];
+  let h;
+  t[11] !== n || t[12] !== o || t[13] !== i ? (h = [n, o, i], t[11] = n, t[12] = o, t[13] = i, t[14] = h) : h = t[14], (0, tz.useEffect)(m, h);
+  let g;
+  t[15] !== n || t[16] !== r || t[17] !== i || t[18] !== p ? (g = () => {
+    if (n <= 0 || typeof ResizeObserver > `u`) return;
+    let e = r.current;
+    if (e == null) return;
+    let t = new ResizeObserver(() => {
+      p(n)
+    });
+    return t.observe(e), i.forEach(e => {
+      let n = e.ref.current;
+      n != null && t.observe(n)
+    }), () => {
+      t.disconnect()
+    }
+  }, t[15] = n, t[16] = r, t[17] = i, t[18] = p, t[19] = g) : g = t[19];
+  let _;
+  return t[20] !== n || t[21] !== r || t[22] !== i ? (_ = [n, r, i], t[20] = n, t[21] = r, t[22] = i, t[23] = _) : _ = t[23], (0, tz.useEffect)(g, _), o
+}
+
+function JR(e, t) {
+  let {
+    expandedWidth: n
+  } = t;
+  return e + n
+}
+
+function YR(e) {
+  return e.enabled
+}
+
+function XR(e) {
+  let t = {};
+  return e.forEach(e => {
+    t[e.id] = {
+      hideLabel: !1,
+      hideControl: !1
+    }
+  }), t
+}
+
+function ZR(e, t) {
+  let n = Object.keys(e),
+    r = Object.keys(t);
+  if (n.length !== r.length) return !1;
+  for (let r of n)
+    if (e[r]?.hideLabel !== t[r]?.hideLabel || e[r]?.hideControl !== t[r]?.hideControl) return !1;
+  return !0
+}
+
+function QR(e) {
+  if (!(e instanceof HTMLElement)) return 0;
+  let {
+    columnGap: t,
+    gap: n
+  } = window.getComputedStyle(e);
+  return $R(t) ?? $R(n) ?? 0
+}
+
+function $R(e) {
+  let t = Number.parseFloat(e);
+  return Number.isFinite(t) ? t : null
+}
+var ez, tz, nz = e((() => {
+  ez = q(), tz = t(U(), 1)
+}));
+
+function rz({
+  addContextButton: e,
+  composerMode: t,
+  composerInput: n,
+  executionTargetHostId: r,
+  isSingleLineLayout: i,
+  hotkeyWindowHomeFooterControls: a,
+  isAutoContextOn: o,
+  ideContextStatus: s,
+  hasMessageContent: c,
+  hasGoal: l,
+  isEasterEggEnabled: u,
+  isAeonActive: d = !1,
+  clearAeon: f,
+  onClearGoal: p,
+  permissionsHostId: m,
+  permissionsCwdOverride: h,
+  submitButtonMode: _,
+  canStopFromEscape: v,
+  isStopTurnConfirmationVisible: y,
+  isResponseInProgress: b,
+  isQueueingEnabled: x,
+  isSubmitting: S,
+  isStopping: w,
+  onStop: T,
+  submitBlockReason: E,
+  disabledReason: D,
+  emptySubmitTooltipNonce: O,
+  handleSubmit: k,
+  voiceControls: A
+}) {
+  let j = C(ni);
+  (0, fz.useContext)(GI);
+  let M = Os(),
+    N = za(j),
+    P = CI(j.value, t),
+    F = e => {
+      Bo(j, e)
+    },
+    I = Lc(M, e => e.view.state.doc.childCount > 1);
+  Lc(M, e => e.hasText());
+  let L = Lc(M, e => nu(e.getText())),
+    R = Co(De.composerEnterBehavior),
+    ee = Ld(),
+    {
+      canRetryDictation: te,
+      dictationShortcutLabel: ne,
+      isDictating: z,
+      isDictationButtonVisible: B,
+      isDictationSupported: re,
+      isTranscribing: V,
+      isVoiceFooterVisible: H,
+      recordingDurationMs: U,
+      retryDictation: ie,
+      startDictation: ae,
+      stopDictation: W,
+      restrictedSession: oe,
+      waveformCanvasRef: G
+    } = A,
+    [se, ce] = (0, fz.useState)(0),
+    [K, le] = (0, fz.useState)(0),
+    [ue, de] = (0, fz.useState)(0),
+    q = Tr((e, t) => {
+      let {
+        columnGap: n,
+        gap: r
+      } = window.getComputedStyle(t);
+      ce(e.contentRect.width), le(Number.parseFloat(n) || Number.parseFloat(r) || 0)
+    }),
+    fe = Tr(e => {
+      de(e.contentRect.width)
+    }),
+    pe = Math.max(0, se - ue - (ue > 0 ? K : 0)),
+    me;
+  E === `empty-message` && (me = O > 0 ? O : null);
+  let he;
+  switch (R) {
+    case `enter`:
+      he = `Enter`;
+      break;
+    case `cmdIfMultiline`:
+      he = I ? `CmdOrCtrl+Enter` : `Enter`;
+      break;
+    case `cmdAlways`:
+      he = `CmdOrCtrl+Enter`;
+      break
+  }
+  let ge = Rt(he),
+    _e = Rt(CL(R)),
+    ve = ee.formatMessage({
+      id: `composer.submitButtonTooltip.queue`,
+      defaultMessage: `Queue`,
+      description: `Tooltip for submit while a response is in progress and queue mode is enabled`
+    }),
+    ye = ee.formatMessage({
+      id: `composer.submitButtonTooltip.steer`,
+      defaultMessage: `Steer`,
+      description: `Tooltip for submit while a response is in progress and steer mode is enabled`
+    }),
+    be = x ? ve : ye,
+    xe = x ? ye : ve;
+  g(Ff, N ?? null);
+  let Se = u && t !== `cloud` && L,
+    Ce = mn;
+  t === `cloud` ? Ce = q_ : Se && (Ce = HI);
+  let J = ee.formatMessage({
+      id: `composer.submitButtonTooltip.send`,
+      defaultMessage: `Send`,
+      description: `Tooltip for submit when no response is currently in progress`
+    }),
+    we = _ === `stop` ? ee.formatMessage({
+      id: `composer.submitButtonTooltip.stop`,
+      defaultMessage: `Stop`,
+      description: `Tooltip for the stop button when a response is streaming`
+    }) : b ? (0, $.jsxs)(`div`, {
+      className: `grid grid-cols-[auto_auto] items-center gap-x-2 gap-y-1`,
+      children: [(0, $.jsx)(`span`, {
+        className: `text-token-foreground`,
+        children: be
+      }), (0, $.jsx)(`span`, {
+        className: `justify-self-end`,
+        children: (0, $.jsx)(wl, {
+          keysLabel: ge
+        })
+      }), (0, $.jsx)(`span`, {
+        className: `text-token-foreground`,
+        children: xe
+      }), (0, $.jsx)(`span`, {
+        className: `justify-self-end`,
+        children: (0, $.jsx)(wl, {
+          keysLabel: _e
+        })
+      })]
+    }) : J,
+    Te;
+  Te = _ === `stop` && !d ? (0, $.jsx)(uz, {
+    isSubmitting: w,
+    disabled: !1,
+    ariaLabel: typeof we == `string` ? we : void 0,
+    Icon: Sh,
+    keyboardShortcutLabel: b && y ? `Esc` : void 0,
+    tooltipContent: we,
+    tooltipShortcut: !b || !v ? null : Rt(`Esc`),
+    onClick: () => {
+      T()
+    }
+  }) : (0, $.jsx)(uz, {
+    ariaLabel: _ === `stop` ? J : void 0,
+    disabled: _ === `stop`,
+    isSubmitting: S,
+    blockedReason: D,
+    blockedReasonOpenNonce: me,
+    fullBleedIcon: Se,
+    Icon: Ce,
+    tooltipContent: _ === `stop` ? J : we,
+    onClick: k
+  });
+  let Ee = (0, $.jsx)(Xm, {
+      isTranscribing: V,
+      recordingDurationMs: U,
+      waveformCanvasRef: G,
+      noBottomMargin: a != null,
+      stopDictation: W
+    }),
+    Oe = (0, $.jsx)(Hh, {
+      isVisible: B,
+      disabled: !re || oe.thread.phase !== `inactive`,
+      isTranscribing: V,
+      canRetryDictation: te,
+      shortcutLabel: ne,
+      retryDictation: ie,
+      startDictation: ae,
+      stopDictation: W
+    }),
+    ke = (0, $.jsxs)(xL.FooterInlineControls, {
+      gap: `normal`,
+      children: [e, t !== `cloud` && !i ? (0, $.jsxs)($.Fragment, {
+        children: [(0, $.jsx)(NR, {
+          conversationId: N,
+          hostId: m,
+          cwdOverride: h
+        }), (0, $.jsx)(iz, {
+          hasGoal: l,
+          isGoalActionAvailable: P,
+          isAeonActive: d,
+          clearAeon: f,
+          onClearGoal: p,
+          showDivider: !0
+        })]
+      }) : null]
+    }),
+    Ae = H ? null : z ? Ee : (0, $.jsxs)(xL.Footer, {
+      responsive: !0,
+      spacing: a == null ? `default` : `flush`,
+      children: [ke, (0, $.jsx)(xL.FooterAction, {
+        children: null
+      }), (0, $.jsxs)(xL.FooterControls, {
+        ref: q,
+        children: [(0, $.jsx)(xL.FooterExpandingControls, {
+          children: (0, $.jsx)(lz, {
+            composerMode: t,
+            hotkeyWindowHomeFooterControls: a,
+            availableWidth: pe,
+            isAeonActive: d,
+            ideContext: {
+              isAutoContextOn: o,
+              setIsAutoContextOn: F,
+              status: s
+            }
+          })
+        }), (0, $.jsxs)(xL.FooterActions, {
+          ref: fe,
+          children: [Oe, null, Te]
+        })]
+      })]
+    });
+  return i ? (0, $.jsxs)(xL.Footer, {
+    layout: `single-line`,
+    children: [ke, n, (0, $.jsxs)(xL.FooterControls, {
+      layout: `single-line`,
+      children: [(0, $.jsx)(lz, {
+        composerMode: t,
+        hotkeyWindowHomeFooterControls: a,
+        availableWidth: 2 ** 53 - 1,
+        isAeonActive: d,
+        ideContext: {
+          isAutoContextOn: o,
+          setIsAutoContextOn: F,
+          status: s
+        }
+      }), t === `cloud` ? null : (0, $.jsxs)($.Fragment, {
+        children: [(0, $.jsx)(NR, {
+          conversationId: N,
+          hostId: m,
+          cwdOverride: h,
+          hideLabel: !0
+        }), (0, $.jsx)(iz, {
+          hasGoal: l,
+          isGoalActionAvailable: P,
+          isAeonActive: d,
+          clearAeon: f,
+          onClearGoal: p,
+          showDivider: !0
+        })]
+      }), Oe, null, Te]
+    })]
+  }) : (0, $.jsxs)(`div`, {
+    className: `contents`,
+    children: [n, Ae]
+  })
+}
+
+function iz(e) {
+  let t = (0, dz.c)(22),
+    {
+      hasGoal: n,
+      isGoalActionAvailable: r,
+      isAeonActive: i,
+      clearAeon: a,
+      onClearGoal: o,
+      showDivider: s
+    } = e,
+    c = C(ni);
+  je(ho);
+  let l;
+  t[0] === c ? l = t[1] : (l = za(c), t[0] = c, t[1] = l);
+  let u = l,
+    {
+      activeMode: d,
+      modes: f,
+      setSelectedMode: p
+    } = Zg(u),
+    m = d.mode === `plan`,
+    h;
+  t[2] === f ? h = t[3] : (h = f.some(az), t[2] = f, t[3] = h);
+  let g = h,
+    _ = i && u == null;
+  if (!(_ || m || n && r)) return null;
+  let v;
+  t[4] === s ? v = t[5] : (v = s ? (0, $.jsx)(xL.FooterDivider, {}) : null, t[4] = s, t[5] = v);
+  let y;
+  t[6] !== a || t[7] !== _ ? (y = null, t[6] = a, t[7] = _, t[8] = y) : y = t[8];
+  let b;
+  t[9] !== g || t[10] !== m || t[11] !== p ? (b = m ? (0, $.jsx)(sz, {
+    hasDefaultMode: g,
+    setSelectedMode: p
+  }) : null, t[9] = g, t[10] = m, t[11] = p, t[12] = b) : b = t[12];
+  let x;
+  t[13] !== n || t[14] !== r || t[15] !== o ? (x = n && r ? (0, $.jsx)(oz, {
+    onClearGoal: o
+  }) : null, t[13] = n, t[14] = r, t[15] = o, t[16] = x) : x = t[16];
+  let S;
+  return t[17] !== v || t[18] !== y || t[19] !== b || t[20] !== x ? (S = (0, $.jsxs)($.Fragment, {
+    children: [v, y, b, x]
+  }), t[17] = v, t[18] = y, t[19] = b, t[20] = x, t[21] = S) : S = t[21], S
+}
+
+function az(e) {
+  return e.mode === `default`
+}
+
+function oz(e) {
+  let t = (0, dz.c)(13),
+    {
+      onClearGoal: n
+    } = e,
+    r = Ld(),
+    i = vp(`2700454473`),
+    a;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (a = (0, $.jsx)(`div`, {
+    className: `flex flex-col items-center text-center leading-tight`,
+    children: (0, $.jsx)(`span`, {
+      children: (0, $.jsx)(X, {
+        id: `composer.goalModeIndicator.tooltip`,
+        defaultMessage: `Clear goal`,
+        description: `Tooltip for the goal mode footer indicator.`
+      })
+    })
+  }), t[0] = a) : a = t[0];
+  let o;
+  t[1] === r ? o = t[2] : (o = r.formatMessage({
+    id: `composer.goalModeIndicator.clear`,
+    defaultMessage: `Clear goal`,
+    description: `Accessible label for the goal footer indicator.`
+  }), t[1] = r, t[2] = o);
+  let s = !i && `text-token-text-link-foreground`,
+    c;
+  t[3] === s ? c = t[4] : (c = Y(`group flex items-center gap-1`, s), t[3] = s, t[4] = c);
+  let l = i ? `ghostActive` : `ghost`,
+    u, d;
+  t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (u = (0, $.jsx)(ch, {
+    "aria-hidden": !0,
+    className: `icon-xs shrink-0 group-hover:hidden`
+  }), d = (0, $.jsx)(Ug, {
+    "aria-hidden": !0,
+    className: `icon-xs hidden shrink-0 group-hover:block`
+  }), t[5] = u, t[6] = d) : (u = t[5], d = t[6]);
+  let f;
+  t[7] === Symbol.for(`react.memo_cache_sentinel`) ? (f = (0, $.jsx)(xL.FooterLabel, {
+    width: `wide`,
+    children: (0, $.jsx)(X, {
+      id: `composer.goalModeIndicator`,
+      defaultMessage: `Goal`,
+      description: `Goal mode indicator shown in the composer footer.`
+    })
+  }), t[7] = f) : f = t[7];
+  let p;
+  return t[8] !== n || t[9] !== o || t[10] !== c || t[11] !== l ? (p = (0, $.jsx)(Rl, {
+    tooltipContent: a,
+    side: `top`,
+    align: `center`,
+    sideOffset: 4,
+    children: (0, $.jsxs)(go, {
+      "aria-label": o,
+      className: c,
+      size: `composer`,
+      color: l,
+      onClick: n,
+      children: [u, d, f]
+    })
+  }), t[8] = n, t[9] = o, t[10] = c, t[11] = l, t[12] = p) : p = t[12], p
+}
+
+function sz(e) {
+  let t = (0, dz.c)(17),
+    {
+      hasDefaultMode: n,
+      setSelectedMode: r
+    } = e,
+    i = Ld(),
+    a = vp(`2700454473`),
+    o;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (o = (0, $.jsx)(`span`, {
+    children: (0, $.jsx)(X, {
+      id: `composer.planModeIndicator.tooltipText`,
+      defaultMessage: `Create a plan`,
+      description: `Primary tooltip text for the plan mode footer indicator`
+    })
+  }), t[0] = o) : o = t[0];
+  let s;
+  t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (s = (0, $.jsxs)(`div`, {
+    className: `flex flex-col items-center text-center leading-tight`,
+    children: [o, (0, $.jsx)(`span`, {
+      children: (0, $.jsxs)(`span`, {
+        className: `inline-flex items-center gap-1`,
+        children: [(0, $.jsx)(Kr, {
+          className: `px-1.5 py-0 text-xs leading-none`,
+          children: (0, $.jsx)(X, {
+            id: `composer.planModeIndicator.tooltipShortcut`,
+            defaultMessage: `{shortcut}`,
+            description: `Keyboard shortcut badge in the plan mode indicator tooltip`,
+            values: {
+              shortcut: `Shift + Tab`
+            }
+          })
+        }), (0, $.jsx)(X, {
+          id: `composer.planModeIndicator.tooltipToggle`,
+          defaultMessage: `to toggle`,
+          description: `Secondary tooltip text describing the plan mode shortcut action`
+        })]
+      })
+    })]
+  }), t[1] = s) : s = t[1];
+  let c;
+  t[2] === i ? c = t[3] : (c = i.formatMessage(pz.planModeIndicator), t[2] = i, t[3] = c);
+  let l = !a && `text-token-text-link-foreground`,
+    u;
+  t[4] === l ? u = t[5] : (u = Y(`group flex items-center gap-1`, l), t[4] = l, t[5] = u);
+  let d = a ? `ghostActive` : `ghost`,
+    f;
+  t[6] !== n || t[7] !== r ? (f = () => {
+    r(n ? `default` : null)
+  }, t[6] = n, t[7] = r, t[8] = f) : f = t[8];
+  let p, m;
+  t[9] === Symbol.for(`react.memo_cache_sentinel`) ? (p = (0, $.jsx)(zI, {
+    "aria-hidden": !0,
+    className: `icon-xs shrink-0 group-hover:hidden`
+  }), m = (0, $.jsx)(Ug, {
+    "aria-hidden": !0,
+    className: `icon-xs hidden shrink-0 group-hover:block`
+  }), t[9] = p, t[10] = m) : (p = t[9], m = t[10]);
+  let h;
+  t[11] === Symbol.for(`react.memo_cache_sentinel`) ? (h = (0, $.jsx)(xL.FooterLabel, {
+    width: `narrow`,
+    children: (0, $.jsx)(X, {
+      ...pz.planModeIndicator
+    })
+  }), t[11] = h) : h = t[11];
+  let g;
+  return t[12] !== c || t[13] !== u || t[14] !== d || t[15] !== f ? (g = (0, $.jsx)(Rl, {
+    tooltipContent: s,
+    side: `top`,
+    align: `center`,
+    sideOffset: 4,
+    children: (0, $.jsxs)(go, {
+      "aria-label": c,
+      className: u,
+      size: `composer`,
+      color: d,
+      onClick: f,
+      children: [p, m, h]
+    })
+  }), t[12] = c, t[13] = u, t[14] = d, t[15] = f, t[16] = g) : g = t[16], g
+}
+
+function cz(e) {
+  let t = (0, dz.c)(11),
+    {
+      hideLabel: n,
+      ideContext: r
+    } = e,
+    i;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (i = (0, $.jsx)(`span`, {
+    children: (0, $.jsx)(X, {
+      id: `composer.ideContextIndicator.tooltipText`,
+      defaultMessage: `Include context from IDE such as{br}selection state and open files`,
+      description: `Primary tooltip text for the IDE context footer indicator`,
+      values: {
+        br: (0, $.jsx)(`br`, {})
+      }
+    })
+  }), t[0] = i) : i = t[0];
+  let a;
+  t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (a = (0, $.jsxs)(`div`, {
+    className: `flex flex-col items-center text-center leading-tight`,
+    children: [i, (0, $.jsx)(`span`, {
+      children: (0, $.jsxs)(`span`, {
+        className: `inline-flex items-center gap-1`,
+        children: [(0, $.jsx)(Kr, {
+          className: `px-1.5 py-0 text-xs leading-none`,
+          children: (0, $.jsx)(X, {
+            id: `composer.ideContextIndicator.tooltipSlashCommand`,
+            defaultMessage: `/ide`,
+            description: `Slash command badge in the IDE context indicator tooltip`
+          })
+        }), (0, $.jsx)(X, {
+          id: `composer.ideContextIndicator.tooltipToggle`,
+          defaultMessage: `to toggle`,
+          description: `Secondary tooltip text showing the slash command action for IDE context`
+        })]
+      })
+    })]
+  }), t[1] = a) : a = t[1];
+  let o;
+  t[2] === r ? o = t[3] : (o = () => {
+    r.setIsAutoContextOn(!1)
+  }, t[2] = r, t[3] = o);
+  let s, c;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (s = (0, $.jsx)(II, {
+    "aria-hidden": !0,
+    className: `icon-xs shrink-0 group-hover:hidden`
+  }), c = (0, $.jsx)(Ug, {
+    "aria-hidden": !0,
+    className: `icon-xs hidden shrink-0 group-hover:block`
+  }), t[4] = s, t[5] = c) : (s = t[4], c = t[5]);
+  let l;
+  t[6] === n ? l = t[7] : (l = n ? null : (0, $.jsx)(xL.FooterLabel, {
+    width: `medium`,
+    children: (0, $.jsx)(X, {
+      id: `composer.ideContextIndicator`,
+      defaultMessage: `IDE context`,
+      description: `Include IDE context indicator shown next to the reasoning dropdown`
+    })
+  }), t[6] = n, t[7] = l);
+  let u;
+  return t[8] !== o || t[9] !== l ? (u = (0, $.jsx)(Rl, {
+    tooltipContent: a,
+    side: `top`,
+    align: `center`,
+    sideOffset: 4,
+    children: (0, $.jsxs)(go, {
+      className: `group flex items-center gap-1 text-token-text-link-foreground`,
+      size: `composer`,
+      color: `ghost`,
+      onClick: o,
+      children: [s, c, l]
+    })
+  }), t[8] = o, t[9] = l, t[10] = u) : u = t[10], u
+}
+
+function lz(e) {
+  let t = (0, dz.c)(36),
+    {
+      composerMode: n,
+      hotkeyWindowHomeFooterControls: r,
+      availableWidth: i,
+      isAeonActive: a,
+      ideContext: o
+    } = e,
+    s = C(ni),
+    c;
+  t[0] === s ? c = t[1] : (c = za(s), t[0] = s, t[1] = c);
+  let l = c,
+    u = Pg(),
+    d = !a && l != null && u !== `STEPS_PROSE`,
+    f = g(ql, l),
+    p;
+  t[2] === f ? p = t[3] : (p = kL(f), t[2] = f, t[3] = p);
+  let m = p,
+    h = o.status === `connected`,
+    _;
+  t[4] !== o.isAutoContextOn || t[5] !== h ? (_ = GR(o.isAutoContextOn, h), t[4] = o.isAutoContextOn, t[5] = h, t[6] = _) : _ = t[6];
+  let v = _,
+    y = (0, fz.useRef)(null),
+    b = (0, fz.useRef)(null),
+    x = (0, fz.useRef)(null),
+    S = (0, fz.useRef)(null),
+    w = n !== `cloud` && d,
+    T;
+  t[7] === w ? T = t[8] : (T = {
+    id: `context-usage`,
+    ref: x,
+    enabled: w,
+    canHideLabel: !1
+  }, t[7] = w, t[8] = T);
+  let E;
+  t[9] === Symbol.for(`react.memo_cache_sentinel`) ? (E = {
+    id: `intelligence`,
+    ref: b,
+    enabled: !0,
+    canHideLabel: !0
+  }, t[9] = E) : E = t[9];
+  let D = n !== `cloud` && v,
+    O;
+  t[10] === D ? O = t[11] : (O = {
+    id: `ide-context`,
+    ref: S,
+    enabled: D,
+    canHideLabel: !0
+  }, t[10] = D, t[11] = O);
+  let k;
+  t[12] !== T || t[13] !== O ? (k = [T, E, O], t[12] = T, t[13] = O, t[14] = k) : k = t[14];
+  let A;
+  t[15] !== i || t[16] !== k ? (A = {
+    availableWidth: i,
+    containerRef: y,
+    items: k
+  }, t[15] = i, t[16] = k, t[17] = A) : A = t[17];
+  let j = qR(A),
+    M = j.intelligence?.hideControl === !0,
+    N = j.intelligence?.hideLabel === !0,
+    P = j[`context-usage`]?.hideControl === !0,
+    F = j[`ide-context`]?.hideControl === !0,
+    I = j[`ide-context`]?.hideLabel === !0,
+    L = d && !P,
+    R = v && !F;
+  if (n === `cloud`) {
+    let e;
+    return t[18] === r ? e = t[19] : (e = r == null ? null : (0, $.jsx)(xL.FooterInlineControls, {
+      ref: y,
+      children: r
+    }), t[18] = r, t[19] = e), e
+  }
+  let ee;
+  t[20] !== m || t[21] !== L ? (ee = L ? (0, $.jsx)(`span`, {
+    ref: x,
+    children: (0, $.jsx)(qI, {
+      contextUsage: m
+    })
+  }) : null, t[20] = m, t[21] = L, t[22] = ee) : ee = t[22];
+  let te;
+  t[23] !== l || t[24] !== M || t[25] !== N ? (te = !M && (0, $.jsx)(`span`, {
+    ref: b,
+    children: (0, $.jsx)(rR, {
+      conversationId: l,
+      hideLabel: N
+    })
+  }), t[23] = l, t[24] = M, t[25] = N, t[26] = te) : te = t[26];
+  let ne;
+  t[27] !== I || t[28] !== o || t[29] !== R ? (ne = R ? (0, $.jsxs)(`span`, {
+    className: `flex items-center gap-1`,
+    ref: S,
+    children: [(0, $.jsx)(xL.FooterDivider, {}), (0, $.jsx)(cz, {
+      hideLabel: I,
+      ideContext: o
+    })]
+  }) : null, t[27] = I, t[28] = o, t[29] = R, t[30] = ne) : ne = t[30];
+  let z;
+  return t[31] !== r || t[32] !== ee || t[33] !== te || t[34] !== ne ? (z = (0, $.jsxs)(xL.FooterInlineControls, {
+    ref: y,
+    children: [ee, te, r, ne]
+  }), t[31] = r, t[32] = ee, t[33] = te, t[34] = ne, t[35] = z) : z = t[35], z
+}
+
+function uz(e) {
+  let t = (0, dz.c)(29),
+    {
+      isSubmitting: n,
+      disabled: r,
+      ariaLabel: i,
+      fullBleedIcon: a,
+      Icon: o,
+      secondary: s,
+      keyboardShortcutLabel: c,
+      blockedReason: l,
+      blockedReasonOpenNonce: u,
+      tooltipContent: d,
+      tooltipShortcut: f,
+      onClick: p
+    } = e,
+    m = r === void 0 ? !1 : r,
+    h = a === void 0 ? !1 : a,
+    g = s === void 0 ? !1 : s,
+    _ = vp(`2700454473`),
+    v = h && !n && c == null,
+    y;
+  t[0] !== _ || t[1] !== g || t[2] !== v ? (y = v ? `size-full` : Y(_ ? `icon-xs` : `icon-sm`, g ? `text-token-foreground` : `text-token-dropdown-background`), t[0] = _, t[1] = g, t[2] = v, t[3] = y) : y = t[3];
+  let b = y,
+    x = u !== void 0,
+    S = x && u != null && l != null,
+    C = S || !x && l != null,
+    w = C ? l : d,
+    T = S ? `forced-${u}` : `submit-button-tooltip`,
+    E = !w,
+    D = C ? `max-w-36` : void 0,
+    O = C ? `text-center text-pretty` : void 0,
+    k = v ? `bg-transparent p-0 focus-visible:outline-token-button-background` : g ? `border border-token-foreground bg-token-dropdown-background p-0.5 hover:bg-token-list-hover-background focus-visible:outline-token-foreground` : `bg-token-foreground p-0.5 focus-visible:outline-token-button-background`,
+    A = (n || m) && `cursor-default opacity-50`,
+    j = !n && !!l && `opacity-50`,
+    M;
+  t[4] !== j || t[5] !== k || t[6] !== A ? (M = Y(`cursor-interaction size-token-button-composer flex items-center justify-center rounded-full transition-opacity focus-visible:outline-2`, k, A, j), t[4] = j, t[5] = k, t[6] = A, t[7] = M) : M = t[7];
+  let N = n || m,
+    P;
+  t[8] !== o || t[9] !== b || t[10] !== n || t[11] !== c || t[12] !== g ? (P = n ? (0, $.jsx)(wi, {
+    className: b
+  }) : c == null ? (0, $.jsx)(o, {
+    className: b
+  }) : (0, $.jsx)(wl, {
+    className: g ? `!text-token-foreground` : `!text-token-dropdown-background`,
+    keysLabel: c,
+    variant: `button`
+  }), t[8] = o, t[9] = b, t[10] = n, t[11] = c, t[12] = g, t[13] = P) : P = t[13];
+  let F;
+  t[14] !== i || t[15] !== p || t[16] !== M || t[17] !== N || t[18] !== P ? (F = (0, $.jsx)(`button`, {
+    type: `button`,
+    className: M,
+    onClick: p,
+    disabled: N,
+    "aria-label": i,
+    children: P
+  }), t[14] = i, t[15] = p, t[16] = M, t[17] = N, t[18] = P, t[19] = F) : F = t[19];
+  let I;
+  return t[20] !== w || t[21] !== S || t[22] !== F || t[23] !== E || t[24] !== D || t[25] !== O || t[26] !== T || t[27] !== f ? (I = (0, $.jsx)(Rl, {
+    defaultOpen: S,
+    disabled: E,
+    tooltipContent: w,
+    shortcut: f,
+    tooltipClassName: D,
+    tooltipBodyClassName: O,
+    children: F
+  }, T), t[20] = w, t[21] = S, t[22] = F, t[23] = E, t[24] = D, t[25] = O, t[26] = T, t[27] = f, t[28] = I) : I = t[28], I
+}
+var dz, fz, $, pz, mz = e((() => {
+    dz = q(), Ls(), R(), k(), fz = t(U(), 1), Fu(), Qu(), xr(), at(), Ni(), Ia(), Ml(), Uf(), wt(), LI(), BI(), x_(), UI(), Dh(), gh(), qy(), E_(), Yt(), KI(), En(), Zi(), Wl(), h_(), _d(), Dp(), yo(), ZI(), rv(), wI(), SL(), OL(), Gi(), AL(), cR(), WR(), ms(), KR(), NE(), e_(), nz(), $ = J(), pz = Cu({
+      planModeIndicator: {
+        id: `composer.planModeIndicator`,
+        defaultMessage: `Plan`,
+        description: `Plan mode indicator shown in the composer footer`
+      }
+    })
+  })),
+  hz, gz, _z, vz, yz, bz = e((() => {
+    lb(), oe(), hz = ob(async () => (await ve(async () => {
+      let {
+        ComposerExternalFooter: e
+      } = await import(`./composer-external-footer-BnOdOmQM.js`);
+      return {
+        ComposerExternalFooter: e
+      }
+    }, __vite__mapDeps([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]), import.meta.url)).ComposerExternalFooter), gz = ob(async () => (await ve(async () => {
+      let {
+        AboveComposerSuggestions: e
+      } = await import(`./above-composer-suggestions-EVJBi7fI.js`);
+      return {
+        AboveComposerSuggestions: e
+      }
+    }, __vite__mapDeps([80, 1, 2, 3, 18, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25]), import.meta.url)).AboveComposerSuggestions), _z = ob(async () => (await ve(async () => {
+      let {
+        AtMentionList: e
+      } = await import(`./at-mention-list-BoBEtdsA.js`);
+      return {
+        AtMentionList: e
+      }
+    }, __vite__mapDeps([81, 4, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]), import.meta.url)).AtMentionList), vz = ob(async () => (await ve(async () => {
+      let {
+        PendingRequestItemPanel: e
+      } = await import(`./pending-request-item-panel-DnKsF6y0.js`);
+      return {
+        PendingRequestItemPanel: e
+      }
+    }, __vite__mapDeps([82, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 83, 84, 85, 86, 62, 87, 63, 88, 89, 90]), import.meta.url)).PendingRequestItemPanel), yz = ob(async () => (await ve(async () => {
+      let {
+        QueuedMessageList: e
+      } = await import(`./queued-message-list-B8Ie-nMz.js`);
+      return {
+        QueuedMessageList: e
+      }
+    }, __vite__mapDeps([91, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]), import.meta.url)).QueuedMessageList), ob(async () => () => null)
+  }));
+
+function xz(e, t) {
+  let n = e.trim();
+  if (!n.startsWith(`/prompts:`)) return e;
+  let [r, ...i] = n.split(/\s+/), a = r.replace(`/prompts:`, ``), o = t.find(e => e.id === a);
+  if (!o) return e;
+  let s = i.join(` `).trim();
+  return s ? `${o.content||``}\n${s}`.trim() : o.content || e
+}
+var Sz = e((() => {}));
+
+function Cz(e) {
+  let t = /^\s*\/side(?:\s+([\s\S]*?))?\s*$/.exec(e);
+  return t == null ? null : t[1]?.trim() ?? ``
+}
+var wz = e((() => {}));
+async function Tz({
+  appendPromptToHistory: e,
+  buildLocalContextForPrompt: t,
+  clearComposerUi: n,
+  clearStopTurnConfirmation: r,
+  composerController: i,
+  conversationId: a,
+  defaultFollowUpSubmitAction: o,
+  focusComposer: s,
+  followUp: c,
+  handleEditedQueuedMessageSubmitted: l,
+  handleSideChatOpenError: u,
+  handleSubmitError: d,
+  hostId: f,
+  invalidateRateLimit: p,
+  isElectron: m,
+  isLocalModeOnRemoteHost: h,
+  isResponseInProgress: g,
+  isWorkspaceStatusUnavailable: _,
+  logMessageSent: v,
+  maybeSendQueuedSteerMessage: y,
+  mentionedThreadIds: b,
+  onAccepted: x,
+  openSideChatFromComposer: S,
+  options: C = {},
+  pause: w,
+  prepareGoalSubmit: T,
+  prompts: E,
+  queuedMessageActions: D,
+  remoteSshMessageAnalyticsContext: O,
+  resetHistorySelection: k,
+  resolvedCwd: A,
+  setIsSubmitting: j,
+  shouldRestrictRemoteHostImageSize: M,
+  showBlockedSubmitDialog: N,
+  showEmptySubmitTooltip: P,
+  submitBlockReason: F,
+  submitButtonMode: I,
+  submitTarget: L
+}) {
+  let {
+    followUpSubmitAction: R = o,
+    confirmedGoalReplacementDraft: ee,
+    focusComposerAfterSubmit: te = !1,
+    persistedPromptRawOverride: ne,
+    promptRawOverride: z,
+    clear: B,
+    skipGoalReplacementConfirmation: re = !1,
+    skipGoalSubmit: V = !1
+  } = C;
+  r();
+  let H = z ?? i.getText(),
+    U = ne ?? z ?? i.getPersistedText(),
+    ie = c?.type === `local` && g && R === `queue`,
+    ae = F;
+  ae == null && ie && _ ? ae = `workspace-status-unavailable` : z != null && F === `empty-message` && H.trim().length > 0 && (ae = null);
+  let W = I === `stop` ? `stop` : ie ? `queue` : `steer`;
+  if (ae != null) {
+    let e = bE(ae);
+    if (e != null && vE(O, {
+        result: xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_BLOCKED,
+        submitAction: W,
+        blockedReason: e
+      }), ae === `empty-message`) {
+      if (y(R)) return;
+      P();
+      return
+    }
+    N();
+    return
+  }
+  if (B == null && w.maybeShow()) return;
+  let oe = null;
+  if (!V) {
+    let e = await T({
+      confirmedGoalReplacementDraft: ee,
+      focusComposerAfterSubmit: te,
+      followUpSubmitAction: R,
+      promptRaw: H,
+      skipGoalReplacementConfirmation: re
+    });
+    if (e.status === `handled`) return;
+    oe = e.draft
+  }
+  let G = m && c?.type === `local` ? Cz(H) : null;
+  if (G != null) {
+    e(U), k(), x?.(), j(!0);
+    try {
+      await S(G) && n()
+    } catch (e) {
+      u(e)
+    } finally {
+      j(!1), te && s()
+    }
+    return
+  }
+  let se = oe == null ? xz(H, E) : hu(oe.objective),
+    ce = oe == null ? xz(U, E) : se;
+  e(ce), k();
+  let K;
+  try {
+    let [e, n] = await Promise.all([t(se, void 0, a, oe ?? void 0), ei({
+      excludedThreadId: a,
+      hostId: f,
+      threadIds: b
+    })]);
+    K = {
+      ...e,
+      threadReferences: n
+    }
+  } catch (e) {
+    d(e), te && s();
+    return
+  }
+  v(W), j(!0), x?.();
+  let le = async () => {
+    switch (p(), L.type) {
+      case `local`: {
+        let e = await L.submit(K, L.cwd, void 0, L.executionOptions, c?.type === `local` ? ks({
+          context: K,
+          cwd: L.cwd,
+          text: ce
+        }) : void 0);
+        return c?.type === `local` && !g && w.submitted(B === !0), e
+      }
+      case `worktree`:
+        return await L.submit(K, L.cwd, L.startingState, L.environmentConfigPath, L.executionOptions, L.projectAssignment), null;
+      case `cloud`:
+        return await L.submit({
+          addedFiles: K.addedFiles,
+          prompt: K.prompt,
+          ideContext: K.ideContext,
+          imageAttachments: K.imageAttachments,
+          appshotContexts: K.appshotContexts,
+          fileAttachments: K.fileAttachments,
+          pastedTextAttachments: K.pastedTextAttachments,
+          commentAttachments: K.commentAttachments,
+          mcpAppModelContextAttachments: K.mcpAppModelContextAttachments,
+          chatGptConversationContexts: K.chatGptConversationContexts,
+          selectedTextAttachments: K.selectedTextAttachments,
+          pullRequestChecks: K.pullRequestChecks,
+          pullRequestMergeConflict: K.pullRequestMergeConflict,
+          repo: L.repo,
+          cloudTaskType: L.cloudTaskType,
+          priorConversation: K.priorConversation,
+          threadReferences: K.threadReferences
+        }), null
+    }
+  };
+  if (ie) {
+    vE(O, {
+      result: xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_QUEUED,
+      submitAction: W
+    }), l(D.enqueue({
+      text: U,
+      context: K,
+      cwd: A
+    })?.id ?? null), n(), j(!1), te && s();
+    return
+  }
+  if (vE(O, {
+      result: xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_ATTEMPTED,
+      submitAction: W
+    }), L.type === `worktree`) {
+    try {
+      Ez(O, W, await le()), n()
+    } catch (e) {
+      mf(L.executionOptions.hostId, K.fileAttachments, K.pastedTextAttachments ?? []), Dz(O, W), d(e)
+    } finally {
+      j(!1)
+    }
+    return
+  }
+  try {
+    Ez(O, W, await le()), l(null), n()
+  } catch (e) {
+    Dz(O, W), d(e)
+  } finally {
+    j(!1), te && s()
+  }
+}
+
+function Ez(e, t, n) {
+  vE(e, {
+    result: xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_SUCCEEDED,
+    submitAction: t,
+    threadId: n?.threadId,
+    turnId: n?.turnId
+  })
+}
+
+function Dz(e, t) {
+  vE(e, {
+    result: xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_FAILED,
+    submitAction: t
+  })
+}
+var Oz = e((() => {
+  Uu(), wE(), Uf(), Sz(), qo(), Cf(), wz(), Ys()
+}));
+
+function kz({
+  intl: e,
+  followUpType: t,
+  composerMode: n,
+  cloudStartingState: r,
+  isBackgroundSubagentsPanelVisible: i,
+  isGoalModeActive: a,
+  isPlanModeActive: o,
+  placeholderText: s
+}) {
+  if (a) return e.formatMessage({
+    id: `composer.placeholder.goal`,
+    defaultMessage: `Describe your goal, define measurable outcomes for best results`,
+    description: `Composer placeholder text when the user is setting a Codex thread goal`
+  });
+  if (o) return e.formatMessage({
+    id: `composer.placeholder.plan`,
+    defaultMessage: `Describe your task to generate a plan...`,
+    description: `Composer placeholder text when Plan mode is selected`
+  });
+  if (s != null) return s;
+  switch (t) {
+    case void 0:
+      return n === `cloud` ? e.formatMessage({
+        id: `composer.placeholder.newTask.cloud`,
+        defaultMessage: `Ask Codex to do anything in the cloud`,
+        description: `Composer placeholder text for new Codex Cloud task`
+      }) : e.formatMessage({
+        id: `composer.placeholder.newTask.locally.v2`,
+        defaultMessage: `Ask Codex anything. @ to use plugins or mention files`,
+        description: `Placeholder text for Codex input composer, telling the user they can ask Codex to do anything`
+      });
+    case `cloud`:
+      return n === `local` ? e.formatMessage({
+        id: `composer.placeholder.cloudFollowUp.local`,
+        defaultMessage: `Create a new local task that references this cloud task`,
+        description: `Placeholder text in the Codex input composer when following up on a Codex Cloud task locally`
+      }) : r === `working-tree` ? e.formatMessage({
+        id: `composer.placeholder.cloudFollowUp.workingTree`,
+        defaultMessage: `Create a new cloud task that includes your current code and will reference this task`,
+        description: `Placeholder text in the Codex input composer when starting a new cloud Codex task that includes the users changes and will reference a previous cloud task`
+      }) : e.formatMessage({
+        id: `composer.placeholder.cloudFollowUp.directFollowUp`,
+        defaultMessage: `Follow-up to this cloud task`,
+        description: `Placeholder text in the Codex input composer when following up to a cloud Codex task`
+      });
+    case `local`:
+      return n === `cloud` ? e.formatMessage({
+        id: `composer.placeholder.localFollowUp.cloud`,
+        defaultMessage: `Follow-up in a new cloud task`,
+        description: `Placeholder text in the Codex input composer when in cloud mode`
+      }) : i ? e.formatMessage({
+        id: `composer.placeholder.localFollowUp.locallyWithAgents`,
+        defaultMessage: `Ask for follow up changes or @ to tag an agent`,
+        description: `Placeholder text in the Codex input composer when in local mode with visible background agents`
+      }) : e.formatMessage({
+        id: `composer.placeholder.localFollowUp.locally`,
+        defaultMessage: `Ask for follow-up changes`,
+        description: `Placeholder text in the Codex input composer when in local mode`
+      })
+  }
+}
+var Az = e((() => {}));
+
+function jz(e) {
+  let t = (0, Vz.c)(7),
+    n, r;
+  t[0] === e ? (n = t[1], r = t[2]) : ({
+    dependencies: r,
+    ...n
+  } = e, t[0] = e, t[1] = n, t[2] = r);
+  let i;
+  t[3] === r ? i = t[4] : (i = r === void 0 ? [] : r, t[3] = r, t[4] = i);
+  let a = i,
+    o = C(ni),
+    s;
+  t[5] === o ? s = t[6] : (s = e => {
+    o.set(Kz, e)
+  }, t[5] = o, t[6] = s), Nz(s, n, a)
+}
+
+function Mz(e) {
+  let t = (0, Vz.c)(7),
+    n, r;
+  t[0] === e ? (n = t[1], r = t[2]) : ({
+    dependencies: r,
+    ...n
+  } = e, t[0] = e, t[1] = n, t[2] = r);
+  let i;
+  t[3] === r ? i = t[4] : (i = r === void 0 ? [] : r, t[3] = r, t[4] = i);
+  let a = i,
+    o = C(d),
+    s;
+  t[5] === o ? s = t[6] : (s = e => {
+    o.set(Gz, e)
+  }, t[5] = o, t[6] = s), Nz(s, n, a)
+}
+
+function Nz(e, t, n) {
+  let r = (0, Vz.c)(25),
+    i;
+  r[0] === t.searchAliases ? i = r[1] : (i = t.searchAliases?.join(`\0`), r[0] = t.searchAliases, r[1] = i);
+  let a = i,
+    o;
+  r[2] === t.triggers ? o = r[3] : (o = t.triggers?.join(`\0`), r[2] = t.triggers, r[3] = o);
+  let s = o,
+    c;
+  r[4] !== t || r[5] !== e ? (c = () => {
+    e(e => Pz(e, t))
+  }, r[4] = t, r[5] = e, r[6] = c) : c = r[6];
+  let l;
+  r[7] !== t.description || r[8] !== t.enabled || r[9] !== t.getDisplayTitle || r[10] !== t.getSearchQuery || r[11] !== t.group || r[12] !== t.id || r[13] !== t.presentation || r[14] !== t.requiresEmptyComposer || r[15] !== t.title || r[16] !== n || r[17] !== a || r[18] !== e || r[19] !== s ? (l = [t.id, t.title, s, t.description, a, t.getSearchQuery, t.getDisplayTitle, t.enabled, t.requiresEmptyComposer, t.presentation, e, t.group, ...n], r[7] = t.description, r[8] = t.enabled, r[9] = t.getDisplayTitle, r[10] = t.getSearchQuery, r[11] = t.group, r[12] = t.id, r[13] = t.presentation, r[14] = t.requiresEmptyComposer, r[15] = t.title, r[16] = n, r[17] = a, r[18] = e, r[19] = s, r[20] = l) : l = r[20], (0, Wz.useEffect)(c, l);
+  let u, d;
+  r[21] !== t.id || r[22] !== e ? (u = () => () => {
+    e(e => e.filter(e => e.id !== t.id))
+  }, d = [t.id, e], r[21] = t.id, r[22] = e, r[23] = u, r[24] = d) : (u = r[23], d = r[24]), (0, Wz.useEffect)(u, d)
+}
+
+function Pz(e, t) {
+  return Fz([...e.filter(e => e.id !== t.id), t].filter(e => e.enabled !== !1))
+}
+
+function Fz(e) {
+  return (0, Hz.default)(e, [e => e.group ?? ``, e => e.title])
+}
+
+function Iz(e, t) {
+  let n = t.trim();
+  if (n.length === 0) return e;
+  let r = new Map;
+  return e.forEach(e => {
+    let t = e.group ?? null;
+    r.has(t) || r.set(t, r.size)
+  }), (0, Hz.default)(e.map(e => ({
+    command: e,
+    score: Rz(e, n)
+  })).filter(e => e.score > 0), [e => r.get(e.command.group ?? null) ?? 2 ** 53 - 1, e => -e.score, e => e.command.title]).map(e => e.command)
+}
+
+function Lz(e, t) {
+  return e.filter(e => (e.triggers ?? [`/`]).includes(t))
+}
+
+function Rz(e, t) {
+  let n = e.getSearchQuery?.(t) ?? t;
+  return Math.max(Dm(e.title, n), Dm(e.id, n), ...(e.searchAliases ?? []).map(e => Dm(e, n)))
+}
+
+function zz(e, t) {
+  return t ? e.filter(e => !e.requiresEmptyComposer) : e
+}
+
+function Bz(e) {
+  return e.trim().length === 0 ? !1 : !Jz.test(e)
+}
+var Vz, Hz, Uz, Wz, Gz, Kz, qz, Jz, Yz = e((() => {
+  Vz = q(), Hz = t(Tm(), 1), Uz = t(ed(), 1), R(), Wz = t(U(), 1), bm(), c(), Zi(), Gz = M(d, []), Kz = M(ni, []), qz = i(ni, ({
+    get: e
+  }) => Fz((0, Uz.default)([...e(Kz), ...e(Gz)], e => e.id))), Jz = /^\s*\/[^/\r\n]*\s*$/
+}));
+async function Xz() {
+  await Ep.hotkeyWindowHotkeys?.collapseToHome()
+}
+
+function Zz(e) {
+  let t = (0, Qz.c)(8),
+    {
+      enabled: n
+    } = e,
+    r = Ld(),
+    i;
+  t[0] === r ? i = t[1] : (i = r.formatMessage({
+    id: `composer.hotkeyWindowNewSlashCommand.title`,
+    defaultMessage: `New`,
+    description: `Title for the hotkey-window new slash command`
+  }), t[0] = r, t[1] = i);
+  let a;
+  t[2] === r ? a = t[3] : (a = r.formatMessage({
+    id: `composer.hotkeyWindowNewSlashCommand.description`,
+    defaultMessage: `Return to the Popout Window home`,
+    description: `Description for the hotkey-window new slash command`
+  }), t[2] = r, t[3] = a);
+  let o;
+  return t[4] !== n || t[5] !== i || t[6] !== a ? (o = {
+    id: `hotkey-window-new`,
+    title: i,
+    description: a,
+    requiresEmptyComposer: !0,
+    Icon: LC,
+    enabled: n,
+    onSelect: Xz
+  }, t[4] = n, t[5] = i, t[6] = a, t[7] = o) : o = t[7], jz(o), null
+}
+var Qz, $z = e((() => {
+  Qz = q(), Fu(), Yz(), RC(), tp()
+}));
+
+function eB(e) {
+  return Tf(e) ? `running` : e.hasUnreadTurn ? `unread` : `read`
+}
+
+function tB(e) {
+  let t = e.task_status_display?.latest_turn_status_display?.turn_status;
+  return t === `in_progress` || t === `pending` ? `running` : e.has_unread_turn ? `unread` : `read`
+}
+
+function nB(e, t, n) {
+  let r = e.filter(e => !Hp(e, n)).map(e => ({
+      key: `local:${e.id}`,
+      kind: `local`,
+      id: e.id,
+      path: w(e.id),
+      title: sp(e) ?? e.id,
+      projectShortName: uC(e.cwd),
+      lastUpdated: Number.isFinite(e.updatedAt) ? e.updatedAt : Number.isFinite(e.createdAt) ? e.createdAt : 0,
+      status: eB(e),
+      cwd: e.cwd
+    })),
+    i = t.map(e => ({
+      key: `cloud:${e.id}`,
+      kind: `cloud`,
+      id: e.id,
+      path: v(e.id),
+      title: e.title ?? e.id,
+      projectShortName: e.task_status_display?.environment_label ?? null,
+      lastUpdated: (e.updated_at ?? e.created_at ?? 0) * 1e3,
+      status: tB(e)
+    })),
+    a = new Set;
+  return [...r, ...i].sort((e, t) => t.lastUpdated - e.lastUpdated).filter(e => a.has(e.key) ? !1 : (a.add(e.key), !0))
+}
+var rB = e((() => {
+  k(), jf(), Kp(), wf(), fC()
+}));
+
+function iB(e) {
+  let t = (0, oB.c)(30),
+    {
+      enabled: n
+    } = e,
+    r = Ld(),
+    i = $u(),
+    {
+      data: a
+    } = em(),
+    o;
+  t[0] === a ? o = t[1] : (o = a === void 0 ? [] : a, t[0] = a, t[1] = o);
+  let s = o,
+    c;
+  t[2] === n ? c = t[3] : (c = {
+    limit: 20,
+    taskFilter: `current`,
+    enabled: n
+  }, t[2] = n, t[3] = c);
+  let {
+    data: l
+  } = pc(c), d;
+  t[4] === l ? d = t[5] : (d = l === void 0 ? [] : l, t[4] = l, t[5] = d);
+  let f = d,
+    p = kt(),
+    m = Ba(),
+    h;
+  bb0: {
+    if (!n) {
+      let e;
+      t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (e = [], t[6] = e) : e = t[6], h = e;
+      break bb0
+    }
+    let e;
+    if (t[7] !== f || t[8] !== p || t[9] !== s || t[10] !== i.pathname) {
+      let n = nB(s, f, p),
+        r;
+      t[12] === i.pathname ? r = t[13] : (r = e => e.path !== i.pathname, t[12] = i.pathname, t[13] = r), e = n.filter(r), t[7] = f, t[8] = p, t[9] = s, t[10] = i.pathname, t[11] = e
+    } else e = t[11];h = e
+  }
+  let g = h,
+    _;
+  t[14] === r ? _ = t[15] : (_ = r.formatMessage({
+    id: `composer.hotkeyWindowResumeSlashCommand.title`,
+    defaultMessage: `Resume`,
+    description: `Title for hotkey-window resume slash command`
+  }), t[14] = r, t[15] = _);
+  let v;
+  t[16] === r ? v = t[17] : (v = r.formatMessage({
+    id: `composer.hotkeyWindowResumeSlashCommand.description`,
+    defaultMessage: `Resume a recent chat`,
+    description: `Description for hotkey-window resume slash command`
+  }), t[16] = r, t[17] = v);
+  let y;
+  t[18] === g ? y = t[19] : (y = [g], t[18] = g, t[19] = y);
+  let b;
+  t[20] !== m || t[21] !== r || t[22] !== g ? (b = e => {
+    let {
+      onClose: t
+    } = e;
+    return g.length === 0 ? (0, sB.jsx)(My, {
+      value: `No recent chats`,
+      title: r.formatMessage({
+        id: `composer.hotkeyWindowResumeSlashCommand.empty`,
+        defaultMessage: `No recent chats`,
+        description: `Empty state for hotkey-window resume command list`
+      }),
+      disabled: !0
+    }) : (0, sB.jsx)(sB.Fragment, {
+      children: g.map(e => (0, sB.jsx)(My, {
+        value: e.key,
+        title: e.title,
+        description: e.projectShortName ?? void 0,
+        rightAccessory: aB(e.status),
+        LeftIcon: e.kind === `cloud` ? rg : u(e.cwd, m) ? At : rt,
+        onSelect: () => {
+          t(), Ep.hotkeyWindowHotkeys?.open({
+            path: e.path
+          })
+        }
+      }, e.key))
+    })
+  }, t[20] = m, t[21] = r, t[22] = g, t[23] = b) : b = t[23];
+  let x;
+  return t[24] !== n || t[25] !== b || t[26] !== _ || t[27] !== v || t[28] !== y ? (x = {
+    id: `hotkey-window-resume`,
+    title: _,
+    description: v,
+    requiresEmptyComposer: !0,
+    Icon: Nt,
+    enabled: n,
+    dependencies: y,
+    Content: b
+  }, t[24] = n, t[25] = b, t[26] = _, t[27] = v, t[28] = y, t[29] = x) : x = t[29], jz(x), null
+}
+
+function aB(e) {
+  switch (e) {
+    case `running`:
+      return (0, sB.jsx)(`span`, {
+        className: `relative flex w-5 shrink-0 items-center justify-center text-token-foreground/70`,
+        children: (0, sB.jsx)(wi, {
+          className: `icon-xs shrink-0`
+        })
+      });
+    case `unread`:
+      return (0, sB.jsx)(`span`, {
+        className: `relative flex w-5 shrink-0 items-center justify-center text-token-description-foreground`,
+        children: (0, sB.jsx)(`span`, {
+          className: `icon-xs relative scale-50`,
+          children: (0, sB.jsx)(`span`, {
+            className: `absolute inset-0 rounded-full bg-token-text-link-foreground`
+          })
+        })
+      });
+    case `read`:
+      return null
+  }
+}
+var oB, sB, cB = e((() => {
+  oB = q(), k(), Fu(), Up(), Mm(), na(), Ia(), Yz(), Ay(), Oa(), gr(), _r(), mg(), dn(), pr(), tp(), rB(), sB = J()
+}));
+
+function lB(e) {
+  let t = (0, dB.c)(7),
+    {
+      composerController: n
+    } = e,
+    r = IN(),
+    i;
+  if (t[0] !== n || t[1] !== r) {
+    let e;
+    t[3] === n ? e = t[4] : (e = e => (0, fB.jsx)(uB, {
+      composerController: n,
+      prompt: e
+    }, e.id), t[3] = n, t[4] = e), i = r.map(e), t[0] = n, t[1] = r, t[2] = i
+  } else i = t[2];
+  let a;
+  return t[5] === i ? a = t[6] : (a = (0, fB.jsx)(fB.Fragment, {
+    children: i
+  }), t[5] = i, t[6] = a), a
+}
+
+function uB(e) {
+  let t = (0, dB.c)(13),
+    {
+      composerController: n,
+      prompt: r
+    } = e,
+    i = `custom-prompt:${r.id}`,
+    a = `prompts:${r.id}`,
+    o = r.description ?? void 0,
+    s;
+  t[0] !== n || t[1] !== r.argumentHint || t[2] !== r.id ? (s = async () => {
+    let e = r.argumentHint?.trim() ? `/prompts:${r.id} ${r.argumentHint}`.trimEnd() : `/prompts:${r.id}`;
+    n.setText(e), n.focus()
+  }, t[0] = n, t[1] = r.argumentHint, t[2] = r.id, t[3] = s) : s = t[3];
+  let c;
+  t[4] !== n || t[5] !== r.argumentHint ? (c = [n, r.argumentHint], t[4] = n, t[5] = r.argumentHint, t[6] = c) : c = t[6];
+  let l;
+  return t[7] !== i || t[8] !== a || t[9] !== o || t[10] !== s || t[11] !== c ? (l = {
+    id: i,
+    title: a,
+    description: o,
+    requiresEmptyComposer: !0,
+    Icon: iP,
+    onSelect: s,
+    dependencies: c
+  }, t[7] = i, t[8] = a, t[9] = o, t[10] = s, t[11] = c, t[12] = l) : l = t[12], jz(l), null
+}
+var dB, fB, pB = e((() => {
+  dB = q(), aP(), zN(), Yz(), fB = J()
+}));
+
+function mB(e) {
+  let t = (0, hB.c)(22),
+    {
+      conversationId: n,
+      cwd: r,
+      hostConfig: i
+    } = e,
+    a = Ld(),
+    o = Pg() === C_,
+    s = g(Bs, {
+      hostConfig: i,
+      operationSource: `review_command_registration`
+    }).data?.available === !0,
+    c;
+  t[0] !== s || t[1] !== i.id ? (c = {
+    enabled: s,
+    hostId: i.id,
+    source: `review_command_registration`
+  }, t[0] = s, t[1] = i.id, t[2] = c) : c = t[2];
+  let {
+    gitRoot: l
+  } = JF(r, c), u;
+  t[3] !== n || t[4] !== r || t[5] !== i ? (u = function(e) {
+    let {
+      onItemsChanged: t,
+      onClose: a
+    } = e;
+    return (0, gB.jsx)(_B, {
+      conversationId: n,
+      onItemsChanged: t,
+      onClose: a,
+      cwd: r,
+      hostConfig: i
+    })
+  }, t[3] = n, t[4] = r, t[5] = i, t[6] = u) : u = t[6];
+  let d = u,
+    f;
+  t[7] === a ? f = t[8] : (f = a.formatMessage({
+    id: `composer.reviewMode.title`,
+    defaultMessage: `Code review`,
+    description: `Title for the review mode slash command`
+  }), t[7] = a, t[8] = f);
+  let p;
+  t[9] === a ? p = t[10] : (p = a.formatMessage({
+    id: `composer.reviewMode.description`,
+    defaultMessage: `Review unstaged changes or compare against a branch`,
+    description: `Description for the review mode slash command`
+  }), t[9] = a, t[10] = p);
+  let m = !!l && !o,
+    h;
+  t[11] !== n || t[12] !== r || t[13] !== l || t[14] !== i.id ? (h = [n, r, l, i.id], t[11] = n, t[12] = r, t[13] = l, t[14] = i.id, t[15] = h) : h = t[15];
+  let _;
+  return t[16] !== d || t[17] !== f || t[18] !== p || t[19] !== m || t[20] !== h ? (_ = {
+    id: `review-mode`,
+    title: f,
+    description: p,
+    requiresEmptyComposer: !0,
+    Icon: _y,
+    Content: d,
+    enabled: m,
+    dependencies: h
+  }, t[16] = d, t[17] = f, t[18] = p, t[19] = m, t[20] = h, t[21] = _) : _ = t[21], jz(_), null
+}
+var hB, gB, _B, vB = e((() => {
+  hB = q(), R(), Fu(), lb(), Fs(), my(), h_(), QF(), Yz(), gB = J(), oe(), _B = ob(async () => (await ve(async () => {
+    let {
+      ReviewModeContent: e
+    } = await import(`./review-mode-content-Bx3AaAoJ.js`);
+    return {
+      ReviewModeContent: e
+    }
+  }, __vite__mapDeps([92, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 47, 73]), import.meta.url)).ReviewModeContent)
+}));
+
+function yB(e) {
+  let t = (0, CB.c)(18),
+    {
+      cwd: n,
+      roots: r,
+      hostId: i
+    } = e,
+    a = Ld(),
+    {
+      data: o
+    } = hs(),
+    {
+      skills: s
+    } = gc(r ?? n, i),
+    c = Os(),
+    l;
+  if (t[0] !== o?.name || t[1] !== c || t[2] !== n || t[3] !== a || t[4] !== r || t[5] !== s) {
+    let e = la(),
+      i;
+    t[7] === a ? i = t[8] : (i = a.formatMessage({
+      id: `composer.slashCommands.skillsGroup`,
+      defaultMessage: `Skills`,
+      description: `Group heading for skill slash commands`
+    }), t[7] = a, t[8] = i);
+    let u = i,
+      d = (0, wB.default)((0, TB.default)(s.filter(t => t.enabled && ot(t, e)), xB), bB),
+      f;
+    t[9] !== o?.name || t[10] !== c || t[11] !== n || t[12] !== a || t[13] !== r || t[14] !== u ? (f = e => (0, EB.jsx)(SB, {
+      skill: e,
+      composerController: c,
+      scopeLabel: Ir({
+        skill: e,
+        intl: a,
+        roots: r ?? (n ? [n] : []),
+        fallbackRepoLabel: Vn({
+          scope: `repo`,
+          intl: a
+        }),
+        adminLabel: o?.name ?? void 0
+      }),
+      groupLabel: u
+    }, e.path), t[9] = o?.name, t[10] = c, t[11] = n, t[12] = a, t[13] = r, t[14] = u, t[15] = f) : f = t[15], l = d.map(f), t[0] = o?.name, t[1] = c, t[2] = n, t[3] = a, t[4] = r, t[5] = s, t[6] = l
+  } else l = t[6];
+  let u;
+  return t[16] === l ? u = t[17] : (u = (0, EB.jsx)(EB.Fragment, {
+    children: l
+  }), t[16] = l, t[17] = u), u
+}
+
+function bB(e) {
+  return e.name.toLowerCase()
+}
+
+function xB(e) {
+  return e.path
+}
+
+function SB(e) {
+  let t = (0, CB.c)(29),
+    {
+      skill: n,
+      composerController: r,
+      scopeLabel: i,
+      groupLabel: a
+    } = e,
+    o;
+  t[0] === n ? o = t[1] : (o = Ko(n), t[0] = n, t[1] = o);
+  let s = o,
+    c;
+  t[2] === n ? c = t[3] : (c = oa(n), t[2] = n, t[3] = c);
+  let l = c,
+    u;
+  t[4] === i ? u = t[5] : (u = e => {
+    let {
+      className: t
+    } = e;
+    return (0, EB.jsx)(`span`, {
+      className: Y(`ml-auto text-token-description-foreground shrink-0`, t),
+      style: {
+        width: `auto`,
+        height: `auto`
+      },
+      children: i
+    })
+  }, t[4] = i, t[5] = u);
+  let d = u,
+    f = `skill:${n.path}`,
+    p;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (p = ln(), t[6] = p) : p = t[6];
+  let m, h;
+  t[7] !== r || t[8] !== n ? (m = async () => {
+    r.insertSkillMentionAtSelection(n)
+  }, h = async e => {
+    r.insertMention(zi(n), e)
+  }, t[7] = r, t[8] = n, t[9] = m, t[10] = h) : (m = t[9], h = t[10]);
+  let g = n.interface?.iconSmall,
+    _ = n.interface?.iconLarge,
+    v;
+  t[11] !== r || t[12] !== s || t[13] !== l || t[14] !== a || t[15] !== i || t[16] !== n.path || t[17] !== g || t[18] !== _ ? (v = [r, l, s, n.path, g, _, i, a], t[11] = r, t[12] = s, t[13] = l, t[14] = a, t[15] = i, t[16] = n.path, t[17] = g, t[18] = _, t[19] = v) : v = t[19];
+  let y;
+  return t[20] !== d || t[21] !== s || t[22] !== l || t[23] !== a || t[24] !== v || t[25] !== f || t[26] !== m || t[27] !== h ? (y = {
+    id: f,
+    title: l,
+    description: s,
+    requiresEmptyComposer: !1,
+    Icon: p,
+    RightIcon: d,
+    group: a,
+    onSelect: m,
+    onSelectFromInlineSlash: h,
+    dependencies: v
+  }, t[20] = d, t[21] = s, t[22] = l, t[23] = a, t[24] = v, t[25] = f, t[26] = m, t[27] = h, t[28] = y) : y = t[28], jz(y), null
+}
+var CB, wB, TB, EB, DB = e((() => {
+  CB = q(), Ls(), wB = t(Tm(), 1), TB = t(ed(), 1), Fu(), na(), Ur(), Xa(), Lo(), Ic(), Bc(), gn(), Kl(), ms(), qr(), Yz(), EB = J()
+}));
+
+function OB(e) {
+  let t = (0, jB.c)(2),
+    {
+      conversationId: n,
+      enabled: r
+    } = e;
+  if (n == null || !r) return null;
+  let i;
+  return t[0] === n ? i = t[1] : (i = (0, NB.jsx)(kB, {
+    conversationId: n
+  }), t[0] = n, t[1] = i), i
+}
+
+function kB({
+  conversationId: e
+}) {
+  let t = C(ni),
+    n = Ld(),
+    r = g(Xu, e),
+    i = ee(FB, e),
+    a = ee(IB, e),
+    s = je(i),
+    c = je(a),
+    l = (0, MB.useMemo)(() => AB(n, r, s), [s, n, r]),
+    u = async (r, s) => {
+      if (t.get(a) != null) return;
+      let c = e;
+      t.set(a, r.id);
+      try {
+        if (await Jp(`approve-auto-review-denied-action`, {
+            conversationId: c,
+            event: r.event
+          }), t.set(i, e => new Set(e).add(r.id)), xI(t.get(il)) !== c) return;
+        s(), t.get(Ps).success(n.formatMessage({
+          id: `composer.autoReviewDenialsSlashCommand.approvedToast`,
+          defaultMessage: `Approval recorded for one retry.`,
+          description: `Toast shown after a user approves one retry of an auto-review denial`
+        }))
+      } catch (e) {
+        if (xI(t.get(il)) !== c) return;
+        o.error(`Failed to approve auto-review denial`, {
+          safe: {},
+          sensitive: {
+            error: e
+          }
+        }), t.get(Ps).danger(n.formatMessage({
+          id: `composer.autoReviewDenialsSlashCommand.approvalFailedToast`,
+          defaultMessage: `Could not record auto-review approval.`,
+          description: `Toast shown when approving one retry of an auto-review denial fails`
+        }))
+      } finally {
+        t.set(a, null)
+      }
+    };
+
+  function d({
+    onClose: e
+  }) {
+    return l.length === 0 ? (0, NB.jsx)(My, {
+      value: `No recent denials`,
+      title: n.formatMessage({
+        id: `composer.autoReviewDenialsSlashCommand.emptyTitle`,
+        defaultMessage: `No recent denials`,
+        description: `Title shown in the denials slash command when there are no recent auto-review denials`
+      }),
+      description: n.formatMessage({
+        id: `composer.autoReviewDenialsSlashCommand.emptyDescription`,
+        defaultMessage: `Auto-review denials from this thread will appear here`,
+        description: `Description shown in the denials slash command when there are no recent auto-review denials`
+      }),
+      disabled: !0
+    }) : (0, NB.jsxs)(NB.Fragment, {
+      children: [(0, NB.jsx)(`div`, {
+        className: `px-2 py-1 text-token-description-foreground`,
+        children: n.formatMessage({
+          id: `composer.autoReviewDenialsSlashCommand.instructions`,
+          defaultMessage: `Select an auto-review denial to approve one retry. The retry will still go through auto-review.`,
+          description: `Instructions shown above recent auto-review denials in the slash command menu`
+        })
+      }), l.map(t => (0, NB.jsx)(Pr.Item, {
+        disabled: c != null,
+        "data-command-menu-loading": c === t.id,
+        value: `${t.id}:${t.title}`,
+        onSelect: () => {
+          u(t, e)
+        },
+        children: (0, NB.jsxs)(`div`, {
+          className: `relative flex min-w-0 flex-col gap-1 py-1`,
+          children: [(0, NB.jsx)(`div`, {
+            className: `min-w-0 font-mono leading-relaxed break-words`,
+            children: t.title
+          }), (0, NB.jsx)(`div`, {
+            className: `min-w-0 text-sm break-words text-token-description-foreground`,
+            children: c === t.id ? n.formatMessage({
+              id: `composer.autoReviewDenialsSlashCommand.approvingDescription`,
+              defaultMessage: `Recording approval...`,
+              description: `Temporary row description shown while approving one retry of an auto-review denial`
+            }) : t.rationale ?? n.formatMessage({
+              id: `composer.autoReviewDenialsSlashCommand.noRationale`,
+              defaultMessage: `Auto-review did not include a rationale.`,
+              description: `Fallback row description for an auto-review denial without a rationale`
+            })
+          })]
+        })
+      }, t.id))]
+    })
+  }
+  return jz({
+    id: `autoreview`,
+    title: n.formatMessage({
+      id: `composer.autoReviewDenialsSlashCommand.title`,
+      defaultMessage: `Approve`,
+      description: `Title for the auto-review denials slash command`
+    }),
+    description: n.formatMessage({
+      id: `composer.autoReviewDenialsSlashCommand.description`,
+      defaultMessage: `Approve a recent auto-review denial`,
+      description: `Description for the auto-review denials slash command`
+    }),
+    enabled: l.length > 0,
+    requiresEmptyComposer: !1,
+    Icon: ev,
+    Content: d,
+    dependencies: [t, c, e, l, n]
+  }), null
+}
+
+function AB(e, t, n) {
+  if (t == null) return [];
+  let r = [];
+  for (let i = t.length - 1; i >= 0; --i) {
+    let a = t[i];
+    if (a != null) {
+      for (let t = a.items.length - 1; t >= 0 && r.length < PB; --t) {
+        let i = a.items[t];
+        i != null && (i.type !== `automaticApprovalReview` || i.status !== `denied` || i.action == null || i.event == null || n.has(i.id) || r.push({
+          id: i.id,
+          title: Y_(e, i.action),
+          rationale: i.rationale ?? void 0,
+          event: i.event
+        }))
+      }
+      if (r.length >= PB) break
+    }
+  }
+  return r
+}
+var jB, MB, NB, PB, FB, IB, LB = e((() => {
+  jB = q(), Ln(), R(), MB = t(U(), 1), Fu(), Qu(), Fp(), hc(), SI(), bc(), dv(), Mg(), c(), Zi(), N(), Yz(), Ay(), NB = J(), PB = 10, FB = Je(d, e => new Set), IB = Je(d, e => null)
+}));
+
+function RB() {
+  let e = (0, BB.c)(7),
+    t = Ld(),
+    n;
+  e[0] === t ? n = e[1] : (n = t.formatMessage({
+    id: `composer.petOverlaySlashCommand.title`,
+    defaultMessage: `Pet`,
+    description: `Title for the pet overlay slash command`
+  }), e[0] = t, e[1] = n);
+  let r;
+  e[2] === t ? r = e[3] : (r = t.formatMessage({
+    id: `composer.petOverlaySlashCommand.description`,
+    defaultMessage: `Wake or tuck away the desktop pet`,
+    description: `Description for the pet overlay slash command`
+  }), e[2] = t, e[3] = r);
+  let i;
+  return e[4] !== n || e[5] !== r ? (i = {
+    id: `pet`,
+    title: n,
+    description: r,
+    requiresEmptyComposer: !1,
+    Icon: Bg,
+    enabled: !0,
+    onSelect: zB
+  }, e[4] = n, e[5] = r, e[6] = i) : i = e[6], jz(i), null
+}
+async function zB() {
+  return Hi(`openAvatarOverlay`, `avatar_overlay_slash_command`)
+}
+var BB, VB = e((() => {
+  BB = q(), Fu(), Ua(), W_(), Yz()
+}));
+
+function HB(e) {
+  let t = (0, UB.c)(20),
+    {
+      composerMode: n,
+      resolvedCwd: r
+    } = e,
+    i = C(ni),
+    a = Ld(),
+    o = yu(),
+    s = $u(),
+    {
+      state: c
+    } = s,
+    l = je(il) == null && (n !== `local` || r !== `~`),
+    u;
+  t[0] !== s.hash || t[1] !== s.pathname || t[2] !== s.search || t[3] !== c || t[4] !== o || t[5] !== i ? (u = () => {
+    Go(i, `local`), i.set(nC, `~`), Zr(i, null), Gn(s.pathname) && o({
+      pathname: s.pathname,
+      search: s.search,
+      hash: s.hash
+    }, {
+      replace: !0,
+      state: {
+        ...c,
+        prefillCwd: `~`
+      }
+    })
+  }, t[0] = s.hash, t[1] = s.pathname, t[2] = s.search, t[3] = c, t[4] = o, t[5] = i, t[6] = u) : u = t[6];
+  let d = u,
+    f;
+  t[7] === a ? f = t[8] : (f = a.formatMessage({
+    id: `composer.chatSlashCommand.title`,
+    defaultMessage: `Chat`,
+    description: `Title for the slash command that starts projectless chats`
+  }), t[7] = a, t[8] = f);
+  let p;
+  t[9] === a ? p = t[10] : (p = a.formatMessage({
+    id: `composer.chatSlashCommand.description`,
+    defaultMessage: `Don't work in a project`,
+    description: `Description for the slash command that starts projectless chats`
+  }), t[9] = a, t[10] = p);
+  let m, h;
+  t[11] === d ? (m = t[12], h = t[13]) : (m = async () => {
+    d()
+  }, h = [d], t[11] = d, t[12] = m, t[13] = h);
+  let g;
+  return t[14] !== l || t[15] !== f || t[16] !== p || t[17] !== m || t[18] !== h ? (g = {
+    id: `chat`,
+    title: f,
+    description: p,
+    requiresEmptyComposer: !1,
+    Icon: _t,
+    enabled: l,
+    onSelect: m,
+    dependencies: h
+  }, t[14] = l, t[15] = f, t[16] = p, t[17] = m, t[18] = h, t[19] = g) : g = t[19], jz(g), null
+}
+var UB, WB = e((() => {
+  UB = q(), R(), k(), Fu(), Up(), bc(), rC(), Gi(), Sr(), Dt(), qa(), Zi(), Yz()
+}));
+
+function GB(e) {
+  let t = (0, KB.c)(26),
+    {
+      conversationId: n,
+      isResponseInProgress: r
+    } = e,
+    i = C(d),
+    a = Ld(),
+    o = g(ql, n),
+    s, c;
+  if (t[0] !== a || t[1] !== o) {
+    let {
+      percent: e
+    } = kL(o);
+    s = e ?? 0, c = e == null ? a.formatMessage({
+      id: `composer.compactSlashCommand.description`,
+      defaultMessage: `Compact this thread's context`,
+      description: `Description for the compact slash command`
+    }) : a.formatMessage({
+      id: `composer.compactSlashCommand.descriptionWithUsage`,
+      defaultMessage: `Compact this thread's context ({usage}% full)`,
+      description: `Description for the compact slash command with current context window usage`
+    }, {
+      usage: Math.round(e)
+    }), t[0] = a, t[1] = o, t[2] = s, t[3] = c
+  } else s = t[2], c = t[3];
+  let l = c,
+    u;
+  t[4] === s ? u = t[5] : (u = function(e) {
+    let {
+      className: t
+    } = e;
+    return (0, qB.jsx)(__, {
+      percent: s,
+      className: Y(t, `icon-2xs`)
+    })
+  }, t[4] = s, t[5] = u);
+  let f = u,
+    p;
+  t[6] === a ? p = t[7] : (p = a.formatMessage({
+    id: `composer.compactSlashCommand.title`,
+    defaultMessage: `Compact`,
+    description: `Title for the compact slash command`
+  }), t[6] = a, t[7] = p);
+  let m = n != null,
+    h;
+  t[8] !== n || t[9] !== a || t[10] !== r || t[11] !== i ? (h = async () => {
+    if (r) {
+      i.get(Ps).danger(a.formatMessage({
+        id: `composer.compactSlashCommand.disabledInProgressToast`,
+        defaultMessage: `Compact is disabled while a task is in progress`,
+        description: `Toast shown when the compact slash command is used while a task is already in progress`
+      }));
+      return
+    }
+    n != null && await Jp(`compact-thread`, {
+      conversationId: n
+    })
+  }, t[8] = n, t[9] = a, t[10] = r, t[11] = i, t[12] = h) : h = t[12];
+  let _;
+  t[13] !== s || t[14] !== n || t[15] !== a || t[16] !== r || t[17] !== i ? (_ = [i, s, n, a, r], t[13] = s, t[14] = n, t[15] = a, t[16] = r, t[17] = i, t[18] = _) : _ = t[18];
+  let v;
+  return t[19] !== f || t[20] !== l || t[21] !== p || t[22] !== m || t[23] !== h || t[24] !== _ ? (v = {
+    id: `compact`,
+    title: p,
+    description: l,
+    requiresEmptyComposer: !0,
+    Icon: f,
+    enabled: m,
+    onSelect: h,
+    dependencies: _
+  }, t[19] = f, t[20] = l, t[21] = p, t[22] = m, t[23] = h, t[24] = _, t[25] = v) : v = t[25], jz(v), null
+}
+var KB, qB, JB = e((() => {
+  KB = q(), Ls(), R(), Fu(), Qu(), Fp(), $g(), hc(), c(), AL(), Yz(), qB = J()
+}));
+
+function YB(e) {
+  let t = (0, XB.c)(24),
+    {
+      canForkToWorktree: n,
+      showWorktreeOption: r,
+      isWorktreeThread: i,
+      onForkIntoLocal: a,
+      onForkIntoWorktree: o
+    } = e,
+    s = Ld(),
+    c;
+  t[0] !== n || t[1] !== s || t[2] !== i || t[3] !== a || t[4] !== o || t[5] !== r ? (c = function(e) {
+    let {
+      onClose: t
+    } = e, c = s.formatMessage({
+      id: `composer.forkSlashCommand.option.worktree.title`,
+      defaultMessage: `Fork into new worktree`,
+      description: `Fork slash command option label for creating a new worktree`
+    }), l = s.formatMessage({
+      id: `composer.forkSlashCommand.option.worktree.description`,
+      defaultMessage: `Continue in a new worktree`,
+      description: `Fork slash command option description for creating a new worktree`
+    }), u = i ? s.formatMessage({
+      id: `composer.forkSlashCommand.option.local.sameWorktreeTitle`,
+      defaultMessage: `Fork into same worktree`,
+      description: `Fork slash command option label for forking within the same worktree`
+    }) : s.formatMessage({
+      id: `composer.forkSlashCommand.option.local.title`,
+      defaultMessage: `Fork into local`,
+      description: `Fork slash command option label for local fork`
+    }), d = i ? s.formatMessage({
+      id: `composer.forkSlashCommand.option.local.sameWorktreeDescription`,
+      defaultMessage: `Continue in the same worktree`,
+      description: `Fork slash command option description for forking within the same worktree`
+    }) : s.formatMessage({
+      id: `composer.forkSlashCommand.option.local.description`,
+      defaultMessage: `Continue in a new local chat`,
+      description: `Fork slash command option description for local fork`
+    }), f = (0, ZB.jsx)(My, {
+      value: u,
+      LeftIcon: i ? At : rt,
+      title: u,
+      description: d,
+      onSelect: () => {
+        a().finally(t)
+      }
+    }), p = r ? (0, ZB.jsx)(My, {
+      value: c,
+      LeftIcon: At,
+      title: c,
+      description: l,
+      disabled: !n,
+      onSelect: () => {
+        o().finally(t)
+      }
+    }) : null;
+    return i ? (0, ZB.jsxs)(ZB.Fragment, {
+      children: [f, p]
+    }) : (0, ZB.jsxs)(ZB.Fragment, {
+      children: [p, f]
+    })
+  }, t[0] = n, t[1] = s, t[2] = i, t[3] = a, t[4] = o, t[5] = r, t[6] = c) : c = t[6];
+  let l = c,
+    u;
+  t[7] === s ? u = t[8] : (u = s.formatMessage({
+    id: `composer.forkSlashCommand.title`,
+    defaultMessage: `Fork`,
+    description: `Title for the fork slash command`
+  }), t[7] = s, t[8] = u);
+  let d;
+  t[9] !== s || t[10] !== i || t[11] !== r ? (d = r ? i ? s.formatMessage({
+    id: `composer.forkSlashCommand.description.worktreeThread`,
+    defaultMessage: `Fork this chat into the same worktree or a new worktree`,
+    description: `Description for the fork slash command in worktree threads`
+  }) : s.formatMessage({
+    id: `composer.forkSlashCommand.description`,
+    defaultMessage: `Fork this chat into local or a new worktree`,
+    description: `Description for the fork slash command`
+  }) : s.formatMessage({
+    id: `composer.forkSlashCommand.description.projectless`,
+    defaultMessage: `Fork this chat into a new local chat`,
+    description: `Description for the fork slash command in projectless chats`
+  }), t[9] = s, t[10] = i, t[11] = r, t[12] = d) : d = t[12];
+  let f;
+  t[13] !== n || t[14] !== i || t[15] !== a || t[16] !== o || t[17] !== r ? (f = [n, r, i, a, o], t[13] = n, t[14] = i, t[15] = a, t[16] = o, t[17] = r, t[18] = f) : f = t[18];
+  let p;
+  return t[19] !== l || t[20] !== u || t[21] !== d || t[22] !== f ? (p = {
+    id: `fork`,
+    title: u,
+    description: d,
+    requiresEmptyComposer: !0,
+    Icon: At,
+    Content: l,
+    dependencies: f
+  }, t[19] = l, t[20] = u, t[21] = d, t[22] = f, t[23] = p) : p = t[23], jz(p), null
+}
+var XB, ZB, QB = e((() => {
+  XB = q(), Fu(), dn(), pr(), Yz(), Ay(), ZB = J()
+}));
+
+function $B(e) {
+  let t = (0, tV.c)(29),
+    {
+      conversationId: n,
+      enabled: r,
+      isEasterEggEnabled: i,
+      isExtendedGoalCommand: a,
+      onOpenGoalEditor: o
+    } = e,
+    s = Ld(),
+    {
+      activeMode: c,
+      modes: l,
+      setSelectedMode: u
+    } = Zg(n),
+    d = c.mode === `plan`,
+    f;
+  t[0] === l ? f = t[1] : (f = l.some(eV), t[0] = l, t[1] = f);
+  let p = f,
+    m;
+  t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (m = [`/`, `@`], t[2] = m) : m = t[2];
+  let h;
+  t[3] === s ? h = t[4] : (h = s.formatMessage({
+    id: `composer.goalSlashCommand.title`,
+    defaultMessage: `Goal`,
+    description: `Title for the goal slash command`
+  }), t[3] = s, t[4] = h);
+  let g;
+  t[5] === s ? g = t[6] : (g = s.formatMessage({
+    id: `composer.goalSlashCommand.setDescription`,
+    defaultMessage: `Set a goal that Codex will keep working towards`,
+    description: `Description for the goal slash command`
+  }), t[5] = s, t[6] = g);
+  let _ = i ? nV : void 0,
+    v = i ? _u : void 0,
+    y = a ? HI : ch,
+    b;
+  t[7] !== p || t[8] !== d || t[9] !== o || t[10] !== u ? (b = async () => {
+    d && u(p ? `default` : null), o()
+  }, t[7] = p, t[8] = d, t[9] = o, t[10] = u, t[11] = b) : b = t[11];
+  let x;
+  t[12] !== r || t[13] !== p || t[14] !== i || t[15] !== a || t[16] !== d || t[17] !== o || t[18] !== u ? (x = [r, p, i, a, d, o, u], t[12] = r, t[13] = p, t[14] = i, t[15] = a, t[16] = d, t[17] = o, t[18] = u, t[19] = x) : x = t[19];
+  let S;
+  return t[20] !== r || t[21] !== h || t[22] !== g || t[23] !== _ || t[24] !== v || t[25] !== y || t[26] !== b || t[27] !== x ? (S = {
+    id: `goal`,
+    triggers: m,
+    title: h,
+    description: g,
+    getSearchQuery: _,
+    getDisplayTitle: v,
+    requiresEmptyComposer: !1,
+    Icon: y,
+    enabled: r,
+    onSelect: b,
+    dependencies: x
+  }, t[20] = r, t[21] = h, t[22] = g, t[23] = _, t[24] = v, t[25] = y, t[26] = b, t[27] = x, t[28] = S) : S = t[28], jz(S), null
+}
+
+function eV(e) {
+  return e.mode === `default`
+}
+var tV, nV, rV = e((() => {
+  tV = q(), Fu(), Uf(), UI(), gh(), e_(), Yz(), nV = e => e.replace(/^go+(?=a?l?$)/i, `go`)
+}));
+
+function iV(e) {
+  let t = (0, aV.c)(18),
+    {
+      isAutoContextOn: n,
+      setIsAutoContextOn: r,
+      ideContextStatus: i
+    } = e,
+    a = Ld(),
+    o = i === `connected`,
+    s;
+  t[0] === a ? s = t[1] : (s = a.formatMessage({
+    id: `composer.ideContextSlashCommand.title`,
+    defaultMessage: `IDE context`,
+    description: `Title for the IDE context slash command`
+  }), t[0] = a, t[1] = s);
+  let c;
+  t[2] !== a || t[3] !== n ? (c = n ? a.formatMessage({
+    id: `composer.ideContextSlashCommand.disableDescription`,
+    defaultMessage: `Turn IDE context off`,
+    description: `Description for the IDE context slash command when it is on`
+  }) : a.formatMessage({
+    id: `composer.ideContextSlashCommand.enableDescription`,
+    defaultMessage: `Include current selection, open files, and other context from your IDE`,
+    description: `Description for the IDE context slash command when it is off`
+  }), t[2] = a, t[3] = n, t[4] = c) : c = t[4];
+  let l;
+  t[5] !== n || t[6] !== r ? (l = async () => {
+    r(!n)
+  }, t[5] = n, t[6] = r, t[7] = l) : l = t[7];
+  let u;
+  t[8] !== n || t[9] !== o || t[10] !== r ? (u = [n, o, r], t[8] = n, t[9] = o, t[10] = r, t[11] = u) : u = t[11];
+  let d;
+  return t[12] !== o || t[13] !== s || t[14] !== c || t[15] !== l || t[16] !== u ? (d = {
+    id: `ide-context`,
+    title: s,
+    description: c,
+    requiresEmptyComposer: !1,
+    Icon: II,
+    enabled: o,
+    onSelect: l,
+    dependencies: u
+  }, t[12] = o, t[13] = s, t[14] = c, t[15] = l, t[16] = u, t[17] = d) : d = t[17], jz(d), null
+}
+var aV, oV = e((() => {
+    aV = q(), Fu(), LI(), Yz()
+  })),
+  sV, cV = e((() => {
+    sV = `Generate a file named AGENTS.md that serves as a contributor guide for this repository.
+Your goal is to produce a clear, concise, and well-structured document with descriptive headings and actionable explanations for each section.
+Follow the outline below, but adapt as needed — add sections if relevant, and omit those that do not apply to this project.
+
+Document Requirements
+
+- Title the document "Repository Guidelines".
+- Use Markdown headings (#, ##, etc.) for structure.
+- Keep the document concise. 200-400 words is optimal.
+- Keep explanations short, direct, and specific to this repository.
+- Provide examples where helpful (commands, directory paths, naming patterns).
+- Maintain a professional, instructional tone.
+
+Recommended Sections
+
+Project Structure & Module Organization
+
+- Outline the project structure, including where the source code, tests, and assets are located.
+
+Build, Test, and Development Commands
+
+- List key commands for building, testing, and running locally (e.g., npm test, make build).
+- Briefly explain what each command does.
+
+Coding Style & Naming Conventions
+
+- Specify indentation rules, language-specific style preferences, and naming patterns.
+- Include any formatting or linting tools used.
+
+Testing Guidelines
+
+- Identify testing frameworks and coverage requirements.
+- State test naming conventions and how to run tests.
+
+Commit & Pull Request Guidelines
+
+- Summarize commit message conventions found in the project’s Git history.
+- Outline pull request requirements (descriptions, linked issues, screenshots, etc.).
+
+(Optional) Add other sections if relevant, such as Security & Configuration Tips, Architecture Overview, or Agent-Specific Instructions.
+`
+  }));
+
+function lV(e) {
+  let t = (0, uV.c)(23),
+    {
+      cwd: n,
+      enabled: r,
+      hostId: i,
+      onSubmitInitPrompt: a
+    } = e,
+    o = C(d),
+    s = Ld(),
+    c;
+  t[0] === s ? c = t[1] : (c = s.formatMessage({
+    id: `composer.initSlashCommand.title`,
+    defaultMessage: `Init`,
+    description: `Title for the init slash command`
+  }), t[0] = s, t[1] = c);
+  let l;
+  t[2] === s ? l = t[3] : (l = s.formatMessage({
+    id: `composer.initSlashCommand.description`,
+    defaultMessage: `Create an AGENTS.md file with instructions for Codex`,
+    description: `Description for the init slash command`
+  }), t[2] = s, t[3] = l);
+  let u;
+  t[4] !== n || t[5] !== i || t[6] !== s || t[7] !== a || t[8] !== o ? (u = async () => {
+    let e = Id(Nd(n), `AGENTS.md`),
+      {
+        existingPaths: t
+      } = await ge(`paths-exist`, {
+        params: {
+          hostId: i,
+          paths: [e]
+        }
+      });
+    if (t.some(t => Au(t) === Au(e))) {
+      o.get(Ps).info(s.formatMessage({
+        id: `composer.initSlashCommand.skippedToast`,
+        defaultMessage: `AGENTS.md already exists here. Skipping /init to avoid overwriting it.`,
+        description: `Toast shown when the init slash command is skipped because AGENTS.md exists`
+      }));
+      return
+    }
+    await a(sV)
+  }, t[4] = n, t[5] = i, t[6] = s, t[7] = a, t[8] = o, t[9] = u) : u = t[9];
+  let f;
+  t[10] !== n || t[11] !== r || t[12] !== i || t[13] !== s || t[14] !== a || t[15] !== o ? (f = [n, r, i, s, a, o], t[10] = n, t[11] = r, t[12] = i, t[13] = s, t[14] = a, t[15] = o, t[16] = f) : f = t[16];
+  let p;
+  return t[17] !== r || t[18] !== c || t[19] !== l || t[20] !== u || t[21] !== f ? (p = {
+    id: `init`,
+    title: c,
+    description: l,
+    requiresEmptyComposer: !0,
+    Icon: Ao,
+    enabled: r,
+    onSelect: u,
+    dependencies: f
+  }, t[17] = r, t[18] = c, t[19] = l, t[20] = u, t[21] = f, t[22] = p) : p = t[22], jz(p), null
+}
+var uV, dV = e((() => {
+  uV = q(), R(), Fu(), hc(), Uo(), cV(), c(), Sd(), G(), Yz()
+}));
+
+function fV({
+  composerMode: e,
+  isGoalModeActive: t,
+  isResponseInProgress: n,
+  resolvedCwd: r,
+  windowType: i
+}) {
+  return (i === `electron` || i === `extension`) && e !== `cloud` && r.length > 0 && r !== `/` && r !== `~` && !t && !n
+}
+var pV = e((() => {
+  k()
+}));
+
+function mV(e) {
+  let t = (0, CV.c)(43),
+    {
+      serverStatuses: n,
+      serverConfigs: r,
+      isLoading: i,
+      errorMessage: a,
+      onClose: o,
+      embedded: s
+    } = e,
+    c = s === void 0 ? !1 : s,
+    l = Ld(),
+    u, d, f, p, m, h;
+  if (t[0] !== c || t[1] !== a || t[2] !== l || t[3] !== i || t[4] !== o || t[5] !== r || t[6] !== n) {
+    let e = yV(r),
+      s = [],
+      g = (e, t, n) => {
+        s.push({
+          key: `${s.length}-line`,
+          name: e,
+          status: t,
+          auth: n
+        })
+      };
+    i ? g(``, (0, wV.jsx)(`div`, {
+      className: `flex w-full justify-center`,
+      children: (0, wV.jsx)(wi, {
+        className: `icon-xxs text-token-description-foreground`
+      })
+    }), null) : a ? g(l.formatMessage({
+      id: `composer.mcpStatus.errorLabel`,
+      defaultMessage: `Status:`,
+      description: `Label for the MCP error row`
+    }), a, null) : n.length === 0 ? g(l.formatMessage({
+      id: `composer.mcpStatus.emptyLabel`,
+      defaultMessage: `Servers:`,
+      description: `Label for the empty MCP server list`
+    }), l.formatMessage({
+      id: `composer.mcpStatus.emptyValue`,
+      defaultMessage: `No MCP servers configured`,
+      description: `Value shown when there are no MCP servers`
+    }), null) : [...n].sort(gV).forEach(t => {
+      let n = vV(e[t.name] ?? !0, l),
+        r = _V(t.authStatus, l);
+      g(t.name, n, r)
+    });
+    let _ = !c && `px-5`;
+    t[13] === _ ? h = t[14] : (h = Y(_), t[13] = _, t[14] = h);
+    let v = !c && `rounded-t-xl border-x border-t border-token-border bg-token-input-background px-3 py-2 lg:mx-auto`;
+    t[15] === v ? p = t[16] : (p = Y(`flex w-full flex-col gap-3 text-sm [text-wrap:pretty] text-token-foreground`, v), t[15] = v, t[16] = p);
+    let y;
+    t[17] === Symbol.for(`react.memo_cache_sentinel`) ? (y = Y(`font-semibold`, TV), t[17] = y) : y = t[17];
+    let b;
+    t[18] === l ? b = t[19] : (b = l.formatMessage({
+      id: `composer.mcpStatus.heading`,
+      defaultMessage: `MCP`,
+      description: `Heading label for the MCP status menu`
+    }), t[18] = l, t[19] = b);
+    let x;
+    t[20] === b ? x = t[21] : (x = (0, wV.jsx)(`div`, {
+      className: `flex items-center gap-1`,
+      children: (0, wV.jsx)(`span`, {
+        className: y,
+        children: b
+      })
+    }), t[20] = b, t[21] = x);
+    let S;
+    t[22] === l ? S = t[23] : (S = l.formatMessage({
+      id: `composer.mcpStatus.close`,
+      defaultMessage: `Close`,
+      description: `Button label to close the MCP status menu`
+    }), t[22] = l, t[23] = S);
+    let C;
+    t[24] !== o || t[25] !== S ? (C = (0, wV.jsx)(go, {
+      size: `composerSm`,
+      color: `ghost`,
+      onClick: o,
+      children: S
+    }), t[24] = o, t[25] = S, t[26] = C) : C = t[26], t[27] !== x || t[28] !== C ? (m = (0, wV.jsxs)(`div`, {
+      className: `flex items-start justify-between`,
+      children: [x, C]
+    }), t[27] = x, t[28] = C, t[29] = m) : m = t[29], f = `max-h-[200px] overflow-y-auto font-mono text-xs leading-relaxed`, u = `grid grid-cols-[fit-content(50%)_minmax(0,1fr)] gap-x-4 gap-y-1`, d = s.map(hV), t[0] = c, t[1] = a, t[2] = l, t[3] = i, t[4] = o, t[5] = r, t[6] = n, t[7] = u, t[8] = d, t[9] = f, t[10] = p, t[11] = m, t[12] = h
+  } else u = t[7], d = t[8], f = t[9], p = t[10], m = t[11], h = t[12];
+  let g;
+  t[30] !== u || t[31] !== d ? (g = (0, wV.jsx)(`div`, {
+    className: u,
+    children: d
+  }), t[30] = u, t[31] = d, t[32] = g) : g = t[32];
+  let _;
+  t[33] !== f || t[34] !== g ? (_ = (0, wV.jsx)(`div`, {
+    className: f,
+    children: g
+  }), t[33] = f, t[34] = g, t[35] = _) : _ = t[35];
+  let v;
+  t[36] !== p || t[37] !== m || t[38] !== _ ? (v = (0, wV.jsxs)(`div`, {
+    className: p,
+    children: [m, _]
+  }), t[36] = p, t[37] = m, t[38] = _, t[39] = v) : v = t[39];
+  let y;
+  return t[40] !== v || t[41] !== h ? (y = (0, wV.jsx)(`div`, {
+    className: h,
+    children: v
+  }), t[40] = v, t[41] = h, t[42] = y) : y = t[42], y
+}
+
+function hV(e) {
+  return (0, wV.jsxs)(`div`, {
+    className: `contents`,
+    children: [(0, wV.jsx)(`div`, {
+      className: Y(`text-token-description-foreground break-words text-left`),
+      children: e.name
+    }), (0, wV.jsx)(`div`, {
+      className: `text-left text-token-foreground`,
+      children: SV(e.status, e.auth)
+    })]
+  }, e.key)
+}
+
+function gV(e, t) {
+  return e.name.localeCompare(t.name)
+}
+
+function _V(e, t) {
+  return e === `unsupported` ? t.formatMessage({
+    id: `composer.mcpStatus.authUnsupportedNoAuth`,
+    defaultMessage: `Auth unsupported`,
+    description: `Auth label when an MCP server does not support authentication`
+  }) : e === `notLoggedIn` ? t.formatMessage({
+    id: `composer.mcpStatus.authLoggedOut`,
+    defaultMessage: `Not authenticated`,
+    description: `Auth label when the MCP server is not authenticated`
+  }) : e === `bearerToken` ? t.formatMessage({
+    id: `composer.mcpStatus.authToken`,
+    defaultMessage: `Authenticated (API key)`,
+    description: `Auth label when using a token-based MCP login`
+  }) : t.formatMessage({
+    id: `composer.mcpStatus.authOauth`,
+    defaultMessage: `Authenticated (OAuth)`,
+    description: `Auth label when using OAuth for MCP`
+  })
+}
+
+function vV(e, t) {
+  return e ? t.formatMessage({
+    id: `composer.mcpStatus.enabled`,
+    defaultMessage: `Enabled`,
+    description: `Label when an MCP server is enabled`
+  }) : t.formatMessage({
+    id: `composer.mcpStatus.disabled`,
+    defaultMessage: `Disabled`,
+    description: `Label when an MCP server is disabled`
+  })
+}
+
+function yV(e) {
+  let t = {};
+  return e && Object.entries(e).forEach(([e, n]) => {
+    let r = n.enabled !== !1,
+      i = n.name ?? e;
+    t[e] = r, t[i] = r
+  }), t
+}
+
+function bV(e) {
+  if (!e) return null;
+  let t = e.match(/^(.*?)(\s*\(.+\))$/);
+  if (!t) return e;
+  let n = t[1].trimEnd(),
+    r = t[2].trim();
+  return (0, wV.jsxs)(wV.Fragment, {
+    children: [n, n && r ? ` ` : null, (0, wV.jsx)(`span`, {
+      className: `text-token-description-foreground`,
+      "data-chromatic": `ignore`,
+      children: r
+    })]
+  })
+}
+
+function xV(e) {
+  return e == null ? bV(null) : typeof e == `string` ? bV(e) : e
+}
+
+function SV(e, t) {
+  return t == null ? xV(e) : (0, wV.jsxs)(`div`, {
+    className: `flex min-w-0 items-baseline justify-between gap-3`,
+    children: [(0, wV.jsx)(`span`, {
+      className: Y(`min-w-0 truncate`, EV),
+      children: xV(t)
+    }), (0, wV.jsx)(`span`, {
+      className: `ml-auto shrink-0 text-right`,
+      children: xV(e)
+    })]
+  })
+}
+var CV, wV, TV, EV, DV = e((() => {
+  CV = q(), Ls(), Fu(), Ni(), Ia(), wV = J(), TV = `max-[220px]:hidden`, EV = `max-[350px]:hidden`
+}));
+
+function OV() {
+  let e = (0, AV.c)(7),
+    t = Ld(),
+    n;
+  e[0] === t ? n = e[1] : (n = t.formatMessage({
+    id: `composer.mcpSlashCommand.title`,
+    defaultMessage: `MCP`,
+    description: `Title for the MCP slash command`
+  }), e[0] = t, e[1] = n);
+  let r;
+  e[2] === t ? r = e[3] : (r = t.formatMessage({
+    id: `composer.mcpSlashCommand.description`,
+    defaultMessage: `Show MCP server status`,
+    description: `Description for the MCP slash command`
+  }), e[2] = t, e[3] = r);
+  let i;
+  return e[4] !== n || e[5] !== r ? (i = {
+    id: `mcp`,
+    title: n,
+    description: r,
+    requiresEmptyComposer: !1,
+    Icon: hy,
+    presentation: `bare`,
+    Content: kV
+  }, e[4] = n, e[5] = r, e[6] = i) : i = e[6], jz(i), null
+}
+
+function kV(e) {
+  let t = (0, AV.c)(16),
+    {
+      onClose: n
+    } = e,
+    r = Ld(),
+    i = $u(),
+    a = je(Br),
+    {
+      data: o,
+      isLoading: s,
+      error: c
+    } = g(wm, a),
+    l;
+  t[0] === a ? l = t[1] : (l = {
+    hostId: a
+  }, t[0] = a, t[1] = l);
+  let {
+    data: u
+  } = am(null, l), d;
+  t[2] === o?.data ? d = t[3] : (d = o?.data ?? [], t[2] = o?.data, t[3] = d);
+  let f = d,
+    p = u?.servers ?? null,
+    m;
+  t[4] !== c || t[5] !== r ? (m = c == null ? null : r.formatMessage({
+    id: `composer.mcpStatus.errorValue`,
+    defaultMessage: `Unable to load MCP status`,
+    description: `Value shown when MCP status loading fails`
+  }), t[4] = c, t[5] = r, t[6] = m) : m = t[6];
+  let h = m,
+    _;
+  t[7] === i.pathname ? _ = t[8] : (_ = Gn(i.pathname), t[7] = i.pathname, t[8] = _);
+  let v;
+  return t[9] !== h || t[10] !== s || t[11] !== n || t[12] !== p || t[13] !== f || t[14] !== _ ? (v = (0, jV.jsx)(mV, {
+    serverStatuses: f,
+    serverConfigs: p,
+    isLoading: s,
+    errorMessage: h,
+    onClose: n,
+    embedded: _
+  }), t[9] = h, t[10] = s, t[11] = n, t[12] = p, t[13] = f, t[14] = _, t[15] = v) : v = t[15], v
+}
+var AV, jV, MV = e((() => {
+  AV = q(), R(), Fu(), Up(), Sr(), gy(), cm(), Fr(), DV(), Yz(), jV = J()
+}));
+
+function NV(e, t, n, r) {
+  let i = n ?? zd(r);
+  e.set(FV, t, i.generateMemories), e.set(IV, t, i.useMemories), e.set(PV, null)
+}
+var PV, FV, IV, LV = e((() => {
+  R(), c(), Du(), PV = M(d, () => null), FV = Je(d, e => null), IV = Je(d, e => null)
+}));
+
+function RV({
+  conversationId: e,
+  hostId: t
+}) {
+  let n = C(d),
+    r = Ld(),
+    i = je(PV),
+    {
+      data: a
+    } = g(xm, t),
+    s = vp(`875176429`),
+    {
+      data: c = []
+    } = g(el, t),
+    l = mc(c, s),
+    u = zd(a?.config),
+    f = i ?? u,
+    p = g(FV, e),
+    m = g(IV, e),
+    [h, _] = (0, VV.useState)(!1),
+    [v, y] = (0, VV.useState)(!1),
+    b = e == null ? f.generateMemories : p ?? u.generateMemories,
+    x = e == null ? f.useMemories : m ?? u.useMemories,
+    S = r.formatMessage({
+      id: `composer.memoriesSlashCommand.summaryOn`,
+      defaultMessage: `on`,
+      description: `Short enabled state label for memory settings`
+    }),
+    w = r.formatMessage({
+      id: `composer.memoriesSlashCommand.summaryOff`,
+      defaultMessage: `off`,
+      description: `Short disabled state label for memory settings`
+    }),
+    T = e == null ? r.formatMessage({
+      id: `composer.memoriesSlashCommand.newThreadSummary`,
+      defaultMessage: `Use {useMemories}, generate {generateMemories}`,
+      description: `Summary for new thread memory settings in the memories slash command`
+    }, {
+      useMemories: x ? S : w,
+      generateMemories: b ? S : w
+    }) : r.formatMessage({
+      id: `composer.memoriesSlashCommand.existingThreadSummary`,
+      defaultMessage: `Generate {generateMemories}`,
+      description: `Summary for existing thread memory settings in the memories slash command`
+    }, {
+      generateMemories: b ? S : w
+    }),
+    E = e == null ? (0, HV.jsx)(X, {
+      id: `composer.memoriesSlashCommand.useMemoriesDescription`,
+      defaultMessage: `Let Codex bring existing memories into this chat's context`,
+      description: `Description for the setting that lets a thread use memories`
+    }) : (0, HV.jsx)(X, {
+      id: `composer.memoriesSlashCommand.useMemoriesStartedDescription`,
+      defaultMessage: `Cannot be changed after conversation has started`,
+      description: `Description for disabled use memories setting after a conversation has started`
+    }),
+    D = t => {
+      e ?? n.set(PV, {
+        ...f,
+        useMemories: t
+      })
+    },
+    O = e == null ? (0, HV.jsx)(X, {
+      id: `composer.memoriesSlashCommand.newThreadDialogSubtitle`,
+      defaultMessage: `These switches apply to the chat started from this composer`,
+      description: `Subtitle explaining scope for new thread memory settings`
+    }) : (0, HV.jsx)(X, {
+      id: `composer.memoriesSlashCommand.existingThreadDialogSubtitle`,
+      defaultMessage: `These switches apply to the current chat`,
+      description: `Subtitle explaining scope for existing thread memory settings`
+    }),
+    k = async r => {
+      if (e == null) {
+        n.set(PV, {
+          ...f,
+          generateMemories: r
+        });
+        return
+      }
+      let i = b;
+      n.set(FV, e, r), _(!0);
+      try {
+        await Jp(`set-thread-memory-mode-for-host`, {
+          hostId: t,
+          threadId: e,
+          mode: r ? `enabled` : `disabled`
+        })
+      } catch (t) {
+        n.set(FV, e, i), o.error(`Failed to update thread memory mode`, {
+          safe: {},
+          sensitive: {
+            error: t
+          }
+        })
+      } finally {
+        _(!1)
+      }
+    };
+  return jz({
+    id: `memories`,
+    title: r.formatMessage({
+      id: `composer.memoriesSlashCommand.title`,
+      defaultMessage: `Memories`,
+      description: `Title for the memories slash command`
+    }),
+    description: T,
+    requiresEmptyComposer: !1,
+    enabled: l,
+    Icon: Dg,
+    onSelect: async () => {
+      y(!0)
+    },
+    dependencies: [T, l]
+  }), v ? (0, HV.jsx)(Cl, {
+    size: `feature`,
+    open: v,
+    onOpenChange: y,
+    children: (0, HV.jsxs)(Jo, {
+      className: `gap-5`,
+      children: [(0, HV.jsx)(Pl, {
+        icon: (0, HV.jsx)(Dg, {
+          className: `icon-sm`
+        }),
+        title: (0, HV.jsx)(Fi, {
+          children: (0, HV.jsx)(X, {
+            id: `composer.memoriesSlashCommand.dialogTitle`,
+            defaultMessage: `Chat memories`,
+            description: `Title for the thread memory settings dialog`
+          })
+        }),
+        subtitle: (0, HV.jsx)(vo, {
+          children: O
+        })
+      }), (0, HV.jsxs)(as, {
+        className: `gap-3`,
+        children: [(0, HV.jsx)(zV, {
+          label: (0, HV.jsx)(X, {
+            id: `composer.memoriesSlashCommand.useMemoriesLabel`,
+            defaultMessage: `Use memories`,
+            description: `Label for the setting that lets a thread use memories`
+          }),
+          description: E,
+          checked: x,
+          disabled: e != null,
+          ariaLabel: r.formatMessage({
+            id: `composer.memoriesSlashCommand.useMemoriesAriaLabel`,
+            defaultMessage: `Use memories`,
+            description: `Accessible label for the use memories switch`
+          }),
+          onChange: D
+        }), (0, HV.jsx)(zV, {
+          label: (0, HV.jsx)(X, {
+            id: `composer.memoriesSlashCommand.generateMemoriesLabel`,
+            defaultMessage: `Generate memories`,
+            description: `Label for the setting that allows memory generation`
+          }),
+          description: (0, HV.jsx)(X, {
+            id: `composer.memoriesSlashCommand.generateMemoriesDescription`,
+            defaultMessage: `Allow Codex to use this chat when creating new memories later`,
+            description: `Description for the setting that allows memory generation`
+          }),
+          checked: b,
+          disabled: h,
+          ariaLabel: r.formatMessage({
+            id: `composer.memoriesSlashCommand.generateMemoriesAriaLabel`,
+            defaultMessage: `Generate memories`,
+            description: `Accessible label for the generate memories switch`
+          }),
+          onChange: e => {
+            k(e)
+          }
+        })]
+      }), (0, HV.jsx)(pl, {
+        children: (0, HV.jsx)(go, {
+          color: `secondary`,
+          onClick: () => y(!1),
+          children: (0, HV.jsx)(X, {
+            id: `composer.memoriesSlashCommand.done`,
+            defaultMessage: `Done`,
+            description: `Button to close the thread memory settings dialog`
+          })
+        })
+      })]
+    })
+  }) : null
+}
+
+function zV(e) {
+  let t = (0, BV.c)(17),
+    {
+      label: n,
+      description: r,
+      checked: i,
+      disabled: a,
+      ariaLabel: o,
+      onChange: s
+    } = e,
+    c = a === void 0 ? !1 : a,
+    l;
+  t[0] === n ? l = t[1] : (l = (0, HV.jsx)(`div`, {
+    className: `text-sm font-medium text-token-text-primary`,
+    children: n
+  }), t[0] = n, t[1] = l);
+  let u;
+  t[2] === r ? u = t[3] : (u = (0, HV.jsx)(`div`, {
+    className: `text-sm text-token-text-secondary`,
+    children: r
+  }), t[2] = r, t[3] = u);
+  let d;
+  t[4] !== l || t[5] !== u ? (d = (0, HV.jsxs)(`div`, {
+    className: `flex min-w-0 flex-col gap-1`,
+    children: [l, u]
+  }), t[4] = l, t[5] = u, t[6] = d) : d = t[6];
+  let f;
+  t[7] === s ? f = t[8] : (f = e => {
+    s?.(e)
+  }, t[7] = s, t[8] = f);
+  let p;
+  t[9] !== o || t[10] !== i || t[11] !== c || t[12] !== f ? (p = (0, HV.jsx)(oc, {
+    checked: i,
+    disabled: c,
+    ariaLabel: o,
+    onChange: f
+  }), t[9] = o, t[10] = i, t[11] = c, t[12] = f, t[13] = p) : p = t[13];
+  let m;
+  return t[14] !== d || t[15] !== p ? (m = (0, HV.jsxs)(`div`, {
+    className: `flex items-start justify-between gap-4 rounded-lg border border-token-border p-3`,
+    children: [d, p]
+  }), t[14] = d, t[15] = p, t[16] = m) : m = t[16], m
+}
+var BV, VV, HV, UV = e((() => {
+  BV = q(), R(), VV = t(U(), 1), Fu(), Fp(), Ni(), Ti(), di(), oi(), m_(), Du(), Pc(), LV(), cm(), ls(), c(), Dp(), N(), Yz(), HV = J()
+}));
+
+function WV(e) {
+  switch (e) {
+    case `fast`:
+      return I_;
+    case `ultrafast`:
+      return K_;
+    case null:
+      return
+  }
+}
+var GV = e((() => {
+  i_(), b_()
+}));
+
+function KV(e) {
+  let t = (0, YV.c)(43),
+    {
+      conversationId: n
+    } = e,
+    r = C(d),
+    i = Ld(),
+    a = mt(n),
+    o = $a(a.hostId)?.requiresAuth ?? !0,
+    s;
+  t[0] === a.hostId ? s = t[1] : (s = {
+    hostId: a.hostId
+  }, t[0] = a.hostId, t[1] = s);
+  let {
+    data: c,
+    status: l
+  } = Nh(s), u;
+  t[2] === l ? u = t[3] : (u = Ch(l), t[2] = l, t[3] = u);
+  let f = u,
+    {
+      modelSettings: p,
+      setModelAndReasoningEffort: m
+    } = u_(n),
+    {
+      serviceTierSettings: h
+    } = Jh(n),
+    _ = g(ZV, n),
+    v = h.selectedServiceTier,
+    y, b;
+  t[4] !== v || t[5] !== h.availableOptions ? (y = h.availableOptions.find(e => e.value === v)?.iconKind ?? null, b = WV(y), t[4] = v, t[5] = h.availableOptions, t[6] = y, t[7] = b) : (y = t[6], b = t[7]);
+  let x = b,
+    S = c?.models,
+    w;
+  t[8] !== p.model || t[9] !== S ? (w = qV(p.model, S), t[8] = p.model, t[9] = S, t[10] = w) : w = t[10];
+  let T = w,
+    E;
+  t[11] !== x || t[12] !== n || t[13] !== c?.models || t[14] !== p.model || t[15] !== p.reasoningEffort || t[16] !== r || t[17] !== v || t[18] !== y || t[19] !== m || t[20] !== _ ? (E = function(e) {
+    let {
+      onClose: t
+    } = e;
+    return (0, XV.jsx)(XV.Fragment, {
+      children: (c?.models ?? []).map(e => {
+        let {
+          model: i,
+          description: a,
+          supportedReasoningEfforts: o,
+          defaultReasoningEffort: s
+        } = e, l = qV(i, c?.models);
+        return (0, XV.jsx)(My, {
+          value: l,
+          title: l,
+          description: a,
+          RightIcon: i === p.model ? La : void 0,
+          rightAccessory: JV(i, c?.models, v, y) && x ? (0, XV.jsx)(x, {
+            className: `icon-xs text-token-link-foreground`
+          }) : void 0,
+          onSelect: () => {
+            su(r, zf, {
+              model: i
+            }), _ && i !== p.model && r.get(Ps).info((0, XV.jsx)(X, {
+              id: `composer.modelChangeDuringConversationWarning.toast`,
+              defaultMessage: `Changing models mid-conversation will degrade performance.`,
+              description: `Warning toast shown when user changes model during an ongoing conversation`
+            }), {
+              id: `composer.modelChangeDuringConversationWarning.${n}`
+            });
+            let e = o.find(e => {
+              let {
+                reasoningEffort: t
+              } = e;
+              return t === p.reasoningEffort
+            })?.reasoningEffort ?? s;
+            t(), m(i, e)
+          }
+        }, i)
+      })
+    })
+  }, t[11] = x, t[12] = n, t[13] = c?.models, t[14] = p.model, t[15] = p.reasoningEffort, t[16] = r, t[17] = v, t[18] = y, t[19] = m, t[20] = _, t[21] = E) : E = t[21];
+  let D = E,
+    O;
+  t[22] === i ? O = t[23] : (O = i.formatMessage({
+    id: `composer.modelSlashCommand.title`,
+    defaultMessage: `Model`,
+    description: `Title for the model slash command`
+  }), t[22] = i, t[23] = O);
+  let k = o && f && l !== `error` && (c?.models.length ?? 0) > 0,
+    A;
+  t[24] !== n || t[25] !== T || t[26] !== f || t[27] !== o || t[28] !== c || t[29] !== l || t[30] !== p || t[31] !== r || t[32] !== v || t[33] !== y || t[34] !== m || t[35] !== _ ? (A = [r, o, n, T, f, v, y, c, l, p, m, _], t[24] = n, t[25] = T, t[26] = f, t[27] = o, t[28] = c, t[29] = l, t[30] = p, t[31] = r, t[32] = v, t[33] = y, t[34] = m, t[35] = _, t[36] = A) : A = t[36];
+  let j;
+  return t[37] !== D || t[38] !== T || t[39] !== O || t[40] !== k || t[41] !== A ? (j = {
+    id: `model`,
+    title: O,
+    description: T,
+    requiresEmptyComposer: !1,
+    Icon: Rc,
+    Content: D,
+    enabled: k,
+    dependencies: A
+  }, t[37] = D, t[38] = T, t[39] = O, t[40] = k, t[41] = A, t[42] = j) : j = t[42], jz(j), null
+}
+
+function qV(e, t) {
+  let n = Hm(t, e)?.displayName;
+  return n == null ? e : uv(n)
+}
+
+function JV(e, t, n, r) {
+  return r != null && Ud(Hm(t, e), n)
+}
+var YV, XV, ZV, QV = e((() => {
+  YV = q(), Uu(), R(), Fu(), Qu(), Qi(), GV(), hc(), eh(), Km(), on(), sc(), ea(), bd(), Oh(), c(), Cg(), c_(), Bu(), Yz(), Ay(), XV = J(), ZV = Se(d, (e, {
+    get: t
+  }) => (t(Rf, e) ?? 0) > 0)
+}));
+
+function $V(e) {
+  let t = (0, eH.c)(67),
+    {
+      conversationId: n,
+      hostId: r
+    } = e,
+    i = n === void 0 ? null : n,
+    a = vp(`1444479692`),
+    o = sf(),
+    s = mm(),
+    c = je(Mp),
+    l;
+  t[0] !== r || t[1] !== c ? (l = c.includes(r), t[0] = r, t[1] = c, t[2] = l) : l = t[2];
+  let u = l,
+    {
+      data: d,
+      isLoading: f
+    } = g(xm, r),
+    p = g(pd, i),
+    m = g(gf, i),
+    h = d?.config?.[nH],
+    _;
+  t[3] === h ? _ = t[4] : (_ = ie(h), t[3] = h, t[4] = _);
+  let v = _,
+    y = d?.config?.[rH],
+    b;
+  t[5] === y ? b = t[6] : (b = ie(y), t[5] = y, t[6] = b);
+  let x = b,
+    S;
+  t[7] === d ? S = t[8] : (S = d?.config != null && Object.prototype.hasOwnProperty.call(d.config, rH), t[7] = d, t[8] = S);
+  let C = S,
+    w = !1,
+    T;
+  if (t[9] !== o || t[10] !== v || t[11] !== a || t[12] !== f || t[13] !== x) {
+    if (T = v ?? x, !a) T = null;
+    else if (w = !f && T == null, w) {
+      let e;
+      t[16] === o ? e = t[17] : (e = ie($l(o, `1867347216`).get(iH, null)), t[16] = o, t[17] = e), T = e ?? `friendly`
+    }
+    t[9] = o, t[10] = v, t[11] = a, t[12] = f, t[13] = x, t[14] = T, t[15] = w
+  } else T = t[14], w = t[15];
+  let E = T;
+  i != null && p?.personality !== void 0 ? E = p.personality : i != null && m?.params.personality != null && (E = m.params.personality), a || (E = null);
+  let D = (0, tH.useRef)(null),
+    O;
+  t[18] === s ? O = t[19] : (O = async () => {
+    await Promise.all([s(Pm), s([`user-saved-config`])])
+  }, t[18] = s, t[19] = O);
+  let k = O,
+    A;
+  t[20] !== r || t[21] !== u || t[22] !== d?.configWriteTarget?.expectedVersion || t[23] !== d?.configWriteTarget?.filePath ? (A = async e => {
+    u && await Jp(`batch-write-config-value`, {
+      hostId: r,
+      edits: [{
+        keyPath: nH,
+        value: e,
+        mergeStrategy: `upsert`
+      }],
+      filePath: d?.configWriteTarget?.filePath ?? null,
+      expectedVersion: d?.configWriteTarget?.expectedVersion ?? null
+    })
+  }, t[20] = r, t[21] = u, t[22] = d?.configWriteTarget?.expectedVersion, t[23] = d?.configWriteTarget?.filePath, t[24] = A) : A = t[24];
+  let j;
+  t[25] !== k || t[26] !== A ? (j = {
+    mutationFn: A,
+    onSettled: k
+  }, t[25] = k, t[26] = A, t[27] = j) : j = t[27];
+  let M = Re(j),
+    N;
+  t[28] !== v || t[29] !== C || t[30] !== r || t[31] !== u || t[32] !== x || t[33] !== d?.configWriteTarget?.expectedVersion || t[34] !== d?.configWriteTarget?.filePath ? (N = async () => {
+    if (!u || !C) return;
+    let e = [{
+      keyPath: rH,
+      value: null,
+      mergeStrategy: `replace`
+    }];
+    v == null && x != null && e.unshift({
+      keyPath: nH,
+      value: x,
+      mergeStrategy: `upsert`
+    }), await Jp(`batch-write-config-value`, {
+      hostId: r,
+      edits: e,
+      filePath: d?.configWriteTarget?.filePath ?? null,
+      expectedVersion: d?.configWriteTarget?.expectedVersion ?? null
+    })
+  }, t[28] = v, t[29] = C, t[30] = r, t[31] = u, t[32] = x, t[33] = d?.configWriteTarget?.expectedVersion, t[34] = d?.configWriteTarget?.filePath, t[35] = N) : N = t[35];
+  let P;
+  t[36] !== k || t[37] !== N ? (P = {
+    mutationFn: N,
+    onSettled: k
+  }, t[36] = k, t[37] = N, t[38] = P) : P = t[38];
+  let F = Re(P),
+    I, L;
+  t[39] !== F || t[40] !== C || t[41] !== r || t[42] !== u ? (I = () => {
+    !u || !C || D.current === r || (D.current = r, F.mutate())
+  }, L = [F, C, r, u], t[39] = F, t[40] = C, t[41] = r, t[42] = u, t[43] = I, t[44] = L) : (I = t[43], L = t[44]), (0, tH.useEffect)(I, L);
+  let R;
+  t[45] !== T || t[46] !== r || t[47] !== u || t[48] !== f ? (R = () => {
+    f || !u || Jp(`set-personality`, {
+      hostId: r,
+      personality: T
+    })
+  }, t[45] = T, t[46] = r, t[47] = u, t[48] = f, t[49] = R) : R = t[49];
+  let ee = (0, tH.useEffectEvent)(R),
+    te;
+  t[50] === ee ? te = t[51] : (te = () => {
+    ee()
+  }, t[50] = ee, t[51] = te);
+  let ne;
+  t[52] !== T || t[53] !== r || t[54] !== u || t[55] !== f || t[56] !== w ? (ne = [r, u, f, T, w], t[52] = T, t[53] = r, t[54] = u, t[55] = f, t[56] = w, t[57] = ne) : ne = t[57], (0, tH.useEffect)(te, ne);
+  let z;
+  t[58] !== i || t[59] !== r || t[60] !== u || t[61] !== M ? (z = e => {
+    u && (Promise.all([Jp(`set-personality`, {
+      hostId: r,
+      personality: e
+    }), ...i == null ? [] : [Jp(`update-thread-settings-for-next-turn`, {
+      conversationId: i,
+      threadSettings: {
+        personality: e
+      }
+    })]]), M.mutate(e))
+  }, t[58] = i, t[59] = r, t[60] = u, t[61] = M, t[62] = z) : z = t[62];
+  let B;
+  return t[63] !== a || t[64] !== E || t[65] !== z ? (B = {
+    isPersonalityEnabled: a,
+    personality: E,
+    setPersonality: z
+  }, t[63] = a, t[64] = E, t[65] = z, t[66] = B) : B = t[66], B
+}
+var eH, tH, nH, rH, iH, aH = e((() => {
+  eH = q(), n(), R(), k(), tH = t(U(), 1), Qu(), Fp(), cm(), Nm(), Dp(), nH = `personality`, rH = `model_personality`, iH = `default_personality`
+}));
+
+function oH(e) {
+  let t = (0, sH.c)(23),
+    {
+      conversationId: n,
+      hostId: r
+    } = e,
+    i = Zg(n),
+    a = Ld(),
+    o;
+  t[0] !== n || t[1] !== r ? (o = {
+    conversationId: n,
+    hostId: r
+  }, t[0] = n, t[1] = r, t[2] = o) : o = t[2];
+  let {
+    personality: s,
+    setPersonality: c
+  } = $V(o), l = i.activeMode.settings.model, u;
+  t[3] === a ? u = t[4] : (u = a.formatMessage({
+    id: `composer.personalitySlashCommand.title`,
+    defaultMessage: `Personality`,
+    description: `Title for the personality slash command`
+  }), t[3] = a, t[4] = u);
+  let d = u,
+    f;
+  t[5] === l ? f = t[6] : (f = l === `gpt-5.2` || l.startsWith(`gpt-5.1`), t[5] = l, t[6] = f);
+  let p = f,
+    m;
+  t[7] !== a || t[8] !== p ? (m = p ? a.formatMessage({
+    id: `composer.personalitySlashCommand.notApplicableSuffix`,
+    defaultMessage: `(Does not apply to current model)`,
+    description: `Suffix appended when personality switching does not apply to the current model`
+  }) : a.formatMessage({
+    id: `composer.personalitySlashCommand.description`,
+    defaultMessage: `Choose how Codex responds`,
+    description: `Description for the personality slash command`
+  }), t[7] = a, t[8] = p, t[9] = m) : m = t[9];
+  let h = m,
+    g;
+  t[10] !== n || t[11] !== a || t[12] !== s || t[13] !== c ? (g = function(e) {
+    let {
+      onClose: t
+    } = e;
+    return (0, cH.jsx)(cH.Fragment, {
+      children: [{
+        id: `friendly`,
+        label: a.formatMessage({
+          id: `composer.personalitySlashCommand.label.friendly`,
+          defaultMessage: `Friendly`,
+          description: `Label for the friendly personality`
+        }),
+        description: a.formatMessage({
+          id: `composer.personalitySlashCommand.description.friendly`,
+          defaultMessage: `Warm, collaborative, and helpful`,
+          description: `Description for the friendly personality option`
+        })
+      }, {
+        id: `pragmatic`,
+        label: a.formatMessage({
+          id: `composer.personalitySlashCommand.label.pragmatic`,
+          defaultMessage: `Pragmatic`,
+          description: `Label for the pragmatic personality`
+        }),
+        description: a.formatMessage({
+          id: `composer.personalitySlashCommand.description.pragmatic`,
+          defaultMessage: `Concise, task-focused, and direct`,
+          description: `Description for the pragmatic personality option`
+        })
+      }].map(e => (0, cH.jsx)(My, {
+        value: e.label,
+        title: e.label,
+        description: e.description,
+        onSelect: () => {
+          e.id !== s && (c(e.id), n && Jp(`add-personality-change-synthetic-item`, {
+            conversationId: n,
+            personality: e.id
+          })), t()
+        },
+        RightIcon: e.id === s ? La : void 0
+      }, e.id))
+    })
+  }, t[10] = n, t[11] = a, t[12] = s, t[13] = c, t[14] = g) : g = t[14];
+  let _ = g,
+    v;
+  t[15] !== l || t[16] !== s ? (v = [s, l], t[15] = l, t[16] = s, t[17] = v) : v = t[17];
+  let y;
+  return t[18] !== _ || t[19] !== h || t[20] !== v || t[21] !== d ? (y = {
+    id: `personality`,
+    title: d,
+    description: h,
+    requiresEmptyComposer: !1,
+    Icon: Vy,
+    Content: _,
+    dependencies: v
+  }, t[18] = _, t[19] = h, t[20] = v, t[21] = d, t[22] = y) : y = t[22], jz(y), null
+}
+var sH, cH, lH = e((() => {
+  sH = q(), Fu(), Fp(), sc(), By(), e_(), aH(), Yz(), Ay(), cH = J()
+}));
+
+function uH(e) {
+  let t = (0, pH.c)(33),
+    {
+      conversationId: n,
+      onEnablePlanMode: r
+    } = e,
+    i = Ld(),
+    {
+      activeMode: a,
+      modes: o,
+      setSelectedMode: s,
+      isLoading: c
+    } = Zg(n),
+    l = a.mode === `plan`,
+    u;
+  t[0] === o ? u = t[1] : (u = o.some(fH), t[0] = o, t[1] = u);
+  let d = u,
+    f;
+  t[2] === o ? f = t[3] : (f = o.some(dH), t[2] = o, t[3] = f);
+  let p = f,
+    m;
+  t[4] !== p || t[5] !== d || t[6] !== c || t[7] !== l || t[8] !== r || t[9] !== s ? (m = function() {
+    if (!c && d) {
+      if (l) {
+        if (p) {
+          s(`default`);
+          return
+        }
+        s(null);
+        return
+      }
+      r(), s(`plan`)
+    }
+  }, t[4] = p, t[5] = d, t[6] = c, t[7] = l, t[8] = r, t[9] = s, t[10] = m) : m = t[10];
+  let h = m,
+    g;
+  t[11] === Symbol.for(`react.memo_cache_sentinel`) ? (g = [`/`, `@`], t[11] = g) : g = t[11];
+  let _;
+  t[12] === i ? _ = t[13] : (_ = i.formatMessage({
+    id: `composer.planSlashCommand.title`,
+    defaultMessage: `Plan mode`,
+    description: `Title for the plan mode slash command`
+  }), t[12] = i, t[13] = _);
+  let v;
+  t[14] !== i || t[15] !== l ? (v = l ? i.formatMessage({
+    id: `composer.planSlashCommand.disableDescription`,
+    defaultMessage: `Turn plan mode off`,
+    description: `Description for the plan mode slash command when plan mode is on`
+  }) : i.formatMessage({
+    id: `composer.planSlashCommand.enableDescription`,
+    defaultMessage: `Turn plan mode on`,
+    description: `Description for the plan mode slash command when plan mode is off`
+  }), t[14] = i, t[15] = l, t[16] = v) : v = t[16];
+  let y = !c && d,
+    b;
+  t[17] === h ? b = t[18] : (b = async () => {
+    h()
+  }, t[17] = h, t[18] = b);
+  let x;
+  t[19] !== n || t[20] !== p || t[21] !== d || t[22] !== c || t[23] !== l || t[24] !== r || t[25] !== s ? (x = [n, c, d, p, l, r, s], t[19] = n, t[20] = p, t[21] = d, t[22] = c, t[23] = l, t[24] = r, t[25] = s, t[26] = x) : x = t[26];
+  let S;
+  return t[27] !== _ || t[28] !== v || t[29] !== y || t[30] !== b || t[31] !== x ? (S = {
+    id: `plan-mode`,
+    triggers: g,
+    title: _,
+    description: v,
+    requiresEmptyComposer: !1,
+    Icon: zI,
+    enabled: y,
+    onSelect: b,
+    dependencies: x
+  }, t[27] = _, t[28] = v, t[29] = y, t[30] = b, t[31] = x, t[32] = S) : S = t[32], jz(S), null
+}
+
+function dH(e) {
+  return e.mode === `default`
+}
+
+function fH(e) {
+  return e.mode === `plan`
+}
+var pH, mH = e((() => {
+    pH = q(), Fu(), BI(), e_(), Yz()
+  })),
+  hH, gH, _H = e((() => {
+    t(U()), hH = J(), gH = e => (0, hH.jsxs)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 20 20`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: [(0, hH.jsx)(`path`, {
+        d: `M20.6582 12.0361C21.8731 12.0362 22.8584 13.0214 22.8584 14.2363C22.8581 15.0905 22.3698 15.829 21.6582 16.1934V16.2549C21.6581 17.9116 20.3149 19.2548 18.6582 19.2549H15.8057V19.6582C16.5176 20.0226 17.0059 20.7626 17.0059 21.6172C17.0056 22.8318 16.0203 23.8171 14.8057 23.8174C13.5908 23.8174 12.6058 22.832 12.6055 21.6172C12.6055 20.7624 13.0935 20.0225 13.8057 19.6582V16.1934C13.0939 15.829 12.6057 15.0906 12.6055 14.2363C12.6055 13.0213 13.5906 12.0361 14.8057 12.0361C16.0205 12.0364 17.0059 13.0214 17.0059 14.2363C17.0056 15.0904 16.5172 15.8289 15.8057 16.1934V17.2549H18.6582C19.2104 17.2548 19.6581 16.8071 19.6582 16.2549V16.1934C18.9466 15.829 18.4583 15.0906 18.458 14.2363C18.458 13.0213 19.4432 12.0361 20.6582 12.0361Z`,
+        fill: `currentColor`,
+        transform: `matrix(0.72 0 0 0.72 3.42 2.63)`
+      }), (0, hH.jsx)(`path`, {
+        d: `M13.7407 2.07715C15.6045 2.07735 17.1157 3.58831 17.1157 5.45215V9.00488C17.1156 9.48792 16.7237 9.87968 16.2407 9.87988C15.7575 9.87988 15.3658 9.48805 15.3657 9.00488V5.45215C15.3657 4.55481 14.638 3.82735 13.7407 3.82715H6.27393C5.37646 3.82715 4.64893 4.55469 4.64893 5.45215V5.79395C5.1015 5.82756 5.4585 6.20586 5.4585 6.66699C5.45837 7.12798 5.10137 7.50443 4.64893 7.53809V9.12793C5.10147 9.16157 5.4585 9.53888 5.4585 10C5.4585 10.4611 5.10144 10.8374 4.64893 10.8711V12.4609C5.1014 12.4946 5.45837 12.872 5.4585 13.333C5.4585 13.7941 5.10146 14.1714 4.64893 14.2051V14.5586C4.64893 15.4561 5.37646 16.1836 6.27393 16.1836H10.3403C10.8234 16.1837 11.2152 16.5755 11.2153 17.0586C11.2153 17.5418 10.8235 17.9335 10.3403 17.9336H6.27393C4.40997 17.9336 2.89893 16.4226 2.89893 14.5586V14.207C2.4238 14.1977 2.0415 13.8104 2.0415 13.333C2.04163 12.8557 2.42387 12.4674 2.89893 12.458V10.874C2.4238 10.8647 2.0415 10.4774 2.0415 10C2.0415 9.52262 2.42379 9.13436 2.89893 9.125V7.54102C2.42388 7.53165 2.04163 7.14425 2.0415 6.66699C2.0415 6.18962 2.42379 5.80136 2.89893 5.79199V5.45215C2.89893 3.58819 4.40996 2.07715 6.27393 2.07715H13.7407Z`,
+        fill: `currentColor`
+      }), (0, hH.jsx)(`path`, {
+        d: `M10.8335 9.95801C11.3164 9.95827 11.7084 10.35 11.7085 10.833C11.7085 11.3161 11.3165 11.7077 10.8335 11.708H7.50049C7.01724 11.708 6.62549 11.3163 6.62549 10.833C6.62562 10.3499 7.01732 9.95801 7.50049 9.95801H10.8335Z`,
+        fill: `currentColor`
+      }), (0, hH.jsx)(`path`, {
+        d: `M12.5005 6.625C12.9835 6.62526 13.3755 7.01691 13.3755 7.5C13.3755 7.98309 12.9835 8.37474 12.5005 8.375H7.50049C7.01724 8.375 6.62549 7.98325 6.62549 7.5C6.62549 7.01675 7.01724 6.625 7.50049 6.625H12.5005Z`,
+        fill: `currentColor`
+      })]
+    })
+  }));
+
+function vH(e) {
+  let t = (0, yH.c)(10),
+    {
+      isGitRepository: n,
+      isCodexWorktree: r,
+      isRemoteProject: i,
+      isOpen: a,
+      className: o
+    } = e,
+    s = i === void 0 ? !1 : i,
+    c = a === void 0 ? !1 : a;
+  if (r) {
+    let e;
+    return t[0] === o ? e = t[1] : (e = (0, bH.jsx)(At, {
+      className: o
+    }), t[0] = o, t[1] = e), e
+  }
+  if (s) {
+    let e;
+    return t[2] === o ? e = t[3] : (e = (0, bH.jsx)(vv, {
+      className: o
+    }), t[2] = o, t[3] = e), e
+  }
+  if (n) {
+    let e;
+    return t[4] === o ? e = t[5] : (e = (0, bH.jsx)(gH, {
+      className: o
+    }), t[4] = o, t[5] = e), e
+  }
+  if (c) {
+    let e;
+    return t[6] === o ? e = t[7] : (e = (0, bH.jsx)(PC, {
+      className: o
+    }), t[6] = o, t[7] = e), e
+  }
+  let l;
+  return t[8] === o ? l = t[9] : (l = (0, bH.jsx)(Cs, {
+    className: o
+  }), t[8] = o, t[9] = l), l
+}
+var yH, bH, xH = e((() => {
+  yH = q(), _H(), FC(), _v(), jc(), pr(), bH = J()
+}));
+
+function SH(e) {
+  let t = (0, CH.c)(32),
+    {
+      resolvedCwd: n
+    } = e,
+    r = C(ni),
+    i = Ld(),
+    a = yu(),
+    o = $u(),
+    {
+      state: s
+    } = o,
+    c = je(il),
+    {
+      selectedRemoteProjectId: l
+    } = xi(),
+    u = je(al),
+    d = n === `~`,
+    f = c == null,
+    p = l ?? (d ? null : n),
+    m;
+  t[0] !== o.hash || t[1] !== o.pathname || t[2] !== o.search || t[3] !== s || t[4] !== a || t[5] !== r ? (m = e => {
+    let t = tC(r, e);
+    e.projectKind === `remote` ? Zr(r, {
+      projectId: e.projectId,
+      projectKind: `remote`
+    }) : gl.select(r, e), Gn(o.pathname) && a({
+      pathname: o.pathname,
+      search: o.search,
+      hash: o.hash
+    }, {
+      replace: !0,
+      state: {
+        ...s,
+        prefillCwd: t
+      }
+    })
+  }, t[0] = o.hash, t[1] = o.pathname, t[2] = o.search, t[3] = s, t[4] = a, t[5] = r, t[6] = m) : m = t[6];
+  let h = m,
+    g;
+  t[7] !== o.hash || t[8] !== o.pathname || t[9] !== o.search || t[10] !== s || t[11] !== a || t[12] !== r ? (g = () => {
+    Go(r, `local`);
+    let e = tC(r, null);
+    Zr(r, null), Gn(o.pathname) && a({
+      pathname: o.pathname,
+      search: o.search,
+      hash: o.hash
+    }, {
+      replace: !0,
+      state: {
+        ...s,
+        prefillCwd: e
+      }
+    })
+  }, t[7] = o.hash, t[8] = o.pathname, t[9] = o.search, t[10] = s, t[11] = a, t[12] = r, t[13] = g) : g = t[13];
+  let _ = g,
+    v;
+  t[14] !== p || t[15] !== u || t[16] !== i || t[17] !== h || t[18] !== _ ? (v = function(e) {
+    let {
+      onClose: t
+    } = e;
+    return (0, wH.jsxs)(wH.Fragment, {
+      children: [(0, wH.jsx)(My, {
+        value: `None Don't work in a project`,
+        title: i.formatMessage({
+          id: `composer.projectSlashCommand.projectless.title`,
+          defaultMessage: `None`,
+          description: `Project slash command option label for selecting no project`
+        }),
+        description: i.formatMessage({
+          id: `composer.projectSlashCommand.projectless.description`,
+          defaultMessage: `Don't work in a project`,
+          description: `Project slash command option description for starting chats outside any project`
+        }),
+        LeftIcon: _t,
+        RightIcon: p == null ? La : void 0,
+        onSelect: () => {
+          _(), t()
+        }
+      }), u.length === 0 ? (0, wH.jsx)(My, {
+        value: `No projects`,
+        title: i.formatMessage({
+          id: `composer.projectSlashCommand.empty`,
+          defaultMessage: `No projects available`,
+          description: `Empty state for the project slash command`
+        }),
+        disabled: !0
+      }) : null, u.map(e => (0, wH.jsx)(My, {
+        value: `${e.label} ${e.path??``} ${e.hostDisplayName??``}`,
+        title: e.label,
+        description: e.path,
+        leftAccessory: (0, wH.jsx)(vH, {
+          className: `icon-xs shrink-0`,
+          isCodexWorktree: e.isCodexWorktree,
+          isGitRepository: e.repositoryData != null,
+          isRemoteProject: e.projectKind === `remote`
+        }),
+        RightIcon: e.projectId === p ? La : void 0,
+        onSelect: () => {
+          h(e), t()
+        }
+      }, e.projectId))]
+    })
+  }, t[14] = p, t[15] = u, t[16] = i, t[17] = h, t[18] = _, t[19] = v) : v = t[19];
+  let y = v,
+    b;
+  t[20] === i ? b = t[21] : (b = i.formatMessage({
+    id: `composer.projectSlashCommand.title`,
+    defaultMessage: `Project`,
+    description: `Title for the slash command that selects a project`
+  }), t[20] = i, t[21] = b);
+  let x;
+  t[22] === i ? x = t[23] : (x = i.formatMessage({
+    id: `composer.projectSlashCommand.description`,
+    defaultMessage: `Choose project for new chats`,
+    description: `Description for the slash command that selects a project`
+  }), t[22] = i, t[23] = x);
+  let S;
+  t[24] === y ? S = t[25] : (S = [y], t[24] = y, t[25] = S);
+  let w;
+  return t[26] !== y || t[27] !== f || t[28] !== b || t[29] !== x || t[30] !== S ? (w = {
+    id: `project`,
+    title: b,
+    description: x,
+    requiresEmptyComposer: !1,
+    Icon: ta,
+    enabled: f,
+    Content: y,
+    dependencies: S
+  }, t[26] = y, t[27] = f, t[28] = b, t[29] = x, t[30] = S, t[31] = w) : w = t[31], jz(w), null
+}
+var CH, wH, TH = e((() => {
+  CH = q(), R(), k(), Fu(), Up(), xH(), bc(), rC(), Gi(), Sr(), Dt(), sc(), zo(), Xo(), qa(), po(), Zi(), wo(), Yz(), Ay(), wH = J()
+}));
+
+function EH(e) {
+  let t = (0, DH.c)(43),
+    {
+      conversationId: n
+    } = e,
+    r = C(d),
+    i = Ld(),
+    a = mt(n),
+    o = $a(a.hostId),
+    s = o?.requiresAuth ?? !0,
+    c;
+  t[0] === a.hostId ? c = t[1] : (c = {
+    hostId: a.hostId
+  }, t[0] = a.hostId, t[1] = c);
+  let {
+    data: l,
+    status: u
+  } = Nh(c), f;
+  t[2] === u ? f = t[3] : (f = Ch(u), t[2] = u, t[3] = f);
+  let p = f,
+    m = o?.authMethod === `copilot`,
+    {
+      modelSettings: h,
+      setModelAndReasoningEffort: _
+    } = u_(n),
+    v = g(Ff, n),
+    y;
+  t[4] !== a.cwd || t[5] !== a.hostId ? (y = {
+    cwd: a.cwd,
+    hostId: a.hostId
+  }, t[4] = a.cwd, t[5] = a.hostId, t[6] = y) : y = t[6];
+  let {
+    data: b
+  } = g(sg, y), x = v ?? b?.model_provider ?? null, S, w, T;
+  t[7] !== l?.models || t[8] !== h.model || t[9] !== h.reasoningEffort ? (S = bg(l?.models, h.model), w = kg(h.reasoningEffort, S), T = YL(w), t[7] = l?.models, t[8] = h.model, t[9] = h.reasoningEffort, t[10] = S, t[11] = w, t[12] = T) : (S = t[10], w = t[11], T = t[12]);
+  let E = T,
+    D;
+  t[13] !== S || t[14] !== i || t[15] !== h.model || t[16] !== r || t[17] !== w || t[18] !== _ ? (D = function(e) {
+    let {
+      onClose: t
+    } = e;
+    return (0, OH.jsx)(OH.Fragment, {
+      children: S.map(e => {
+        let {
+          reasoningEffort: n
+        } = e, a = YL(n), o = i.formatMessage(O_[n]);
+        return (0, OH.jsx)(My, {
+          value: o,
+          title: o,
+          LeftIcon: a,
+          RightIcon: n === w ? La : void 0,
+          onSelect: () => {
+            su(r, rd, {
+              reasoningEffort: n
+            }), t(), _(h.model, n)
+          }
+        }, n)
+      })
+    })
+  }, t[13] = S, t[14] = i, t[15] = h.model, t[16] = r, t[17] = w, t[18] = _, t[19] = D) : D = t[19];
+  let O = D,
+    k;
+  t[20] === i ? k = t[21] : (k = i.formatMessage({
+    id: `composer.reasoningSlashCommand.title`,
+    defaultMessage: `Reasoning`,
+    description: `Title for the reasoning slash command`
+  }), t[20] = i, t[21] = k);
+  let A;
+  t[22] !== i || t[23] !== w ? (A = i.formatMessage(O_[w]), t[22] = i, t[23] = w, t[24] = A) : A = t[24];
+  let j = s && p && !m && !0,
+    M;
+  t[25] !== S || t[26] !== n || t[27] !== x || t[28] !== p || t[29] !== s || t[30] !== m || t[31] !== h || t[32] !== r || t[33] !== w || t[34] !== _ ? (M = [r, S, x, s, n, p, m, h, w, _, !0], t[25] = S, t[26] = n, t[27] = x, t[28] = p, t[29] = s, t[30] = m, t[31] = h, t[32] = r, t[33] = w, t[34] = _, t[35] = M) : M = t[35];
+  let N;
+  return t[36] !== O || t[37] !== E || t[38] !== k || t[39] !== A || t[40] !== j || t[41] !== M ? (N = {
+    id: `reasoning`,
+    title: k,
+    description: A,
+    requiresEmptyComposer: !1,
+    Icon: E,
+    Content: O,
+    enabled: j,
+    dependencies: M
+  }, t[36] = O, t[37] = E, t[38] = k, t[39] = A, t[40] = j, t[41] = M, t[42] = N) : N = t[42], jz(N), null
+}
+var DH, OH, kH = e((() => {
+  DH = q(), Uu(), R(), Fu(), Qu(), tg(), Qi(), eh(), on(), sc(), bd(), Oh(), c(), ZL(), Gg(), g_(), Yz(), Ay(), OH = J()
+}));
+
+function AH(e) {
+  let t = (0, MH.c)(15),
+    {
+      conversationId: n,
+      hostId: r
+    } = e,
+    i;
+  t[0] === r ? i = t[1] : (i = {
+    hostId: r
+  }, t[0] = r, t[1] = i);
+  let {
+    isServiceTierAllowed: a
+  } = ih(i), {
+    serviceTierSettings: o,
+    setServiceTier: s
+  } = Jh(n), c;
+  if (t[2] !== a || t[3] !== o.availableOptions || t[4] !== o.isLoading || t[5] !== o.selectedServiceTier || t[6] !== s) {
+    let e;
+    t[8] !== a || t[9] !== o.isLoading || t[10] !== o.selectedServiceTier || t[11] !== s ? (e = e => e.value == null ? null : (0, NH.jsx)(jH, {
+      enabled: a && !o.isLoading,
+      isSelected: e.value === o.selectedServiceTier,
+      option: e,
+      serviceTier: e.value,
+      setServiceTier: s
+    }, e.value), t[8] = a, t[9] = o.isLoading, t[10] = o.selectedServiceTier, t[11] = s, t[12] = e) : e = t[12], c = o.availableOptions.map(e), t[2] = a, t[3] = o.availableOptions, t[4] = o.isLoading, t[5] = o.selectedServiceTier, t[6] = s, t[7] = c
+  } else c = t[7];
+  let l;
+  return t[13] === c ? l = t[14] : (l = (0, NH.jsx)(NH.Fragment, {
+    children: c
+  }), t[13] = c, t[14] = l), l
+}
+
+function jH(e) {
+  let t = (0, MH.c)(35),
+    {
+      enabled: n,
+      isSelected: r,
+      option: i,
+      serviceTier: a,
+      setServiceTier: o
+    } = e,
+    s = Ld(),
+    c, l, u, d, f, p;
+  if (t[0] !== s || t[1] !== r || t[2] !== i.description || t[3] !== i.iconKind || t[4] !== i.label || t[5] !== a) {
+    p = Ih(s, i.label);
+    let e;
+    t[12] === i.iconKind ? e = t[13] : (e = WV(i.iconKind), t[12] = i.iconKind, t[13] = e);
+    let n = e,
+      o;
+    t[14] !== n || t[15] !== r ? (o = n == null ? void 0 : e => {
+      let {
+        className: t
+      } = e;
+      return (0, NH.jsx)(n, {
+        className: Y(t, r ? `text-token-link-foreground` : void 0)
+      })
+    }, t[14] = n, t[15] = r, t[16] = o) : o = t[16], c = o, f = jz, l = `service-tier:${a}`, u = p, d = r ? s.formatMessage(PH.disableDescription, {
+      serviceTier: p
+    }) : Ih(s, i.description), t[0] = s, t[1] = r, t[2] = i.description, t[3] = i.iconKind, t[4] = i.label, t[5] = a, t[6] = c, t[7] = l, t[8] = u, t[9] = d, t[10] = f, t[11] = p
+  } else c = t[6], l = t[7], u = t[8], d = t[9], f = t[10], p = t[11];
+  let m;
+  t[17] !== r || t[18] !== a || t[19] !== o ? (m = async () => {
+    await o(r ? null : a, `slash_command`)
+  }, t[17] = r, t[18] = a, t[19] = o, t[20] = m) : m = t[20];
+  let h;
+  t[21] !== n || t[22] !== r || t[23] !== a || t[24] !== o || t[25] !== p ? (h = [n, r, a, o, p], t[21] = n, t[22] = r, t[23] = a, t[24] = o, t[25] = p, t[26] = h) : h = t[26];
+  let g;
+  return t[27] !== c || t[28] !== n || t[29] !== l || t[30] !== u || t[31] !== d || t[32] !== m || t[33] !== h ? (g = {
+    id: l,
+    title: u,
+    description: d,
+    requiresEmptyComposer: !1,
+    enabled: n,
+    Icon: c,
+    onSelect: m,
+    dependencies: h
+  }, t[27] = c, t[28] = n, t[29] = l, t[30] = u, t[31] = d, t[32] = m, t[33] = h, t[34] = g) : g = t[34], f(g), null
+}
+var MH, NH, PH, FH = e((() => {
+  MH = q(), Ls(), Fu(), Lm(), GV(), Gh(), Km(), Yz(), NH = J(), PH = Cu({
+    disableDescription: {
+      id: `composer.speedSlashCommand.disableDescription`,
+      defaultMessage: `Turn off {serviceTier} and return to standard speed`,
+      description: `Description for a service tier slash command when that tier is on`
+    }
+  })
+}));
+
+function IH({
+  entry: e,
+  keyPrefix: t
+}) {
+  let n = [{
+    bucket: e.snapshot.primary,
+    role: `primary`
+  }, {
+    bucket: e.snapshot.secondary,
+    role: `secondary`
+  }].filter(e => zm(e.bucket)).sort((e, t) => (e.bucket.windowDurationMins ?? 0) - (t.bucket.windowDurationMins ?? 0));
+  if (n.length === 0) return [];
+  let r = new Map;
+  return n.map(({
+    bucket: n,
+    role: i
+  }, a) => {
+    let o = LH(n, i, a),
+      s = r.get(o) ?? 0;
+    return r.set(o, s + 1), {
+      key: `${t}-${s===0?o:`${o}-${i}`}`,
+      bucket: n,
+      limitName: e.limitName
+    }
+  })
+}
+
+function LH(e, t, n) {
+  let r = e.windowDurationMins ?? 0;
+  return Math.abs(r - RH) <= 1 ? `five-hour` : Math.abs(r - zH) <= 1 ? `weekly` : Math.abs(r - BH) <= 1 ? `monthly` : `${t}-${n}-${r}`
+}
+var RH, zH, BH, VH = e((() => {
+  Lg(), RH = 300, zH = Zh, BH = 30 * uh
+}));
+
+function HH(e, t, n) {
+  let r = n?.withColon !== !1,
+    i = WH(e ?? 0, YH),
+    a = WH(e ?? 0, JH),
+    o;
+  if (!e || e <= 0) o = t.formatMessage({
+    id: `composer.statusPlain.rateLimitLabelBase`,
+    defaultMessage: `Rate limit`,
+    description: `Fallback label used when no time window is provided`
+  });
+  else if (UH(e, KH)) o = t.formatMessage({
+    id: `composer.statusPlain.rateLimitHours`,
+    defaultMessage: `{count}h limit`,
+    description: `Label describing an hour-based rate limit window`
+  }, {
+    count: t.formatNumber(5)
+  });
+  else if (i != null) o = t.formatMessage({
+    id: `composer.statusPlain.rateLimitYears`,
+    defaultMessage: `{count}y limit`,
+    description: `Label describing a year-based rate limit window`
+  }, {
+    count: t.formatNumber(i)
+  });
+  else if (a != null) o = t.formatMessage({
+    id: `composer.statusPlain.rateLimitMonths`,
+    defaultMessage: `{count}mo limit`,
+    description: `Label describing a monthly rate limit window`
+  }, {
+    count: t.formatNumber(a)
+  });
+  else if (e % qH === 0) {
+    let n = e / qH;
+    o = t.formatMessage({
+      id: `composer.statusPlain.rateLimitDays`,
+      defaultMessage: `{count}d limit`,
+      description: `Label describing a day-based rate limit window`
+    }, {
+      count: t.formatNumber(n)
+    })
+  } else if (e % GH === 0) {
+    let n = e / GH;
+    o = t.formatMessage({
+      id: `composer.statusPlain.rateLimitHours`,
+      defaultMessage: `{count}h limit`,
+      description: `Label describing an hour-based rate limit window`
+    }, {
+      count: t.formatNumber(n)
+    })
+  } else o = t.formatMessage({
+    id: `composer.statusPlain.rateLimitMinutes`,
+    defaultMessage: `{count}m limit`,
+    description: `Label describing a minute-based rate limit window`
+  }, {
+    count: t.formatNumber(e)
+  });
+  return r ? `${o}:` : o
+}
+
+function UH(e, t) {
+  return e >= t * .95 && e <= t * 1.05
+}
+
+function WH(e, t) {
+  if (!Number.isFinite(e) || e <= 0) return null;
+  let n = Math.max(1, Math.round(e / t));
+  return UH(e, n * t) ? n : null
+}
+var GH, KH, qH, JH, YH, XH = e((() => {
+  GH = 60, KH = 5 * GH, qH = 24 * GH, JH = 30 * qH, YH = 365 * qH
+}));
+
+function ZH(e) {
+  let t = (0, aU.c)(22),
+    {
+      threadId: n,
+      contextUsage: r,
+      rateLimitRows: i,
+      alertData: a,
+      onClose: o
+    } = e,
+    s = Ld(),
+    c = r.percent != null,
+    l = r.percent == null ? null : Math.max(0, Math.round(100 - r.percent)),
+    u = [],
+    d = (e, t, n) => {
+      u.push({
+        key: `${u.length}-line`,
+        label: e,
+        value: t,
+        rateLimitValue: n
+      })
+    },
+    f = () => {
+      u.push({
+        key: `${u.length}-spacer`,
+        label: ``,
+        value: null,
+        spacer: !0
+      })
+    },
+    p = s.formatMessage({
+      id: `composer.statusPlain.sessionLabel`,
+      defaultMessage: `Session:`,
+      description: `Label preceding the session identifier in the status menu`
+    }),
+    [m, h] = (0, oU.useState)(!1),
+    g = (0, oU.useRef)(null),
+    _, v;
+  if (t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (_ = () => () => {
+      g.current != null && window.clearTimeout(g.current)
+    }, v = [], t[0] = _, t[1] = v) : (_ = t[0], v = t[1]), (0, oU.useEffect)(_, v), n && d(p, (0, sU.jsx)(Rl, {
+      tooltipContent: m ? (0, sU.jsx)(X, {
+        id: `composer.statusPlain.sessionCopiedTooltip`,
+        defaultMessage: `Copied ID`,
+        description: `Tooltip shown after the session id has been copied`
+      }) : (0, sU.jsx)(X, {
+        id: `composer.statusPlain.sessionCopyTooltip`,
+        defaultMessage: `Copy ID`,
+        description: `Tooltip instructing the user to copy the session id`
+      }),
+      children: (0, sU.jsx)(`button`, {
+        type: `button`,
+        onClick: () => {
+          n && nr(n).then(() => {
+            h(!0), g.current != null && window.clearTimeout(g.current), g.current = window.setTimeout(() => {
+              h(!1)
+            }, 2e3)
+          })
+        },
+        "aria-label": m ? s.formatMessage({
+          id: `composer.statusPlain.sessionCopiedAriaLabel`,
+          defaultMessage: `Copied session id`,
+          description: `Aria label for the session id button after copying`
+        }) : s.formatMessage({
+          id: `composer.statusPlain.sessionCopyAriaLabel`,
+          defaultMessage: `Copy session id`,
+          description: `Aria label for the button that copies the session id`
+        }),
+        className: `max-w-full cursor-copy truncate bg-transparent text-left text-token-foreground transition-colors hover:text-token-description-foreground focus:outline-none`,
+        children: n
+      })
+    })), c && l != null) {
+    let e = s.formatMessage({
+        id: `composer.statusPlain.contextLabel`,
+        defaultMessage: `Context:`,
+        description: `Label describing the context window usage row in the status menu`
+      }),
+      t = s.formatNumber(r.usedTokens ?? 0),
+      n = Math.round((r.contextWindow ?? 0) / 1e3),
+      i = n > 0 ? s.formatMessage({
+        id: `composer.statusPlain.contextTotal`,
+        defaultMessage: `{count}K`,
+        description: `Abbreviated token count showing thousands for context window`
+      }, {
+        count: s.formatNumber(n)
+      }) : s.formatNumber(r.contextWindow ?? 0);
+    d(e, (0, sU.jsx)(`span`, {
+      className: `block max-w-full truncate`,
+      children: rU(`${s.formatMessage({id:`composer.statusPlain.contextValueRemaining`,defaultMessage:`{remaining}% left`,description:`Summarizes how much context window remains as a percent (without metadata)`},{remaining:s.formatNumber(l,{maximumFractionDigits:0})})} ${s.formatMessage({id:`composer.statusPlain.contextValueMetadata`,defaultMessage:`({used} used / {total})`,description:`Describes context window usage metadata showing used versus total tokens`},{used:t,total:i})}`)
+    }))
+  }
+  let y = s.formatMessage({
+      id: `composer.statusPlain.rateLimitFallbackLabel`,
+      defaultMessage: `Rate limit:`,
+      description: `Generic label when a specific rate limit window is unknown`
+    }),
+    b = s.formatMessage({
+      id: `composer.statusPlain.rateLimitUnavailable`,
+      defaultMessage: `Unavailable`,
+      description: `Shown when rate limit data cannot be fetched`
+    }),
+    x = i.filter($H);
+  if (x.length > 0) {
+    let e = new Set;
+    for (let t of x) {
+      let n = pg(t.bucket.usedPercent ?? 0),
+        r = HH(t.bucket.windowDurationMins ?? null, s);
+      if (t.limitName != null) {
+        let n = nU(t.limitName, s);
+        e.has(n) || (e.add(n), u.push({
+          key: `${u.length}-model-section`,
+          label: n,
+          value: null,
+          section: !0
+        }))
+      }
+      let i = s.formatMessage({
+          id: `composer.statusPlain.rateLimitPercent`,
+          defaultMessage: `{remaining}% left`,
+          description: `Describes how much of a rate limit window remains as a percentage`
+        }, {
+          remaining: s.formatNumber(n, {
+            maximumFractionDigits: 0
+          })
+        }),
+        a = V_(t.bucket.resetsAt ?? null),
+        o = a == null ? null : lg(a),
+        c = o ? s.formatMessage({
+          id: `composer.statusPlain.rateLimitReset`,
+          defaultMessage: `resets {time}`,
+          description: `Phrase describing when the rate limit resets`
+        }, {
+          time: o
+        }) : s.formatMessage({
+          id: `composer.statusPlain.rateLimitResetUnknown`,
+          defaultMessage: `reset time unavailable`,
+          description: `Fallback shown when the next rate limit reset time is unknown`
+        }),
+        l = s.formatMessage({
+          id: `composer.statusPlain.rateLimitResetMetadata`,
+          defaultMessage: `({phrase})`,
+          description: `Parenthetical text appended after the rate limit percentage to describe the reset timing`
+        }, {
+          phrase: c
+        });
+      d(r, (0, sU.jsxs)(`div`, {
+        className: `flex min-w-0 flex-wrap gap-x-1`,
+        children: [(0, sU.jsx)(`span`, {
+          className: `whitespace-nowrap`,
+          children: i
+        }), (0, sU.jsx)(`span`, {
+          className: `max-w-full min-w-0 wrap-anywhere text-token-description-foreground`,
+          "data-chromatic": `ignore`,
+          children: l
+        })]
+      }), {
+        percent: n,
+        percentageText: i,
+        resetMetadata: l
+      })
+    }
+  } else d(y, b);
+  a && x.length === 0 && (f(), d(s.formatMessage({
+    id: `composer.statusPlain.alertLabel`,
+    defaultMessage: `Alert:`,
+    description: `Label preceding a rate limit alert row`
+  }), s.formatMessage({
+    id: `composer.statusPlain.alertValue`,
+    defaultMessage: `{remaining}% left on {window}`,
+    description: `Shows how much remains on a particular rate limit window when an alert triggers`
+  }, {
+    remaining: s.formatNumber(a.remainingPercent, {
+      maximumFractionDigits: 0
+    }),
+    window: HH(a.windowMinutes ?? null, s, {
+      withColon: !1
+    })
+  })));
+  let S;
+  t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (S = Y(`font-semibold`, lU), t[2] = S) : S = t[2];
+  let C;
+  t[3] === s ? C = t[4] : (C = s.formatMessage({
+    id: `composer.statusPlain.heading`,
+    defaultMessage: `Status`,
+    description: `Heading label for the status menu`
+  }), t[3] = s, t[4] = C);
+  let w;
+  t[5] === C ? w = t[6] : (w = (0, sU.jsx)(`div`, {
+    className: `flex items-center gap-1`,
+    children: (0, sU.jsx)(`span`, {
+      className: S,
+      children: C
+    })
+  }), t[5] = C, t[6] = w);
+  let T;
+  t[7] === s ? T = t[8] : (T = s.formatMessage({
+    id: `composer.status.close`,
+    defaultMessage: `Close`,
+    description: `Button label to close the status slash command dialog`
+  }), t[7] = s, t[8] = T);
+  let E;
+  t[9] !== o || t[10] !== T ? (E = (0, sU.jsx)(go, {
+    size: `composerSm`,
+    color: `ghost`,
+    onClick: o,
+    children: T
+  }), t[9] = o, t[10] = T, t[11] = E) : E = t[11];
+  let D;
+  t[12] !== w || t[13] !== E ? (D = (0, sU.jsxs)(`div`, {
+    className: `flex items-start justify-between`,
+    children: [w, E]
+  }), t[12] = w, t[13] = E, t[14] = D) : D = t[14];
+  let O;
+  t[15] === Symbol.for(`react.memo_cache_sentinel`) ? (O = Y(`grid items-start gap-x-4 gap-y-1`, `grid-cols-[max-content_minmax(0,1fr)]`, `[@container_(min-width:400px)]:grid-cols-[max-content_minmax(72px,1fr)_minmax(0,max-content)]`), t[15] = O) : O = t[15];
+  let k = u.map(QH),
+    A;
+  t[16] !== O || t[17] !== k ? (A = (0, sU.jsx)(`div`, {
+    className: `@container font-mono text-xs leading-relaxed`,
+    children: (0, sU.jsx)(`div`, {
+      className: O,
+      children: k
+    })
+  }), t[16] = O, t[17] = k, t[18] = A) : A = t[18];
+  let j;
+  return t[19] !== D || t[20] !== A ? (j = (0, sU.jsx)(`div`, {
+    className: `px-5`,
+    children: (0, sU.jsxs)(`div`, {
+      className: `flex w-full flex-col gap-3 rounded-t-xl border-x border-t border-token-border bg-token-input-background px-3 py-2 text-sm [text-wrap:pretty] text-token-foreground lg:mx-auto`,
+      children: [D, A]
+    })
+  }), t[19] = D, t[20] = A, t[21] = j) : j = t[21], j
+}
+
+function QH(e) {
+  return e.spacer ? (0, sU.jsx)(`div`, {
+    className: `col-span-2 h-3 [@container_(min-width:400px)]:col-span-3`,
+    "aria-hidden": `true`
+  }, `${e.key}-spacer`) : e.section ? (0, sU.jsx)(`div`, {
+    className: `col-span-2 truncate font-medium whitespace-nowrap text-token-foreground [@container_(min-width:400px)]:col-span-3`,
+    children: e.label
+  }, `${e.key}-section`) : (0, sU.jsxs)(`span`, {
+    className: `contents`,
+    children: [(0, sU.jsx)(`div`, {
+      className: Y(`text-token-description-foreground text-left`, cU),
+      children: e.label
+    }), (0, sU.jsx)(`div`, {
+      className: Y(`min-w-0 text-left text-token-foreground`, e.rateLimitValue == null ? `[@container_(min-width:400px)]:col-span-2` : uU),
+      children: iU(e.value)
+    }), e.rateLimitValue == null ? null : (0, sU.jsxs)(sU.Fragment, {
+      children: [(0, sU.jsx)(`div`, {
+        className: dU,
+        children: (0, sU.jsx)(eU, {
+          percent: e.rateLimitValue.percent
+        })
+      }), (0, sU.jsxs)(`div`, {
+        className: Y(fU, `min-w-0 flex-wrap items-center gap-x-1 text-token-foreground`),
+        children: [(0, sU.jsx)(`span`, {
+          className: `whitespace-nowrap`,
+          children: e.rateLimitValue.percentageText
+        }), (0, sU.jsx)(`span`, {
+          className: `max-w-full min-w-0 wrap-anywhere text-token-description-foreground`,
+          "data-chromatic": `ignore`,
+          children: e.rateLimitValue.resetMetadata
+        })]
+      })]
+    })]
+  }, `${e.key}-row`)
+}
+
+function $H(e) {
+  return zm(e.bucket)
+}
+
+function eU(e) {
+  let t = (0, aU.c)(9),
+    {
+      percent: n
+    } = e,
+    [r, i] = (0, oU.useState)(gU),
+    a;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (a = e => {
+    let t = e.contentRect.width;
+    if (!Number.isFinite(t) || t <= 0) {
+      i(gU);
+      return
+    }
+    let n = Math.max(pU, Math.min(mU, Math.floor(t / hU)));
+    i(e => e === n ? e : n)
+  }, t[0] = a) : a = t[0];
+  let o = Tr(a),
+    s;
+  t[1] !== n || t[2] !== r ? (s = tU(n, r), t[1] = n, t[2] = r, t[3] = s) : s = t[3];
+  let c;
+  t[4] === s ? c = t[5] : (c = (0, sU.jsx)(`span`, {
+    className: `w-full overflow-hidden whitespace-nowrap`,
+    children: s
+  }), t[4] = s, t[5] = c);
+  let l;
+  return t[6] !== o || t[7] !== c ? (l = (0, sU.jsx)(`div`, {
+    ref: o,
+    className: `min-w-0 font-semibold`,
+    children: c
+  }), t[6] = o, t[7] = c, t[8] = l) : l = t[8], l
+}
+
+function tU(e, t) {
+  let n = Math.max(0, Math.min(e, 100)),
+    r = Math.round(n / 100 * t),
+    i = Math.max(t - r, 0);
+  return `${`█`.repeat(r)}${`░`.repeat(i)}`
+}
+
+function nU(e, t) {
+  let n = e.replace(/_/g, `-`);
+  return t.formatMessage({
+    id: `composer.statusPlain.modelRateLimitSectionLabel`,
+    defaultMessage: `{modelName} limit:`,
+    description: `Section label for model-specific rate limit rows in the status menu`
+  }, {
+    modelName: n
+  })
+}
+
+function rU(e) {
+  if (!e) return null;
+  let t = e.match(/^(.*?)(\s*\(.+\))$/);
+  if (!t) return e;
+  let n = t[1].trimEnd(),
+    r = t[2].trim();
+  return (0, sU.jsxs)(sU.Fragment, {
+    children: [n, n && r ? ` ` : null, (0, sU.jsx)(`span`, {
+      className: `text-token-description-foreground`,
+      "data-chromatic": `ignore`,
+      children: r
+    })]
+  })
+}
+
+function iU(e) {
+  return e == null ? rU(null) : typeof e == `string` ? rU(e) : e
+}
+var aU, oU, sU, cU, lU, uU, dU, fU, pU, mU, hU, gU, _U = e((() => {
+  aU = q(), Ls(), oU = t(U(), 1), Fu(), Ni(), Ml(), Lg(), En(), Mr(), XH(), sU = J(), cU = `max-[260px]:hidden`, lU = `max-[220px]:hidden`, uU = `[@container_(min-width:400px)]:hidden`, dU = `hidden [@container_(min-width:400px)]:block`, fU = `hidden [@container_(min-width:400px)]:flex`, pU = 12, mU = 48, hU = 6, gU = 24
+}));
+
+function vU(e) {
+  let t = (0, bU.c)(26),
+    {
+      conversationId: n,
+      threadId: r,
+      rateLimit: i,
+      onOpenChange: a
+    } = e,
+    o = Ld(),
+    [s, c] = (0, xU.useState)(!1),
+    {
+      activeMode: l
+    } = Zg(n),
+    u = l?.settings.model ?? null,
+    d = g(ql, n),
+    f;
+  t[0] === d ? f = t[1] : (f = kL(d), t[0] = d, t[1] = f);
+  let p = f,
+    m, h;
+  if (t[2] !== i || t[3] !== u) {
+    let e = Zv(i),
+      n = iy(i),
+      r = cy(e, {
+        activeLimitName: n,
+        selectedModel: u
+      });
+    m = r.flatMap(yU), h = ny(r, {
+      activeLimitName: n,
+      selectedModel: u
+    }), t[2] = i, t[3] = u, t[4] = m, t[5] = h
+  } else m = t[4], h = t[5];
+  let _ = h,
+    v;
+  t[6] === o ? v = t[7] : (v = o.formatMessage({
+    id: `composer.statusSlashCommand.title`,
+    defaultMessage: `Status`,
+    description: `Title for the status slash command`
+  }), t[6] = o, t[7] = v);
+  let y;
+  t[8] === o ? y = t[9] : (y = o.formatMessage({
+    id: `composer.statusSlashCommand.description`,
+    defaultMessage: `Show chat id, context usage, and rate limits`,
+    description: `Description for the status slash command`
+  }), t[8] = o, t[9] = y);
+  let b, x;
+  t[10] === a ? (b = t[11], x = t[12]) : (b = async () => {
+    c(!0), a?.(!0)
+  }, x = [a], t[10] = a, t[11] = b, t[12] = x);
+  let S;
+  if (t[13] !== v || t[14] !== y || t[15] !== b || t[16] !== x ? (S = {
+      id: `status`,
+      title: v,
+      description: y,
+      requiresEmptyComposer: !1,
+      Icon: GC,
+      onSelect: b,
+      dependencies: x
+    }, t[13] = v, t[14] = y, t[15] = b, t[16] = x, t[17] = S) : S = t[17], jz(S), !s) return null;
+  let C;
+  t[18] === a ? C = t[19] : (C = () => {
+    c(!1), a?.(!1)
+  }, t[18] = a, t[19] = C);
+  let w;
+  return t[20] !== _ || t[21] !== p || t[22] !== m || t[23] !== C || t[24] !== r ? (w = (0, SU.jsx)(ZH, {
+    threadId: r,
+    contextUsage: p,
+    rateLimitRows: m,
+    alertData: _,
+    onClose: C
+  }), t[20] = _, t[21] = p, t[22] = m, t[23] = C, t[24] = r, t[25] = w) : w = t[25], w
+}
+
+function yU(e) {
+  return IH({
+    entry: e,
+    keyPrefix: e.limitName ?? `core`
+  })
+}
+var bU, xU, SU, CU = e((() => {
+  bU = q(), R(), xU = t(U(), 1), Fu(), Qu(), KC(), VH(), $v(), AL(), e_(), Yz(), _U(), SU = J()
+}));
+
+function wU(e) {
+  let t = (0, EU.c)(141),
+    {
+      agentMode: n,
+      composerMode: r,
+      currentLocalExecutionCwd: i,
+      currentLocalExecutionHostId: a,
+      effectiveIdeContextStatus: o,
+      effectiveIsAutoContextOn: s,
+      isEasterEggEnabled: c,
+      isAeonActionAvailable: l,
+      isAeonActive: d,
+      isAeonThread: f,
+      onEnablePlanMode: p,
+      onOpenGoalEditor: m,
+      onSubmitInitPrompt: h,
+      resolvedCwd: _,
+      setIsStatusMenuOpen: v,
+      skillLookupRoots: y
+    } = e,
+    b = C(ni),
+    S = Os(),
+    w = yu(),
+    T = Lc(S, TU),
+    E;
+  t[0] === c ? E = t[1] : (E = e => c && nu(e.getText()), t[0] = c, t[1] = E);
+  let D = Lc(S, E),
+    O = je(il);
+  je(ho);
+  let k = je(to) != null,
+    A;
+  t[2] !== r || t[3] !== b.value ? (A = CI(b.value, r), t[2] = r, t[3] = b.value, t[4] = A) : A = t[4];
+  let j = A,
+    M;
+  t[5] === b ? M = t[6] : (M = za(b), t[5] = b, t[6] = M);
+  let N = M,
+    P = $u(),
+    {
+      data: F
+    } = je(Ap),
+    I = Zl(a),
+    L = mt(N),
+    R;
+  t[7] === L.hostId ? R = t[8] : (R = {
+    hostId: L.hostId
+  }, t[7] = L.hostId, t[8] = R);
+  let {
+    isPersonalityEnabled: ee
+  } = $V(R), te = g(lp, N), ne = g(au, N) ?? !1, z = g(Ku, N) === `projectless`, B = Ba(), re;
+  t[9] === Symbol.for(`react.memo_cache_sentinel`) ? (re = qm(), t[9] = re) : re = t[9];
+  let V = re,
+    H = P.pathname === `/hotkey-window`,
+    U = x(EC),
+    ie;
+  t[10] === O ? ie = t[11] : (ie = xI(O), t[10] = O, t[11] = ie);
+  let ae = ie,
+    W = ae == null ? null : `${ae}`,
+    oe = T,
+    G;
+  t[12] !== B || t[13] !== O?.type || t[14] !== _ ? (G = O?.type === `local` && u(_, B ?? void 0), t[12] = B, t[13] = O?.type, t[14] = _, t[15] = G) : G = t[15];
+  let se = G,
+    ce = O?.type === `local` && _.length > 0,
+    K;
+  t[16] !== r || t[17] !== k || t[18] !== ne || t[19] !== _ ? (K = fV({
+    composerMode: r,
+    isGoalModeActive: k,
+    isResponseInProgress: ne,
+    resolvedCwd: _,
+    windowType: `electron`
+  }), t[16] = r, t[17] = k, t[18] = ne, t[19] = _, t[20] = K) : K = t[20];
+  let le = K,
+    ue;
+  t[21] !== O || t[22] !== w || t[23] !== _ || t[24] !== b ? (ue = async () => {
+    let e = await OC(b, {
+      sourceConversationId: O?.type === `local` ? O.localConversationId : null,
+      sourceWorkspaceRoot: O?.type === `local` ? _ : null
+    });
+    e != null && w(`/local/${e}`)
+  }, t[21] = O, t[22] = w, t[23] = _, t[24] = b, t[25] = ue) : ue = t[25];
+  let de = ue,
+    q;
+  t[26] === de ? q = t[27] : (q = () => {
+    de()
+  }, t[26] = de, t[27] = q);
+  let fe;
+  t[28] === O?.type ? fe = t[29] : (fe = O?.type === `local` && !hr(), t[28] = O?.type, t[29] = fe);
+  let pe;
+  t[30] === fe ? pe = t[31] : (pe = {
+    enabled: fe
+  }, t[30] = fe, t[31] = pe), OE(`forkThread`, q, pe);
+  let me;
+  t[32] !== O || t[33] !== U || t[34] !== w || t[35] !== _ || t[36] !== b ? (me = async () => {
+    let e = await kC(b, {
+      localEnvironmentSelectionsByWorkspace: U,
+      sourceConversationId: O?.type === `local` ? O.localConversationId : null,
+      sourceWorkspaceRoot: O?.type === `local` ? _ : null
+    });
+    e != null && w(`/worktree-init-v2/${e}`)
+  }, t[32] = O, t[33] = U, t[34] = w, t[35] = _, t[36] = b, t[37] = me) : me = t[37];
+  let he = me,
+    ge = V && !H,
+    _e;
+  t[38] === ge ? _e = t[39] : (_e = (0, DU.jsx)(Zz, {
+    enabled: ge
+  }), t[38] = ge, t[39] = _e);
+  let ve;
+  t[40] === Symbol.for(`react.memo_cache_sentinel`) ? (ve = (0, DU.jsx)(iB, {
+    enabled: V
+  }), t[40] = ve) : ve = t[40];
+  let ye;
+  t[41] !== r || t[42] !== _ ? (ye = (0, DU.jsx)(HB, {
+    composerMode: r,
+    resolvedCwd: _
+  }), t[41] = r, t[42] = _, t[43] = ye) : ye = t[43];
+  let be;
+  t[44] === Symbol.for(`react.memo_cache_sentinel`) ? (be = (0, DU.jsx)(dc, {
+    electron: !0,
+    children: (0, DU.jsx)(RB, {})
+  }), t[44] = be) : be = t[44];
+  let xe;
+  t[45] === _ ? xe = t[46] : (xe = (0, DU.jsx)(SH, {
+    resolvedCwd: _
+  }), t[45] = _, t[46] = xe);
+  let Se;
+  t[47] === Symbol.for(`react.memo_cache_sentinel`) ? (Se = (0, DU.jsx)(OV, {}), t[47] = Se) : Se = t[47];
+  let Ce;
+  t[48] !== N || t[49] !== O?.type || t[50] !== te ? (Ce = O?.type === `cloud` ? null : (0, DU.jsx)(RV, {
+    conversationId: N,
+    hostId: te
+  }, N ?? `new-conversation`), t[48] = N, t[49] = O?.type, t[50] = te, t[51] = Ce) : Ce = t[51];
+  let J;
+  t[52] !== N || t[53] !== p ? (J = (0, DU.jsx)(uH, {
+    conversationId: N,
+    onEnablePlanMode: p
+  }), t[52] = N, t[53] = p, t[54] = J) : J = t[54];
+  let we;
+  t[55] !== N || t[56] !== c || t[57] !== D || t[58] !== j || t[59] !== m ? (we = (0, DU.jsx)($B, {
+    conversationId: N,
+    enabled: j,
+    isEasterEggEnabled: c,
+    isExtendedGoalCommand: D,
+    onOpenGoalEditor: m
+  }), t[55] = N, t[56] = c, t[57] = D, t[58] = j, t[59] = m, t[60] = we) : we = t[60];
+  let Te;
+  t[61] === Symbol.for(`react.memo_cache_sentinel`) ? (Te = null, t[61] = Te) : Te = t[61];
+  let Ee;
+  t[62] !== r || t[63] !== N ? (Ee = r === `cloud` ? null : (0, DU.jsx)(KV, {
+    conversationId: N
+  }), t[62] = r, t[63] = N, t[64] = Ee) : Ee = t[64];
+  let De;
+  t[65] !== r || t[66] !== N ? (De = r === `cloud` ? null : (0, DU.jsx)(EH, {
+    conversationId: N
+  }), t[65] = r, t[66] = N, t[67] = De) : De = t[67];
+  let Oe;
+  t[68] !== r || t[69] !== N || t[70] !== ne ? (Oe = r === `cloud` ? null : (0, DU.jsx)(GB, {
+    conversationId: N,
+    isResponseInProgress: ne
+  }), t[68] = r, t[69] = N, t[70] = ne, t[71] = Oe) : Oe = t[71];
+  let ke;
+  t[72] !== le || t[73] !== r || t[74] !== h || t[75] !== _ || t[76] !== L.hostId ? (ke = r === `cloud` ? null : (0, DU.jsx)(lV, {
+    cwd: _,
+    enabled: le,
+    hostId: L.hostId,
+    onSubmitInitPrompt: h
+  }), t[72] = le, t[73] = r, t[74] = h, t[75] = _, t[76] = L.hostId, t[77] = ke) : ke = t[77];
+  let Ae;
+  t[78] !== n || t[79] !== r || t[80] !== N ? (Ae = r === `cloud` ? null : (0, DU.jsx)(OB, {
+    conversationId: N,
+    enabled: n === `guardian-approvals`
+  }), t[78] = n, t[79] = r, t[80] = N, t[81] = Ae) : Ae = t[81];
+  let Me;
+  t[82] === b ? Me = t[83] : (Me = e => {
+    Bo(b, e)
+  }, t[82] = b, t[83] = Me);
+  let Ne;
+  t[84] !== o || t[85] !== s || t[86] !== Me ? (Ne = (0, DU.jsx)(iV, {
+    isAutoContextOn: s,
+    setIsAutoContextOn: Me,
+    ideContextStatus: o
+  }), t[84] = o, t[85] = s, t[86] = Me, t[87] = Ne) : Ne = t[87];
+  let Pe;
+  t[88] !== ce || t[89] !== O?.type || t[90] !== de || t[91] !== he || t[92] !== se || t[93] !== z ? (Pe = O?.type === `local` && !hr() ? (0, DU.jsx)(YB, {
+    canForkToWorktree: ce,
+    showWorktreeOption: !z,
+    isWorktreeThread: se,
+    onForkIntoLocal: de,
+    onForkIntoWorktree: he
+  }) : null, t[88] = ce, t[89] = O?.type, t[90] = de, t[91] = he, t[92] = se, t[93] = z, t[94] = Pe) : Pe = t[94];
+  let Fe;
+  t[95] !== N || t[96] !== ee || t[97] !== L.hostId ? (Fe = ee ? (0, DU.jsx)(oH, {
+    conversationId: N,
+    hostId: L.hostId
+  }) : null, t[95] = N, t[96] = ee, t[97] = L.hostId, t[98] = Fe) : Fe = t[98];
+  let Ie;
+  t[99] !== N || t[100] !== L.hostId ? (Ie = (0, DU.jsx)(AH, {
+    conversationId: N,
+    hostId: L.hostId
+  }), t[99] = N, t[100] = L.hostId, t[101] = Ie) : Ie = t[101];
+  let Le;
+  t[102] !== r || t[103] !== N || t[104] !== F || t[105] !== v || t[106] !== W ? (Le = r === `cloud` ? null : (0, DU.jsx)(vU, {
+    conversationId: N,
+    threadId: W,
+    rateLimit: F ?? null,
+    onOpenChange: v
+  }), t[102] = r, t[103] = N, t[104] = F, t[105] = v, t[106] = W, t[107] = Le) : Le = t[107];
+  let Re;
+  t[108] === i ? Re = t[109] : (Re = ze(i), t[108] = i, t[109] = Re);
+  let Be;
+  t[110] !== N || t[111] !== I || t[112] !== Re ? (Be = (0, DU.jsx)(mB, {
+    conversationId: N,
+    cwd: Re,
+    hostConfig: I
+  }), t[110] = N, t[111] = I, t[112] = Re, t[113] = Be) : Be = t[113];
+  let Ve;
+  t[114] === S ? Ve = t[115] : (Ve = (0, DU.jsx)(lB, {
+    composerController: S
+  }), t[114] = S, t[115] = Ve);
+  let He;
+  t[116] !== a || t[117] !== _ || t[118] !== oe || t[119] !== y ? (He = oe ? (0, DU.jsx)(yB, {
+    cwd: _,
+    roots: y,
+    hostId: a
+  }) : null, t[116] = a, t[117] = _, t[118] = oe, t[119] = y, t[120] = He) : He = t[120];
+  let Ue;
+  return t[121] !== _e || t[122] !== ye || t[123] !== xe || t[124] !== Ce || t[125] !== J || t[126] !== we || t[127] !== Ee || t[128] !== De || t[129] !== Oe || t[130] !== ke || t[131] !== Ae || t[132] !== Ne || t[133] !== Pe || t[134] !== Fe || t[135] !== Ie || t[136] !== Le || t[137] !== Be || t[138] !== Ve || t[139] !== He ? (Ue = (0, DU.jsxs)(DU.Fragment, {
+    children: [_e, ve, ye, be, xe, Se, Ce, J, we, Te, Ee, De, Oe, ke, Ae, Ne, Pe, Fe, Ie, Le, Be, Ve, He]
+  }), t[121] = _e, t[122] = ye, t[123] = xe, t[124] = Ce, t[125] = J, t[126] = we, t[127] = Ee, t[128] = De, t[129] = Oe, t[130] = ke, t[131] = Ae, t[132] = Ne, t[133] = Pe, t[134] = Fe, t[135] = Ie, t[136] = Le, t[137] = Be, t[138] = Ve, t[139] = He, t[140] = Ue) : Ue = t[140], Ue
+}
+
+function TU(e) {
+  return rr.getState(e.view.state)?.kind === `slash-command`
+}
+var EU, DU, OU = e((() => {
+  EU = q(), _(), R(), k(), Up(), Qu(), bt(), dl(), Uf(), Oa(), on(), pv(), $z(), cB(), MC(), DC(), Kf(), Zi(), _d(), SI(), bc(), wI(), Gi(), pB(), Nr(), ms(), vB(), DB(), LB(), VB(), WB(), JB(), QB(), rV(), oV(), dV(), pV(), MV(), UV(), QV(), lH(), mH(), TH(), kH(), FH(), CU(), NE(), aH(), DU = J()
+}));
+
+function kU(e) {
+  let t = (0, AU.c)(14),
+    {
+      isActive: n,
+      children: r,
+      chromeVariant: i,
+      placement: a
+    } = e,
+    o = i === void 0 ? `default` : i,
+    s = a === void 0 ? `top` : a,
+    c;
+  t[0] !== o || t[1] !== s ? (c = {
+    placement: s,
+    variant: o
+  }, t[0] = o, t[1] = s, t[2] = c) : c = t[2];
+  let {
+    overlayPortalContainer: l,
+    shellClassName: u,
+    usesExpandedTopTray: d
+  } = It(c);
+  if (!n) return null;
+  if (l != null) {
+    let e;
+    t[3] !== r || t[4] !== u || t[5] !== d ? (e = (0, MU.jsx)(Or, {
+      "data-composer-overlay-floating-ui": !0,
+      expandedTopTray: d,
+      className: u,
+      children: r
+    }), t[3] = r, t[4] = u, t[5] = d, t[6] = e) : e = t[6];
+    let n;
+    return t[7] !== l || t[8] !== e ? (n = (0, jU.createPortal)(e, l), t[7] = l, t[8] = e, t[9] = n) : n = t[9], n
+  }
+  let f;
+  return t[10] !== r || t[11] !== u || t[12] !== d ? (f = (0, MU.jsx)(Or, {
+    "data-composer-overlay-floating-ui": !0,
+    expandedTopTray: d,
+    className: u,
+    children: r
+  }), t[10] = r, t[11] = u, t[12] = d, t[13] = f) : f = t[13], f
+}
+var AU, jU, MU, NU = e((() => {
+  AU = q(), jU = t(js(), 1), Fn(), qn(), MU = J()
+}));
+
+function PU(e) {
+  let t = (0, FU.c)(7),
+    {
+      commands: n,
+      onCommandSelect: r
+    } = e,
+    i;
+  if (t[0] !== n || t[1] !== r) {
+    i = [];
+    let e = null,
+      a = [],
+      o;
+    t[3] === r ? o = t[4] : (o = e => (0, IU.jsx)(My, {
+      value: e.title,
+      title: e.title,
+      description: e.description,
+      onSelect: () => {
+        r(e)
+      },
+      LeftIcon: e.Icon,
+      RightIcon: e.RightIcon
+    }, e.id), t[3] = r, t[4] = o);
+    let s = o,
+      c = () => {
+        a.length !== 0 && (e ? i.push((0, IU.jsx)(Pr.Group, {
+          heading: (0, IU.jsx)(`span`, {
+            className: `block px-2 pt-2 text-sm text-token-description-foreground`,
+            children: e
+          }),
+          className: `flex flex-col`,
+          style: {
+            gap: `var(--spacing)`
+          },
+          children: a.map(s)
+        }, `group-${e}`)) : i.push(...a.map(s)), a = [])
+      };
+    n.forEach(t => {
+      let n = t.group ?? null;
+      n !== e && (c(), e = n), a.push(t)
+    }), c(), t[0] = n, t[1] = r, t[2] = i
+  } else i = t[2];
+  if (i.length === 0) return null;
+  let a;
+  return t[5] === i ? a = t[6] : (a = (0, IU.jsx)(IU.Fragment, {
+    children: i
+  }), t[5] = i, t[6] = a), a
+}
+var FU, IU, LU = e((() => {
+  FU = q(), Ln(), Ay(), IU = J()
+}));
+
+function RU(e) {
+  let t = (0, WU.c)(24),
+    {
+      autocomplete: n,
+      isHomeMenu: r
+    } = e,
+    i = r === void 0 ? !1 : r,
+    a = n.commands,
+    o = n.composerText,
+    s = n.ui?.active === !0,
+    c = n.ui?.query ?? ``,
+    l;
+  t[0] === a ? l = t[1] : (l = new Map(a.map(zU)), t[0] = a, t[1] = l);
+  let u = l,
+    d;
+  t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (d = (0, GU.jsx)(X, {
+    id: `composer.slashCommands.noResults`,
+    defaultMessage: `No commands`,
+    description: `Shown when no slash commands match`
+  }), t[2] = d) : d = t[2];
+  let f;
+  t[3] !== n || t[4] !== u ? (f = e => {
+    n.setSelectedCommand(e == null ? null : u.get(e.key) ?? null)
+  }, t[3] = n, t[4] = u, t[5] = f) : f = t[5];
+  let p = n.closeAutocomplete,
+    m;
+  t[6] !== n || t[7] !== u ? (m = e => {
+    let t = u.get(e.key);
+    t != null && n.selectCommand(t)
+  }, t[6] = n, t[7] = u, t[8] = m) : m = t[8];
+  let h;
+  if (t[9] !== a || t[10] !== o || t[11] !== c) {
+    let e;
+    t[13] !== o || t[14] !== c ? (e = e => ({
+      id: e.label ?? `commands`,
+      items: e.commands.map(e => ({
+        content: (0, GU.jsx)(VU, {
+          command: e,
+          composerText: o,
+          query: c
+        }),
+        key: e.id
+      })),
+      title: e.label
+    }), t[13] = o, t[14] = c, t[15] = e) : e = t[15], h = BU(a).map(e), t[9] = a, t[10] = o, t[11] = c, t[12] = h
+  } else h = t[12];
+  let g;
+  return t[16] !== n.closeAutocomplete || t[17] !== s || t[18] !== i || t[19] !== c || t[20] !== f || t[21] !== m || t[22] !== h ? (g = (0, GU.jsx)(Xt, {
+    isActive: s,
+    isHomeMenu: i,
+    noResults: d,
+    onHighlight: f,
+    onRequestClose: p,
+    onSelect: m,
+    query: c,
+    sections: h
+  }), t[16] = n.closeAutocomplete, t[17] = s, t[18] = i, t[19] = c, t[20] = f, t[21] = m, t[22] = h, t[23] = g) : g = t[23], g
+}
+
+function zU(e) {
+  return [e.id, e]
+}
+
+function BU(e) {
+  let t = [];
+  for (let n of e) {
+    let e = n.group ?? null,
+      r = t.at(-1);
+    r?.label === e ? r.commands.push(n) : t.push({
+      commands: [n],
+      label: e
+    })
+  }
+  return t
+}
+
+function VU(e) {
+  let t = (0, WU.c)(22),
+    {
+      command: n,
+      composerText: r,
+      query: i
+    } = e,
+    a;
+  t[0] !== n || t[1] !== r ? (a = n.getDisplayTitle?.(r) ?? n.title, t[0] = n, t[1] = r, t[2] = a) : a = t[2];
+  let o = a,
+    s;
+  t[3] === n.Icon ? s = t[4] : (s = n.Icon ? (0, GU.jsx)(n.Icon, {
+    className: `icon-xs shrink-0`
+  }) : null, t[3] = n.Icon, t[4] = s);
+  let c = n.description ? `max-w-[60%] flex-none truncate` : `min-w-0 flex-1 truncate`,
+    l;
+  t[5] === c ? l = t[6] : (l = Y(c), t[5] = c, t[6] = l);
+  let u;
+  t[7] !== i || t[8] !== o ? (u = (0, GU.jsx)(HU, {
+    query: i,
+    title: o
+  }), t[7] = i, t[8] = o, t[9] = u) : u = t[9];
+  let d;
+  t[10] !== l || t[11] !== u ? (d = (0, GU.jsx)(`div`, {
+    className: l,
+    children: u
+  }), t[10] = l, t[11] = u, t[12] = d) : d = t[12];
+  let f;
+  t[13] === n.description ? f = t[14] : (f = n.description ? (0, GU.jsx)(`span`, {
+    className: `min-w-0 flex-1 truncate text-sm text-token-description-foreground`,
+    children: n.description
+  }) : null, t[13] = n.description, t[14] = f);
+  let p;
+  t[15] === n.RightIcon ? p = t[16] : (p = n.RightIcon ? (0, GU.jsx)(n.RightIcon, {
+    className: `icon-xs shrink-0`
+  }) : null, t[15] = n.RightIcon, t[16] = p);
+  let m;
+  return t[17] !== s || t[18] !== d || t[19] !== f || t[20] !== p ? (m = (0, GU.jsxs)(`div`, {
+    className: `flex w-full items-center gap-2`,
+    children: [s, d, f, p]
+  }), t[17] = s, t[18] = d, t[19] = f, t[20] = p, t[21] = m) : m = t[21], m
+}
+
+function HU(e) {
+  let t = (0, WU.c)(5),
+    {
+      query: n,
+      title: r
+    } = e,
+    i;
+  if (t[0] !== n || t[1] !== r) {
+    let e = jy(r, n),
+      a = e.some(UU);
+    i = e.map((e, t) => (0, GU.jsx)(`span`, {
+      className: Y(!e.isMatch && a && `text-token-description-foreground`),
+      children: e.text
+    }, t)), t[0] = n, t[1] = r, t[2] = i
+  } else i = t[2];
+  let a;
+  return t[3] === i ? a = t[4] : (a = (0, GU.jsx)(GU.Fragment, {
+    children: i
+  }), t[3] = i, t[4] = a), a
+}
+
+function UU(e) {
+  return e.isMatch
+}
+var WU, GU, KU = e((() => {
+  WU = q(), Ls(), Fu(), Xe(), Ny(), GU = J()
+}));
+
+function qU(e) {
+  let t = (0, XU.c)(24),
+    {
+      composerController: n,
+      hasDraftText: r,
+      slashCommands: i,
+      onCommandSelect: a,
+      onOpenCommandContent: o
+    } = e,
+    s = Lc(n, JU),
+    c;
+  t[0] === s ? c = t[1] : (c = e => s == null ? `` : e.getText(), t[0] = s, t[1] = c);
+  let l = Lc(n, c),
+    u = (0, ZU.useRef)(null),
+    d;
+  if (t[2] !== r || t[3] !== i || t[4] !== s) {
+    let e = zz(i, r),
+      n = s == null ? e : Lz(e, s.trigger === `@` ? `@` : `/`);
+    d = s == null ? n : Iz(n, s.query), t[2] = r, t[3] = i, t[4] = s, t[5] = d
+  } else d = t[5];
+  let f = d,
+    p;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (p = e => {
+    u.current = e
+  }, t[6] = p) : p = t[6];
+  let m = p,
+    h;
+  t[7] !== n || t[8] !== a || t[9] !== o || t[10] !== s ? (h = async e => {
+    if (!s?.active || s.range == null) return;
+    u.current = null, a(e);
+    let t = s.activation === `typed` ? s.range.from + 1 : s.range.from,
+      r;
+    r = YU(e) ? {
+      mention: e,
+      type: `mention`
+    } : {
+      run: e.Content == null ? e.onSelect : () => o(e),
+      type: `action`
+    }, await fr(r, {
+      queryRange: {
+        from: t,
+        to: s.range.to
+      },
+      replacementRange: s.range
+    }, {
+      clearReplacementRange: () => n.clearSuggestion(s),
+      insertMention: e => {
+        e.onSelectFromInlineSlash(s)
+      },
+      openSubmenu: o,
+      replaceQuery: e => {
+        n.completeSuggestionQuery(e, s)
+      }
+    })
+  }, t[7] = n, t[8] = a, t[9] = o, t[10] = s, t[11] = h) : h = t[11];
+  let g = h,
+    _;
+  t[12] === n ? _ = t[13] : (_ = e => {
+    Dr(n.view, e) && (u.current = null)
+  }, t[12] = n, t[13] = _);
+  let v = _,
+    y;
+  t[14] !== n || t[15] !== g ? (y = e => {
+    if (e === `submit`) {
+      let e = u.current;
+      if (e != null) {
+        g(e);
+        return
+      }
+      Pn(n.view)
+    }
+    u.current = null
+  }, t[14] = n, t[15] = g, t[16] = y) : y = t[16];
+  let b = y,
+    x;
+  return t[17] !== v || t[18] !== f || t[19] !== l || t[20] !== b || t[21] !== g || t[22] !== s ? (x = {
+    commands: f,
+    composerText: l,
+    closeAutocomplete: v,
+    handleSlashCommandEvent: b,
+    selectCommand: g,
+    setSelectedCommand: m,
+    ui: s
+  }, t[17] = v, t[18] = f, t[19] = l, t[20] = b, t[21] = g, t[22] = s, t[23] = x) : x = t[23], x
+}
+
+function JU(e) {
+  let t = rr.getState(e.view.state);
+  return t?.active === !0 && t.kind === `slash-command` ? t : void 0
+}
+
+function YU(e) {
+  return `onSelectFromInlineSlash` in e && e.onSelectFromInlineSlash != null
+}
+var XU, ZU, QU = e((() => {
+  XU = q(), ZU = t(U(), 1), Bn(), Nr(), ur(), ms(), Yz()
+}));
+
+function $U(e) {
+  let t = (0, iW.c)(49),
+    {
+      contextualSuggestions: n,
+      contextualSuggestionUi: r,
+      hideSideSlashCommand: i,
+      isHomeMenu: a,
+      skillSuggestions: o
+    } = e,
+    s = i === void 0 ? !1 : i,
+    c = a === void 0 ? !1 : a,
+    l = C(ni),
+    u = $u().pathname === `/hotkey-window`,
+    d = Os(),
+    f = Lc(d, tW),
+    p = Ld(),
+    [m, h] = (0, aW.useState)(null),
+    [g, _] = (0, aW.useState)(null),
+    v = je(qz),
+    y = s ? v.filter(eW) : v,
+    b = Lz(zz(y, f), `/`),
+    x = g ? y.find(e => e.id === g) ?? null : null,
+    [S, w] = (0, aW.useState)(``),
+    [T, E] = (0, aW.useState)(``),
+    [D, O] = (0, aW.useState)(!1),
+    k = qt(),
+    A = u ? `z-40` : Y(`left-0 right-0`, c ? `z-50` : `z-30`),
+    j = c && `composer-home-top-menu`,
+    M;
+  t[0] === j ? M = t[1] : (M = Y(`mb-1.5 origin-bottom`, j), t[0] = j, t[1] = M);
+  let N = M,
+    P;
+  t[2] === d ? P = t[3] : (P = () => {
+    requestAnimationFrame(() => {
+      d.focus()
+    })
+  }, t[2] = d, t[3] = P);
+  let F = P,
+    I;
+  t[4] === F ? I = t[5] : (I = () => {
+    _(null), F()
+  }, t[4] = F, t[5] = I);
+  let L = I,
+    R;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (R = () => {
+    w(``), E(``), h(null)
+  }, t[6] = R) : R = t[6];
+  let ee = R,
+    te;
+  t[7] !== D || t[8] !== l ? (te = () => {
+    D || su(l, ru, {}), O(!0)
+  }, t[7] = D, t[8] = l, t[9] = te) : te = t[9];
+  let ne = te,
+    z;
+  t[10] === F ? z = t[11] : (z = () => {
+    ee(), O(!1), F()
+  }, t[10] = F, t[11] = z);
+  let B = z,
+    re;
+  t[12] === l ? re = t[13] : (re = (e, t) => {
+    su(l, ld, {
+      commandId: nW(e.id),
+      commandGroup: e.group,
+      selectionSource: rW(t)
+    })
+  }, t[12] = l, t[13] = re);
+  let V = re,
+    H;
+  t[14] !== F || t[15] !== ne ? (H = e => {
+    if (ee(), e.presentation === `bare`) {
+      _(e.id), O(!1), F();
+      return
+    }
+    _(null), h(e), ne()
+  }, t[14] = F, t[15] = ne, t[16] = H) : H = t[16];
+  let U = H,
+    ie;
+  t[17] === V ? ie = t[18] : (ie = e => {
+    V(e, `autocomplete`)
+  }, t[17] = V, t[18] = ie);
+  let ae = qU({
+      composerController: d,
+      hasDraftText: f,
+      slashCommands: y,
+      onCommandSelect: ie,
+      onOpenCommandContent: U
+    }),
+    W = D || g != null || ae.ui?.active === !0,
+    oe = c && W,
+    G;
+  t[19] !== k || t[20] !== oe ? (G = {
+    element: k,
+    isEnabled: oe
+  }, t[19] = k, t[20] = oe, t[21] = G) : G = t[21], jr(G);
+  let se;
+  t[22] === ae ? se = t[23] : (se = e => {
+    In(e) && e.kind === `slash-command` && ae.handleSlashCommandEvent(e.type)
+  }, t[22] = ae, t[23] = se);
+  let ce = (0, aW.useEffectEvent)(se),
+    K;
+  t[24] !== d.eventEmitter || t[25] !== ce ? (K = () => (d.eventEmitter.addListener(`composer-suggestion-ui-event`, ce), () => {
+    d.eventEmitter.removeListener(`composer-suggestion-ui-event`, ce)
+  }), t[24] = d.eventEmitter, t[25] = ce, t[26] = K) : K = t[26];
+  let le;
+  if (t[27] === d ? le = t[28] : (le = [d], t[27] = d, t[28] = le), (0, aW.useEffect)(K, le), k == null) return null;
+  let ue;
+  t[29] !== r || t[30] !== n || t[31] !== c ? (ue = n && r?.active === !0 ? (0, sW.jsx)(kU, {
+    isActive: !0,
+    placement: c ? `bottom` : `top`,
+    children: (0, sW.jsx)(_z, {
+      ...n,
+      query: r.query,
+      source: r.source
+    })
+  }) : null, t[29] = r, t[30] = n, t[31] = c, t[32] = ue) : ue = t[32];
+  let de;
+  t[33] !== c || t[34] !== o ? (de = o ? (0, sW.jsx)(Zn, {
+    ...o,
+    placement: c ? `bottom` : `top`
+  }) : null, t[33] = c, t[34] = o, t[35] = de) : de = t[35];
+  let q = ae.ui?.active === !0,
+    fe = c ? `bottom` : `top`,
+    pe;
+  t[36] !== c || t[37] !== ae ? (pe = (0, sW.jsx)(RU, {
+    autocomplete: ae,
+    isHomeMenu: c
+  }), t[36] = c, t[37] = ae, t[38] = pe) : pe = t[38];
+  let me;
+  t[39] !== q || t[40] !== fe || t[41] !== pe ? (me = (0, sW.jsx)(kU, {
+    isActive: q,
+    placement: fe,
+    children: pe
+  }), t[39] = q, t[40] = fe, t[41] = pe, t[42] = me) : me = t[42];
+  let he = D && (0, sW.jsxs)(An, {
+      title: p.formatMessage(cW.dialogTitle),
+      container: k,
+      open: !0,
+      shouldFilter: m?.Content != null,
+      label: p.formatMessage({
+        id: `composer.slashCommands.dialogLabel`,
+        defaultMessage: `Slash command menu`,
+        description: `Accessibility label for the slash command dialog`
+      }),
+      overlayClassName: `hidden`,
+      expandedTopTray: u,
+      className: u ? `origin-bottom` : N,
+      contentClassName: Y(`absolute bottom-0 bg-transparent p-0 shadow-none outline-none focus-visible:outline-none`, A),
+      value: T,
+      onValueChange: E,
+      onOpenChange: e => {
+        e || B()
+      },
+      children: [(0, sW.jsx)(Fi, {
+        className: `sr-only`,
+        children: (0, sW.jsx)(X, {
+          ...cW.dialogTitle
+        })
+      }), (0, sW.jsx)(vo, {
+        className: `sr-only`,
+        children: (0, sW.jsx)(X, {
+          id: `composer.slashCommands.dialogDescription`,
+          defaultMessage: `Search and run slash commands`,
+          description: `Description for the slash command dialog`
+        })
+      }), (0, sW.jsx)(Pr.Input, {
+        placeholder: p.formatMessage({
+          id: `composer.slashCommands.inputPlaceholder`,
+          defaultMessage: `Search`,
+          description: `Placeholder for the slash command input`
+        }),
+        value: S,
+        onValueChange: w
+      }), (0, sW.jsxs)(Pr.List, {
+        children: [m?.Content ? (0, sW.jsx)(m.Content, {
+          onItemsChanged: () => E(``),
+          onClose: B
+        }) : (0, sW.jsx)(PU, {
+          commands: Iz(b, S),
+          onCommandSelect: async e => {
+            if (V(e, `dialog`), e.Content) {
+              U(e);
+              return
+            }
+            await e.onSelect?.(), B()
+          }
+        }), (0, sW.jsx)(Pr.Empty, {
+          children: (0, sW.jsx)(X, {
+            id: `composer.slashCommands.noResults`,
+            defaultMessage: `No commands`,
+            description: `Shown when no slash commands match`
+          })
+        })]
+      })]
+    }),
+    ge = x?.Content ? (0, oW.createPortal)((0, sW.jsx)(Or, {
+      expandedTopTray: u,
+      className: Y(`absolute bottom-0 bg-transparent p-0 shadow-none outline-none focus-visible:outline-none`, A),
+      children: (0, sW.jsx)(dr, {
+        className: u ? `origin-bottom` : N,
+        expandedTopTray: u,
+        paddedBody: u,
+        children: (0, sW.jsx)(x.Content, {
+          onItemsChanged: () => E(``),
+          onClose: L
+        })
+      })
+    }), k) : null,
+    _e;
+  return t[43] !== ue || t[44] !== de || t[45] !== me || t[46] !== he || t[47] !== ge ? (_e = (0, sW.jsxs)(sW.Fragment, {
+    children: [ue, de, me, he, ge]
+  }), t[43] = ue, t[44] = de, t[45] = me, t[46] = he, t[47] = ge, t[48] = _e) : _e = t[48], _e
+}
+
+function eW(e) {
+  return e.id !== `side`
+}
+
+function tW(e) {
+  return Bz(e.getText())
+}
+
+function nW(e) {
+  return e.startsWith(`skill:`) ? `skill` : e.startsWith(`custom-prompt:`) ? `custom-prompt` : e
+}
+
+function rW(e) {
+  switch (e) {
+    case `autocomplete`:
+      return Wf.CODEX_SLASH_COMMAND_SELECTION_SOURCE_AUTOCOMPLETE;
+    case `dialog`:
+      return Wf.CODEX_SLASH_COMMAND_SELECTION_SOURCE_DIALOG
+  }
+}
+var iW, aW, oW, sW, cW, lW = e((() => {
+  iW = q(), Uu(), Ls(), Ln(), R(), aW = t(U(), 1), oW = t(js(), 1), Fu(), Up(), Ti(), NU(), bz(), Fn(), bd(), Zi(), Nr(), ms(), $e(), Yz(), LU(), KU(), QU(), zt(), zn(), xg(), sW = J(), cW = Cu({
+    dialogTitle: {
+      id: `composer.slashCommands.dialogTitle`,
+      defaultMessage: `Slash commands`,
+      description: `Title for the slash command dialog`
+    }
+  })
+}));
+
+function uW(e) {
+  let t = (0, dW.c)(77),
+    {
+      isComposerInputVisible: n,
+      onDictationTranscriptInsert: r,
+      onDictationTranscriptSend: i,
+      getDictationSurroundingText: a,
+      shouldHandleDictation: s
+    } = e,
+    c = C(d),
+    l = Ld(),
+    u = pW,
+    f = L_(hf),
+    p = (0, fW.useRef)(!1),
+    m = (0, fW.useRef)(!1),
+    h = (0, fW.useRef)(!1),
+    g;
+  t[0] === c ? g = t[1] : (g = null, t[0] = c, t[1] = g);
+  let _ = g,
+    v;
+  t[2] === _ ? v = t[3] : (v = () => {
+    p.current = !1, _?.fail()
+  }, t[2] = _, t[3] = v);
+  let y = v,
+    b = n && f === !0,
+    x, S, w;
+  t[4] !== l || t[5] !== y || t[6] !== c ? (x = e => {
+    y(), c.get(Ps).danger(Hy(l, `start`, e).message), o.error(`[Composer] unable to start dictation`, {
+      safe: {},
+      sensitive: {
+        error: e
+      }
+    })
+  }, S = e => {
+    y(), c.get(Ps).danger(Hy(l, `transcription`, e).message), o.error(`[Composer] dictation failed`, {
+      safe: {},
+      sensitive: {
+        error: e
+      }
+    })
+  }, w = () => {
+    y(), c.get(Ps).danger(l.formatMessage({
+      id: `composer.dictation.unsupported`,
+      defaultMessage: `Dictation is not available on this device`,
+      description: `Toast text shown when dictation is not supported on the current device`
+    }))
+  }, t[4] = l, t[5] = y, t[6] = c, t[7] = x, t[8] = S, t[9] = w) : (x = t[7], S = t[8], w = t[9]);
+  let T;
+  t[10] !== a || t[11] !== r || t[12] !== i || t[13] !== b || t[14] !== x || t[15] !== S || t[16] !== w ? (T = {
+    enabled: b,
+    onTranscriptInsert: r,
+    onTranscriptSend: i,
+    getSurroundingText: a,
+    onStartError: x,
+    onTranscribeError: S,
+    onUnsupported: w
+  }, t[10] = a, t[11] = r, t[12] = i, t[13] = b, t[14] = x, t[15] = S, t[16] = w, t[17] = T) : T = t[17];
+  let {
+    abortDictation: E,
+    isDictating: D,
+    isTranscribing: O,
+    canRetryDictation: k,
+    recordingDurationMs: A,
+    retryDictation: j,
+    waveformCanvasRef: M,
+    startDictation: N,
+    stopDictation: P
+  } = Og(T), F, I;
+  t[18] !== _ || t[19] !== D || t[20] !== O ? (F = () => {
+    _?.sync({
+      isDictating: D,
+      isTranscribing: O
+    })
+  }, I = [_, D, O], t[18] = _, t[19] = D, t[20] = O, t[21] = F, t[22] = I) : (F = t[21], I = t[22]), (0, fW.useEffect)(F, I);
+  let L, R;
+  t[23] === _ ? (L = t[24], R = t[25]) : (L = () => () => {
+    _?.fail()
+  }, R = [_], t[23] = _, t[24] = L, t[25] = R), (0, fW.useEffect)(L, R);
+  let ee;
+  t[26] === P ? ee = t[27] : (ee = () => {
+    P(`insert`)
+  }, t[26] = P, t[27] = ee);
+  let te = (0, fW.useEffectEvent)(ee),
+    ne;
+  t[28] !== n || t[29] !== D || t[30] !== te ? (ne = () => {
+    n || !D || te()
+  }, t[28] = n, t[29] = D, t[30] = te, t[31] = ne) : ne = t[31];
+  let z;
+  t[32] !== n || t[33] !== D ? (z = [n, D], t[32] = n, t[33] = D, t[34] = z) : z = t[34], (0, fW.useEffect)(ne, z);
+  let B = jg(),
+    re = u.visiblePhase,
+    V = u.thread.isShowingFooter && re != null,
+    H = n && (re != null || D || O),
+    U = n && f === !0 && u.thread.phase === `inactive`,
+    ie;
+  t[35] !== D || t[36] !== O || t[37] !== s || t[38] !== N || t[39] !== P || t[40] !== U ? (ie = {
+    enabled: U,
+    isDictating: D,
+    isTranscribing: O,
+    startDictation: N,
+    stopDictation: P,
+    shouldHandleDictation: s,
+    ignoreWithin: null
+  }, t[35] = D, t[36] = O, t[37] = s, t[38] = N, t[39] = P, t[40] = U, t[41] = ie) : ie = t[41], J_(ie);
+  let ae;
+  t[42] !== _ || t[43] !== f || t[44] !== n || t[45] !== D || t[46] !== O || t[47] !== s || t[48] !== N || t[49] !== P ? (ae = () => {
+    !n || f !== !0 || u.thread.phase !== `inactive` || D || O || m.current || s != null && !s() || (_?.start(), p.current = !0, m.current = !0, h.current = !1, N().then(() => {
+      p.current && _?.didStart()
+    }).finally(() => {
+      m.current = !1, h.current && (p.current = !1, h.current = !1, P(`insert`))
+    }))
+  }, t[42] = _, t[43] = f, t[44] = n, t[45] = D, t[46] = O, t[47] = s, t[48] = N, t[49] = P, t[50] = ae) : ae = t[50];
+  let W;
+  t[51] !== _ || t[52] !== f || t[53] !== n || t[54] !== D || t[55] !== O || t[56] !== N || t[57] !== P ? (W = [n, f, D, O, _, N, P, u.thread.phase], t[51] = _, t[52] = f, t[53] = n, t[54] = D, t[55] = O, t[56] = N, t[57] = P, t[58] = W) : W = t[58], qe(`codex-micro-push-to-talk-start`, ae, W);
+  let oe, G;
+  t[59] !== D || t[60] !== P ? (oe = () => {
+    if (p.current) {
+      if (m.current) {
+        h.current = !0;
+        return
+      }
+      p.current = !1, D && P(`insert`)
+    }
+  }, G = [D, P], t[59] = D, t[60] = P, t[61] = oe, t[62] = G) : (oe = t[61], G = t[62]), qe(`codex-micro-push-to-talk-stop`, oe, G);
+  let se = f !== !1,
+    ce = f === !0,
+    K;
+  return t[63] !== E || t[64] !== k || t[65] !== B || t[66] !== D || t[67] !== O || t[68] !== H || t[69] !== A || t[70] !== j || t[71] !== N || t[72] !== P || t[73] !== se || t[74] !== ce || t[75] !== M ? (K = {
+    abortDictation: E,
+    canRetryDictation: k,
+    dictationShortcutLabel: B,
+    isDictating: D,
+    isDictationButtonVisible: se,
+    isDictationSupported: ce,
+    isTranscribing: O,
+    isVoiceFooterVisible: V,
+    isVoiceLayoutActive: H,
+    recordingDurationMs: A,
+    retryDictation: j,
+    startDictation: N,
+    stopDictation: P,
+    restrictedSession: u,
+    waveformCanvasRef: M
+  }, t[63] = E, t[64] = k, t[65] = B, t[66] = D, t[67] = O, t[68] = H, t[69] = A, t[70] = j, t[71] = N, t[72] = P, t[73] = se, t[74] = ce, t[75] = M, t[76] = K) : K = t[76], K
+}
+var dW, fW, pW, mW = e((() => {
+  dW = q(), R(), fW = t(U(), 1), Fu(), eC(), hc(), R_(), Eg(), S_(), H(), c(), _d(), Wy(), N(), pW = {
+    isStartAvailable: !1,
+    isSubmitStarting: !1,
+    startConversation: () => Promise.resolve(),
+    thread: {
+      isAvailable: !1,
+      isShowingFooter: !1,
+      isMuted: !1,
+      isMicrophoneMuted: !1,
+      ephemeralTranscript: null,
+      recordingDurationMs: 0,
+      waveformCanvasRef: {
+        current: null
+      },
+      phase: `inactive`,
+      toggleMute: () => {},
+      toggleMicrophoneMute: () => {},
+      stop: () => Promise.resolve()
+    },
+    visiblePhase: null
+  }
+}));
+
+function hW({
+  attachmentGenRef: e,
+  canceledPendingFileAttachmentIds: t,
+  executionHostId: n,
+  setFileAttachments: r,
+  setPendingFileAttachments: i
+}) {
+  return async ({
+    assetUrl: a,
+    label: o
+  }) => {
+    let s = Ru(),
+      c = e.current;
+    i(e => [...e, {
+      id: s,
+      label: o
+    }]);
+    try {
+      let i = await fetch(a);
+      if (!i.ok) throw Error(`Unable to load attachment asset`);
+      let l = await Jp(`create-file-attachment-for-host`, {
+        hostId: n,
+        contentsBase64: qd(new Uint8Array(await i.arrayBuffer())),
+        label: o
+      });
+      if (e.current !== c || t.has(s)) {
+        op(n, l.path);
+        return
+      }
+      r(e => [...e, l])
+    } finally {
+      i(e => e.filter(e => e.id !== s)), t.delete(s)
+    }
+  }
+}
+var gW = e((() => {
+  pp(), Fp(), Jl(), Cf()
+}));
+
+function _W({
+  conversationId: e,
+  onClose: t,
+  variant: n
+}) {
+  let {
+    data: r
+  } = Nh({
+    hostId: mt(e).hostId
+  }), {
+    modelSettings: i,
+    setModelAndReasoningEffortForNextTurn: a
+  } = u_(e), [o, s] = (0, xW.useState)(!1), c = r?.models.find(({
+    model: e
+  }) => e === gp);
+  return (0, SW.jsx)(vW, {
+    variant: n,
+    canContinueWithGpt54: c != null,
+    isSwitchingToGpt54: o,
+    onClose: t,
+    onContinueWithGpt54: () => {
+      c != null && (s(!0), (async () => {
+        try {
+          await a(gp, bp(i.reasoningEffort, c)), t()
+        } catch {
+          return
+        } finally {
+          s(!1)
+        }
+      })())
+    }
+  })
+}
+
+function vW(e) {
+  let t = (0, bW.c)(30),
+    {
+      canContinueWithGpt54: n,
+      isSwitchingToGpt54: r,
+      onClose: i,
+      onContinueWithGpt54: a,
+      variant: o
+    } = e,
+    s = n === void 0 ? !0 : n,
+    c = r === void 0 ? !1 : r,
+    l = Ld(),
+    u = yW,
+    d;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (d = e => (0, SW.jsx)(`button`, {
+    type: `button`,
+    className: `cursor-interaction underline underline-offset-2 hover:text-token-foreground`,
+    onClick: u,
+    children: e
+  }), t[0] = d) : d = t[0];
+  let f = d,
+    p, m, h;
+  bb0: switch (o) {
+    case `first_block`: {
+      let e;
+      t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, SW.jsx)(X, {
+        id: `codex.cyberSafetyComposerBanner.firstBlock.title`,
+        defaultMessage: `This chat was flagged for possible cybersecurity risk`,
+        description: `Title shown when the current chat has a possible cybersecurity risk flag`
+      }), t[1] = e) : e = t[1], p = e;
+      let n;
+      t[2] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, SW.jsx)(X, {
+        id: `codex.cyberSafetyComposerBanner.firstBlock.body`,
+        defaultMessage: `If this seems wrong, try rephrasing your request or submit /feedback. To get authorized for security work, join the <link>Trusted Access for Cyber</link> program.`,
+        description: `Body shown when the current chat has a possible cybersecurity risk flag`,
+        values: {
+          link: f
+        }
+      }), t[2] = n) : n = t[2], m = n;
+      let r;
+      t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (r = (0, SW.jsx)(go, {
+        color: `primary`,
+        size: `composer`,
+        onClick: u,
+        children: (0, SW.jsx)(X, {
+          id: `codex.cyberSafetyComposerBanner.learnMore`,
+          defaultMessage: `Learn more`,
+          description: `CTA label for opening the cyber safety information page`
+        })
+      }), t[3] = r) : r = t[3], h = r;
+      break bb0
+    }
+    case `repeated_blocks`: {
+      let e;
+      t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (e = (0, SW.jsx)(X, {
+        id: `codex.cyberSafetyComposerBanner.repeatedBlocks.title`,
+        defaultMessage: `Your conversations have multiple flags for possible cybersecurity risk`,
+        description: `Title shown when the user's conversations have multiple possible cybersecurity risk flags`
+      }), t[4] = e) : e = t[4], p = e;
+      let n;
+      t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (n = (0, SW.jsx)(X, {
+        id: `codex.cyberSafetyComposerBanner.repeatedBlocks.body`,
+        defaultMessage: `Responses may take longer than usual because extra safety checks are on. Change to GPT-5.4 to get faster responses now, or join the <link>Trusted Access for Cyber</link> program.`,
+        description: `Body shown when the user's conversations have multiple possible cybersecurity risk flags`,
+        values: {
+          link: f
+        }
+      }), t[5] = n) : n = t[5], m = n;
+      let r = !s,
+        i;
+      t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (i = (0, SW.jsx)(X, {
+        id: `codex.cyberSafetyComposerBanner.continueWithGpt54`,
+        defaultMessage: `Continue with 5.4`,
+        description: `CTA label for switching the composer model to GPT-5.4`
+      }), t[6] = i) : i = t[6];
+      let o;
+      t[7] !== c || t[8] !== a || t[9] !== r ? (o = (0, SW.jsx)(go, {
+        color: `primary`,
+        size: `composer`,
+        loading: c,
+        disabled: r,
+        onClick: a,
+        children: i
+      }), t[7] = c, t[8] = a, t[9] = r, t[10] = o) : o = t[10], h = o
+    }
+  }
+  let g;
+  t[11] === p ? g = t[12] : (g = (0, SW.jsx)(`div`, {
+    className: `font-medium text-token-foreground`,
+    children: p
+  }), t[11] = p, t[12] = g);
+  let _;
+  t[13] === m ? _ = t[14] : (_ = (0, SW.jsx)(`div`, {
+    className: `mt-0.5 text-sm leading-[18px] text-token-text-secondary`,
+    children: m
+  }), t[13] = m, t[14] = _);
+  let v;
+  t[15] !== g || t[16] !== _ ? (v = (0, SW.jsxs)(`div`, {
+    className: `min-w-0`,
+    children: [g, _]
+  }), t[15] = g, t[16] = _, t[17] = v) : v = t[17];
+  let y = h,
+    b;
+  t[18] === l ? b = t[19] : (b = l.formatMessage({
+    id: `codex.cyberSafetyComposerBanner.dismissLabel`,
+    defaultMessage: `Dismiss cybersecurity banner`,
+    description: `Accessible label for dismissing the cybersecurity banner`
+  }), t[18] = l, t[19] = b);
+  let x;
+  t[20] === Symbol.for(`react.memo_cache_sentinel`) ? (x = (0, SW.jsx)(kc, {}), t[20] = x) : x = t[20];
+  let S;
+  t[21] !== i || t[22] !== b ? (S = (0, SW.jsx)(go, {
+    className: `[&>svg]:!icon-xs size-5 self-center !p-0 text-token-text-secondary hover:text-token-foreground`,
+    "aria-label": b,
+    color: `ghost`,
+    size: `iconSm`,
+    uniform: !0,
+    onClick: i,
+    children: x
+  }), t[21] = i, t[22] = b, t[23] = S) : S = t[23];
+  let C;
+  t[24] !== h || t[25] !== S ? (C = (0, SW.jsxs)(SW.Fragment, {
+    children: [y, S]
+  }), t[24] = h, t[25] = S, t[26] = C) : C = t[26];
+  let w;
+  return t[27] !== C || t[28] !== v ? (w = (0, SW.jsx)(_h, {
+    type: `info`,
+    Icon: Mv,
+    iconClassName: `icon-base text-token-text-secondary`,
+    layout: `horizontal`,
+    className: `text-size-chat border-token-input-border bg-token-input-background/80 px-4 py-3 dark:!border-token-input-border electron:border-0 electron:elevation-prominent extension:shadow-[0_4px_16px_0_rgba(0,0,0,0.05)]`,
+    content: v,
+    customCtas: C
+  }), t[27] = C, t[28] = v, t[29] = w) : w = t[29], w
+}
+
+function yW(e) {
+  qs({
+    event: e,
+    href: Nf,
+    initiator: `open_in_browser_bridge`
+  })
+}
+var bW, xW, SW, CW = e((() => {
+  bW = q(), xW = t(U(), 1), Fu(), M_(), Ni(), wc(), eh(), on(), kv(), nl(), Oh(), df(), SW = J()
+}));
+
+function wW(e) {
+  return g(dh, e)
+}
+
+function TW(e, t, n) {
+  let r = (0, kW.c)(5),
+    i, a;
+  r[0] !== t || r[1] !== e || r[2] !== n ? (i = r => {
+    e == null || t == null || r.conversationId !== e || r.browserTabId !== t || n(r)
+  }, a = [t, e, n], r[0] = t, r[1] = e, r[2] = n, r[3] = i, r[4] = a) : (i = r[3], a = r[4]), qe(`browser-sidebar-direct-comment`, i, a)
+}
+
+function EW(e, t, n) {
+  let r = (t == null ? null : Yu(e, t)) ?? n;
+  if (r == null) return null;
+  let i = {
+      bottom: e.get(xn),
+      right: e.get(Zt) && e.get(Ze)
+    },
+    a = vt(r, {
+      bottom: e.get(pn.activeTab$),
+      right: e.get(cn.activeTab$)
+    }, i);
+  if (a.length === 0) return null;
+  let o = a.flatMap(t => {
+    let n = OW(e, r, t);
+    return n == null ? [] : [n]
+  });
+  if (o.length === 0) return null;
+  let s = Vt(e, r).filter(({
+    browserTabId: t
+  }) => {
+    let n = OW(e, r, t)?.trim() ?? ``;
+    return n.length > 0 && !n.startsWith(`about:blank`)
+  }).length;
+  return {
+    currentUrls: o,
+    isOpen: !0,
+    ...s > 0 ? {
+      openTabCount: s
+    } : {}
+  }
+}
+
+function DW(e, t, n) {
+  if (t != null) return jh(e, t, n)
+}
+
+function OW(e, t, n) {
+  return jh(e, t, n)?.currentUrls[0] ?? Cn.getSnapshot(t, n)?.url ?? null
+}
+var kW, AW = e((() => {
+  kW = q(), R(), yn(), f_(), Ct(), br(), H(), Jr(), ud(), yh()
+}));
+
+function jW({
+  comment: e,
+  ideContext: t,
+  inAppBrowserContext: n,
+  workspaceRoots: r,
+  collaborationMode: i
+}) {
+  return {
+    prompt: ``,
+    addedFiles: [],
+    fileAttachments: [],
+    ideContext: t,
+    inAppBrowserContext: n,
+    imageAttachments: [],
+    commentAttachments: [e],
+    selectedTextAttachments: [],
+    pullRequestChecks: [],
+    pullRequestMergeConflict: null,
+    workspaceRoots: r,
+    collaborationMode: i
+  }
+}
+async function MW({
+  message: e,
+  directSubmitBlockReason: t,
+  getIdeContext: n,
+  queuedLocalFollowUp: r,
+  onFallbackToSavedSubmit: i,
+  onBeforeSubmit: a,
+  onCloseOverlay: o,
+  onSubmitSuccess: s,
+  onSubmitError: c,
+  onAfterSubmit: l,
+  shouldResumeInterruptedSteers: u,
+  resumeInterruptedSteers: d,
+  submitTarget: f,
+  inAppBrowserContext: p,
+  workspaceRoots: m,
+  collaborationMode: h
+}) {
+  if (t != null) {
+    i(e), o(e);
+    return
+  }
+  let {
+    comment: g
+  } = e, _ = jW({
+    comment: g,
+    ideContext: await n(),
+    inAppBrowserContext: p,
+    workspaceRoots: m,
+    collaborationMode: h
+  });
+  if (r != null) {
+    a(`queue`);
+    try {
+      await r.enqueue({
+        text: e.body,
+        context: _,
+        cwd: r.cwd
+      }), o(e)
+    } catch (e) {
+      c(e)
+    } finally {
+      l()
+    }
+    return
+  }
+  a(`steer`);
+  try {
+    let t = await NW({
+      localContext: _,
+      target: f
+    });
+    o(e), u && d(), s?.(t)
+  } catch (e) {
+    c(e)
+  } finally {
+    l()
+  }
+}
+async function NW({
+  localContext: e,
+  target: t
+}) {
+  switch (t.type) {
+    case `local`:
+      return t.submit(e, t.cwd, void 0, t.executionOptions);
+    case `worktree`:
+      return await t.submit(e, t.cwd, t.startingState, t.environmentConfigPath, t.executionOptions, t.projectAssignment), null;
+    case `cloud`:
+      return await t.submit({
+        prompt: e.prompt,
+        addedFiles: e.addedFiles,
+        fileAttachments: e.fileAttachments,
+        ideContext: e.ideContext,
+        inAppBrowserContext: e.inAppBrowserContext,
+        imageAttachments: e.imageAttachments,
+        appshotContexts: e.appshotContexts,
+        commentAttachments: e.commentAttachments,
+        selectedTextAttachments: e.selectedTextAttachments,
+        pullRequestChecks: e.pullRequestChecks,
+        cloudTaskType: t.cloudTaskType,
+        repo: t.repo
+      }), null
+  }
+}
+var PW = e((() => {}));
+
+function FW(e, t) {
+  return (0, LW.default)([...t, ...IW(e)], e => {
+    let t = RW.indexOf(e.key);
+    return t === -1 ? 1 / 0 : t
+  })
+}
+
+function IW(e) {
+  return Lz(e, `@`).flatMap(e => e.onSelect == null ? [] : [{
+    action: e.onSelect,
+    detail: e.description ?? null,
+    icon: e.Icon,
+    key: `command:${e.id}`,
+    label: e.title,
+    type: `action`
+  }])
+}
+var LW, RW, zW = e((() => {
+  LW = t(Tm(), 1), Yz(), RW = [`context-action:pick-local-files`, `context-action:capture-appshot`, `command:goal`, `command:plan-mode`]
+}));
+
+function BW({
+  sharedPrefillCwd: e,
+  locationPrefillCwd: t,
+  localConversationCwd: n,
+  selectedRemoteProjectPath: r,
+  defaultCwd: i,
+  workspaceRoots: a,
+  activeWorkspaceRoot: o,
+  codexHome: s,
+  canUseProjectlessThreads: c
+}) {
+  return e || t || n || r || i || a.find(e => u(e, s ?? void 0)) || (o && o !== `/` ? o : c ? `~` : `/`)
+}
+var VW = e((() => {
+  k()
+}));
+
+function HW({
+  hostId: e,
+  navigate: t,
+  section: n,
+  setSelectedHostId: r
+}) {
+  r(e), t(`/settings/${n}`)
+}
+var UW = e((() => {
+  H()
+}));
+
+function WW(e) {
+  let t = (0, GW.c)(15),
+    {
+      count: n,
+      onReviewHooks: r,
+      onTrustAllHooks: i
+    } = e,
+    a;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (a = (0, KW.jsx)(P_, {
+    className: `icon-2xs text-token-editor-warning-foreground`
+  }), t[0] = a) : a = t[0];
+  let o;
+  t[1] === n ? o = t[2] : (o = (0, KW.jsx)(X, {
+    id: `codex.hooksReviewBanner.summary`,
+    defaultMessage: `{count, plural, one {# hook needs review before it can run} other {# hooks need review before they can run}}`,
+    description: `Banner text shown when hooks need user review before they can run`,
+    values: {
+      count: n
+    }
+  }), t[1] = n, t[2] = o);
+  let s;
+  t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (s = (0, KW.jsx)(X, {
+    id: `codex.hooksReviewBanner.trustAll`,
+    defaultMessage: `Trust all`,
+    description: `Button label to trust every hook awaiting review from the composer banner`
+  }), t[3] = s) : s = t[3];
+  let c;
+  t[4] === i ? c = t[5] : (c = (0, KW.jsx)(go, {
+    color: `ghostActive`,
+    size: `composerSm`,
+    onClick: i,
+    children: s
+  }), t[4] = i, t[5] = c);
+  let l;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (l = (0, KW.jsx)(X, {
+    id: `codex.hooksReviewBanner.review`,
+    defaultMessage: `Review hooks`,
+    description: `Button label to open hooks settings from the composer banner`
+  }), t[6] = l) : l = t[6];
+  let u;
+  t[7] === r ? u = t[8] : (u = (0, KW.jsx)(go, {
+    color: `ghostActive`,
+    size: `composerSm`,
+    onClick: r,
+    children: l
+  }), t[7] = r, t[8] = u);
+  let d;
+  t[9] !== c || t[10] !== u ? (d = (0, KW.jsxs)(KW.Fragment, {
+    children: [c, u]
+  }), t[9] = c, t[10] = u, t[11] = d) : d = t[11];
+  let f;
+  return t[12] !== o || t[13] !== d ? (f = (0, KW.jsx)(Ik, {
+    className: `bg-token-editor-warning-background/20`,
+    children: (0, KW.jsx)(iF, {
+      className: `px-3 py-1.5`,
+      icon: a,
+      titleClassName: `text-token-text-secondary`,
+      title: o,
+      actions: d
+    })
+  }), t[12] = o, t[13] = d, t[14] = f) : f = t[14], f
+}
+var GW, KW, qW = e((() => {
+  GW = q(), Fu(), Ni(), n_(), sF(), Vk(), KW = J()
+}));
+
+function JW(e) {
+  let t = (0, XW.c)(13),
+    {
+      count: n,
+      hooksNeedingReview: r,
+      hostId: i,
+      projectRoot: a
+    } = e,
+    o = yu(),
+    {
+      setSelectedHostId: s
+    } = Th(),
+    c = g(Ya, i),
+    l;
+  t[0] !== r || t[1] !== c ? (l = () => {
+    r != null && c.mutate(r.map(YW))
+  }, t[0] = r, t[1] = c, t[2] = l) : l = t[2];
+  let u;
+  t[3] !== r || t[4] !== i || t[5] !== o || t[6] !== a || t[7] !== s ? (u = () => {
+    HW({
+      hostId: i,
+      navigate: o,
+      section: Yg({
+        hooks: r ?? [],
+        hostId: i,
+        projectRoot: a
+      }),
+      setSelectedHostId: s
+    })
+  }, t[3] = r, t[4] = i, t[5] = o, t[6] = a, t[7] = s, t[8] = u) : u = t[8];
+  let d;
+  return t[9] !== n || t[10] !== l || t[11] !== u ? (d = (0, ZW.jsx)(WW, {
+    count: n,
+    onTrustAllHooks: l,
+    onReviewHooks: u
+  }), t[9] = n, t[10] = l, t[11] = u, t[12] = d) : d = t[12], d
+}
+
+function YW(e) {
+  return {
+    key: e.key,
+    trustedHash: e.currentHash
+  }
+}
+var XW, ZW, QW = e((() => {
+  XW = q(), R(), Up(), UW(), Fo(), $_(), Wm(), qW(), ZW = J()
+}));
+async function $W(e, t) {
+  return null
+}
+var eG = e((() => {}));
+async function tG({
+  scope: e,
+  conversationId: t
+}) {
+  return await $W(e, t) ?? null
+}
+var nG = e((() => {
+  eG()
+}));
+
+function rG({
+  attachedRemoteHostId: e,
+  browserRemoteHostId: t,
+  followUpType: n,
+  forceDefaultHost: r,
+  selectedRemoteProjectHostId: i
+}) {
+  return e ?? (n === `local` || r && n == null ? null : i ?? t)
+}
+
+function iG({
+  composerMode: e,
+  draftRemoteHostId: t,
+  followUpType: n,
+  hasStartedBranchConversation: r
+}) {
+  return e === `local` && t !== `local` && n !== `local` && (!r || n === `cloud`)
+}
+var aG = e((() => {
+  _d()
+}));
+
+function oG({
+  composerMode: e,
+  followUpType: t,
+  localExecutionRemoteHostId: n,
+  worktreeExecutionHostId: r,
+  worktreeExecutionCwd: i,
+  mcpManagerHostId: a,
+  currentRemoteCwd: o
+}) {
+  let s = e === `local` && n != null && (t == null || t === `cloud` || a === `local`);
+  return e === `worktree` && r != null ? {
+    hostId: r,
+    cwdOverride: i
+  } : {
+    hostId: s && n != null ? n : a ?? `local`,
+    cwdOverride: s ? o : void 0
+  }
+}
+var sG = e((() => {
+    _d()
+  })),
+  cG, lG = e((() => {
+    c(), pe(), G(), cG = Fe(d, `projectless-workspace-root`, {
+      select: ({
+        workspaceRoot: e
+      }) => e,
+      staleTime: we.INFINITE
+    })
+  }));
+
+function uG(e) {
+  return fG.has(e) ? !1 : (fG.add(e), !0)
+}
+
+function dG(e) {
+  fG.delete(e)
+}
+var fG, pG = e((() => {
+  fG = new Set
+}));
+
+function mG({
+  context: e,
+  isRemoteHost: t,
+  shouldRestrictRemoteHostImageSize: n = !1
+}) {
+  return {
+    input: [{
+      type: `text`,
+      text: Lu(e),
+      text_elements: []
+    }, ...El(e, t, {
+      shouldRestrictRemoteHostImageSize: n
+    })],
+    attachments: tu([...wd(e.fileAttachments, e.pastedTextAttachments), ...e.addedFiles, ...sd(e.imageAttachments)]),
+    commentAttachments: e.commentAttachments
+  }
+}
+
+function hG(e, t) {
+  return gu(`local`, t, e.pastedTextAttachments ?? [])
+}
+
+function gG({
+  conversationNeedsResume: e,
+  hasConversation: t,
+  latestTurn: n,
+  message: r,
+  streamRole: i
+}) {
+  if (r.pausedReason || !t || i?.role === `follower` || n?.status === `inProgress`) return !0;
+  if (e || n?.status !== `completed`) return !1;
+  let a = n.items.some(e => e.type === `agentMessage`),
+    o = n.items.some(e => e.type === `contextCompaction` && `source` in e && e.source === `manual`);
+  return !a && !o
+}
+var _G, vG = e((() => {
+  fp(), Ju(), Hf(), io(), mu(), _G = `pasted-text-unavailable`
+}));
+
+function yG({
+  conversationId: e,
+  executionHostId: t,
+  messageId: n,
+  queuedMessages: r,
+  removeQueuedMessage: i,
+  updateQueuedMessage: a,
+  onSendResult: o,
+  onSubmitLocal: s
+}) {
+  if (!e) return;
+  let c = r.find(e => e.id === n);
+  if (c) {
+    if (hG(c.context, t)) {
+      a(n, e => ({
+        ...e,
+        pausedReason: _G
+      }));
+      return
+    }
+    uG(e) && (async () => {
+      try {
+        o?.(`attempted`);
+        let e = await s(c.context, c.cwd, void 0, void 0, c);
+        o?.(`succeeded`, e), i(n)
+      } catch (e) {
+        o?.(`failed`), a(n, t => ({
+          ...t,
+          pausedReason: L(e)
+        }))
+      } finally {
+        dG(e)
+      }
+    })()
+  }
+}
+var bG = e((() => {
+  k(), pG(), vG()
+}));
+
+function xG(e) {
+  let t = (0, wG.c)(27),
+    {
+      conversationId: n,
+      executionHostId: r,
+      focusComposer: i,
+      incrementAttachmentGeneration: a,
+      onSubmitLocal: o,
+      queuedFollowUps: s,
+      remoteSshMessageAnalyticsContext: c,
+      setComments: l,
+      setPriorConversation: u
+    } = e,
+    d = C(ni),
+    f = Os(),
+    p = je(ya),
+    [m, h] = (0, TG.useState)(null),
+    g = m?.messageId ?? null,
+    _;
+  t[0] === d ? _ = t[1] : (_ = (e, t) => {
+    No(d, e, t)
+  }, t[0] = d, t[1] = _);
+  let v;
+  t[2] === f ? v = t[3] : (v = e => {
+    f.setPromptText(e)
+  }, t[2] = f, t[3] = v);
+  let y;
+  t[4] === f ? y = t[5] : (y = e => {
+    f.setText(e)
+  }, t[4] = f, t[5] = y);
+  let b;
+  t[6] !== n || t[7] !== m || t[8] !== r || t[9] !== i || t[10] !== a || t[11] !== o || t[12] !== p || t[13] !== s.actions.remove || t[14] !== s.actions.reorder || t[15] !== s.actions.update || t[16] !== s.messages || t[17] !== c || t[18] !== l || t[19] !== u || t[20] !== _ || t[21] !== v || t[22] !== y ? (b = SG({
+    conversationId: n,
+    editingMessagePosition: m,
+    executionHostId: r,
+    focusComposer: i,
+    incrementAttachmentGeneration: a,
+    onSubmitLocal: o,
+    pastedTextAttachments: p,
+    queuedMessages: s.messages,
+    remoteSshMessageAnalyticsContext: c,
+    removeQueuedMessage: s.actions.remove,
+    reorderQueuedMessages: s.actions.reorder,
+    setComments: l,
+    setComposerStateField: _,
+    setEditingMessagePosition: h,
+    setPromptText: v,
+    setPriorConversation: u,
+    setText: y,
+    updateQueuedMessage: s.actions.update
+  }), t[6] = n, t[7] = m, t[8] = r, t[9] = i, t[10] = a, t[11] = o, t[12] = p, t[13] = s.actions.remove, t[14] = s.actions.reorder, t[15] = s.actions.update, t[16] = s.messages, t[17] = c, t[18] = l, t[19] = u, t[20] = _, t[21] = v, t[22] = y, t[23] = b) : b = t[23];
+  let x;
+  return t[24] !== g || t[25] !== b ? (x = {
+    editingMessageId: g,
+    ...b
+  }, t[24] = g, t[25] = b, t[26] = x) : x = t[26], x
+}
+
+function SG({
+  conversationId: e,
+  editingMessagePosition: t,
+  executionHostId: n,
+  focusComposer: r,
+  incrementAttachmentGeneration: i,
+  onSubmitLocal: a,
+  pastedTextAttachments: o,
+  queuedMessages: s,
+  remoteSshMessageAnalyticsContext: c,
+  removeQueuedMessage: l,
+  reorderQueuedMessages: u,
+  setComments: d,
+  setComposerStateField: f,
+  setEditingMessagePosition: p,
+  setPromptText: m,
+  setPriorConversation: h,
+  setText: g,
+  updateQueuedMessage: _
+}) {
+  return {
+    handleDeleteMessage: e => {
+      let t = s.find(t => t.id === e);
+      t != null && mf(n, t.context.fileAttachments, t.context.pastedTextAttachments ?? []), l(e)
+    },
+    handleEditMessage: e => {
+      let t = s.findIndex(t => t.id === e),
+        a = s[t];
+      if (a == null) return;
+      i(), bf(n, o), l(e), p({
+        messageId: e,
+        previousMessageId: s[t - 1]?.id ?? null,
+        nextMessageId: s[t + 1]?.id ?? null
+      }), Xc(a.text) ? m(a.text) : g(a.text);
+      let c = new Set(Af(a.context.fileAttachments, a.context.generatedPastedTextAttachmentPaths)),
+        u = a.context.pastedTextAttachments ?? CG(a.context.fileAttachments, c, n);
+      f(`imageAttachments`, a.context.imageAttachments), f(`imageCommentDraft`, a.context.imageCommentDraft ?? null), f(`appshotContexts`, a.context.appshotContexts ?? []), f(`fileAttachments`, tu(a.context.fileAttachments.filter(e => !c.has(e.path)))), f(`pastedTextAttachments`, zp(u, n)), f(`addedFiles`, tu(a.context.addedFiles)), d(a.context.commentAttachments ?? []), f(`mcpAppModelContextAttachments`, a.context.mcpAppModelContextAttachments ?? []), f(`selectedTextAttachments`, a.context.selectedTextAttachments ?? []), f(`pullRequestChecks`, a.context.pullRequestChecks ?? []), f(`pullRequestMergeConflict`, a.context.pullRequestMergeConflict ?? null), h(a.context.priorConversation ?? null), r()
+    },
+    handleEditedMessageSubmitted: e => {
+      if (t != null) {
+        if (e != null) {
+          let n = s.map(e => e.id).filter(t => t !== e),
+            r = t.nextMessageId == null ? -1 : n.indexOf(t.nextMessageId),
+            i = t.previousMessageId == null ? -1 : n.indexOf(t.previousMessageId),
+            a = n.length;
+          r === -1 ? i !== -1 && (a = i + 1) : a = r, n.splice(a, 0, e), u(n)
+        }
+        p(null)
+      }
+    },
+    handleSendNowMessage: t => {
+      yG({
+        conversationId: e,
+        executionHostId: n,
+        messageId: t,
+        queuedMessages: s,
+        removeQueuedMessage: l,
+        updateQueuedMessage: _,
+        onSendResult: (e, t) => {
+          yE(c, e, {
+            turnId: t?.turnId
+          })
+        },
+        onSubmitLocal: a
+      })
+    }
+  }
+}
+
+function CG(e, t, n) {
+  return e.filter(e => t.has(e.path)).map(e => ({
+    characterCount: he + 1,
+    file: e,
+    hostId: n,
+    preview: ``
+  }))
+}
+var wG, TG, EG = e((() => {
+  wG = q(), R(), k(), TG = t(U(), 1), wE(), Zi(), Gi(), Ju(), mu(), Cf(), rs(), ms(), bG()
+}));
+
+function DG(e) {
+  return e.url == null || e.url === `` ? null : Xg(e, kG)
+}
+
+function OG(e) {
+  return Xg(e, AG)
+}
+var kG, AG, jG, MG, NG, PG = e((() => {
+  _g(), kG = `https://openai.com/form/life-sciences-access/`, AG = `https://openai.com/form/enterprise-trusted-access-for-cyber/`, jG = `1204019290`, MG = `2362998955`, NG = `2071275089`
+}));
+
+function FG(e) {
+  let t = (0, IG.c)(41),
+    {
+      domain: n,
+      threadId: r,
+      turnId: i
+    } = e,
+    a = C(d),
+    o = Li() === !0,
+    {
+      value: s
+    } = np(jG),
+    {
+      value: c
+    } = np(MG),
+    {
+      value: l
+    } = np(NG),
+    u;
+  t[0] === l ? u = t[1] : (u = Xg(l, VG), t[0] = l, t[1] = u);
+  let f = u,
+    p = HG[n],
+    m = (0, LG.useRef)(null),
+    h;
+  t[2] !== p || t[3] !== a || t[4] !== r || t[5] !== i ? (h = e => {
+    su(a, ef, {
+      action: e,
+      protectionType: p,
+      surface: Xp.CODEX_SAFETY_UX_SURFACE_BLOCK,
+      threadId: r ?? void 0,
+      turnId: i ?? void 0
+    })
+  }, t[2] = p, t[3] = a, t[4] = r, t[5] = i, t[6] = h) : h = t[6];
+  let g = h,
+    _, v;
+  t[7] !== p || t[8] !== a || t[9] !== r || t[10] !== i ? (_ = () => {
+    m.current !== p && (m.current = p, su(a, ef, {
+      action: Df.CODEX_SAFETY_UX_ACTION_SHOWN,
+      protectionType: p,
+      surface: Xp.CODEX_SAFETY_UX_SURFACE_BLOCK,
+      threadId: r ?? void 0,
+      turnId: i ?? void 0
+    }))
+  }, v = [p, a, r, i], t[7] = p, t[8] = a, t[9] = r, t[10] = i, t[11] = _, t[12] = v) : (_ = t[11], v = t[12]), (0, LG.useEffect)(_, v);
+  let y;
+  t[13] === g ? y = t[14] : (y = (e, t, n) => (0, RG.jsx)(Rr, {
+    className: `cursor-interaction underline underline-offset-2 hover:text-token-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-token-focus-border`,
+    href: e,
+    initiator: `open_in_browser_bridge`,
+    isBrowserSidebarEnabled: !1,
+    onClickCapture: n == null ? void 0 : () => g(n),
+    children: t
+  }, e), t[13] = g, t[14] = y);
+  let b = y,
+    x;
+  if (n === `bio`) {
+    let e;
+    t[15] === s ? e = t[16] : (e = DG(s), t[15] = s, t[16] = e);
+    let n = e,
+      r;
+    t[17] !== b || t[18] !== n ? (r = n == null ? (0, RG.jsx)(X, {
+      id: `codex.safetyComposerBanner.bio.unavailableBody`,
+      defaultMessage: `We've limited access to this content for safety reasons. This type of information may be used to benefit or to harm people. We are continuously refining our work in this area, and you can read more about our approach in our <blogLink>blog post</blogLink> and <modelSpecLink>Model Spec</modelSpecLink>.`,
+      description: `Body for the bio safety access banner when Trusted Access is unavailable`,
+      values: {
+        blogLink: e => b(zG, e),
+        modelSpecLink: e => b(BG, e)
+      }
+    }) : (0, RG.jsx)(X, {
+      id: `codex.safetyComposerBanner.bio.body`,
+      defaultMessage: `We take extra caution with requests involving biological research and applications that could pose safety risks. If you’re a researcher at an approved organization, you may be able to apply for <link>Trusted Access</link>.`,
+      description: `Body for bio safety access banner`,
+      values: {
+        link: e => b(n, e, Df.CODEX_SAFETY_UX_ACTION_TRUSTED_ACCESS_CLICKED)
+      }
+    }), t[17] = b, t[18] = n, t[19] = r) : r = t[19], x = r
+  } else {
+    let e;
+    t[20] === c ? e = t[21] : (e = OG(c), t[20] = c, t[21] = e);
+    let n = e,
+      r;
+    t[22] !== b || t[23] !== n ? (r = (0, RG.jsx)(X, {
+      id: `codex.safetyComposerBanner.cyber.body`,
+      defaultMessage: `We take extra caution with cybersecurity requests. If you’re a security professional, you may be able to apply for <link>Trusted Access</link>.`,
+      description: `Body for cyber safety access banner`,
+      values: {
+        link: e => b(n, e, Df.CODEX_SAFETY_UX_ACTION_TRUSTED_ACCESS_CLICKED)
+      }
+    }), t[22] = b, t[23] = n, t[24] = r) : r = t[24], x = r
+  }
+  let S;
+  t[25] === Symbol.for(`react.memo_cache_sentinel`) ? (S = (0, RG.jsx)(Mv, {
+    className: `icon-base shrink-0 text-token-text-secondary`
+  }), t[25] = S) : S = t[25];
+  let w;
+  t[26] === Symbol.for(`react.memo_cache_sentinel`) ? (w = (0, RG.jsx)(`div`, {
+    className: `text-base leading-5 font-medium text-token-foreground`,
+    children: (0, RG.jsx)(X, {
+      id: `codex.safetyComposerBanner.title`,
+      defaultMessage: `This content can't be shown`,
+      description: `Title for bio/cyber safety access banner`
+    })
+  }), t[26] = w) : w = t[26];
+  let T;
+  t[27] === x ? T = t[28] : (T = (0, RG.jsxs)(`div`, {
+    className: `min-w-0 flex-1`,
+    children: [w, (0, RG.jsx)(`div`, {
+      className: `mt-2 text-sm leading-[18px] text-token-text-secondary`,
+      children: x
+    })]
+  }), t[27] = x, t[28] = T);
+  let E = o ? `!bg-white !text-black hover:!bg-white/80` : `!bg-black !text-white hover:!bg-black/80`,
+    D;
+  t[29] === E ? D = t[30] : (D = Y(`flex h-9 shrink-0 cursor-interaction items-center rounded-full border border-transparent px-4 text-base leading-[18px] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-token-focus-border`, E), t[29] = E, t[30] = D);
+  let O;
+  t[31] === g ? O = t[32] : (O = () => {
+    g(Df.CODEX_SAFETY_UX_ACTION_LEARN_MORE_CLICKED)
+  }, t[31] = g, t[32] = O);
+  let k;
+  t[33] === Symbol.for(`react.memo_cache_sentinel`) ? (k = (0, RG.jsx)(X, {
+    id: `codex.safetyComposerBanner.learnMore`,
+    defaultMessage: `Learn more`,
+    description: `Button linking to more information about safety buffering`
+  }), t[33] = k) : k = t[33];
+  let A;
+  t[34] !== f || t[35] !== D || t[36] !== O ? (A = (0, RG.jsx)(Rr, {
+    className: D,
+    href: f,
+    initiator: `open_in_browser_bridge`,
+    isBrowserSidebarEnabled: !1,
+    onClickCapture: O,
+    children: k
+  }), t[34] = f, t[35] = D, t[36] = O, t[37] = A) : A = t[37];
+  let j;
+  return t[38] !== A || t[39] !== T ? (j = (0, RG.jsxs)(`aside`, {
+    className: `mx-auto flex w-full max-w-[1256px] items-center gap-6 rounded-[32px] border border-token-input-border bg-token-input-background px-12 py-3 text-token-foreground shadow-[0_1px_2px_rgba(0,0,0,0.03)] max-sm:gap-3 max-sm:px-4 max-sm:py-2`,
+    role: `status`,
+    "aria-live": `polite`,
+    children: [S, T, A]
+  }), t[38] = A, t[39] = T, t[40] = j) : j = t[40], j
+}
+var IG, LG, RG, zG, BG, VG, HG, UG = e((() => {
+  IG = q(), Uu(), Ls(), R(), LG = t(U(), 1), Fu(), an(), kv(), bd(), c(), Dp(), _g(), bo(), PG(), RG = J(), zG = `https://openai.com/index/preparing-for-future-ai-capabilities-in-biology/`, BG = `https://openai.com/index/introducing-the-model-spec/`, VG = `https://help.openai.com/en/articles/20001326`, HG = {
+    bio: Lp.CODEX_SAFETY_UX_PROTECTION_TYPE_BIO,
+    cyber: Lp.CODEX_SAFETY_UX_PROTECTION_TYPE_CYBER
+  }
+}));
+
+function WG({
+  composerLayoutMode: e,
+  hasVisibleAttachments: t,
+  isEditorMultiline: n,
+  isVoiceLayoutActive: r,
+  lockedLayout: i,
+  singleLineInputWidth: a,
+  singleLineTextWidth: o
+}) {
+  switch (e) {
+    case `multiline`:
+      return !1;
+    case `auto-single-line`:
+      return t || n || r ? !1 : i == null ? a == null ? !0 : o + GG <= a : i === `single-line`
+  }
+}
+var GG, KG = e((() => {
+  GG = 32
+}));
+
+function qG(e) {
+  let t = (0, JG.c)(13),
+    {
+      enabled: n,
+      onOpenSideChat: r
+    } = e,
+    i = Ld(),
+    a;
+  t[0] === i ? a = t[1] : (a = i.formatMessage({
+    id: `composer.sideSlashCommand.title`,
+    defaultMessage: `Side`,
+    description: `Title for the side chat slash command`
+  }), t[0] = i, t[1] = a);
+  let o;
+  t[2] === i ? o = t[3] : (o = i.formatMessage({
+    id: `composer.sideSlashCommand.description`,
+    defaultMessage: `Start a side conversation in an ephemeral fork`,
+    description: `Description for the side chat slash command`
+  }), t[2] = i, t[3] = o);
+  let s;
+  t[4] !== n || t[5] !== r ? (s = [n, r], t[4] = n, t[5] = r, t[6] = s) : s = t[6];
+  let c;
+  return t[7] !== n || t[8] !== r || t[9] !== a || t[10] !== o || t[11] !== s ? (c = {
+    id: `side`,
+    title: a,
+    description: o,
+    requiresEmptyComposer: !1,
+    Icon: LC,
+    enabled: n,
+    onSelect: r,
+    dependencies: s
+  }, t[7] = n, t[8] = r, t[9] = a, t[10] = o, t[11] = s, t[12] = c) : c = t[12], jz(c), null
+}
+var JG, YG = e((() => {
+  JG = q(), Fu(), RC(), Yz()
+}));
+
+function XG(e) {
+  return $G({
+    ...QG(e),
+    disableSubmitForUnsupportedImageInputs: !e.supportsImageInputs && (e.imageAttachments.length > 0 || e.hasAppshotContexts || e.hasCommentImages),
+    disableSubmitForImageUploads: e.composerMode === `cloud` && e.imageAttachments.some(e => e.uploadStatus === `uploading`),
+    disableSubmitForFileUploads: e.hasPendingFileAttachments,
+    hasUnavailablePastedTextAttachments: e.hasUnavailablePastedTextAttachments,
+    hasMessageContent: e.hasMessageContent
+  })
+}
+
+function ZG(e) {
+  return $G({
+    ...QG(e, {
+      blockPendingPermissionsInCloud: !0
+    }),
+    disableSubmitForUnsupportedImageInputs: !e.supportsImageInputs && oK(e.comment),
+    disableSubmitForImageUploads: !1,
+    disableSubmitForFileUploads: !1,
+    hasUnavailablePastedTextAttachments: !1,
+    hasMessageContent: !0
+  })
+}
+
+function QG(e, {
+  blockPendingPermissionsInCloud: t = !1
+} = {}) {
+  return {
+    hasWindowsSandboxRequirementError: e.agentMode !== `read-only` && e.hasWindowsSandboxRequirementError,
+    windowsSandboxRequirement: e.isWindowsSandboxSetupPending ? `setup` : e.agentMode === `read-only` ? null : e.windowsSandboxRequirement,
+    disableSubmitForPendingPermissionsMode: (t || e.composerMode !== `cloud`) && (e.isAgentModePending || e.agentMode !== `read-only` && e.isWindowsSandboxRequirementPending && !e.isWindowsSandboxSetupPending),
+    isMissingWorkspaceRoots: sK(e),
+    isRestorableWorkingDirectory: e.composerMode === `local` && e.localWorkspaceMaterialization === `restorable`,
+    isMissingWorkingDirectory: e.composerMode === `local` && e.localWorkspaceMaterialization === `gone`,
+    isWorkspaceStatusUnavailable: e.composerMode === `local` && e.localWorkspaceMaterialization === `unavailable` && !(e.isLocalModeOnRemoteHost && e.followUp?.type === `local`),
+    disableSubmitForMissingLocalConfig: e.composerMode === `local` && e.localWorkspaceMaterialization === `loading` || eK(e),
+    disableSubmitForDisconnectedRemoteHost: tK(e),
+    disableSubmitForLoginRequiredRemoteHost: nK(e),
+    disableSubmitForMissingRemoteProjectPath: rK(e),
+    disableSubmitForMissingCloudConfig: iK(e),
+    disableForMissingFollowUpCloudTurn: aK(e)
+  }
+}
+
+function $G({
+  hasWindowsSandboxRequirementError: e,
+  windowsSandboxRequirement: t,
+  disableSubmitForPendingPermissionsMode: n,
+  isMissingWorkspaceRoots: r,
+  isRestorableWorkingDirectory: i,
+  isMissingWorkingDirectory: a,
+  isWorkspaceStatusUnavailable: o,
+  disableSubmitForMissingLocalConfig: s,
+  disableSubmitForDisconnectedRemoteHost: c,
+  disableSubmitForLoginRequiredRemoteHost: l,
+  disableSubmitForMissingRemoteProjectPath: u,
+  disableSubmitForMissingCloudConfig: d,
+  disableSubmitForUnsupportedImageInputs: f,
+  disableSubmitForImageUploads: p,
+  disableSubmitForFileUploads: m,
+  hasUnavailablePastedTextAttachments: h,
+  disableForMissingFollowUpCloudTurn: g,
+  hasMessageContent: _
+}) {
+  return e ? `windows-sandbox-readiness-error` : t === `setup` ? `windows-sandbox-required` : t === `update` ? `windows-sandbox-update-required` : n ? `loading-local-config` : r ? `missing-workspace` : i ? `restorable-working-directory` : a ? `missing-working-directory` : o ? `workspace-status-unavailable` : s ? `loading-local-config` : c ? `remote-disconnected` : l ? `remote-login-required` : u ? `missing-remote-project-path` : d ? `missing-cloud-config` : f ? `unsupported-image-inputs` : p ? `image-uploads` : m ? `file-uploads` : h ? `pasted-text-unavailable` : g ? `missing-cloud-turn` : _ ? null : `empty-message`
+}
+
+function eK({
+  composerMode: e,
+  workspaceRootsLoading: t,
+  workspaceRootsForSubmit: n
+}) {
+  return e === `local` && t && !n.some(e => e !== `/`)
+}
+
+function tK({
+  isLocalModeOnRemoteHost: e,
+  localRemoteConnectionState: t
+}) {
+  return e && t === `disconnected`
+}
+
+function nK({
+  isLocalModeOnRemoteHost: e,
+  remoteConnectionError: t
+}) {
+  return e && t?.code === `login-required`
+}
+
+function rK({
+  isLocalModeOnRemoteHost: e,
+  currentRemoteCwd: t
+}) {
+  return e && t == null
+}
+
+function iK({
+  composerMode: e,
+  followUpCloudStartingState: t,
+  isWorktreeSnapshotsEnabled: n,
+  codeEnvironment: r
+}) {
+  return e === `cloud` && t !== `direct-follow-up` && !n && !r
+}
+
+function aK({
+  followUp: e
+}) {
+  return e?.type === `cloud` && !e.selectedTurnId
+}
+
+function oK(e) {
+  return e.localBrowserScreenshot != null || e.localPdfScreenshot != null || (e.localBrowserAttachedImages?.length ?? 0) > 0
+}
+
+function sK({
+  composerMode: e,
+  workspaceRootsLoading: t,
+  workspaceRootsForSubmit: n,
+  canUseProjectlessThreads: r,
+  isProjectlessConversation: i,
+  isBrowserEnvironmentSelectionActive: a,
+  isRemoteProjectExecution: o
+}) {
+  let s = ss(n),
+    c = e === `local` && (i || r && s),
+    l = (n.some(e => e !== `/`) || o) && !s;
+  return e !== `cloud` && !t && !l && !c && !(e === `local` && a)
+}
+
+function cK({
+  submitBlockReason: e,
+  intl: t,
+  imageInputUnsupportedReason: n
+}) {
+  switch (e) {
+    case `windows-sandbox-required`:
+      return t.formatMessage({
+        id: `composer.submit.windowsSandboxRequired`,
+        defaultMessage: `Set up Agent sandbox to continue`,
+        description: `Message shown when submitting is disabled until Windows sandbox setup finishes`
+      });
+    case `windows-sandbox-update-required`:
+      return t.formatMessage({
+        id: `composer.submit.windowsSandboxUpdateRequired`,
+        defaultMessage: `Update Agent sandbox to continue`,
+        description: `Message shown when submitting is disabled until the Windows sandbox update finishes`
+      });
+    case `windows-sandbox-readiness-error`:
+      return t.formatMessage({
+        id: `composer.submit.windowsSandboxReadinessError`,
+        defaultMessage: `Couldn't check Agent sandbox status`,
+        description: `Message shown when submitting is disabled because the Windows sandbox readiness check failed`
+      });
+    case `missing-workspace`:
+      return t.formatMessage({
+        id: `composer.submit.noWorkspace`,
+        defaultMessage: `Add a project to use Codex`,
+        description: `Message shown when the extension has no workspace folders available`
+      });
+    case `restorable-working-directory`:
+      return t.formatMessage({
+        id: `composer.submit.restorableWorkingDirectory`,
+        defaultMessage: `Restore the worktree to continue`,
+        description: `Message shown when submitting is disabled because a cleaned-up worktree must be restored`
+      });
+    case `missing-working-directory`:
+      return t.formatMessage({
+        id: `composer.submit.missingWorkingDirectory`,
+        defaultMessage: `This chat's working directory no longer exists`,
+        description: `Message shown when submitting is disabled because the working directory is gone and cannot be restored`
+      });
+    case `workspace-status-unavailable`:
+      return t.formatMessage({
+        id: `composer.submit.workspaceStatusUnavailable`,
+        defaultMessage: `Couldn't check worktree status`,
+        description: `Message shown when submitting is disabled because the managed worktree cannot be inspected`
+      });
+    case `loading-local-config`:
+      return t.formatMessage({
+        id: `composer.submit.loadingLocalConfig`,
+        defaultMessage: `Loading…`,
+        description: `Message shown when the local composer is disabled while workspace information loads`
+      });
+    case `remote-disconnected`:
+      return t.formatMessage({
+        id: `composer.submit.remoteDisconnected`,
+        defaultMessage: `Remote connection is disconnected`,
+        description: `Message shown when the remote connection is disconnected`
+      });
+    case `remote-login-required`:
+      return t.formatMessage({
+        id: `composer.submit.remoteUnauthed`,
+        defaultMessage: `Remote connection needs authentication`,
+        description: `Message shown when the remote connection is connected but unauthenticated`
+      });
+    case `missing-remote-project-path`:
+      return t.formatMessage({
+        id: `composer.submit.missingRemoteProjectPath`,
+        defaultMessage: `Set a remote project path to continue`,
+        description: `Message shown when remote submission is disabled until a mapped remote project path is selected`
+      });
+    case `missing-cloud-config`:
+      return t.formatMessage({
+        id: `composer.submit.missingCloudConfig`,
+        defaultMessage: `You must choose a cloud environment`,
+        description: `Message shown when cloud submission is disabled due to missing configuration`
+      });
+    case `unsupported-image-inputs`:
+      return n;
+    case `image-uploads`:
+      return t.formatMessage({
+        id: `composer.submit.waitForImageUploads`,
+        defaultMessage: `Images uploading…`,
+        description: `Message shown when the submit button is disabled because images are still uploading`
+      });
+    case `file-uploads`:
+      return t.formatMessage({
+        id: `composer.submit.waitForFileUploads`,
+        defaultMessage: `Files uploading…`,
+        description: `Message shown when the submit button is disabled because files are still uploading`
+      });
+    case `pasted-text-unavailable`:
+      return t.formatMessage({
+        id: `composer.submit.pastedTextUnavailable`,
+        defaultMessage: `Pasted text is unavailable for this target`,
+        description: `Message shown when pasted text cannot be submitted to the selected execution target`
+      });
+    case `missing-cloud-turn`:
+      return t.formatMessage({
+        id: `composer.submit.missingCloudTurn`,
+        defaultMessage: `Cannot follow-up on this task`,
+        description: `Message shown when a follow-up cloud task requires a selected turn`
+      });
+    case `empty-message`:
+      return t.formatMessage({
+        id: `composer.submit.emptyMessage`,
+        defaultMessage: `Type a message and click send to get started`,
+        description: `Message shown when submitting is disabled because the composer is empty`
+      })
+  }
+}
+var lK = e((() => {
+  Il()
+}));
+
+function uK(e) {
+  let t = (0, fK.c)(21),
+    {
+      open: n,
+      onOpenChange: r,
+      message: i,
+      title: a,
+      actions: o,
+      onSubmit: s
+    } = e;
+  if (!n || !i) return null;
+  let c;
+  t[0] === s ? c = t[1] : (c = e => {
+    e.preventDefault(), s?.()
+  }, t[0] = s, t[1] = c);
+  let l;
+  t[2] === a ? l = t[3] : (l = a ?? (0, pK.jsx)(X, {
+    id: `composer.submit.blockedDialogTitle`,
+    defaultMessage: `Unable to send message`,
+    description: `Title shown when the composer cannot submit`
+  }), t[2] = a, t[3] = l);
+  let u;
+  t[4] === l ? u = t[5] : (u = (0, pK.jsx)(as, {
+    children: (0, pK.jsx)(Pl, {
+      title: (0, pK.jsx)(Fi, {
+        className: `contents`,
+        children: l
+      })
+    })
+  }), t[4] = l, t[5] = u);
+  let d;
+  t[6] === i ? d = t[7] : (d = (0, pK.jsx)(as, {
+    className: `text-token-description-foreground`,
+    children: (0, pK.jsx)(vo, {
+      children: i
+    })
+  }), t[6] = i, t[7] = d);
+  let f;
+  t[8] !== o || t[9] !== r ? (f = o ?? (0, pK.jsx)(go, {
+    color: `primary`,
+    onClick: () => r(!1),
+    children: (0, pK.jsx)(X, {
+      id: `composer.submit.blockedDialogOk`,
+      defaultMessage: `OK`,
+      description: `Button label to close the submit blocked dialog`
+    })
+  }), t[8] = o, t[9] = r, t[10] = f) : f = t[10];
+  let p;
+  t[11] === f ? p = t[12] : (p = (0, pK.jsx)(as, {
+    children: (0, pK.jsx)(pl, {
+      children: f
+    })
+  }), t[11] = f, t[12] = p);
+  let m;
+  t[13] !== c || t[14] !== u || t[15] !== d || t[16] !== p ? (m = (0, pK.jsxs)(Jo, {
+    as: `form`,
+    onSubmit: c,
+    children: [u, d, p]
+  }), t[13] = c, t[14] = u, t[15] = d, t[16] = p, t[17] = m) : m = t[17];
+  let h;
+  return t[18] !== r || t[19] !== m ? (h = (0, pK.jsx)(Cl, {
+    open: !0,
+    onOpenChange: r,
+    children: m
+  }), t[18] = r, t[19] = m, t[20] = h) : h = t[20], h
+}
+
+function dK(e) {
+  let t = (0, fK.c)(15),
+    {
+      open: n,
+      onOpenChange: r,
+      queuedMessageCount: i,
+      onClearQueue: a,
+      onSubmit: o
+    } = e,
+    s;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (s = (0, pK.jsx)(X, {
+    id: `composer.pausedQueueSubmit.title`,
+    defaultMessage: `Send message?`,
+    description: `Title shown when sending a message while the queue is paused after an interruption`
+  }), t[0] = s) : s = t[0];
+  let c;
+  t[1] === i ? c = t[2] : (c = (0, pK.jsx)(X, {
+    id: `composer.pausedQueueSubmit.description`,
+    defaultMessage: `You are about to send a message. Do you want to clear the {count, plural, one {# message} other {# messages}} previously queued?`,
+    description: `Description asking whether to clear paused queued messages before sending a new message`,
+    values: {
+      count: i
+    }
+  }), t[1] = i, t[2] = c);
+  let l;
+  t[3] === Symbol.for(`react.memo_cache_sentinel`) ? (l = (0, pK.jsx)(X, {
+    id: `composer.pausedQueueSubmit.clear`,
+    defaultMessage: `Clear queue`,
+    description: `Button to clear the paused queue and send the new message`
+  }), t[3] = l) : l = t[3];
+  let u;
+  t[4] === a ? u = t[5] : (u = (0, pK.jsx)(go, {
+    color: `danger`,
+    size: `large`,
+    onClick: a,
+    children: l
+  }), t[4] = a, t[5] = u);
+  let d;
+  t[6] === Symbol.for(`react.memo_cache_sentinel`) ? (d = (0, pK.jsx)(go, {
+    type: `submit`,
+    color: `primary`,
+    size: `large`,
+    children: (0, pK.jsx)(X, {
+      id: `composer.pausedQueueSubmit.send`,
+      defaultMessage: `Send message`,
+      description: `Button to send a new message and resume the paused queue`
+    })
+  }), t[6] = d) : d = t[6];
+  let f;
+  t[7] === u ? f = t[8] : (f = (0, pK.jsxs)(pK.Fragment, {
+    children: [u, d]
+  }), t[7] = u, t[8] = f);
+  let p;
+  return t[9] !== r || t[10] !== o || t[11] !== n || t[12] !== c || t[13] !== f ? (p = (0, pK.jsx)(uK, {
+    open: n,
+    onOpenChange: r,
+    title: s,
+    onSubmit: o,
+    message: c,
+    actions: f
+  }), t[9] = r, t[10] = o, t[11] = n, t[12] = c, t[13] = f, t[14] = p) : p = t[14], p
+}
+var fK, pK, mK = e((() => {
+  fK = q(), Fu(), Ni(), Ti(), di(), pK = J()
+}));
+async function hK({
+  isEasterEggEnabled: e,
+  confirmedGoalReplacementDraft: t,
+  getImageAttachments: n,
+  getPastedTextAttachments: r,
+  isGoalActionAvailable: i,
+  isGoalModeActive: a,
+  promptRaw: o
+}) {
+  if (t != null) return {
+    status: `ready`,
+    draft: t
+  };
+  let s = i ? cd(o, e) : null;
+  if (i && s == null && a && (s = o), s == null) return {
+    status: `not-goal`
+  };
+  s = s.replace(/\[((?:\\.|[^\]])+)\]\((?:plugin|app):\/\/(?:\\.|[^)])+\)/g, (e, t) => Wu(t)).trim();
+  let c = r(),
+    l = n();
+  return s.length === 0 && c.length === 0 && l.length === 0 ? {
+    status: `empty`
+  } : {
+    status: `ready`,
+    draft: {
+      objective: s,
+      pastedTextAttachments: [...c],
+      imageAttachments: l.map(({
+        src: e,
+        localPath: t,
+        filename: n
+      }) => ({
+        src: e,
+        localPath: t,
+        filename: n
+      }))
+    }
+  }
+}
+var gK = e((() => {
+  Uf(), Md()
+}));
+
+function _K(e) {
+  let t = (0, bK.c)(10),
+    {
+      childConversationIds: n,
+      manager: r
+    } = e,
+    i;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (i = {
+    key: ``,
+    value: []
+  }, t[0] = i) : i = t[0];
+  let a = (0, xK.useRef)(i),
+    o;
+  t[1] === n ? o = t[2] : (o = n.join(`
+`), t[1] = n, t[2] = o);
+  let s = o,
+    c;
+  t[3] !== n || t[4] !== s || t[5] !== r ? (c = () => {
+    if (n.length === 0) return a.current.key === s && a.current.value.length === 0 || (a.current = {
+      key: s,
+      value: []
+    }), a.current.value;
+    let e = n.map(e => r.getConversation(e));
+    return a.current.key === s && a.current.value.length === e.length && e.every((e, t) => e === a.current.value[t]) || (a.current = {
+      key: s,
+      value: e
+    }), a.current.value
+  }, t[3] = n, t[4] = s, t[5] = r, t[6] = c) : c = t[6];
+  let l = c,
+    u;
+  return t[7] !== n || t[8] !== r ? (u = e => {
+    if (n.length === 0) return yK;
+    let t = n.map(t => r.addConversationCallback(t, e)),
+      i = r.addAnyConversationCallback(e);
+    return () => {
+      t.forEach(vK), i()
+    }
+  }, t[7] = n, t[8] = r, t[9] = u) : u = t[9], (0, xK.useSyncExternalStore)(u, l, l)
+}
+
+function vK(e) {
+  e()
+}
+
+function yK() {}
+var bK, xK, SK = e((() => {
+  bK = q(), xK = t(U(), 1)
+}));
+
+function CK(e) {
+  let t = (0, EK.c)(24),
+    {
+      activeConversationId: n,
+      conversation: r,
+      enabled: i,
+      manager: a
+    } = e,
+    o;
+  bb0: {
+    if (!i) {
+      let e;
+      t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (e = [], t[0] = e) : e = t[0], o = e;
+      break bb0
+    }
+    let e;t[1] === r ? e = t[2] : (e = kP(r), t[1] = r, t[2] = e),
+    o = e
+  }
+  let s = o,
+    c;
+  t[3] === s ? c = t[4] : (c = s.map(TK), t[3] = s, t[4] = c);
+  let l = c,
+    u;
+  t[5] !== l || t[6] !== a ? (u = {
+    manager: a,
+    childConversationIds: l
+  }, t[5] = l, t[6] = a, t[7] = u) : u = t[7];
+  let d = _K(u),
+    f, p;
+  t[8] !== d || t[9] !== r || t[10] !== i || t[11] !== a || t[12] !== s ? (f = i ? zP({
+    conversation: r,
+    memberships: s,
+    childConversations: d,
+    childConversationSuppressedStates: s.map(e => a.isConversationSuppressedAfterArchive(e.conversationId))
+  }) : [], p = f.map(wK), t[8] = d, t[9] = r, t[10] = i, t[11] = a, t[12] = s, t[13] = f, t[14] = p) : (f = t[13], p = t[14]);
+  let m = p,
+    h;
+  bb1: {
+    if (!i) {
+      h = null;
+      break bb1
+    }
+    let e;t[15] !== n || t[16] !== d || t[17] !== s ? (e = BP({
+      activeConversationId: n,
+      memberships: s,
+      childConversations: d
+    }), t[15] = n, t[16] = d, t[17] = s, t[18] = e) : e = t[18],
+    h = e
+  }
+  let g = h,
+    _;
+  return t[19] !== g || t[20] !== s || t[21] !== m || t[22] !== f ? (_ = {
+    memberships: s,
+    rows: f,
+    mentionItems: m,
+    firstApproval: g
+  }, t[19] = g, t[20] = s, t[21] = m, t[22] = f, t[23] = _) : _ = t[23], _
+}
+
+function wK(e) {
+  return {
+    ...vc({
+      conversationId: e.conversationId,
+      displayName: e.displayName
+    }),
+    conversationId: e.conversationId,
+    agentRole: e.agentRole,
+    status: e.status,
+    statusSummary: e.statusSummary
+  }
+}
+
+function TK(e) {
+  return e.conversationId
+}
+var EK, DK = e((() => {
+  EK = q(), ZP(), Kl(), SK()
+}));
+
+function OK(e) {
+  let t = (0, kK.c)(7),
+    {
+      addImageDataUrls: n,
+      directBrowserConversationId: r,
+      directBrowserTabId: i
+    } = e,
+    [a, o] = (0, AK.useState)(null),
+    s, c;
+  t[0] !== n || t[1] !== r || t[2] !== i ? (s = e => {
+    r == null || i == null || e.conversationId !== r || e.browserTabId !== i || n([{
+      dataUrl: e.image.dataUrl,
+      filename: e.image.filename
+    }])
+  }, c = [n, r, i], t[0] = n, t[1] = r, t[2] = i, t[3] = s, t[4] = c) : (s = t[3], c = t[4]), qe(`browser-sidebar-image-attachment`, s, c);
+  let l, u;
+  return t[5] === Symbol.for(`react.memo_cache_sentinel`) ? (l = e => {
+    o(t => e.isActive ? {
+      browserTabId: e.browserTabId,
+      conversationId: e.conversationId
+    } : t?.conversationId === e.conversationId && t?.browserTabId === e.browserTabId ? null : t)
+  }, u = [], t[5] = l, t[6] = u) : (l = t[5], u = t[6]), qe(`browser-sidebar-image-drag-state`, l, u), r != null && i != null && a?.conversationId === r && a.browserTabId === i ? a.browserTabId : null
+}
+var kK, AK, jK = e((() => {
+  kK = q(), AK = t(U(), 1), H()
+}));
+
+function MK(e) {
+  let t = (0, NK.c)(4),
+    n;
+  t[0] === e ? n = t[1] : (n = t => {
+    let {
+      text: n
+    } = t;
+    e.insertTextAtSelection(n), e.focus()
+  }, t[0] = e, t[1] = n), AE(`codex-micro-insert-composer-text`, e.view.dom, n);
+  let r;
+  t[2] === e ? r = t[3] : (r = t => {
+    let {
+      skill: n
+    } = t;
+    e.insertMentionAtSelection({
+      kind: `skill`,
+      ...n
+    }), e.focus()
+  }, t[2] = e, t[3] = r), AE(`codex-micro-insert-skill-mention`, e.view.dom, r)
+}
+var NK, PK = e((() => {
+  NK = q(), NE()
+}));
+
+function FK(e) {
+  let t = (0, IK.c)(25),
+    {
+      setComposerStateField: n
+    } = e,
+    r;
+  t[0] === n ? r = t[1] : (r = e => {
+    n(`imageAttachments`, e)
+  }, t[0] = n, t[1] = r);
+  let i = r,
+    a;
+  t[2] === n ? a = t[3] : (a = e => {
+    n(`appshotContexts`, e)
+  }, t[2] = n, t[3] = a);
+  let o = a,
+    s;
+  t[4] === n ? s = t[5] : (s = e => {
+    n(`fileAttachments`, t => tu(typeof e == `function` ? e(t) : e))
+  }, t[4] = n, t[5] = s);
+  let c = s,
+    l;
+  t[6] === n ? l = t[7] : (l = e => {
+    n(`addedFiles`, t => tu(typeof e == `function` ? e(t) : e))
+  }, t[6] = n, t[7] = l);
+  let u = l,
+    d;
+  t[8] === n ? d = t[9] : (d = e => {
+    n(`pastedTextAttachments`, e)
+  }, t[8] = n, t[9] = d);
+  let f = d,
+    p;
+  t[10] === i ? p = t[11] : (p = e => {
+    i(t => t.filter(t => t.id !== e))
+  }, t[10] = i, t[11] = p);
+  let m = p,
+    h;
+  t[12] === u ? h = t[13] : (h = e => {
+    u(t => t.filter((t, n) => n !== e))
+  }, t[12] = u, t[13] = h);
+  let g = h,
+    _;
+  t[14] === o ? _ = t[15] : (_ = e => {
+    o(t => t.filter((t, n) => n !== e))
+  }, t[14] = o, t[15] = _);
+  let v = _,
+    y;
+  return t[16] !== v || t[17] !== g || t[18] !== m || t[19] !== u || t[20] !== o || t[21] !== c || t[22] !== i || t[23] !== f ? (y = {
+    handleRemoveFile: g,
+    handleRemoveImage: m,
+    handleRemoveAppshotContext: v,
+    setAddedFiles: u,
+    setFileAttachments: c,
+    setPastedTextAttachments: f,
+    setImageAttachments: i,
+    setAppshotContexts: o
+  }, t[16] = v, t[17] = g, t[18] = m, t[19] = u, t[20] = o, t[21] = c, t[22] = i, t[23] = f, t[24] = y) : y = t[24], y
+}
+var IK, LK = e((() => {
+  IK = q(), Ju()
+}));
+
+function RK(e) {
+  let t = (0, UK.c)(90),
+    {
+      hostId: n,
+      initialDirectoryPath: r
+    } = e,
+    i = Ld(),
+    a = ce(),
+    o = e.mode !== `file`,
+    s = e.mode === `file` ? e.selectedFilePaths : null,
+    c;
+  t[0] === s ? c = t[1] : (c = new Set(s), t[0] = s, t[1] = c);
+  let u = c,
+    d;
+  t[2] === r ? d = t[3] : (d = r?.trim() ?? ``, t[2] = r, t[3] = d);
+  let [f, p] = (0, GK.useState)(d), [m, h] = (0, GK.useState)(!1), [g, _] = (0, GK.useState)(``), v = Yo(g, 300), y, b, x, S;
+  if (t[4] !== f || t[5] !== m || t[6] !== g) {
+    S = g.trim();
+    let e;
+    t[11] === f ? e = t[12] : (e = f.trim() || null, t[11] = f, t[12] = e), b = e, y = !0, x = m && !l(S), t[4] = f, t[5] = m, t[6] = g, t[7] = y, t[8] = b, t[9] = x, t[10] = S
+  } else y = t[7], b = t[8], x = t[9], S = t[10];
+  if (x) b = null, y = !1;
+  else if (m) {
+    let e;
+    t[13] === v ? e = t[14] : (e = v.trim(), t[13] = v, t[14] = e);
+    let n = e;
+    b = n === S ? n : b
+  }
+  let C;
+  t[15] !== b || t[16] !== n || t[17] !== o ? (C = {
+    hostId: n,
+    directoryPath: b,
+    directoriesOnly: o
+  }, t[15] = b, t[16] = n, t[17] = o, t[18] = C) : C = t[18];
+  let w = b ?? ``,
+    T;
+  t[19] !== n || t[20] !== w ? (T = [n, w], t[19] = n, t[20] = w, t[21] = T) : T = t[21];
+  let E;
+  t[22] !== y || t[23] !== T ? (E = {
+    cacheKey: T,
+    enabled: y,
+    staleTime: 0
+  }, t[22] = y, t[23] = T, t[24] = E) : E = t[24];
+  let D;
+  t[25] !== C || t[26] !== E ? (D = {
+    params: C,
+    queryConfig: E
+  }, t[25] = C, t[26] = E, t[27] = D) : D = t[27];
+  let {
+    data: O,
+    error: k,
+    isLoading: A
+  } = Ce(`remote-workspace-directory-entries`, D), j = b || O?.directoryPath || ``, M = y && O?.directoryPath === j ? O.entries : qK, N = j;
+  o && (N = e.selectedPath || j), o && m && (N = g);
+  let P;
+  t[28] !== y || t[29] !== O || t[30] !== j || t[31] !== M || t[32] !== N || t[33] !== o || t[34] !== m || t[35] !== e.selectedPath ? (P = BK(N), y && O?.directoryPath === j && (!m || N === j) && (P = o && M.some(t => t.type === `directory` && t.path === e.selectedPath) ? j : O.parentPath), t[28] = y, t[29] = O, t[30] = j, t[31] = M, t[32] = N, t[33] = o, t[34] = m, t[35] = e.selectedPath, t[36] = P) : P = t[36];
+  let F = A || !y || P == null,
+    I;
+  t[37] === i ? I = t[38] : (I = i.formatMessage({
+    id: `remoteCwdPicker.up`,
+    defaultMessage: `Enclosing folder`,
+    description: `Button label for moving the remote cwd picker to the parent directory`
+  }), t[37] = i, t[38] = I);
+  let L = I,
+    R;
+  t[39] !== i || t[40] !== o ? (R = o ? i.formatMessage({
+    id: `remoteCwdPicker.selectedPath`,
+    defaultMessage: `Selected folder path`,
+    description: `Accessible label for the input showing the selected remote folder path`
+  }) : i.formatMessage({
+    id: `remoteCwdPicker.currentPath`,
+    defaultMessage: `Current folder path`,
+    description: `Accessible label for the disabled input showing the current remote folder path in file picker mode`
+  }), t[39] = i, t[40] = o, t[41] = R) : R = t[41];
+  let ee = R,
+    te;
+  t[42] === Symbol.for(`react.memo_cache_sentinel`) ? (te = e => {
+    h(!1), _(``), p(e)
+  }, t[42] = te) : te = t[42];
+  let ne = te,
+    z;
+  t[43] === e ? z = t[44] : (z = t => {
+    if (e.mode === `file`) return;
+    let n = t.trim();
+    if (e.setSelectedPath(n), l(n)) {
+      p(n), h(!1), _(``);
+      return
+    }
+    h(!0), _(n)
+  }, t[43] = e, t[44] = z);
+  let B = z,
+    re, V;
+  t[45] !== M || t[46] !== n || t[47] !== o || t[48] !== a ? (re = () => {
+    if (M.length === 0) return;
+    let e = M.filter(zK);
+    e.length !== 0 && Promise.all(e.map(e => a.prefetchQuery({
+      queryKey: ae(`remote-workspace-directory-entries`, {
+        hostId: n,
+        directoryPath: e.path,
+        directoriesOnly: o
+      }, [n, e.path.trim()]),
+      queryFn: () => ge(`remote-workspace-directory-entries`, {
+        params: {
+          hostId: n,
+          directoryPath: e.path,
+          directoriesOnly: o
+        }
+      }),
+      staleTime: we.INFINITE
+    })))
+  }, V = [M, n, o, a], t[45] = M, t[46] = n, t[47] = o, t[48] = a, t[49] = re, t[50] = V) : (re = t[49], V = t[50]), (0, GK.useEffect)(re, V);
+  let H;
+  t[51] !== P || t[52] !== e ? (H = () => {
+    P != null && (ne(P), e.mode !== `file` && e.setSelectedPath(P))
+  }, t[51] = P, t[52] = e, t[53] = H) : H = t[53];
+  let U;
+  t[54] === Symbol.for(`react.memo_cache_sentinel`) ? (U = (0, KK.jsx)(Q_, {
+    className: `icon-2xs`
+  }), t[54] = U) : U = t[54];
+  let ie;
+  t[55] !== L || t[56] !== F || t[57] !== H ? (ie = (0, KK.jsx)(go, {
+    className: `shrink-0`,
+    color: `ghost`,
+    size: `composerSm`,
+    uniform: !0,
+    type: `button`,
+    "aria-label": L,
+    disabled: F,
+    onClick: H,
+    children: U
+  }), t[55] = L, t[56] = F, t[57] = H, t[58] = ie) : ie = t[58];
+  let W = !o,
+    oe = !o,
+    G;
+  t[59] === B ? G = t[60] : (G = e => {
+    B(e.currentTarget.value)
+  }, t[59] = B, t[60] = G);
+  let se;
+  t[61] === e ? se = t[62] : (se = t => {
+    if (e.mode === `file`) return;
+    let n = t.target.value;
+    e.setSelectedPath(n), h(!0), _(n)
+  }, t[61] = e, t[62] = se);
+  let K;
+  t[63] === B ? K = t[64] : (K = e => {
+    e.key === `Enter` && (e.preventDefault(), B(e.currentTarget.value))
+  }, t[63] = B, t[64] = K);
+  let le;
+  t[65] !== N || t[66] !== ee || t[67] !== W || t[68] !== oe || t[69] !== G || t[70] !== se || t[71] !== K ? (le = (0, KK.jsx)(`input`, {
+    "aria-label": ee,
+    className: `w-full min-w-0 flex-1 rounded-md border border-token-input-border bg-token-input-background px-2.5 py-1.5 text-sm text-token-input-foreground outline-none disabled:bg-token-foreground/5 disabled:text-token-text-secondary disabled:opacity-100`,
+    disabled: W,
+    readOnly: oe,
+    spellCheck: !1,
+    title: N,
+    value: N,
+    onBlur: G,
+    onChange: se,
+    onKeyDown: K
+  }), t[65] = N, t[66] = ee, t[67] = W, t[68] = oe, t[69] = G, t[70] = se, t[71] = K, t[72] = le) : le = t[72];
+  let ue;
+  t[73] !== ie || t[74] !== le ? (ue = (0, KK.jsxs)(`div`, {
+    className: `mt-1 mb-2 flex min-w-0 items-center gap-1`,
+    children: [ie, le]
+  }), t[73] = ie, t[74] = le, t[75] = ue) : ue = t[75];
+  let de;
+  t[76] === Symbol.for(`react.memo_cache_sentinel`) ? (de = Y(`min-h-0 flex-1`, `bg-token-input-background border-token-input-border flex overflow-y-auto rounded-lg border`), t[76] = de) : de = t[76];
+  let q;
+  t[77] !== y || t[78] !== O || t[79] !== j || t[80] !== M || t[81] !== k || t[82] !== o || t[83] !== A || t[84] !== e || t[85] !== u ? (q = (0, KK.jsx)(`div`, {
+    className: de,
+    children: y ? A && O == null ? (0, KK.jsx)(`div`, {
+      className: `flex w-full items-center justify-center px-4 text-sm text-token-description-foreground`,
+      children: (0, KK.jsx)(X, {
+        id: `remoteCwdPicker.loading`,
+        defaultMessage: `Loading folder contents…`,
+        description: `Message shown while the remote cwd picker is loading the current folder contents`
+      })
+    }) : k || O == null ? (0, KK.jsx)(`div`, {
+      className: `flex w-full items-center justify-center px-4 text-sm text-token-description-foreground`,
+      children: (0, KK.jsx)(X, {
+        id: `remoteCwdPicker.loadError`,
+        defaultMessage: `Unable to load this folder`,
+        description: `Message shown when the remote cwd picker cannot load the current folder contents`
+      })
+    }) : M.length === 0 ? (0, KK.jsx)(`div`, {
+      className: `flex w-full items-center justify-center px-4 text-sm text-token-description-foreground`,
+      children: o ? (0, KK.jsx)(X, {
+        id: `remoteCwdPicker.empty`,
+        defaultMessage: `No folders found in this directory.`,
+        description: `Message shown when the current remote directory has no folders to choose from`
+      }) : (0, KK.jsx)(X, {
+        id: `remoteCwdPicker.emptyFiles`,
+        defaultMessage: `No files or folders found in this directory`,
+        description: `Message shown when the current remote directory has no files or folders to choose from`
+      })
+    }) : (0, KK.jsx)(`div`, {
+      className: `flex w-full flex-col py-1`,
+      children: M.map(t => {
+        if (t.type === `directory`) return (0, KK.jsx)(VK, {
+          entry: t,
+          isSelected: e.mode !== `file` && t.path === e.selectedPath,
+          disabled: A,
+          onOpen: () => {
+            ne(t.path)
+          },
+          onSelect: () => {
+            if (e.mode === `file`) {
+              ne(t.path);
+              return
+            }
+            ne(j), e.setSelectedPath(t.path)
+          }
+        }, t.path);
+        if (e.mode !== `file`) return null;
+        let n = u.has(t.path);
+        return (0, KK.jsx)(HK, {
+          entry: t,
+          isSelected: n,
+          disabled: A,
+          onSelect: () => {
+            e.setSelectedFilePaths(n ? e.selectedFilePaths.filter(e => e !== t.path) : [...e.selectedFilePaths, t.path])
+          }
+        }, t.path)
+      })
+    }) : (0, KK.jsx)(`div`, {
+      className: `flex w-full items-center justify-center px-4 text-sm text-token-description-foreground`,
+      children: (0, KK.jsx)(X, {
+        id: `remoteCwdPicker.enterFolderPath`,
+        defaultMessage: `Enter a folder path to browse`,
+        description: `Message shown when the remote cwd picker path input is empty`
+      })
+    })
+  }), t[77] = y, t[78] = O, t[79] = j, t[80] = M, t[81] = k, t[82] = o, t[83] = A, t[84] = e, t[85] = u, t[86] = q) : q = t[86];
+  let fe;
+  return t[87] !== ue || t[88] !== q ? (fe = (0, KK.jsx)(`div`, {
+    className: `flex h-70 min-h-56 flex-col gap-3`,
+    children: (0, KK.jsxs)(`div`, {
+      className: `flex min-h-0 min-w-0 flex-1 flex-col`,
+      children: [ue, q]
+    })
+  }), t[87] = ue, t[88] = q, t[89] = fe) : fe = t[89], fe
+}
+
+function zK(e) {
+  return e.type === `directory`
+}
+
+function BK(e) {
+  if (e.length === 0) return null;
+  let t = A(e),
+    n = t ? be(e) : e,
+    r = WK.default.posix.dirname(n),
+    i = A(n) && /^[A-Za-z]:$/.test(r) ? `${r}/` : r;
+  return i === `.` || i === n ? null : t && e.includes(`\\`) ? i.replaceAll(`/`, `\\`) : i
+}
+
+function VK(e) {
+  let t = (0, UK.c)(13),
+    {
+      entry: n,
+      isSelected: r,
+      disabled: i,
+      onOpen: a,
+      onSelect: o
+    } = e,
+    s = !i && `hover:bg-token-foreground/5`,
+    c = i && `cursor-not-allowed opacity-50`,
+    l = r && `bg-token-foreground/10`,
+    u;
+  t[0] !== s || t[1] !== c || t[2] !== l ? (u = Y(`flex w-full min-w-0 self-stretch items-center gap-2 px-3 py-1.5 text-left text-sm`, s, c, l), t[0] = s, t[1] = c, t[2] = l, t[3] = u) : u = t[3];
+  let d = i ? void 0 : o,
+    f;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (f = (0, KK.jsx)(ta, {
+    className: `icon-xs shrink-0 text-token-description-foreground`
+  }), t[4] = f) : f = t[4];
+  let p;
+  t[5] === n.name ? p = t[6] : (p = (0, KK.jsx)(`span`, {
+    className: `truncate`,
+    children: n.name
+  }), t[5] = n.name, t[6] = p);
+  let m;
+  return t[7] !== i || t[8] !== a || t[9] !== u || t[10] !== d || t[11] !== p ? (m = (0, KK.jsxs)(`button`, {
+    type: `button`,
+    className: u,
+    disabled: i,
+    onClick: d,
+    onDoubleClick: a,
+    children: [f, p]
+  }), t[7] = i, t[8] = a, t[9] = u, t[10] = d, t[11] = p, t[12] = m) : m = t[12], m
+}
+
+function HK(e) {
+  let t = (0, UK.c)(16),
+    {
+      entry: n,
+      isSelected: r,
+      disabled: i,
+      onSelect: a
+    } = e,
+    o = !i && `hover:bg-token-foreground/5`,
+    s = i && `cursor-not-allowed opacity-50`,
+    c = r && `bg-token-foreground/10`,
+    l;
+  t[0] !== o || t[1] !== s || t[2] !== c ? (l = Y(`flex w-full min-w-0 self-stretch items-center gap-2 px-3 py-1.5 text-left text-sm`, o, s, c), t[0] = o, t[1] = s, t[2] = c, t[3] = l) : l = t[3];
+  let u = i ? void 0 : a,
+    d;
+  t[4] === Symbol.for(`react.memo_cache_sentinel`) ? (d = (0, KK.jsx)(Qo, {
+    className: `icon-xs shrink-0 text-token-description-foreground`
+  }), t[4] = d) : d = t[4];
+  let f;
+  t[5] === n.name ? f = t[6] : (f = (0, KK.jsx)(`span`, {
+    className: `min-w-0 flex-1 truncate`,
+    children: n.name
+  }), t[5] = n.name, t[6] = f);
+  let p;
+  t[7] === r ? p = t[8] : (p = r ? (0, KK.jsx)(La, {
+    className: `icon-xs shrink-0`
+  }) : null, t[7] = r, t[8] = p);
+  let m;
+  return t[9] !== i || t[10] !== r || t[11] !== l || t[12] !== u || t[13] !== f || t[14] !== p ? (m = (0, KK.jsxs)(`button`, {
+    type: `button`,
+    className: l,
+    "aria-pressed": r,
+    disabled: i,
+    onClick: u,
+    children: [d, f, p]
+  }), t[9] = i, t[10] = r, t[11] = l, t[12] = u, t[13] = f, t[14] = p, t[15] = m) : m = t[15], m
+}
+var UK, WK, GK, KK, qK, JK = e((() => {
+    UK = q(), WK = t(D(), 1), n(), Ls(), k(), GK = t(U(), 1), Fu(), Ni(), sc(), vl(), zo(), Ig(), pe(), As(), G(), KK = J(), qK = []
+  })),
+  YK, XK, ZK = e((() => {
+    t(U()), YK = J(), XK = e => (0, YK.jsx)(`svg`, {
+      width: 20,
+      height: 20,
+      viewBox: `0 0 100.052084 74.21875`,
+      fill: `currentColor`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, YK.jsx)(`path`, {
+        d: `M14.166667 23.802083V17.5C14.166667 11.354167 18.020833 7.5 24.166667 7.5H30.260417C32.34375 7.5 34.010417 5.833333 34.010417 3.75C34.010417 1.666667 32.34375 0 30.260417 0H24.166667C13.4375 0 6.666667 6.770833 6.666667 17.5V23.802083C6.666667 25.885417 8.333333 27.552083 10.416667 27.552083C12.5 27.552083 14.166667 25.885417 14.166667 23.802083ZM93.385417 23.802083V17.5C93.385417 6.770833 86.614583 0 75.885417 0H69.791667C67.708333 0 66.041667 1.666667 66.041667 3.75C66.041667 5.833333 67.708333 7.5 69.791667 7.5H75.885417C82.03125 7.5 85.885417 11.354167 85.885417 17.5V23.802083C85.885417 25.885417 87.552083 27.552083 89.635417 27.552083C91.71875 27.552083 93.385417 25.885417 93.385417 23.802083ZM6.666667 50.416667V56.71875C6.666667 67.447917 13.4375 74.21875 24.166667 74.21875H30.260417C32.34375 74.21875 34.010417 72.552083 34.010417 70.46875C34.010417 68.385417 32.34375 66.71875 30.260417 66.71875H24.166667C18.020833 66.71875 14.166667 62.864583 14.166667 56.71875V50.416667C14.166667 48.333333 12.5 46.666667 10.416667 46.666667C8.333333 46.666667 6.666667 48.333333 6.666667 50.416667ZM85.885417 50.416667V56.71875C85.885417 62.864583 82.03125 66.71875 75.885417 66.71875H69.791667C67.708333 66.71875 66.041667 68.385417 66.041667 70.46875C66.041667 72.552083 67.708333 74.21875 69.791667 74.21875H75.885417C86.614583 74.21875 93.385417 67.447917 93.385417 56.71875V50.416667C93.385417 48.333333 91.71875 46.666667 89.635417 46.666667C87.552083 46.666667 85.885417 48.333333 85.885417 50.416667ZM32.395833 19.479167C32.395833 16.71875 30.15625 14.479167 27.395833 14.479167C24.635417 14.479167 22.395833 16.71875 22.395833 19.479167C22.395833 22.239583 24.635417 24.479167 27.395833 24.479167C30.15625 24.479167 32.395833 22.239583 32.395833 19.479167ZM46.822917 19.479167C46.822917 16.71875 44.583333 14.479167 41.822917 14.479167C39.0625 14.479167 36.822917 16.71875 36.822917 19.479167C36.822917 22.239583 39.0625 24.479167 41.822917 24.479167C44.583333 24.479167 46.822917 22.239583 46.822917 19.479167ZM61.25 19.479167C61.25 16.71875 59.010417 14.479167 56.25 14.479167C53.489583 14.479167 51.25 16.71875 51.25 19.479167C51.25 22.239583 53.489583 24.479167 56.25 24.479167C59.010417 24.479167 61.25 22.239583 61.25 19.479167Z`
+      })
+    })
+  })),
+  QK, $K, eq = e((() => {
+    t(U()), QK = J(), $K = e => (0, QK.jsx)(`svg`, {
+      width: 21,
+      height: 21,
+      viewBox: `0 0 21 21`,
+      fill: `none`,
+      xmlns: `http://www.w3.org/2000/svg`,
+      ...e,
+      children: (0, QK.jsx)(`path`, {
+        d: `M4.43945 12.8041V7.68261C4.43945 7.30642 4.74446 7.00141 5.12066 7.00141C5.49685 7.00141 5.80186 7.30642 5.80186 7.68261V12.8041C5.80186 15.2565 7.78984 17.2445 10.2422 17.2445C12.6945 17.2445 14.6825 15.2565 14.6825 12.8041V5.9751C14.6823 4.46587 13.4589 3.24247 11.9497 3.24229C10.4403 3.24229 9.21606 4.46576 9.21588 5.9751V12.8041C9.21588 13.3708 9.67553 13.8304 10.2422 13.8304C10.8088 13.8304 11.2685 13.3708 11.2685 12.8041V7.68261C11.2685 7.30642 11.5735 7.00141 11.9497 7.00141C12.3257 7.00159 12.6309 7.30653 12.6309 7.68261V12.8041C12.6309 14.1232 11.5612 15.1929 10.2422 15.1929C8.92314 15.1929 7.85347 14.1232 7.85347 12.8041V5.9751C7.85365 3.71337 9.68791 1.87988 11.9497 1.87988C14.2113 1.88006 16.0447 3.71348 16.0449 5.9751V12.8041C16.0449 16.0089 13.4469 18.6069 10.2422 18.6069C7.03745 18.6069 4.43945 16.0089 4.43945 12.8041Z`,
+        fill: `currentColor`
+      })
+    })
+  }));
+
+function tq(e) {
+  let t = [{
+    disabled: !1,
+    icon: e.supportsFileAttachments ? `paperclip` : `image`,
+    id: `pick-local-files`,
+    label: e.supportsFileAttachments ? e.labels.filesAndFolders : e.labels.addPhotos,
+    run: () => nq(e)
+  }];
+  if (e.appshot != null) {
+    let {
+      capture: n,
+      target: r
+    } = e.appshot;
+    t.push({
+      disabled: r == null,
+      icon: `appshot`,
+      iconDataUrl: r?.iconSmallDataURL,
+      id: `capture-appshot`,
+      label: r == null ? e.labels.attachAppshot : e.labels.attachApp(r.name),
+      run: async () => {
+        r != null && await n(r)
+      }
+    })
+  }
+  let n = e.openRemoteFilePicker;
+  return e.executionTargetHostId !== `local` && n != null && t.push({
+    disabled: !1,
+    icon: `paperclip`,
+    id: `pick-remote-files`,
+    label: e.labels.addRemoteFiles,
+    run: async () => {
+      n()
+    }
+  }), t
+}
+async function nq(e) {
+  try {
+    let t = e.getAttachmentGeneration(),
+      {
+        images: n,
+        otherFiles: r
+      } = rq(await e.pickFiles({
+        imagesOnly: !e.supportsFileAttachments
+      })),
+      i = n.length === 0 ? [] : await e.loadImageDataUrls(n);
+    if (e.getAttachmentGeneration() !== t || (i.length > 0 && e.addImageDataUrls(i), !e.supportsFileAttachments || r.length === 0)) return;
+    if (e.executionTargetHostId !== `local` && e.uploadLocalFileAttachments != null) {
+      await e.uploadLocalFileAttachments(r);
+      return
+    }
+    e.addFileAttachments(r)
+  } catch (t) {
+    e.onFilePickerError(t)
+  }
+}
+
+function rq(e) {
+  let t = [],
+    n = [];
+  for (let r of e) h(r.fsPath || r.path || r.label) ? t.push(r) : n.push(r);
+  return {
+    images: t,
+    otherFiles: n
+  }
+}
+var iq = e((() => {
+  k(), Qf()
+}));
+
+function aq() {
+  let e = Ld();
+  return async ({
+    imagesOnly: t,
+    pickerTitle: n = e.formatMessage({
+      id: `composer.filePicker.selectFiles`,
+      defaultMessage: `Select files`,
+      description: `Title for the multi-file picker dialog`
+    })
+  } = {}) => (await ge(`pick-files`, {
+    params: {
+      ...t ? {
+        imagesOnly: !0
+      } : {},
+      pickerTitle: n
+    }
+  })).files ?? []
+}
+var oq = e((() => {
+  Fu(), G()
+}));
+
+function sq(e) {
+  let t = (0, fq.c)(51),
+    {
+      executionTargetCwd: n,
+      executionTargetHostId: r,
+      getAppshotCaptureAnimationDestinationFrame: i,
+      getAttachmentGen: a,
+      onAddAppshotContext: o,
+      onAddImageDataUrls: s,
+      onAddLocalFileAttachments: c,
+      onAppshotCaptureAnimationDuration: l,
+      onAppshotCaptureSettled: u,
+      onAppshotCaptureStarted: f,
+      onPickBrowserFiles: p,
+      setFileAttachments: m,
+      supportsFileAttachments: h,
+      supportsRemoteFileAttachments: _
+    } = e,
+    v = C(d),
+    y = Ld(),
+    b = aq(),
+    x = g(Py, r),
+    {
+      data: S,
+      isFetching: w,
+      refetch: T
+    } = je(TE),
+    [E, D] = (0, mq.useState)(!1),
+    O;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (O = [], t[0] = O) : O = t[0];
+  let [k, A] = (0, mq.useState)(O), j;
+  t[1] === Symbol.for(`react.memo_cache_sentinel`) ? (j = () => {
+    D(!1), A([])
+  }, t[1] = j) : j = t[1];
+  let M = j,
+    N, P;
+  if (t[2] !== S || t[3] !== r || t[4] !== i || t[5] !== a || t[6] !== y || t[7] !== x || t[8] !== w || t[9] !== o || t[10] !== s || t[11] !== c || t[12] !== l || t[13] !== u || t[14] !== f || t[15] !== p || t[16] !== b || t[17] !== v || t[18] !== m || t[19] !== h || t[20] !== _) {
+    N = x && i != null ? {
+      target: w ? null : S ?? null,
+      capture: e => {
+        ZE(v, () => {
+          PE(v, {
+            getAnimationDestinationFrame: i,
+            getAttachmentGen: a,
+            onAddAppshotContext: o,
+            onCaptureAnimationDuration: l,
+            onCaptureSettled: u,
+            onCaptureStarted: f,
+            source: `add_context_menu`,
+            target: e
+          })
+        })
+      }
+    } : null;
+    let e;
+    t[23] !== y || t[24] !== p || t[25] !== b ? (e = async e => {
+      let {
+        imagesOnly: t
+      } = e;
+      return p == null ? b({
+        imagesOnly: t,
+        pickerTitle: t ? y.formatMessage({
+          id: `composer.contextAcquisition.filePicker.selectPhotos`,
+          defaultMessage: `Select photos`,
+          description: `Title of the file picker opened from the composer context menu when choosing photos`
+        }) : y.formatMessage({
+          id: `composer.contextAcquisition.filePicker.selectFiles`,
+          defaultMessage: `Select files`,
+          description: `Title of the file picker opened from the composer context menu when choosing files`
+        })
+      }) : p({
+        imagesOnly: t
+      })
+    }, t[23] = y, t[24] = p, t[25] = b, t[26] = e) : e = t[26];
+    let n = e,
+      d;
+    t[27] === m ? d = t[28] : (d = e => {
+      m(t => [...t, ...e])
+    }, t[27] = m, t[28] = d);
+    let g;
+    t[29] === y ? g = t[30] : (g = e => y.formatMessage({
+      id: `composer.appshotCapture.attachApp`,
+      defaultMessage: `Attach {appName}`,
+      description: `Dropdown item label to attach an appshot from the current app`
+    }, {
+      appName: e
+    }), t[29] = y, t[30] = g);
+    let C;
+    t[31] !== y || t[32] !== v ? (C = () => {
+      v.get(Ps).danger(y.formatMessage({
+        id: `composer.addContext.openFilePickerError`,
+        defaultMessage: `Unable to open file picker`,
+        description: `Toast shown when the host file picker fails to open`
+      }))
+    }, t[31] = y, t[32] = v, t[33] = C) : C = t[33];
+    let T;
+    t[34] === _ ? T = t[35] : (T = _ ? () => {
+      A([]), D(!0)
+    } : null, t[34] = _, t[35] = T), P = tq({
+      addFileAttachments: d,
+      addImageDataUrls: s,
+      appshot: N,
+      executionTargetHostId: r,
+      getAttachmentGeneration: a,
+      labels: {
+        addPhotos: y.formatMessage({
+          id: `composer.addPhotos`,
+          defaultMessage: `Add photos`,
+          description: `Composer context action for adding photos`
+        }),
+        filesAndFolders: y.formatMessage({
+          id: `composer.contextAction.filesAndFolders`,
+          defaultMessage: `Files and folders`,
+          description: `Composer context action for choosing local files and folders`
+        }),
+        addRemoteFiles: y.formatMessage({
+          id: `composer.addRemoteFiles`,
+          defaultMessage: `Add remote files`,
+          description: `Composer context action for adding remote files`
+        }),
+        attachAppshot: y.formatMessage({
+          id: `composer.appshotCapture.attach`,
+          defaultMessage: `Attach appshot`,
+          description: `Dropdown item label to attach an appshot`
+        }),
+        attachApp: g
+      },
+      loadImageDataUrls: uq,
+      onFilePickerError: C,
+      openRemoteFilePicker: T,
+      pickFiles: n,
+      supportsFileAttachments: h,
+      uploadLocalFileAttachments: c ?? null
+    }).map(lq), t[2] = S, t[3] = r, t[4] = i, t[5] = a, t[6] = y, t[7] = x, t[8] = w, t[9] = o, t[10] = s, t[11] = c, t[12] = l, t[13] = u, t[14] = f, t[15] = p, t[16] = b, t[17] = v, t[18] = m, t[19] = h, t[20] = _, t[21] = N, t[22] = P
+  } else N = t[21], P = t[22];
+  let F;
+  t[36] !== N || t[37] !== w || t[38] !== T ? (F = () => {
+    N != null && !w && T()
+  }, t[36] = N, t[37] = w, t[38] = T, t[39] = F) : F = t[39];
+  let I;
+  t[40] !== n || t[41] !== r || t[42] !== E || t[43] !== k || t[44] !== m || t[45] !== _ ? (I = _ ? (0, hq.jsx)(Cl, {
+    open: E,
+    onOpenChange: e => {
+      e || M()
+    },
+    size: `wide`,
+    children: (0, hq.jsxs)(Jo, {
+      as: `form`,
+      onSubmit: e => {
+        e.preventDefault(), k.length !== 0 && (m(e => [...e, ...k.map(cq)]), M())
+      },
+      children: [(0, hq.jsx)(as, {
+        children: (0, hq.jsx)(Pl, {
+          title: (0, hq.jsx)(X, {
+            id: `composer.remoteFilePicker.title`,
+            defaultMessage: `Add remote files`,
+            description: `Title for the remote file picker dialog`
+          })
+        })
+      }), (0, hq.jsx)(as, {
+        children: (0, hq.jsx)(RK, {
+          hostId: r,
+          initialDirectoryPath: n,
+          mode: `file`,
+          selectedFilePaths: k,
+          setSelectedFilePaths: A
+        })
+      }), (0, hq.jsx)(as, {
+        children: (0, hq.jsxs)(pl, {
+          children: [(0, hq.jsx)(go, {
+            color: `ghost`,
+            type: `button`,
+            onClick: M,
+            children: (0, hq.jsx)(X, {
+              id: `composer.remoteFilePicker.cancel`,
+              defaultMessage: `Cancel`,
+              description: `Cancel button label for the remote file picker`
+            })
+          }), (0, hq.jsx)(go, {
+            color: `primary`,
+            disabled: k.length === 0,
+            type: `submit`,
+            children: (0, hq.jsx)(X, {
+              id: `composer.remoteFilePicker.add`,
+              defaultMessage: `Add files`,
+              description: `Confirm button label for the remote file picker`
+            })
+          })]
+        })
+      })]
+    })
+  }) : null, t[40] = n, t[41] = r, t[42] = E, t[43] = k, t[44] = m, t[45] = _, t[46] = I) : I = t[46];
+  let L;
+  return t[47] !== P || t[48] !== F || t[49] !== I ? (L = {
+    items: P,
+    prepare: F,
+    remoteFilePicker: I
+  }, t[47] = P, t[48] = F, t[49] = I, t[50] = L) : L = t[50], L
+}
+
+function cq(e) {
+  return {
+    fsPath: e,
+    label: Pu(e),
+    path: e
+  }
+}
+
+function lq(e) {
+  let t, n;
+  bb49: switch (e.icon) {
+    case `appshot`:
+      n = e.iconDataUrl == null ? (0, hq.jsx)(XK, {
+        "aria-hidden": !0,
+        className: `icon-xs shrink-0`
+      }) : (0, hq.jsx)(`img`, {
+        alt: ``,
+        "aria-hidden": !0,
+        className: `icon-xs shrink-0 rounded-[3px]`,
+        src: e.iconDataUrl
+      });
+      break bb49;
+    case `image`:
+      t = ca;
+      break bb49;
+    case `paperclip`:
+      t = $K
+  }
+  return {
+    action: e.run,
+    disabled: e.disabled,
+    key: `context-action:${e.id}`,
+    label: e.label,
+    detail: null,
+    icon: t,
+    iconElement: n,
+    type: `action`
+  }
+}
+async function uq(e) {
+  return (await Promise.all(e.map(async e => {
+    try {
+      let t = yF(e);
+      if (t != null) {
+        let n = dq({
+          contentsBase64: t.contentsBase64,
+          fsPath: e.fsPath,
+          mimeType: t.mimeType
+        });
+        if (n != null) return {
+          dataUrl: n,
+          filename: e.label,
+          localPath: e.fsPath
+        }
+      }
+      let n = dq({
+        contentsBase64: (await ge(`read-file-binary`, {
+          params: {
+            path: e.fsPath,
+            hostId: hf
+          }
+        })).contentsBase64,
+        fsPath: e.fsPath
+      });
+      return n == null ? null : {
+        dataUrl: n,
+        filename: e.label,
+        localPath: e.fsPath
+      }
+    } catch {
+      return null
+    }
+  }))).filter(e => e != null)
+}
+
+function dq({
+  contentsBase64: e,
+  fsPath: t,
+  mimeType: n
+}) {
+  if (!e) return null;
+  let r = n || (0, pq.lookup)(t);
+  return typeof r == `string` ? `data:${r};base64,${e}` : null
+}
+var fq, pq, mq, hq, gq = e((() => {
+  fq = q(), R(), pq = t(ri(), 1), mq = t(U(), 1), Fu(), Iy(), KE(), $E(), EE(), Ni(), Ti(), di(), JK(), hc(), ZK(), zc(), eq(), c(), Qf(), Sd(), G(), VF(), iq(), oq(), hq = J()
+}));
+
+function _q(e) {
+  let t = (0, vq.c)(30),
+    {
+      activeCollaborationMode: n,
+      agentMode: r,
+      composerController: i,
+      composerMode: a,
+      currentLocalExecutionCwd: o,
+      currentLocalExecutionHostId: s,
+      currentRemoteCwd: c,
+      hasFollowUp: l,
+      hasText: u,
+      isLocalModeOnRemoteHost: d,
+      projectlessPrewarmReservation: f,
+      serviceTier: p,
+      shouldUseAppServerPermissionDefault: m,
+      workspaceRootsForLocalExecution: h
+    } = e,
+    g;
+  t[0] !== n || t[1] !== r || t[2] !== i || t[3] !== a || t[4] !== o || t[5] !== s || t[6] !== c || t[7] !== l || t[8] !== d || t[9] !== f || t[10] !== p || t[11] !== m || t[12] !== h ? (g = () => {
+    if (!(qm() || m || l || a !== `local` || d && c == null)) {
+      if (ss(h)) {
+        f.prewarm({
+          hostId: s,
+          workspaceRoots: h,
+          prompt: i.getPersistedText(),
+          collaborationMode: n,
+          agentMode: r,
+          serviceTier: p
+        });
+        return
+      }
+      Jp(`prewarm-conversation-for-host`, {
+        hostId: s,
+        cwd: o,
+        workspaceRoots: h,
+        workspaceKind: `project`,
+        projectlessOutputDirectory: null,
+        collaborationMode: n,
+        agentMode: r,
+        serviceTier: p
+      })
+    }
+  }, t[0] = n, t[1] = r, t[2] = i, t[3] = a, t[4] = o, t[5] = s, t[6] = c, t[7] = l, t[8] = d, t[9] = f, t[10] = p, t[11] = m, t[12] = h, t[13] = g) : g = t[13];
+  let _ = (0, yq.useEffectEvent)(g),
+    v;
+  t[14] !== _ || t[15] !== f || t[16] !== h ? (v = () => {
+    ss(h) && f.schedule(_)
+  }, t[14] = _, t[15] = f, t[16] = h, t[17] = v) : v = t[17];
+  let y = (0, yq.useEffectEvent)(v),
+    b;
+  t[18] !== u || t[19] !== _ || t[20] !== y || t[21] !== h ? (b = () => {
+    if (u) {
+      if (ss(h)) {
+        y();
+        return
+      }
+      _()
+    }
+  }, t[18] = u, t[19] = _, t[20] = y, t[21] = h, t[22] = b) : b = t[22];
+  let x;
+  t[23] !== i || t[24] !== u || t[25] !== h ? (x = [i, u, h], t[23] = i, t[24] = u, t[25] = h, t[26] = x) : x = t[26], (0, yq.useEffect)(b, x);
+  let S, C;
+  return t[27] === f ? (S = t[28], C = t[29]) : (S = () => () => {
+    f.clear()
+  }, C = [f], t[27] = f, t[28] = S, t[29] = C), (0, yq.useEffect)(S, C), y
+}
+var vq, yq, bq = e((() => {
+  vq = q(), yq = t(U(), 1), Fp(), pv(), Il()
+}));
+
+function xq(e) {
+  let t = (0, Sq.c)(19),
+    {
+      executionHostId: n,
+      fileAttachments: r,
+      setFileAttachments: i,
+      setPendingFileAttachments: a,
+      setPendingPastedTextAttachments: o,
+      setPastedTextAttachments: s
+    } = e,
+    c = (0, Cq.useRef)(0),
+    l;
+  t[0] === Symbol.for(`react.memo_cache_sentinel`) ? (l = new Set, t[0] = l) : l = t[0];
+  let u = (0, Cq.useRef)(l),
+    d;
+  t[1] === a ? d = t[2] : (d = e => {
+    u.current.add(e), a(t => t.filter(t => t.id !== e))
+  }, t[1] = a, t[2] = d);
+  let f = om(d),
+    p = (0, Cq.useRef)(n),
+    m;
+  t[3] !== r || t[4] !== s ? (m = e => {
+    Jf(e, r), s(t => zp(t, e))
+  }, t[3] = r, t[4] = s, t[5] = m) : m = t[5];
+  let h = (0, Cq.useEffectEvent)(m),
+    g;
+  t[6] !== n || t[7] !== h || t[8] !== i || t[9] !== a || t[10] !== o ? (g = () => {
+    let e = p.current;
+    e !== n && (h(e), p.current = n, i([]), a([]), o([]), u.current.clear(), c.current += 1)
+  }, t[6] = n, t[7] = h, t[8] = i, t[9] = a, t[10] = o, t[11] = g) : g = t[11];
+  let _;
+  t[12] !== n || t[13] !== i || t[14] !== a || t[15] !== o ? (_ = [n, i, a, o], t[12] = n, t[13] = i, t[14] = a, t[15] = o, t[16] = _) : _ = t[16], (0, Cq.useEffect)(g, _);
+  let v;
+  return t[17] === f ? v = t[18] : (v = {
+    attachmentGenRef: c,
+    canceledPendingFileAttachmentIdsRef: u,
+    handleRemovePendingFileAttachment: f
+  }, t[17] = f, t[18] = v), v
+}
+var Sq, Cq, wq = e((() => {
+  Sq = q(), Cq = t(U(), 1), jm(), mu(), Cf()
+}));
+
+function Tq() {
+  let e = (0, Oq.c)(6),
+    t = C(ni),
+    n;
+  e[0] === t ? n = e[1] : (n = za(t), e[0] = t, e[1] = n);
+  let r = n,
+    i;
+  e[2] === r ? i = e[3] : (i = e => Dq(r, e), e[2] = r, e[3] = i);
+  let a = i,
+    o;
+  return e[4] === r ? o = e[5] : (o = () => Eq(r), e[4] = r, e[5] = o), (0, kq.useSyncExternalStore)(a, o)
+}
+
+function Eq(e) {
+  let t = Wr(e);
+  return t ? t.childElementCount > 0 : !1
+}
+
+function Dq(e, t) {
+  if (typeof document > `u`) return () => {};
+  let n = null,
+    r = null,
+    i = e => {
+      n || (n = new MutationObserver(() => {
+        t()
+      }), n.observe(e, {
+        childList: !0
+      }))
+    },
+    a = Wr(e);
+  return a ? i(a) : r = window.setTimeout(() => {
+    let n = Wr(e);
+    n && (i(n), t())
+  }, 0), () => {
+    r != null && (window.clearTimeout(r), r = null), n && n.disconnect()
+  }
+}
+var Oq, kq, Aq = e((() => {
+  Oq = q(), R(), kq = t(U(), 1), it(), Zi()
+}));
+
+function jq(e) {
+  let t = (0, Nq.c)(7),
+    n = e === void 0 ? !0 : e,
+    r = je(Em),
+    i;
+  t[0] === r ? i = t[1] : (i = r == null ? void 0 : {
+    workspaceRoot: r
+  }, t[0] = r, t[1] = i);
+  let a = n && r != null,
+    o;
+  t[2] === a ? o = t[3] : (o = {
+    enabled: a
+  }, t[2] = a, t[3] = o);
+  let s;
+  return t[4] !== i || t[5] !== o ? (s = {
+    params: i,
+    queryConfig: o,
+    select: Mq
+  }, t[4] = i, t[5] = o, t[6] = s) : s = t[6], Ce(`ide-context`, s)
+}
+
+function Mq(e) {
+  return e.ideContext
+}
+var Nq, Pq = e((() => {
+  Nq = q(), R(), gm(), G()
+}));
+
+function Fq(e, t, n) {
+  let r = (0, Lq.c)(18),
+    i = (n === void 0 ? !0 : n) && !0,
+    {
+      isSuccess: a,
+      isError: o,
+      isFetching: s,
+      refetch: c
+    } = jq(i),
+    l = (0, Rq.useEffectEvent)(c),
+    u;
+  r[0] !== l || r[1] !== i ? (u = () => {
+    if (i) return $f(`client-status-changed`, () => {
+      l()
+    })
+  }, r[0] = l, r[1] = i, r[2] = u) : u = r[2];
+  let d;
+  r[3] === i ? d = r[4] : (d = [i], r[3] = i, r[4] = d), (0, Rq.useEffect)(u, d);
+  let f, p;
+  if (r[5] !== e || r[6] !== o || r[7] !== t ? (f = () => {
+      e && o && t(!1)
+    }, p = [e, o, t], r[5] = e, r[6] = o, r[7] = t, r[8] = f, r[9] = p) : (f = r[8], p = r[9]), (0, Rq.useEffect)(f, p), !i) {
+    let e;
+    return r[10] === Symbol.for(`react.memo_cache_sentinel`) ? (e = {
+      status: `no-connection`,
+      refetch: Iq
+    }, r[10] = e) : e = r[10], e
+  }
+  if (s) {
+    let e;
+    return r[12] === c ? e = r[13] : (e = {
+      status: `loading`,
+      refetch: c
+    }, r[12] = c, r[13] = e), e
+  }
+  if (a) {
+    let e;
+    return r[14] === c ? e = r[15] : (e = {
+      status: `connected`,
+      refetch: c
+    }, r[14] = c, r[15] = e), e
+  }
+  let m;
+  return r[16] === c ? m = r[17] : (m = {
+    status: `no-connection`,
+    refetch: c
+  }, r[16] = c, r[17] = m), m
+}
+
+function Iq() {
+  return Promise.resolve()
+}
+var Lq, Rq, zq = e((() => {
+  Lq = q(), Rq = t(U(), 1), Pq(), wp()
+}));
+
+function Bq({
+  canceledPendingFileAttachmentIds: e,
+  conversationId: t,
+  executionHostId: n,
+  fileAttachments: r,
+  getAttachmentGen: i,
+  insertTextAtSelection: a,
+  pastedTextAttachments: o,
+  setFileAttachments: s,
+  setPastedTextAttachments: c,
+  setPendingPastedTextAttachments: l
+}) {
+  let u = Ld(),
+    f = C(d),
+    p = (0, Vq.useRef)(new Set),
+    m = (0, Vq.useRef)(new Set);
+  (0, Vq.useLayoutEffect)(() => {
+    let e = p.current,
+      t = m.current;
+    return () => {
+      for (let n of e) t.add(n)
+    }
+  }, [n]);
+  let h = om(e => {
+      let t = r[e];
+      s(t => t.filter((t, n) => n !== e)), t != null && op(n, t.path)
+    }),
+    g = om(e => {
+      let t = o[e];
+      if (c(t => t.filter((t, n) => n !== e)), t != null) {
+        let e = t.file.path;
+        p.current.has(e) && m.current.add(e), op(du(t, n), e)
+      }
+    }),
+    _ = om(t => {
+      e.add(t), l(e => e.filter(e => e.id !== t))
+    });
+  return {
+    handlePastedText: om(async r => {
+      let a = u.formatMessage({
+          id: `composer.fileAttachment.pastedTextLabel`,
+          defaultMessage: `Pasted text.txt`,
+          description: `Label for a large text paste attached as a text file`
+        }),
+        o = Ru(),
+        s = i(),
+        d = kd(r) || u.formatMessage({
+          id: `composer.pastedTextAttachment.title`,
+          defaultMessage: `Pasted text`,
+          description: `Title for an attached large text paste without displayable text`
+        });
+      a_(f, t, 1), l(e => [...e, {
+        id: o,
+        preview: d
+      }]);
+      try {
+        let t = await Op({
+          executionHostId: n,
+          label: a,
+          text: r,
+          shouldDiscard: () => i() !== s || e.has(o)
+        });
+        t != null && c(e => [...e, {
+          characterCount: r.length,
+          file: t,
+          hostId: n,
+          preview: d
+        }])
+      } catch {
+        f.get(Ps).danger(u.formatMessage({
+          id: `composer.fileAttachment.pastedTextError`,
+          defaultMessage: `Large pasted text could not be attached`,
+          description: `Toast shown when writing a large text paste as a file attachment fails`
+        }))
+      } finally {
+        a_(f, t, -1), l(e => e.filter(e => e.id !== o)), e.delete(o)
+      }
+    }),
+    handleRemoveFileAttachment: h,
+    handleRemovePendingPastedTextAttachment: _,
+    handleRemovePastedTextAttachment: g,
+    handleShowPastedTextInTextField: om(async e => {
+      let t = o[e];
+      if (t == null || !fe(t.characterCount)) return;
+      let r = t.file.path,
+        s = du(t, n);
+      if (p.current.has(r)) return;
+      let l = i();
+      p.current.add(r);
+      try {
+        let e = await Zd(t, n);
+        if (i() !== l || m.current.has(r)) return;
+        a(e.replace(/^```text\r?\n([\s\S]*?)\r?\n```\r?\n?$/, `$1`)), c(e => e.filter(e => e.file.path !== r)), op(s, r)
+      } catch {
+        if (i() !== l || m.current.has(r)) return;
+        f.get(Ps).danger(u.formatMessage({
+          id: `composer.fileAttachment.pastedTextRestoreError`,
+          defaultMessage: `Pasted text could not be restored`,
+          description: `Toast shown when restoring an attached large text paste into the composer fails`
+        }))
+      } finally {
+        p.current.delete(r), m.current.delete(r)
+      }
+    })
+  }
+}
+var Vq, Hq = e((() => {
+  R(), k(), Vq = t(U(), 1), Fu(), pp(), hc(), c(), jm(), mu(), Cf(), Eh()
+}));
+
+function Uq(e) {
+  let t = (0, Gq.c)(28),
+    {
+      hostId: n,
+      messages: r,
+      actions: i,
+      canShow: a,
+      submit: o
+    } = e,
+    [s, c] = (0, Kq.useState)(!1),
+    l = vp(`3194650870`),
+    u;
+  t[0] !== l || t[1] !== r ? (u = l && r.some(Wq), t[0] = l, t[1] = r, t[2] = u) : u = t[2];
+  let d = u,
+    f;
+  t[3] === o ? f = t[4] : (f = e => {
+    c(!1), o(e)
+  }, t[3] = o, t[4] = f);
+  let p = f,
+    m, h;
+  t[5] === p ? (m = t[6], h = t[7]) : (m = () => p(!0), h = () => p(!1), t[5] = p, t[6] = m, t[7] = h);
+  let g;
+  t[8] !== r.length || t[9] !== s || t[10] !== m || t[11] !== h ? (g = (0, qq.jsx)(dK, {
+    open: s,
+    onOpenChange: c,
+    queuedMessageCount: r.length,
+    onClearQueue: m,
+    onSubmit: h
+  }), t[8] = r.length, t[9] = s, t[10] = m, t[11] = h, t[12] = g) : g = t[12];
+  let _;
+  t[13] !== i || t[14] !== n || t[15] !== r ? (_ = e => {
+    if (!e) {
+      i.resumeInterruptedSteers();
+      return
+    }
+    for (let e of r) mf(n, e.context.fileAttachments, e.context.pastedTextAttachments ?? []), i.remove(e.id)
+  }, t[13] = i, t[14] = n, t[15] = r, t[16] = _) : _ = t[16];
+  let v;
+  t[17] === l ? v = t[18] : (v = e => e != null && (!l || e !== `Interrupted before the steer was accepted.`), t[17] = l, t[18] = v);
+  let y;
+  t[19] !== a || t[20] !== d ? (y = () => !a || !d ? !1 : (c(!0), !0), t[19] = a, t[20] = d, t[21] = y) : y = t[21];
+  let b;
+  return t[22] !== d || t[23] !== g || t[24] !== _ || t[25] !== v || t[26] !== y ? (b = {
+    dialog: g,
+    submitted: _,
+    isPaused: d,
+    isFailed: v,
+    maybeShow: y
+  }, t[22] = d, t[23] = g, t[24] = _, t[25] = v, t[26] = y, t[27] = b) : b = t[27], b
+}
+
+function Wq(e) {
+  return e.pausedReason === Zp
+}
+var Gq, Kq, qq, Jq = e((() => {
+  Gq = q(), Kq = t(U(), 1), Pd(), Dp(), Cf(), mK(), qq = J()
+}));
+
+function Yq({
+  worktreeSourceCwd: e,
+  worktreeRepoRoot: t
+}) {
+  return {
+    worktreeGitContextRoot: t ?? e,
+    workspaceRootForSubmit: e
+  }
+}
+var Xq = e((() => {}));
+
+function Zq({
+  aboveComposerHeaderContent: e,
+  belowComposerContent: t,
+  activeCollaborationMode: n,
+  browserConversationId: r,
+  collaborationModes: i,
+  serviceTier: a,
+  setSelectedCollaborationMode: s,
+  isResponseInProgress: c,
+  showExternalFooter: l,
+  hideArtifactPluginSuggestions: u,
+  showPlanKeywordSuggestion: d,
+  composerModeAvailability: f,
+  placeholderText: p,
+  composerLayoutMode: m,
+  hotkeyWindowHomeFooterControls: h,
+  homeRunLocationRemoteProject: _,
+  defaultCwd: y,
+  onSubmitLocal: b,
+  onSubmitWorktree: x,
+  onStop: T,
+  isStopping: E,
+  showWorkspaceDropdownInFooter: D,
+  externalFooterVariant: O,
+  surfaceClassName: k,
+  showFooterBranchWhen: A,
+  freeUpsellButton: j,
+  onCreateSideConversation: M,
+  hideRunLocationDropdownOverride: N,
+  projectlessPrewarmReservation: P,
+  localWorkspaceMaterialization: F
+}) {
+  let I = C(ni),
+    L = je(ku),
+    R = je(il),
+    ee = ce(),
+    ne = (0, eJ.useContext)(yI),
+    B = Ka(),
+    re = Kc(),
+    V = I.value.kind === `local` && I.value.placement === `side`,
+    H = za(I),
+    U = Am(H);
+  g(Ff, H);
+  let ie = g(lp, H),
+    ae = mt(H),
+    W = Zl(_?.hostId ?? ae.hostId),
+    oe = H == null && ae.hostId === `local` && _ != null,
+    G = oe ? {
+      ...ae,
+      cwd: _.remotePath,
+      hostConfig: W,
+      hostId: _.hostId
+    } : ae,
+    se = $p(G.hostId),
+    K = g(Bs, {
+      hostConfig: G.hostConfig,
+      operationSource: `composer_content`
+    }).data?.available === !0,
+    le = vp(`505458`),
+    ue = vp(`3025044430`);
+  vp(`3207467860`);
+  let de = Sp(),
+    q = g(Tp, {
+      cwd: G.cwd,
+      enabled: K,
+      hostConfig: G.hostConfig,
+      operationSource: `composer_content`,
+      watchForGitInit: !1
+    }),
+    fe = g(ep, {
+      cwd: G.cwd,
+      enabled: K,
+      hostConfig: G.hostConfig,
+      operationSource: `composer_content`,
+      watchForGitInit: !1
+    }),
+    pe = xI(R),
+    me = pe ?? (() => {
+      switch (I.value.kind) {
+        case `new`:
+          return qp({
+            entrypoint: I.value.entrypoint === `panel` ? `panel` : `home`
+          });
+        case `local`:
+          return I.value.conversationId;
+        case `cloud`:
+          return I.value.taskId;
+        case `other`:
+          return qp({
+            entrypoint: `home`
+          })
+      }
+    })(),
+    he = r ?? pe,
+    ge = wW(he),
+    _e = n?.settings.model ?? null,
+    {
+      isUsageBannerEnabled: ve,
+      modelLimitName: ye,
+      modelLimitResetAt: be,
+      rateLimit: xe,
+      rateLimitWarningThreshold: Se,
+      showCoreRateLimitUpsell: Ce,
+      showModelLimitBanner: J,
+      showWorkspaceUsageLimitBanner: we
+    } = dA({
+      selectedModel: _e
+    }),
+    Te = g(Vp, H),
+    Ee = g(gf, H),
+    Oe = g(of, H),
+    {
+      isAppConnectCallbackClaimed: ke
+    } = ul(),
+    Ae = iI(Oe, H, ke),
+    Me = rI(Ae),
+    Ne = g(Ku, H) === `projectless`,
+    Pe = Pg() === C_,
+    Fe = (!Pe || O === `home`) && (l || V && Ne),
+    Ie = g(Nu, H),
+    Re = Ie === `~` ? null : Ie,
+    Ve = kt(),
+    Ue = g(Xu, Ve ? H : null) ?? rJ,
+    We = (0, eJ.useMemo)(() => H == null || !Ve ? null : {
+      turns: Ue
+    }, [H, Ve, Ue]),
+    {
+      memberships: Ge,
+      rows: Ke,
+      mentionItems: qe,
+      firstApproval: Je
+    } = CK({
+      activeConversationId: H,
+      conversation: We,
+      enabled: Ve,
+      manager: U
+    }),
+    Ye = NP({
+      conversation: We,
+      memberships: Ge
+    }),
+    Xe = PP(We),
+    Ze = Ke.filter(e => Ye.get(e.conversationId)?.parentTurnKey === Xe),
+    $e = Je != null,
+    et = g(lp, Je?.conversationId ?? null),
+    tt = Ef(Ae);
+  Ae?.type;
+  let nt = H != null && (tt || $e),
+    [rt, it] = (0, eJ.useState)(!1),
+    at = Tq(),
+    {
+      isPending: ot
+    } = DO(ie),
+    st = FA(),
+    ct = !wv(),
+    lt = Ld(),
+    ut = yu(),
+    dt = $u(),
+    ft = {
+      conversationId: H,
+      hostId: ie
+    },
+    pt = g(rf, ft),
+    ht = g(Kd, H),
+    gt = ht != null && H != null ? {
+      conversationId: H,
+      domain: ht.domain,
+      eventId: -1,
+      turnId: ht.turnId,
+      variant: `first_block`
+    } : null,
+    _t = pt.event != null && pt.event.eventId !== pt.dismissedEventId ? pt.event : gt,
+    {
+      state: vt
+    } = dt,
+    yt = oo(),
+    bt = vp(`1907601843`),
+    {
+      imageInputUnsupportedReason: xt,
+      notifyImageInputUnsupported: St,
+      supportsImageInputs: Ct
+    } = sA({
+      scope: I,
+      conversationId: H,
+      intl: lt
+    }),
+    [wt, Dt] = (0, eJ.useState)(!1),
+    [At, jt] = (0, eJ.useState)(null),
+    [Mt, Nt] = (0, eJ.useState)(null),
+    {
+      interruptThread: Pt
+    } = Gm(),
+    Ft = e => I.get(eu, e) ? {
+      turns: I.get(Xu, e) ?? rJ
+    } : null;
+  async function It(e) {
+    if (I.get(eu, e) || await Jp(`hydrate-background-threads`, {
+        hostId: G.hostId,
+        threadIds: [e]
+      }), I.get(eu, e)) {
+      if (qm()) {
+        Ep.hotkeyWindowHotkeys?.open({
+          path: w(e)
+        });
+        return
+      }
+      ut(S(e))
+    }
+  }
+  let Lt = new Map(Ke.map(e => [e.conversationId, e])),
+    Rt = Ge.some(e => jP({
+      conversationId: e.conversationId,
+      rowsByConversationId: Lt,
+      getConversation: Ft
+    })),
+    zt = () => {
+      for (let e of MP({
+          memberships: Ge,
+          rowsByConversationId: Lt,
+          getConversation: Ft
+        })) Pt({
+        conversationId: e
+      })
+    },
+    {
+      isQueueingEnabled: Vt
+    } = SA(),
+    Ut = Co(De.composerEnterBehavior),
+    Gt = g(Bp, H),
+    Kt = g(Ad, H),
+    qt = g(Dd, H),
+    Jt = Cr(H),
+    {
+      messages: Yt,
+      actions: Xt
+    } = Jt,
+    {
+      data: Zt,
+      isLoading: $t
+    } = je(Sm),
+    en = Be(`open-file`),
+    tn = Zt?.roots?.[0] ?? null,
+    nn = je(vm),
+    {
+      remoteConnections: rn,
+      selectedRemoteHostId: an
+    } = je(Wt),
+    {
+      selectedRemoteProject: on,
+      selectedRemoteProjectId: cn
+    } = xi(),
+    ln = Ba(),
+    un = vt?.prefillPrompt,
+    dn = vt?.prefillPriorConversation ?? null,
+    fn = vt?.prefillAddedFiles ?? null,
+    pn = vt?.prefillCommentAttachments ?? null,
+    mn = vt?.prefillCwd ?? null,
+    hn = je(nC),
+    gn = Zt?.roots ?? iJ,
+    _n = BW({
+      sharedPrefillCwd: hn,
+      locationPrefillCwd: mn,
+      localConversationCwd: Te,
+      selectedRemoteProjectPath: on?.remotePath ?? null,
+      defaultCwd: y,
+      workspaceRoots: gn,
+      activeWorkspaceRoot: tn,
+      codexHome: ln,
+      canUseProjectlessThreads: ct
+    }),
+    vn = _n === `~`,
+    yn = _n === `/` || vn ? null : _n,
+    {
+      data: bn
+    } = je(cG, {
+      enabled: ct && (vn || Ne) && Re == null
+    }),
+    xn = Re ?? bn,
+    Sn = _n === `/` || vn ? null : ze(_n),
+    Cn = (0, eJ.useMemo)(() => XN({
+      isProjectlessComposerCwd: vn,
+      isProjectlessConversation: Ne,
+      projectlessWorkspaceRoot: xn,
+      resolvedCwd: _n,
+      workspaceRootPaths: gn
+    }), [vn, Ne, xn, gn, _n]),
+    wn = IN(),
+    Tn = Os();
+  DE(Tn, !V), MK(Tn);
+  let En = Lc(Tn, e => rr.getState(e.view.state)?.kind === `slash-command`),
+    Dn = Ze.length > 0 && !1,
+    On = nt || Ce || Se != null || J || _t != null || En || rt,
+    [An, jn] = (0, eJ.useState)(null),
+    Mn = q?.root != null,
+    Pn = pe != null && ie !== `local` ? ie : null,
+    Fn = $t || G.isActiveWorkspaceRootLoading,
+    In = Ai({
+      cwd: oe ? G.cwd : _n,
+      hostId: G.hostId,
+      isFollowUp: R != null,
+      isLoading: Fn
+    }),
+    Ln = g($i, In),
+    zn = g(fo, vt?.focusComposerNonce) ?? Ln,
+    Bn = je(to),
+    Vn = je(ui),
+    Wn = g(Hn, me),
+    Kn = je(Ha),
+    qn = je(So),
+    Jn = je(RD),
+    Zn = je(Eo),
+    Qn = je(Ji),
+    er = je(Aa),
+    tr = je(Zs),
+    nr = je(xa),
+    ir = nr?.comments ?? [],
+    sr = tr.filter(e => e.id !== nr?.attachmentId),
+    cr = je(Mi),
+    ur = je(ac),
+    dr = je(ya),
+    fr = je(xl),
+    pr = je(Ci),
+    mr = je(Fa),
+    gr = je(ai),
+    {
+      access: _r
+    } = Jy(),
+    vr = ib({
+      ...f ?? rb({
+        canCreateBrowserDefaultHostThreads: !1,
+        hasBrowserLocalExecutionHost: !1,
+        hasComposerModeGitRepo: Mn,
+        hasFollowUp: R != null,
+        isBrowser: !1,
+        isComposerModeGitMetadataLoading: fe,
+        isResponseInProgress: c,
+        isStatsigLoading: de,
+        isWorktreeExecutionTargetLoading: G.cwd == null && G.isActiveWorkspaceRootLoading,
+        isWorktreePickerEnabled: le
+      }),
+      composerMode: zn,
+      cloudAccess: _r
+    }),
+    yr = Lr(rn),
+    br = rG({
+      attachedRemoteHostId: Pn,
+      browserRemoteHostId: null,
+      followUpType: R?.type,
+      forceDefaultHost: !1,
+      selectedRemoteProjectHostId: on?.hostId ?? _?.hostId ?? null
+    }),
+    xr = $p(br ?? ``),
+    Sr = br != null && on?.hostId === br ? on.remotePath : _?.hostId === br ? _.remotePath : null,
+    wr = br == null ? null : Pn == null ? Sr : Te ?? Sr,
+    Tr = vr === `local` && br != null,
+    Er = br != null,
+    Dr = Tr && xr != null ? br : ie,
+    Or = Zl(Dr),
+    kr = Uq({
+      hostId: Dr,
+      messages: Yt,
+      actions: Xt,
+      canShow: vr === `local` && R?.type === `local` && !c,
+      submit: e => void Ls({
+        clear: e,
+        focusComposerAfterSubmit: !0
+      })
+    }),
+    Ar = se == null ? Dr : G.hostId,
+    jr = vr === `worktree` ? Ar : Dr,
+    Mr = Zl(jr),
+    Nr = st.isEnabled && (vr === `local` && Dr === `local` || vr === `worktree` && Ar === `local`),
+    [Pr, Fr] = EA(),
+    {
+      hasError: Ir,
+      isPending: Rr,
+      requirement: zr,
+      retry: Br
+    } = kA({
+      enabled: Nr
+    }),
+    Vr = Nr && (Pr || zr != null || st.isEnabled && ot),
+    Hr = st.isEnabled && Nr && ot ? `host-setup` : null,
+    Ur = Hr == null,
+    Wr = G.cwd ?? _n,
+    Gr = CI(I.value, vr);
+  je(ho);
+  let Kr = om(e => {
+      H ?? No(I, `aeonStartTarget`, e)
+    }),
+    qr = R?.type === `local` && Vt && !0,
+    Jr = Gt != null || Bn != null,
+    Xr = Bn != null,
+    {
+      hostId: Zr,
+      cwdOverride: Qr
+    } = oG({
+      composerMode: vr,
+      followUpType: R?.type,
+      localExecutionRemoteHostId: br,
+      worktreeExecutionHostId: vr === `worktree` ? Ar : null,
+      worktreeExecutionCwd: Wr,
+      mcpManagerHostId: ie,
+      currentRemoteCwd: wr
+    }),
+    {
+      agentMode: $r,
+      isAgentModePending: ti,
+      permissionOverrideThreadSettings: ri,
+      permissionProfileId: ii,
+      shouldSendPermissionOverrides: oi,
+      shouldUseAppServerPermissionDefault: si
+    } = ag({
+      conversationId: H,
+      cwdOverride: Qr,
+      hostId: Zr
+    }),
+    ci = Fc({
+      isExistingThread: H != null,
+      executionHostId: Ar,
+      activeLocalProjectId: tn,
+      existingAssignment: H == null ? void 0 : nn?.[H],
+      homeRemoteProject: _ ?? null,
+      selectedRemoteProject: on
+    }),
+    li = Tr && wr != null ? wr : _n,
+    di = br == null ? null : yr[br] ?? `disconnected`,
+    fi = Tr && br != null ? br : vr === `worktree` && Ar !== `local` ? Ar : null,
+    mi = fi == null ? null : yr[fi] ?? `disconnected`,
+    gi = Xf(fi ?? `local`),
+    _i = fi == null ? null : gi.error,
+    yi = {
+      productLogger: L,
+      connection: fi == null ? null : rn.find(e => e.hostId === fi && te(e)) ?? null,
+      connectionState: mi,
+      isFollowUp: R != null,
+      error: _i,
+      threadId: H
+    },
+    bi = (e, t) => {
+      vE(yi, {
+        result: xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_SUCCEEDED,
+        submitAction: e,
+        threadId: t?.threadId,
+        turnId: t?.turnId
+      })
+    },
+    Si = (0, eJ.useCallback)((e, t) => {
+      No(I, e, t)
+    }, [I]),
+    wi = e => {
+      if (Tn.view.dom.isConnected) {
+        Tn.appendText(e);
+        return
+      }
+      Ja(I, t => ds(t, e))
+    },
+    Ti = e => {
+      lr(I, me, e)
+    },
+    Ei = (0, eJ.useCallback)(e => {
+      Si(`selectedTextAttachments`, e)
+    }, [Si]),
+    Di = (0, eJ.useCallback)(e => ra(I, In, e), [In, I]),
+    {
+      status: ki
+    } = Fq(er, (0, eJ.useCallback)(e => Bo(I, e), [I]), !Er),
+    ji = !Er && ki === `connected` && er,
+    Ni = Er ? `no-connection` : ki,
+    Pi = sr.length > 0,
+    Fi = Mu(Wn),
+    {
+      handleRemoveFile: Ii,
+      handleRemoveImage: Li,
+      handleRemoveAppshotContext: Ri,
+      setAddedFiles: zi,
+      setFileAttachments: Bi,
+      setPastedTextAttachments: Vi,
+      setImageAttachments: Ui,
+      setAppshotContexts: Wi
+    } = FK({
+      setComposerStateField: Si
+    }),
+    Gi = cr.length > 0,
+    {
+      attachmentsContainerRef: Ki,
+      clearPendingCaptures: qi,
+      getAnimationDestinationFrame: Xi,
+      handleCaptureAttached: Zi,
+      handleCaptureAnimationDuration: Qi,
+      handleCaptureSettled: ea,
+      handleCaptureStarted: ta,
+      hasPendingCaptures: na,
+      pendingCaptures: aa
+    } = rD({
+      attachmentTrayGrowthDirection: R?.type === `local` ? `up` : `down`,
+      imageAttachmentCount: tr.length,
+      appshotContextCount: cr.length
+    }),
+    [oa, sa] = (0, eJ.useState)([]),
+    [ca, la] = (0, eJ.useState)([]),
+    {
+      attachmentGenRef: ua,
+      canceledPendingFileAttachmentIdsRef: da,
+      handleRemovePendingFileAttachment: fa
+    } = xq({
+      executionHostId: jr,
+      fileAttachments: ur,
+      setFileAttachments: Bi,
+      setPendingFileAttachments: sa,
+      setPendingPastedTextAttachments: la,
+      setPastedTextAttachments: Vi
+    }),
+    pa = hW({
+      attachmentGenRef: ua,
+      canceledPendingFileAttachmentIds: da.current,
+      executionHostId: jr,
+      setFileAttachments: Bi,
+      setPendingFileAttachments: sa
+    }),
+    ma = !Er || vr !== `cloud`,
+    ha = vr !== `cloud`,
+    ga = ma ? ur : [],
+    _a = HF({
+      attachmentGeneration: ua,
+      canceledPendingFileAttachmentIds: da.current,
+      canCopyBrowserFileAttachments: !1,
+      composerMode: vr,
+      executionHostConfig: Mr,
+      executionHostId: jr,
+      getRestrictedRemoteHostImageSizeContext: () => ({
+        appshotContexts: cr,
+        commentAttachments: Wn,
+        imageAttachments: tr,
+        mcpAppModelContextAttachments: Kn
+      }),
+      intl: lt,
+      notifyImageInputUnsupported: St,
+      scope: I,
+      setAddedFiles: zi,
+      setFileAttachments: Bi,
+      setImageAttachments: Ui,
+      setPendingFileAttachments: sa,
+      supportsImageInputs: Ct
+    }),
+    va = om(_a.addFileDescriptorsAsMentions),
+    ba = om(_a.addFileMentionsFromFiles),
+    Sa = om(_a.addImageDataUrls),
+    Ca = om(_a.addImages);
+  om(_a.pickBrowserFileDescriptors);
+  let wa = om(_a.uploadImageAttachment),
+    Ta = om(_a.uploadLocalFileAttachments),
+    Ea = (0, eJ.useCallback)(e => {
+      Si(`asyncThreadStartingState`, e)
+    }, [Si]),
+    Da = (0, eJ.useCallback)(e => {
+      Si(`followUpCloudStartingState`, e)
+    }, [Si]),
+    [Oa, ka] = (0, eJ.useState)(vt?.focusComposerNonce),
+    [ja, Na] = (0, eJ.useState)(dn),
+    Pa = vt?.focusComposerNonce,
+    Ia = (0, eJ.useCallback)(() => {
+      ka(e => (e ?? 0) + 1)
+    }, [ka]),
+    La = (0, eJ.useEffectEvent)(() => {
+      dn && Na(dn), Pa != null && ka(Pa), un && un !== Tn.getText() && Tn.setPromptText(un), fn != null && fn.length > 0 && va(fn), pn != null && pn.length > 0 && Ti(pn)
+    });
+  (0, eJ.useEffect)(() => {
+    La()
+  }, [un, dn, fn, pn, Pa]);
+  let [Ra, Va] = rp(`composer_prefill`), Ua = (0, eJ.useEffectEvent)(() => {
+    let e = Ra?.commentAttachments,
+      t = Ra?.clearText === !0 || (Ra?.text.length ?? 0) > 0;
+    Ra == null || !t && (e == null || e.length === 0) || (H ?? (Ra.cwd == null ? I.set(nC, null) : I.set(nC, Ra.cwd), t && (Xc(Ra.text) ? Tn.setPromptText(Ra.text) : Tn.setText(Ra.text)), e != null && e.length > 0 && Ti(e), Tn.focus(), Va(void 0)))
+  });
+  (0, eJ.useEffect)(() => {
+    Ua()
+  }, [Ra]), (0, eJ.useEffect)(() => {
+    !H || !hn || I.set(nC, null)
+  }, [H, I, hn]), (0, eJ.useEffect)(() => {}, [Tn]), (0, eJ.useEffect)(() => {
+    if (nt || wt) return;
+    let e = Rn(Tn.view.dom, e => {
+        Un({
+          composerController: Tn,
+          event: e
+        })
+      }),
+      t = ar(Tn.view.dom);
+    return () => {
+      t(), e()
+    }
+  }, [Tn, wt, nt]);
+  let Wa = Tt(H);
+  (0, eJ.useEffect)(() => {
+    let e = Gn(dt.pathname);
+    return document.body.toggleAttribute(or, e && at), () => {
+      document.body.removeAttribute(or)
+    }
+  }, [at, dt.pathname]);
+  let {
+    worktreeGitContextRoot: Ga,
+    workspaceRootForSubmit: qa
+  } = Yq({
+    worktreeSourceCwd: Wr,
+    worktreeRepoRoot: q?.root ?? null
+  }), Ya = vr === `worktree` ? Ga : q?.root ?? null, Xa = !R && vr !== `local` && Ya != null, {
+    data: Za
+  } = mv(Xa ? Ya : null, G.hostConfig, `composer_content`, {
+    enabled: Xa && K
+  }), Qa = vr === `worktree` ? qa : _n, $a = (0, eJ.useMemo)(() => Tr ? [li] : [Qa], [li, Tr, Qa]), eo = (0, eJ.useMemo)(() => Tr ? wr == null ? [] : [wr] : vn ? [] : [_n], [wr, Tr, vn, _n]), no = Tr ? {
+    hostId: Dr,
+    permissions: {
+      agentMode: $r,
+      permissionProfileId: ii,
+      shouldSendPermissionOverrides: oi
+    },
+    workspaceRoots: $a
+  } : void 0, {
+    resolvedConfigPath: ro
+  } = CC({
+    hostId: G.hostId,
+    workspaceRoot: vr === `worktree` ? Wr : null
+  });
+  (0, eJ.useEffect)(() => {
+    let e = Ot(Tn.view, {
+      b: e => !(Xn() ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) || e.shiftKey || e.altKey ? !1 : (Hi(`toggleSidebar`, `composer_sidebar_shortcut`), e.preventDefault(), e.stopPropagation(), !0)
+    });
+    return () => {
+      e()
+    }
+  }, [Tn]), (0, eJ.useEffect)(() => {
+    Oa != null && requestAnimationFrame(() => {
+      Tn.focus()
+    })
+  }, [Oa, Tn]);
+  let [io, ao] = (0, eJ.useState)(!1), [so, co] = (0, eJ.useState)(!1), [lo, uo] = (0, eJ.useState)(!1), [po, mo] = (0, eJ.useState)(0), {
+    clearStopTurnConfirmation: go,
+    confirmStopTurn: _o,
+    handleStop: vo,
+    isStopTurnConfirmationVisible: yo
+  } = vA({
+    onStop: T,
+    turnId: R?.type === `cloud` ? R.taskDetails.current_assistant_turn?.id : Ee?.turnId
+  }), bo = (0, eJ.useRef)(0);
+  AE(`add-context-file`, Tn.view.dom, e => {
+    Ia(), va([e.file])
+  });
+  let xo = Lc(Tn, e => e.hasText()),
+    wo = m === `auto-single-line`,
+    To = Lc(Tn, e => wo ? e.getText() : ``),
+    Do = Lc(Tn, e => wo && e.view.state.doc.childCount > 1),
+    Oo = wo && (Do || To.includes(`
+`)),
+    ko = Pi || Gi || ga.length > 0 || dr.length > 0 || fr.length > 0 || Wn.length > 0 || ir.length > 0 || qn.length > 0 || Jn != null || Zn.length > 0 || Qn != null || ja != null,
+    Ao = ko || Kn.length > 0,
+    jo = xo || Ao,
+    Mo = na || oa.length > 0 || ca.length > 0,
+    Po = om(() => {
+      let e = Yt.at(-1);
+      return jo || Mo || yc != null || e == null ? !1 : (xc(e.id), !0)
+    }),
+    {
+      appendPromptToHistory: Fo,
+      resetHistorySelection: Io
+    } = DI(Tn, pe ?? r ?? null, Po),
+    Lo = Mo || ko || Kn.some(e => e.showInComposer !== !1),
+    {
+      setSingleLineInputMeasureRef: Ro,
+      setSingleLineTextMeasureRef: zo,
+      singleLineInputWidth: Vo,
+      singleLineTextWidth: Ho
+    } = mA(),
+    [Uo, Wo] = (0, eJ.useState)(null),
+    Go = kn(Tn),
+    Ko = je(qz),
+    qo = Ht(Tn),
+    Jo = Lc(Tn, e => e.getMentionedAgentConversationIdsKey()),
+    Yo = (0, eJ.useMemo)(() => Jo === `` ? [] : Jo.split(`\0`), [Jo]),
+    Xo = Lc(Tn, e => e.getMentionedThreadIdsKey()),
+    Zo = (0, eJ.useMemo)(() => Xo === `` ? [] : Xo.split(`\0`).map(Le), [Xo]),
+    Qo = Go.ui?.active === !0,
+    $o = Qo || qo.ui?.active === !0 || Vn || Js(Ra?.text ?? ``),
+    es = os(yt),
+    ts = es == null ? null : (yt?.repo_map ?? {})[es],
+    ns = R?.type === `cloud` && R.hasAppliedCodeLocally;
+  (0, eJ.useEffect)(() => {
+    ns && Da(`working-tree`)
+  }, [ns, Da]);
+  let rs = (0, eJ.useEffectEvent)(() => {
+    if (pr.type !== `branch`) return;
+    let e = yt?.repos?.[0],
+      t = Za ?? (e == null ? null : (yt?.repo_map ?? {})[e]?.default_branch ?? null);
+    t && (t === mr && pr.branchName === t || (Si(`defaultBranchSnapshot`, t), Ea({
+      type: `branch`,
+      branchName: t
+    })))
+  });
+  (0, eJ.useEffect)(() => {
+    rs()
+  }, [yt, Za]);
+  let is = _q({
+    activeCollaborationMode: n,
+    agentMode: $r,
+    composerController: Tn,
+    composerMode: vr,
+    currentLocalExecutionCwd: li,
+    currentLocalExecutionHostId: Dr,
+    currentRemoteCwd: wr,
+    hasFollowUp: R != null,
+    hasText: xo,
+    isLocalModeOnRemoteHost: Tr,
+    projectlessPrewarmReservation: P,
+    serviceTier: a,
+    shouldUseAppServerPermissionDefault: si,
+    workspaceRootsForLocalExecution: $a
+  });
+  (0, eJ.useEffect)(() => {
+    Ja(I, Tn.getPersistedText())
+  }, [Tn, I]);
+  let as = (0, eJ.useEffectEvent)(e => {
+    wt || e.trim() !== `` || BN({
+      location: dt,
+      locationState: vt,
+      navigate: ut,
+      scope: I
+    })
+  });
+  (0, eJ.useEffect)(() => _c(Tn.view, () => {
+    let e = Tn.getPersistedText();
+    Ja(I, e), as(e), is(), mo(t => e.trim() !== `` && t !== 0 ? 0 : t)
+  }), [Tn, is, I]), (0, eJ.useEffect)(() => {
+    if (vr !== `cloud`) return;
+    let e = ua.current,
+      t = tr.filter(e => e.uploadStatus === void 0 || e.uploadStatus === `idle`);
+    if (t.length !== 0) {
+      Ui(e => e.map(e => t.some(t => t.id === e.id) ? {
+        ...e,
+        uploadStatus: `uploading`
+      } : e));
+      for (let n of t) wa(n, e)
+    }
+  }, [vr]);
+  let ss = {
+      agentMode: $r,
+      composerMode: vr,
+      windowsSandboxRequirement: zr,
+      hasWindowsSandboxRequirementError: Ir,
+      isWindowsSandboxRequirementPending: Rr,
+      isWindowsSandboxSetupPending: Nr && ot,
+      isAgentModePending: ti,
+      localWorkspaceMaterialization: F,
+      workspaceRootsLoading: $t,
+      workspaceRootsForSubmit: $a,
+      canUseProjectlessThreads: ct,
+      isProjectlessConversation: Ne,
+      isBrowserEnvironmentSelectionActive: !1,
+      isRemoteProjectExecution: Er,
+      isLocalModeOnRemoteHost: Tr,
+      localRemoteConnectionState: di,
+      remoteConnectionError: _i,
+      currentRemoteCwd: wr,
+      followUpCloudStartingState: gr,
+      isWorktreeSnapshotsEnabled: bt,
+      codeEnvironment: yt,
+      followUp: R
+    },
+    cs = XG({
+      ...ss,
+      supportsImageInputs: Ct,
+      imageAttachments: tr,
+      hasAppshotContexts: Gi,
+      hasCommentImages: Fi,
+      hasPendingFileAttachments: oa.length > 0 || ca.length > 0,
+      hasUnavailablePastedTextAttachments: gu(vr, jr, dr),
+      hasMessageContent: jo
+    }),
+    ls = cs == null ? null : cK({
+      submitBlockReason: cs,
+      intl: lt,
+      imageInputUnsupportedReason: xt
+    }),
+    us = (0, eJ.useCallback)(e => {
+      uo(e), e || Ia()
+    }, [Ia]),
+    fs = c && !jo ? `stop` : `submit`,
+    ps = qt?.role !== `follower` || hr(),
+    ms = (e, t = jr) => {
+      let n = e.fsPath || e.path;
+      if (!n || n.length === 0) return;
+      let r = e.startLine;
+      Yn({
+        path: n,
+        line: r,
+        column: r == null ? void 0 : 1,
+        cwd: Sn,
+        hostId: t,
+        openFile: en.mutate
+      })
+    },
+    hs = e => {
+      switch (e.kind) {
+        case `file`: {
+          let t = e.fsPath || e.path;
+          return t.length === 0 ? !1 : (Yn({
+            scope: I,
+            path: t,
+            cwd: Sn,
+            hostConfig: Mr,
+            hostId: jr,
+            openFile: en.mutate,
+            openInSidePanel: !e.isFolder,
+            ...e.isFolder ? {
+              target: `fileManager`
+            } : {}
+          }), !0)
+        }
+        case `skill`:
+          return e.path.length === 0 ? !1 : (Yn({
+            scope: I,
+            path: e.path,
+            cwd: null,
+            hostConfig: Or,
+            hostId: Dr,
+            openFile: en.mutate,
+            openInSidePanel: !0
+          }), !0);
+        case `plugin`: {
+          let t = Gl(e.path, {
+            hostId: Dr
+          });
+          return t == null ? !1 : (ut(t), !0)
+        }
+        case `app`:
+        case `mcp-resource`:
+          return !1;
+        case `chatgpt-conversation`:
+          return !1
+      }
+    },
+    gs = () => {
+      Ti(Tk(Wn))
+    },
+    _s = () => {
+      Ti(Ek(Wn))
+    },
+    vs = (0, eJ.useCallback)(e => {
+      e.trim().length !== 0 && (Al(I, e), Ia())
+    }, [Ia, I]),
+    ys = ({
+      discardFileAttachments: e = !1,
+      keepMode: t
+    } = {}) => {
+      Tn.setText(``), qi(), e && mf(jr, ur, dr), sa([]), la([]), Sg({
+        browserConversationId: he,
+        browserTabId: ge,
+        fallbackBrowserConversationId: H,
+        comments: Wn,
+        onCommentsChange: Ti
+      }), hi(I), t || bl(I), Na(null), ua.current += 1
+    },
+    bs = (e, t = hF({
+      commentAttachments: Wn,
+      isDirectSubmit: !1
+    })) => {
+      su(I, ju, {
+        mode: vr,
+        imageCount: tr.length + cr.length,
+        appshotCount: cr.length,
+        fileCount: ga.length + dr.length,
+        contextFileCount: fr.length,
+        commentAttachmentCount: Wn.length,
+        browserCommentCount: t.browser_comment_count,
+        browserCommentWithDesignTweakCount: t.browser_comment_with_design_tweak_count,
+        browserCommentSendMode: t.browser_comment_send_mode,
+        selectedTextAttachmentCount: qn.length,
+        hasPriorConversation: ja != null,
+        isFollowUp: R != null,
+        isResponseInProgress: c,
+        inProgressMessageType: e,
+        serviceTier: a ?? `standard`
+      })
+    },
+    xs = async (e, t, n = H, r) => {
+      let [i, a] = await Promise.all([lc(!0, ji, Qa), []]);
+      return {
+        addedFiles: fr,
+        chatGptConversationContexts: a,
+        collaborationMode: t,
+        aeonStartTarget: void 0,
+        prompt: r == null ? WN({
+          comments: ir,
+          prompt: e
+        }) : e,
+        ideContext: i ?? null,
+        imageAttachments: r == null ? tr : [],
+        imageCommentDraft: r == null ? nr : null,
+        appshotContexts: cr,
+        fileAttachments: ga,
+        pastedTextAttachments: dr,
+        inAppBrowserContext: EW(I, n, he) ?? await tG({
+          conversationId: n,
+          scope: I
+        }),
+        commentAttachments: Wn,
+        mcpAppModelContextAttachments: Kn,
+        selectedTextAttachments: qn,
+        pullRequestChecks: Zn,
+        pullRequestMergeConflict: Qn,
+        threadGoalDraft: r,
+        priorConversation: ja ?? void 0,
+        workspaceRoots: [Qa]
+      }
+    }, Ss = async (e, t) => {
+      await b(await xs(e, t), _n)
+    }, Cs = !V && M != null && R?.type === `local` && H != null && !hr(), ws = om(e => {
+      o.error(`[Composer] side chat failed`, {
+        safe: {},
+        sensitive: {
+          error: e
+        }
+      }), I.get(Ps).danger(Ma(e, lt) ?? lt.formatMessage({
+        id: `composer.sideSlashCommand.error`,
+        defaultMessage: `Failed to open side chat`,
+        description: `Toast shown when opening a side chat from the composer fails`
+      }))
+    }), Ts = om(async e => {
+      if (!Cs || H == null || M == null) return I.get(Ps).danger(V ? lt.formatMessage({
+        id: `composer.sideSlashCommand.unavailableInSideChat`,
+        defaultMessage: `'/side' is unavailable in side chats. Return to the main thread first`,
+        description: `Toast shown when the side chat slash command is used from inside a side chat`
+      }) : lt.formatMessage({
+        id: `composer.sideSlashCommand.unavailable`,
+        defaultMessage: `'/side' is unavailable until the current conversation has started`,
+        description: `Toast shown when the side chat slash command cannot be used`
+      })), null;
+      let t = e == null || e.length === 0 ? [] : await ei({
+          excludedThreadId: H,
+          hostId: Dr,
+          threadIds: Zo
+        }),
+        r = await M({
+          sourceConversationId: H,
+          cwd: li,
+          hostId: ie,
+          collaborationMode: n,
+          displayTitle: e == null ? null : MA(e)
+        });
+      return e == null || e.length === 0 || await fl({
+        scope: I,
+        manager: U,
+        hostId: ie,
+        context: {
+          ...await xs(e, n ?? void 0, r),
+          threadReferences: t
+        },
+        targetConversationId: r,
+        cwd: li,
+        agentMode: $r,
+        permissionProfileId: ii,
+        serviceTier: a,
+        shouldSendPermissionOverrides: oi,
+        activeCollaborationMode: n
+      }), r
+    }), Es = om(async e => {
+      try {
+        await qN(I, e, () => Ts(null))
+      } catch (e) {
+        ws(e)
+      }
+    }), Ds = async (e, t, r) => {
+      let i = await xs(t, r, e);
+      I.get(Pp, e) && await Jp(`maybe-resume-conversation`, {
+        hostId: U.getHostId(),
+        conversationId: e,
+        model: null,
+        serviceTier: a,
+        reasoningEffort: null,
+        workspaceRoots: i.workspaceRoots ?? [_n],
+        collaborationMode: i.collaborationMode ?? n
+      });
+      let o = I.get(Vp, e) ?? _n;
+      if (I.get(au, e) ?? !1) {
+        await Nl({
+          scope: I,
+          manager: U,
+          hostId: ie,
+          targetConversationId: e,
+          agentMode: $r,
+          permissionProfileId: ii,
+          serviceTier: a,
+          shouldSendPermissionOverrides: oi,
+          activeCollaborationMode: n,
+          restoreMessage: ks({
+            context: i,
+            cwd: o
+          })
+        });
+        return
+      }
+      await fl({
+        scope: I,
+        manager: U,
+        hostId: ie,
+        context: i,
+        targetConversationId: e,
+        cwd: o,
+        agentMode: $r,
+        permissionProfileId: ii,
+        serviceTier: a,
+        shouldSendPermissionOverrides: oi,
+        activeCollaborationMode: n
+      })
+    }, As = async e => {
+      let t = await lI({
+        scope: I,
+        codeEnvironment: yt,
+        context: e,
+        createCloudTask: B.mutateAsync,
+        followUp: R,
+        followUpToCloudTask: re.mutateAsync,
+        isWorktreeSnapshotsEnabled: bt,
+        mcpManagerHostId: ie,
+        queryClient: ee,
+        selectedModel: _e
+      });
+      if (t.type === `created-task`) {
+        if (dt.pathname === `/` && iu(`has-seen-multi-agent-composer-banner`, !0), qm()) {
+          Ep.hotkeyWindowHotkeys?.open({
+            path: v(t.taskId)
+          });
+          return
+        }
+        ut(z(t.taskId))
+      }
+    }, js = (0, eJ.useCallback)(e => {
+      if (o.error(`[Composer] submit failed`, {
+          safe: {
+            mode: vr,
+            followUp: R?.type ?? `none`
+          },
+          sensitive: {
+            cwd: li,
+            error: e
+          }
+        }), vr === `worktree`) {
+        I.get(Ps).danger(vi(e, lt), {
+          id: `composer.taskError`
+        });
+        return
+      }
+      I.get(Ps).danger(Oi({
+        error: e,
+        composerMode: vr,
+        intl: lt
+      }))
+    }, [vr, li, R?.type, lt, I]), Ms = (() => {
+      switch (vr) {
+        case `local`:
+          return {
+            type: `local`, cwd: li, executionOptions: no, submit: b
+          };
+        case `worktree`:
+          return {
+            type: `worktree`, cwd: Qa, startingState: pr, environmentConfigPath: ro, executionOptions: {
+              hostId: Ar,
+              permissions: {
+                agentMode: $r,
+                permissionProfileId: ii,
+                shouldSendPermissionOverrides: oi
+              },
+              workspaceRoots: [Wr]
+            }, projectAssignment: ci, submit: x
+          };
+        case `cloud`:
+          return {
+            type: `cloud`, cloudTaskType: eI(R, pr, gr), repo: ts, submit: As
+          }
+      }
+    })(), Ns = om(async e => {
+      let t = ZG({
+          ...ss,
+          supportsImageInputs: Ct,
+          comment: e.comment
+        }),
+        r = e.type === `browser-sidebar-direct-comment` ? DW(I, he, e.browserTabId) : void 0,
+        i = vr === `local` && R?.type === `local` && c,
+        a = t == null ? null : bE(t);
+      a != null && vE(yi, {
+        result: xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_BLOCKED,
+        submitAction: `steer`,
+        blockedReason: a
+      });
+      let o = `steer`;
+      await MW({
+        message: e,
+        directSubmitBlockReason: t,
+        getIdeContext: () => lc(!0, ji, Qa),
+        queuedLocalFollowUp: i ? {
+          enqueue: Xt.enqueue,
+          cwd: _n,
+          isRemoteHost: Tr,
+          shouldRestrictRemoteHostImageSize: !1
+        } : void 0,
+        inAppBrowserContext: r,
+        workspaceRoots: [Qa],
+        collaborationMode: n ?? void 0,
+        onFallbackToSavedSubmit: e => {
+          if (e.type !== `browser-sidebar-direct-comment`) {
+            Ti(t => [...t, e.comment]);
+            return
+          }
+          He.dispatchMessage(`browser-sidebar-comment-overlay-submit`, {
+            browserTabId: e.browserTabId,
+            conversationId: e.conversationId,
+            sessionId: e.sessionId,
+            body: e.body,
+            attachedImages: e.comment.localBrowserAttachedImages,
+            captureScreenshot: e.comment.localBrowserScreenshot == null ? !1 : void 0
+          })
+        },
+        onBeforeSubmit: t => {
+          bs(t, e.type === `browser-sidebar-direct-comment` ? hF({
+            commentAttachments: [e.comment],
+            isDirectSubmit: !0
+          }) : {
+            browser_comment_count: 0,
+            browser_comment_with_design_tweak_count: 0,
+            browser_comment_send_mode: `none`
+          }), o = t, vE(yi, {
+            result: t === `queue` ? xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_QUEUED : xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_ATTEMPTED,
+            submitAction: t
+          }), Dt(!0), ee.invalidateQueries({
+            queryKey: [`rate-limit-status`]
+          })
+        },
+        onCloseOverlay: e => {
+          e.type === `browser-sidebar-direct-comment` && He.dispatchMessage(`browser-sidebar-comment-overlay-close`, {
+            browserTabId: e.browserTabId,
+            conversationId: e.conversationId,
+            sessionId: e.sessionId
+          })
+        },
+        onSubmitSuccess: e => {
+          bi(o, e)
+        },
+        onSubmitError: e => {
+          vE(yi, {
+            result: xp.CODEX_REMOTE_SSH_MESSAGE_RESULT_FAILED,
+            submitAction: o
+          }), js(e)
+        },
+        onAfterSubmit: () => {
+          Dt(!1)
+        },
+        shouldResumeInterruptedSteers: R?.type === `local` && !c,
+        resumeInterruptedSteers: Xt.resumeInterruptedSteers,
+        submitTarget: Ms
+      })
+    });
+  TW(he, ge, Ns), AE(`pdf-direct-comment`, Tn.view.dom, e => {
+    Qe(e.conversationId, H, I.value.routeConversationId) && Ns(e)
+  }), AE(`artifact-direct-comment`, Tn.view.dom, e => {
+    Qe(e.conversationId, H, I.value.routeConversationId) && Ns(e)
+  });
+  async function Fs({
+    confirmedGoalReplacementDraft: e,
+    focusComposerAfterSubmit: t,
+    followUpSubmitAction: n,
+    promptRaw: r,
+    skipGoalReplacementConfirmation: i
+  }) {
+    let a = await hK({
+      isEasterEggEnabled: ue,
+      confirmedGoalReplacementDraft: e,
+      getImageAttachments: () => tr,
+      getPastedTextAttachments: () => I.get(ya),
+      isGoalActionAvailable: Gr,
+      isGoalModeActive: Xr,
+      promptRaw: r
+    });
+    if (a.status === `not-goal`) return {
+      status: `continue`,
+      draft: null
+    };
+    if (a.status === `empty`) return Si(`pendingThreadGoalObjective`, ``), Tn.setText(``), t && Ia(), {
+      status: `handled`
+    };
+    let o = a.draft;
+    if (Gt != null && (Gt.objective !== o.objective || o.imageAttachments.length > 0 || o.pastedTextAttachments.length > 0) && !i) return jt({
+      draft: o,
+      focusComposerAfterSubmit: t,
+      followUpSubmitAction: n
+    }), {
+      status: `handled`
+    };
+    if (Fo(hu(o.objective)), Io(), H == null) return {
+      status: `continue`,
+      draft: o
+    };
+    Dt(!0);
+    try {
+      await Ok({
+        conversationId: H,
+        draft: o,
+        hostId: Dr,
+        intl: lt,
+        scope: I,
+        threadSettings: ri
+      }) && ys({
+        discardFileAttachments: !0
+      })
+    } finally {
+      Dt(!1), t && Ia()
+    }
+    return {
+      status: `handled`
+    }
+  }
+  let Is = om(() => {
+      VN({
+        location: dt,
+        locationState: vt,
+        navigate: ut,
+        scope: I
+      })
+    }),
+    Ls = async (e = {}) => {
+      let t = () => void 0;
+      try {
+        await Tz({
+          appendPromptToHistory: Fo,
+          buildLocalContextForPrompt: xs,
+          clearComposerUi: () => {
+            if (vr !== `worktree`) {
+              ys();
+              return
+            }
+            t = pi(I), ys({
+              keepMode: !0
+            })
+          },
+          clearStopTurnConfirmation: go,
+          composerController: Tn,
+          conversationId: H,
+          defaultFollowUpSubmitAction: qr ? `queue` : `steer`,
+          focusComposer: Ia,
+          followUp: R,
+          handleEditedQueuedMessageSubmitted: Sc,
+          handleSideChatOpenError: ws,
+          handleSubmitError: js,
+          hostId: Dr,
+          invalidateRateLimit: () => {
+            ee.invalidateQueries({
+              queryKey: [`rate-limit-status`]
+            })
+          },
+          isElectron: !0,
+          isLocalModeOnRemoteHost: Tr,
+          isResponseInProgress: c,
+          isWorkspaceStatusUnavailable: F === `unavailable`,
+          logMessageSent: e => {
+            bs(e)
+          },
+          maybeSendQueuedSteerMessage: $s,
+          mentionedThreadIds: Zo,
+          onAccepted: vt?.sidebarOnboardingChecklistCompletionOnSubmit == null ? void 0 : Is,
+          openSideChatFromComposer: Ts,
+          options: e,
+          pause: kr,
+          prepareGoalSubmit: Fs,
+          prompts: wn,
+          queuedMessageActions: Xt,
+          remoteSshMessageAnalyticsContext: yi,
+          resetHistorySelection: Io,
+          resolvedCwd: _n,
+          setIsSubmitting: Dt,
+          shouldRestrictRemoteHostImageSize: !1,
+          showBlockedSubmitDialog: () => {
+            uo(!0)
+          },
+          showEmptySubmitTooltip: () => {
+            mo(e => e + 1)
+          },
+          submitBlockReason: cs,
+          submitButtonMode: fs,
+          submitTarget: Ms
+        })
+      } finally {
+        t()
+      }
+    }, Rs = om(Ls), zs = om(async e => {
+      await Rs({
+        focusComposerAfterSubmit: !0,
+        persistedPromptRawOverride: e,
+        promptRawOverride: e,
+        skipGoalSubmit: !0
+      })
+    });
+  (0, eJ.useEffect)(() => {}, [H == null && !1, zs]);
+  let Vs = he ?? H;
+  (0, eJ.useEffect)(() => {
+    if (Vs != null) return av(Vs, () => {
+      Rs()
+    })
+  }, [Vs, Rs]);
+  let Hs = om(() => {
+      if (At == null) return;
+      let {
+        draft: e,
+        focusComposerAfterSubmit: t,
+        followUpSubmitAction: n
+      } = At;
+      jt(null), Ls({
+        confirmedGoalReplacementDraft: e,
+        focusComposerAfterSubmit: t,
+        followUpSubmitAction: n,
+        skipGoalReplacementConfirmation: !0
+      })
+    }),
+    Us = om(() => {
+      jt(null)
+    }),
+    Ws = om(async () => {
+      try {
+        await Ts(null)
+      } catch (e) {
+        ws(e)
+      }
+    }),
+    Gs = uW({
+      conversationId: H,
+      executionTargetCwd: G.cwd,
+      executionTargetHostId: G.hostId,
+      isComposerInputVisible: !nt,
+      onDictationTranscriptInsert: wi,
+      onDictationTranscriptSend: e => {
+        _F({
+          scope: I,
+          composerController: Tn,
+          transcript: e,
+          submitPrompt: ({
+            persistedPrompt: e,
+            prompt: t
+          }) => Rs({
+            persistedPromptRawOverride: e,
+            promptRawOverride: t
+          })
+        }).catch(e => {
+          o.error(`[Composer] dictation send failed`, {
+            safe: {},
+            sensitive: {
+              error: e
+            }
+          })
+        })
+      },
+      getDictationSurroundingText: () => Tn.getText(),
+      shouldHandleDictation: () => p_({
+        composerInput: Tn.view.dom,
+        focusedElement: document.activeElement,
+        isActiveComposer: Qt(Tn.view.dom)
+      }),
+      onStartRestrictedSession: void 0,
+      onRestrictedSessionTextChange: jn
+    }),
+    {
+      abortDictation: Ks,
+      isDictating: qs,
+      restrictedSession: {
+        thread: {
+          phase: Ys,
+          stop: Xs
+        }
+      }
+    } = Gs;
+  kE(Tn.view.dom, e => {
+    if (e.key !== `Escape` || !document.hasFocus()) return;
+    let t = TL({
+      isDictating: qs,
+      restrictedSessionPhase: Ys,
+      followUpType: R?.type,
+      isResponseInProgress: c,
+      canStopFromEscape: ps,
+      isComposerFocused: Tn.view.hasFocus(),
+      hasFocusedComposer: !!document.activeElement?.closest(`[data-codex-composer]`),
+      hasActiveMentionMenu: nI(Tn.view.state),
+      isTerminalTarget: e.target instanceof Element && e.target.closest(`[data-codex-terminal]`) != null,
+      hasActiveApprovalSurface: document.querySelector(`[data-codex-approval-surface]`) != null,
+      isStopTurnConfirmationVisible: yo
+    });
+    switch (t) {
+      case `abort-dictation`:
+        e.preventDefault(), e.stopPropagation(), Ks();
+        return;
+      case `focus-composer`:
+        Ia();
+        return;
+      case `confirm-stop-turn`:
+      case `stop-turn`:
+        if (e.preventDefault(), e.stopImmediatePropagation(), t === `confirm-stop-turn`) {
+          _o();
+          return
+        }
+        if (e.repeat) return;
+        vo(), Ia();
+        return;
+      case `stop-restricted-session`:
+        e.preventDefault(), e.stopPropagation(), Xs();
+        return;
+      case null:
+        return
+    }
+  });
+  let Qs = WG({
+    composerLayoutMode: m,
+    hasVisibleAttachments: Lo,
+    isEditorMultiline: Oo,
+    isVoiceLayoutActive: Gs.isVoiceLayoutActive,
+    lockedLayout: Uo,
+    singleLineInputWidth: Vo,
+    singleLineTextWidth: Ho
+  });
+
+  function $s(e) {
+    if (R?.type !== `local` || !c || jo || (e ?? (qr ? `queue` : `steer`)) !== `steer`) return !1;
+    let t = Yt[0]?.id;
+    return t ? (yG({
+      conversationId: H,
+      executionHostId: Dr,
+      messageId: t,
+      queuedMessages: Yt,
+      removeQueuedMessage: Xt.remove,
+      updateQueuedMessage: Xt.update,
+      onSendResult: (e, t) => {
+        yE(yi, e, {
+          turnId: t?.turnId
+        })
+      },
+      onSubmitLocal: b
+    }), Ia(), !0) : !1
+  }
+  let ec = (0, eJ.useEffectEvent)(e => {
+      let t = e.metaKey || e.ctrlKey,
+        n;
+      switch (Ut) {
+        case `enter`:
+          n = t && !e.shiftKey && !e.altKey;
+          break;
+        case `cmdIfMultiline`:
+        case `cmdAlways`:
+          n = t && e.shiftKey && !e.altKey;
+          break
+      }
+      if (!n || R?.type !== `local` || !c) return !1;
+      e.preventDefault(), e.stopPropagation();
+      let r = qr ? `steer` : `queue`;
+      return $s(r) || Ls({
+        followUpSubmitAction: r,
+        focusComposerAfterSubmit: !0
+      }), !0
+    }),
+    tc = (0, eJ.useEffectEvent)(e => {
+      let t = i.some(e => e.mode === `plan`),
+        r = i.some(e => e.mode === `default`),
+        a = n?.mode === `plan`,
+        {
+          selection: o
+        } = Tn.view.state;
+      return DL({
+        event: e,
+        isComposerFocused: Tn.view.hasFocus(),
+        hasActiveMentionMenu: nI(Tn.view.state),
+        activateArtifactPluginSuggestion: () => {
+          let e = OD(Tn.view.state.doc, u);
+          if (e == null) return !1;
+          let t = Mt?.querySelector(`[data-codex-above-composer-suggestion="${AD(e)}"] [data-codex-above-composer-suggestion-action]`);
+          return t == null ? !1 : (t.click(), !0)
+        },
+        hasPlanMode: t,
+        hasDefaultMode: r,
+        isPlanMode: a,
+        isSelectionAtStart: o.empty && o.from === 1,
+        setSelectedMode: s,
+        handleEscape: () => {
+          if (qm()) {
+            Ep.hotkeyWindowHotkeys?.dismiss();
+            return
+          }
+          Tn.view.dom.blur()
+        }
+      })
+    });
+  (0, eJ.useEffect)(() => Ot(Tn.view, {
+    Backspace: tc,
+    Enter: ec,
+    Escape: tc,
+    Tab: tc
+  }), [Tn]);
+  let nc = om((e, t = null) => {
+      let n = Zi(t);
+      Wi(t => [...t.slice(0, n), e, ...t.slice(n)])
+    }),
+    rc = OK({
+      addImageDataUrls: Sa,
+      directBrowserConversationId: he,
+      directBrowserTabId: ge
+    }),
+    ic = om(() => ua.current),
+    oc = om(() => {
+      Si(`pendingThreadGoalObjective`, ``), Ia()
+    }),
+    sc = om(() => {
+      if (Si(`pendingThreadGoalObjective`, null), H == null) {
+        Ia();
+        return
+      }(async () => {
+        await Bt({
+          scope: I,
+          conversationId: H,
+          hostId: Dr,
+          intl: lt
+        }) && Ia()
+      })()
+    }),
+    cc = om(() => {
+      H != null && Jp(`clear-thread-goal-resume-confirmation`, {
+        conversationId: H,
+        hostId: Dr
+      }).catch(() => {
+        I.get(Ps).danger(lt.formatMessage({
+          id: `composer.threadGoal.resumeConfirmation.dismissError`,
+          defaultMessage: `Failed to dismiss goal prompt`,
+          description: `Toast shown when dismissing the paused goal resume prompt fails.`
+        }))
+      })
+    }),
+    uc = om(() => {
+      H != null && Et({
+        scope: I,
+        conversationId: H,
+        hostId: Dr,
+        status: `active`,
+        threadSettings: ri ?? void 0
+      })
+    }),
+    fc = sq({
+      executionTargetCwd: G.cwd,
+      executionTargetHostId: jr,
+      getAppshotCaptureAnimationDestinationFrame: Xi,
+      getAttachmentGen: ic,
+      onAddAppshotContext: nc,
+      onAddImageDataUrls: Sa,
+      onAddLocalFileAttachments: Ta,
+      onAppshotCaptureAnimationDuration: Qi,
+      onAppshotCaptureSettled: ea,
+      onAppshotCaptureStarted: ta,
+      onPickBrowserFiles: void 0,
+      setFileAttachments: Bi,
+      supportsFileAttachments: vr !== `cloud` || !Er && jr === `local`,
+      supportsRemoteFileAttachments: vr !== `cloud` && jr !== `local`
+    }),
+    {
+      handlePastedText: pc,
+      handleRemoveFileAttachment: mc,
+      handleRemovePendingPastedTextAttachment: hc,
+      handleRemovePastedTextAttachment: gc,
+      handleShowPastedTextInTextField: vc
+    } = Bq({
+      canceledPendingFileAttachmentIds: da.current,
+      executionHostId: jr,
+      fileAttachments: ur,
+      getAttachmentGen: ic,
+      insertTextAtSelection: e => {
+        Tn.insertTextAtSelection(e), Ia()
+      },
+      conversationId: H,
+      pastedTextAttachments: dr,
+      setFileAttachments: Bi,
+      setPastedTextAttachments: Vi,
+      setPendingPastedTextAttachments: la
+    }),
+    {
+      editingMessageId: yc,
+      handleDeleteMessage: bc,
+      handleEditMessage: xc,
+      handleEditedMessageSubmitted: Sc,
+      handleSendNowMessage: Cc
+    } = xG({
+      conversationId: H,
+      executionHostId: Dr,
+      focusComposer: Ia,
+      incrementAttachmentGeneration: () => {
+        ua.current += 1
+      },
+      onSubmitLocal: b,
+      queuedFollowUps: Jt,
+      remoteSshMessageAnalyticsContext: yi,
+      setComments: Ti,
+      setPriorConversation: Na
+    });
+  (0, eJ.useEffect)(() => (Tn.addPastedImagesHandler(Ca), Tn.addPastedFilesHandler(ba), ha && Tn.addPastedTextHandler(pc), () => {
+    Tn.removePastedImagesHandler(Ca), Tn.removePastedFilesHandler(ba), Tn.removePastedTextHandler(pc)
+  }), [ha, Tn, ba, Ca, pc]);
+  let {
+    handleDragEnter: wc,
+    handleDragLeave: Tc,
+    handleDragOver: Ec,
+    handleDrop: Dc,
+    handlePaste: Oc
+  } = $k({
+    activeBrowserImageDragBrowserTabId: rc,
+    addFileMentionsFromFiles: ba,
+    addImages: Ca,
+    directBrowserConversationId: he,
+    dragCounterRef: bo,
+    dropTargetPortalTarget: ne,
+    isDragActive: io,
+    setIsDragActive: ao,
+    setShowShiftOverlay: co
+  }), kc = O === `home` && !N, Ac = Fn || V || Qa === `~` && !kc || Ne && !kc || N && !kc, jc = {
+    composerMode: vr,
+    setComposerMode: Di,
+    isResponseInProgress: c,
+    worktreeEnvironmentHostId: G.hostId,
+    worktreeEnvironmentWorkspaceRoot: Wr,
+    localRemoteExecutionTarget: G,
+    codexHome: ln,
+    variant: O,
+    showRuntimeControls: !Pe,
+    hideRunLocationDropdown: Ac,
+    showWorkspaceDropdown: D && !V,
+    gitRootForStartingState: Ya,
+    showFooterBranchWhen: A,
+    freeUpsellButton: j,
+    activeProjectIdOverride: O === `home` ? cn ?? tn : void 0,
+    remoteConfig: {
+      currentHostId: br,
+      getProjectPathForHostId: e => on?.hostId === e ? on.remotePath : _?.hostId === e ? _.remotePath : null
+    }
+  }, Mc = Yt.length > 0, Nc = An != null && An.length > 0, Pc = I.value.kind === `new` ? yn : null, {
+    data: Ic
+  } = g(ia, {
+    hostId: Dr,
+    cwd: Pc
+  }), Rc = Ic?.data.find(e => e.cwd === Pc)?.hooks.filter(gg), zc = Rc?.length ?? 0, Bc = I.value.kind === `new` && zc > 0 && !jo, Vc = e != null || Vr || Ir || Bc || Nc || Mc || Gt != null || Dn || !1, Hc = !R && (Vr || Ir) && !Nc && !Mc && Gt == null && !Dn && e == null, Uc = ne != null, Wc = kz({
+    intl: lt,
+    followUpType: R?.type,
+    composerMode: vr,
+    cloudStartingState: gr,
+    isBackgroundSubagentsPanelVisible: Dn,
+    isGoalModeActive: Xr,
+    isPlanModeActive: n?.mode === `plan`,
+    placeholderText: p
+  }), Gc = om(() => {
+    if (!$s()) switch (fs) {
+      case `stop`:
+        break;
+      case `submit`:
+        Rs({
+          focusComposerAfterSubmit: !0
+        });
+        break
+    }
+  });
+  OE(`composer.submit`, Gc, {
+    enabled: Ur
+  });
+  let qc = Qs ? `single-line` : `multiline`,
+    Jc = h == null ? `default` : `flush`,
+    Yc = (0, nJ.jsx)(xL.Input, {
+      ref: Qs ? Ro : null,
+      layout: qc,
+      spacing: Jc,
+      children: (0, nJ.jsx)(sn, {
+        className: Y(`text-base`, !Qs && `[&_.ProseMirror]:leading-5`),
+        isFocusComposerTarget: !0,
+        singleLine: Qs,
+        minHeight: Qs ? `1.25rem` : `2.75rem`,
+        composerController: Tn,
+        placeholder: Wc,
+        onMentionActivate: hs,
+        onSuggestionHandler: e => {
+          Nn(e, {
+            onAtMention: Go.handleMentionEvent,
+            onSkillMention: qo.handleMentionEvent
+          })
+        },
+        onCompositionStateChange: e => {
+          Wo(e ? qc : null)
+        },
+        onSubmit: Gc
+      })
+    }, `composer-input`),
+    Qc = (0, nJ.jsx)(Vm, {
+      active: Go.ui?.active === !0 && Go.ui.activation === `synthetic`,
+      onOpen: () => {
+        fc.prepare(), Tn.toggleContextSuggestions()
+      }
+    });
+  return (0, nJ.jsxs)(nJ.Fragment, {
+    children: [Ur ? (0, nJ.jsx)(wU, {
+      agentMode: $r,
+      composerMode: vr,
+      currentLocalExecutionCwd: li,
+      currentLocalExecutionHostId: Dr,
+      effectiveIdeContextStatus: Ni,
+      effectiveIsAutoContextOn: ji,
+      isEasterEggEnabled: ue,
+      isAeonActionAvailable: !1,
+      isAeonActive: !1,
+      isAeonThread: !1,
+      setAeonStartTarget: Kr,
+      onEnablePlanMode: sc,
+      onOpenGoalEditor: oc,
+      onSubmitInitPrompt: zs,
+      resolvedCwd: _n,
+      setIsStatusMenuOpen: it,
+      skillLookupRoots: eo
+    }) : null, !V && Ur ? (0, nJ.jsx)(qG, {
+      enabled: Cs,
+      onOpenSideChat: Ws
+    }) : null, (0, nJ.jsxs)(`div`, {
+      className: `relative flex w-full flex-col gap-2`,
+      onPaste: Ur ? Oc : void 0,
+      children: [Ur && ne != null && so ? (0, tJ.createPortal)((0, nJ.jsx)(mI, {}), ne) : null, Wa && Vc ? (0, tJ.createPortal)((0, nJ.jsxs)(Fk, {
+        className: Y(Hc && `-mb-px`, !1),
+        expandedTopTray: h != null,
+        children: [Mc ? (0, nJ.jsx)(yz, {
+          messages: Yt,
+          isMessagePaused: kr.isFailed,
+          isInterrupted: kr.isPaused,
+          editingMessageId: yc,
+          hostId: Dr,
+          isQueueingEnabled: Vt,
+          onEditMessage: xc,
+          onDeleteMessage: bc,
+          onSendNowMessage: Cc,
+          onReorderMessages: Xt.reorder,
+          onQueueingChange: e => {
+            Yi(I, De.followUpQueueMode, e ? `queue` : `steer`)
+          },
+          onResumeInterruptedQueue: Xt.resumeInterruptedSteers
+        }) : null, H != null && Gt != null && Gt.status !== `complete` ? (0, nJ.jsx)(Hk, {
+          conversationId: H,
+          goal: Gt,
+          hostId: Dr,
+          permissionOverrideThreadSettings: ri
+        }) : null, Dn ? (0, nJ.jsx)(cF, {
+          canStopAll: Rt,
+          onOpenThread: e => {
+            It(e)
+          },
+          onStopAll: zt,
+          rows: Ze
+        }) : null, Ir ? (0, nJ.jsx)(jO, {
+          onRetry: Br
+        }) : null, !Ir && Vr ? (0, nJ.jsx)(FO, {
+          cwd: _n === `/` || vn ? null : _n,
+          requirement: zr ?? `setup`,
+          setShowWindowsSandboxBanner: Fr
+        }) : null, Bc ? (0, nJ.jsx)(JW, {
+          count: zc,
+          hooksNeedingReview: Rc,
+          hostId: Dr,
+          projectRoot: yn
+        }) : null, e, null, null]
+      }), Wa) : null, _t?.variant === `first_block` ? (0, nJ.jsx)(FG, {
+        domain: _t.domain,
+        threadId: _t.conversationId,
+        turnId: _t.turnId
+      }) : _t == null ? (0, nJ.jsx)(bk, {
+        isUsageBannerEnabled: ve,
+        modelName: ye,
+        resetAt: be,
+        rateLimit: xe,
+        rateLimitWarningThreshold: Se,
+        showModelLimit: J,
+        showWorkspaceUsageLimit: we,
+        showUpsell: Ce
+      }) : (0, nJ.jsx)(_W, {
+        conversationId: _t.conversationId,
+        variant: _t.variant,
+        onClose: () => ip(I, ft, _t.eventId)
+      }), fc.remoteFilePicker, $o ? (0, nJ.jsx)(Yr, {
+        composerController: Tn,
+        hostId: Dr,
+        roots: eo,
+        shouldLoadPlugins: Qo
+      }) : null, zn === `cloud` ? (0, nJ.jsx)(Yy, {}) : null, (0, nJ.jsxs)(`div`, {
+        className: `relative`,
+        children: [(0, nJ.jsx)($U, {
+          contextualSuggestions: {
+            backgroundAgents: qe,
+            excludedAgentConversationIds: Yo,
+            excludedThreadIds: H == null ? Zo : [H, ...Zo],
+            hostId: Dr,
+            isHomeMenu: O === `home`,
+            leadingItems: FW(Ko, fc.items),
+            onAddContext: Go.addMention,
+            onRequestClose: Go.closeAutocomplete,
+            onUpdateSelectedMention: Go.setSelectedMention,
+            roots: Cn,
+            skillRoots: eo,
+            threadSearchRoots: vn || Ne ? [] : [...gn, ...Cn]
+          },
+          contextualSuggestionUi: Go.ui,
+          hideSideSlashCommand: V,
+          isHomeMenu: O === `home`,
+          skillSuggestions: {
+            autocomplete: qo,
+            cwd: _n,
+            hostId: Dr,
+            roots: eo
+          }
+        }), wo ? (0, nJ.jsx)(`span`, {
+          ref: zo,
+          className: `text-size-chat pointer-events-none invisible absolute h-0 w-max max-w-none overflow-hidden whitespace-pre`,
+          "aria-hidden": !0,
+          children: To
+        }) : null, (0, nJ.jsx)(`div`, {
+          ref: Nt,
+          className: `@container pointer-events-none absolute inset-x-0 bottom-full z-20 mb-2 flex justify-center`
+        }), Mt && h == null && !On ? (0, nJ.jsx)(gz, {
+          portalTarget: Mt,
+          hideArtifactPluginSuggestions: u,
+          showPlanKeywordSuggestion: d
+        }) : null, (0, nJ.jsx)(MN, {
+          hostId: Dr,
+          roots: eo
+        }), nt ? (0, nJ.jsxs)(`div`, {
+          className: Y(`relative flex flex-col gap-2`, k),
+          children: [$e && Je != null ? (0, nJ.jsx)(vz, {
+            approvalQuestionActor: (0, nJ.jsx)(`span`, {
+              className: `font-medium text-token-foreground`,
+              children: Je.mentionLabel
+            }),
+            conversationId: Je.conversationId,
+            hostId: et,
+            pendingRequest: Je.pendingRequest,
+            onSubmitLocalFollowup: (e, t) => Ds(Je.conversationId, e, t)
+          }, Je.pendingRequest.item.approvalRequestId ?? Je.pendingRequest.item.callId) : null, tt && Ae != null ? (0, nJ.jsx)(vz, {
+            conversationId: H,
+            hostId: ie,
+            pendingRequest: Ae,
+            onSubmitLocalFollowup: Ss
+          }, Me) : null]
+        }) : (0, nJ.jsx)(Qq, {
+          className: k,
+          externalFooterVariant: O,
+          hasDropTargetPortal: Uc,
+          blockReason: Hr,
+          isDragActive: io,
+          isSubmitting: wt,
+          layout: qc,
+          onDragEnter: wc,
+          onDragOver: Ec,
+          onDragLeave: Tc,
+          onDrop: Dc,
+          showShiftOverlay: so,
+          children: (0, nJ.jsxs)(xL.Body, {
+            children: [Qs ? null : (0, nJ.jsx)(xL.Attachments, {
+              ref: Ki,
+              hasVisibleAttachments: Lo,
+              spacing: Jc,
+              children: (0, nJ.jsx)(dP, {
+                imageAttachments: sr,
+                imageComments: ir,
+                appshotContexts: cr,
+                pendingAppshotCaptures: aa,
+                fileAttachments: ga,
+                pastedTextAttachments: dr,
+                pendingFileAttachments: oa,
+                pendingPastedTextAttachments: ca,
+                commentAttachments: Wn,
+                mcpAppModelContextAttachments: Kn,
+                selectedTextAttachments: qn,
+                chromeExtensionPageSelection: Jn,
+                pullRequestChecks: Zn,
+                pullRequestMergeConflict: Qn,
+                onRemoveImage: Li,
+                onRemoveAppshotContext: Ri,
+                onRemoveFileAttachment: mc,
+                onRemovePastedTextAttachment: gc,
+                onShowPastedTextInTextField: e => void vc(e),
+                onRemovePendingFileAttachment: fa,
+                onRemovePendingPastedTextAttachment: hc,
+                onRemoveFile: Ii,
+                onOpenFile: ms,
+                addedFiles: fr,
+                onRemoveAllPullRequestChecks: () => Si(`pullRequestChecks`, []),
+                onRemovePullRequestMergeConflict: () => Si(`pullRequestMergeConflict`, null),
+                onRemoveAllBrowserCommentAttachments: gs,
+                onRemoveAllDiffCommentAttachments: _s,
+                onRemoveAllImageComments: () => {
+                  Zc(I)
+                },
+                onRemoveAllMcpAppModelContextAttachments: () => Si(`mcpAppModelContextAttachments`, []),
+                onRemoveAllSelectedTextAttachments: () => Ei([]),
+                onRemoveChromeExtensionPageSelection: () => FD(I),
+                priorConversation: ja,
+                onRemovePriorConversation: () => Na(null),
+                cwd: Sn,
+                hostId: Dr,
+                fileAttachmentHostId: jr
+              })
+            }), (0, nJ.jsx)(rz, {
+              addContextButton: Qc,
+              composerMode: vr,
+              composerInput: Yc,
+              executionTargetHostId: jr,
+              isSingleLineLayout: Qs,
+              hotkeyWindowHomeFooterControls: h,
+              isAutoContextOn: ji,
+              ideContextStatus: Ni,
+              hasMessageContent: jo,
+              hasGoal: Jr,
+              isEasterEggEnabled: ue,
+              isAeonActive: !1,
+              clearAeon: void 0,
+              onClearGoal: sc,
+              permissionsHostId: Zr,
+              permissionsCwdOverride: Qr,
+              submitButtonMode: fs,
+              canStopFromEscape: ps,
+              isStopTurnConfirmationVisible: yo,
+              isResponseInProgress: c,
+              isQueueingEnabled: qr,
+              isSubmitting: wt,
+              isStopping: E,
+              onStop: vo,
+              submitBlockReason: cs,
+              disabledReason: ls,
+              emptySubmitTooltipNonce: po,
+              handleSubmit: e => Rs({
+                ...e,
+                focusComposerAfterSubmit: !0
+              }),
+              voiceControls: Gs
+            }), Ur ? (0, nJ.jsx)(dc, {
+              electron: !0,
+              children: (0, nJ.jsx)(eD, {
+                executionTargetHostId: jr,
+                getAnimationDestinationFrame: Xi,
+                getAttachmentGen: ic,
+                onCaptureAnimationDuration: Qi,
+                onCaptureSettled: ea,
+                onCaptureStarted: ta,
+                onAddAppshotContext: nc,
+                composerInput: Tn.view.dom
+              })
+            }) : null, I.value.kind === `new` ? null : (0, nJ.jsx)($n, {
+              bottomBoundarySelector: `[data-thread-scroll-footer='true']`,
+              portalTargetSelector: `[data-mcp-app-portal-target='true']`,
+              targetContainer: ne ?? void 0,
+              children: ({
+                selectedText: e
+              }) => (0, nJ.jsx)(UD, {
+                selectedText: e,
+                onAddSelectedText: vs,
+                onOpenSideChat: Cs ? e => {
+                  Es(e)
+                } : void 0
+              })
+            })]
+          })
+        })]
+      }), m === `multiline` ? (0, nJ.jsx)(xL.ExternalFooterSlot, {
+        isVisible: Fe,
+        variant: O,
+        children: (0, nJ.jsx)(hz, {
+          ...jc
+        })
+      }) : null, t?.({
+        canUseTemplateAttachments: ha && !wt,
+        onAddFileAssetAttachment: pa
+      }), (0, nJ.jsx)(Ak, {
+        confirmation: At,
+        onClose: Us,
+        onConfirm: Hs
+      }), (0, nJ.jsx)(jk, {
+        goal: Kt,
+        onCancel: cc,
+        onResume: uc
+      }), kr.dialog, (0, nJ.jsx)(uK, {
+        open: lo,
+        onOpenChange: us,
+        message: ls
+      })]
+    })]
+  })
+}
+
+function Qq(e) {
+  let t = (0, $q.c)(30),
+    n, r, i, a, o, s, c, l, u, d, f, p;
+  t[0] === e ? (n = t[1], r = t[2], i = t[3], a = t[4], o = t[5], s = t[6], c = t[7], l = t[8], u = t[9], d = t[10], f = t[11], p = t[12]) : ({
+    blockReason: n,
+    children: r,
+    className: i,
+    hasDropTargetPortal: a,
+    isDragActive: o,
+    isSubmitting: s,
+    onDragEnter: c,
+    onDragLeave: l,
+    onDragOver: u,
+    onDrop: d,
+    showShiftOverlay: p,
+    ...f
+  } = e, t[0] = e, t[1] = n, t[2] = r, t[3] = i, t[4] = a, t[5] = o, t[6] = s, t[7] = c, t[8] = l, t[9] = u, t[10] = d, t[11] = f, t[12] = p);
+  let m = n != null,
+    h = !m && !a,
+    g = m && `opacity-50`,
+    _;
+  t[13] !== i || t[14] !== g ? (_ = Y(i, g), t[13] = i, t[14] = g, t[15] = _) : _ = t[15];
+  let v = s || m,
+    y = !m && o,
+    b = h ? c : void 0,
+    x = h ? l : void 0,
+    S = h ? u : void 0,
+    C = h ? d : void 0,
+    w;
+  t[16] !== h || t[17] !== p ? (w = h && p ? (0, nJ.jsx)(mI, {
+    className: `rounded-2xl`
+  }) : null, t[16] = h, t[17] = p, t[18] = w) : w = t[18];
+  let T;
+  return t[19] !== r || t[20] !== f || t[21] !== _ || t[22] !== v || t[23] !== y || t[24] !== b || t[25] !== x || t[26] !== S || t[27] !== C || t[28] !== w ? (T = (0, nJ.jsxs)(xL, {
+    ...f,
+    className: _,
+    inert: v,
+    isDragActive: y,
+    onDragEnter: b,
+    onDragLeave: x,
+    onDragOver: S,
+    onDrop: C,
+    children: [w, r]
+  }), t[19] = r, t[20] = f, t[21] = _, t[22] = v, t[23] = y, t[24] = b, t[25] = x, t[26] = S, t[27] = C, t[28] = w, t[29] = T) : T = t[29], T
+}
+var $q, eJ, tJ, nJ, rJ, iJ, aJ = e((() => {
+  $q = q(), Uu(), n(), Ls(), R(), k(), eJ = t(U(), 1), tJ = t(js(), 1), Fu(), Up(), wE(), Mm(), Cp(), st(), Qu(), Fp(), uc(), nD(), SD(), PD(), nb(), Kh(), zD(), na(), Ua(), Dn(), bt(), tt(), JD(), hc(), HO(), dl(), yd(), Ck(), ll(), Sn(), Dk(), kk(), cf(), nt(), Fs(), Pf(), zh(), Uf(), Jt(), Pk(), Qk(), nA(), uA(), pA(), _A(), xA(), Oa(), TA(), gr(), Tv(), on(), OA(), jA(), AO(), pv(), Yt(), PA(), DC(), cp(), vh(), H(), zA(), Oo(), FN(), bd(), zN(), ft(), po(), tp(), Zi(), gm(), Wl(), Jg(), Fo(), h_(), _d(), nf(), UN(), tm(), Dp(), qf(), N(), vu(), rn(), kl(), jm(), G(), zs(), sv(), cl(), KN(), Vk(), YN(), QN(), OP(), ZP(), mF(), gF(), vF(), UF(), pI(), aI(), s_(), _I(), bI(), SI(), bc(), wI(), PI(), mz(), SL(), bz(), Oz(), ab(), bi(), Az(), rC(), OL(), OU(), nc(), lW(), Gi(), mW(), gW(), CW(), df(), AW(), PW(), zW(), VW(), Vr(), QW(), Sr(), nG(), qo(), aG(), Kl(), xs(), mu(), Cf(), sG(), lG(), Nr(), mr(), rs(), hn(), Vs(), ms(), sr(), EG(), UG(), bG(), KG(), YG(), Yz(), lK(), mK(), gK(), Ys(), zt(), NE(), Wn(), DK(), jK(), PK(), LK(), gq(), bq(), Eg(), wq(), Aq(), zq(), Hq(), Jq(), sh(), dt(), Xq(), nJ = J(), rJ = [], iJ = []
+}));
+async function oJ({
+  activeCollaborationMode: e,
+  context: t,
+  hostId: n,
+  scope: r,
+  serviceTier: i
+}) {
+  return {
+    collaborationMode: e,
+    serviceTier: i
+  }
+}
+
+function sJ({
+  scope: e,
+  activeCollaborationMode: t,
+  agentMode: n,
+  permissionProfileId: r,
+  shouldSendPermissionOverrides: i,
+  browserConversationId: a,
+  clientThreadId: s,
+  createPendingWorktree: c,
+  followUp: l,
+  intl: u,
+  isResponseInProgress: d,
+  isMounted: f,
+  mcpManager: p,
+  navigate: m,
+  onLocalConversationCreated: h,
+  onLocalSubmitError: g,
+  onLocalSubmitStart: _,
+  projectlessPrewarmReservation: v,
+  resolvedHostId: y,
+  serviceTier: b,
+  setEffectiveCollaborationMode: x,
+  startConversationWithPrimaryRuntimeForFirstTurn: C,
+  store: T
+}) {
+  let E = e => e?.permissions ?? {
+      agentMode: n,
+      permissionProfileId: r,
+      shouldSendPermissionOverrides: i
+    },
+    D = async (t, n, r) => {
+      r != null && await gt({
+        scope: e,
+        appendTranscriptItem: !1,
+        conversationId: t,
+        hostId: n,
+        intl: u,
+        objective: r
+      })
+    }, O = async (e, t) => {
+      if (e.threadGoalDraft == null) return {
+        context: e,
+        goal: void 0
+      };
+      let n = e.threadGoalDraft,
+        r = await Jn({
+          draft: e.threadGoalDraft,
+          hostId: t
+        }),
+        {
+          threadGoalDraft: i,
+          ...a
+        } = e;
+      return {
+        context: {
+          ...a,
+          prompt: hu(r.objective),
+          pastedTextAttachments: []
+        },
+        goal: {
+          draft: n,
+          materialized: r
+        }
+      }
+    }, k = async (n, r, i, a) => {
+      let s = a?.workspaceRoots ?? n.workspaceRoots ?? [`~`],
+        c = ss(s),
+        l = a?.hostId ?? y,
+        d = E(a),
+        {
+          context: p,
+          goal: g
+        } = await O(n, l),
+        _ = cJ(p, l),
+        S = !1,
+        w = sd(p.imageAttachments),
+        k = e.get(PV),
+        A = Lu(p);
+      try {
+        let n = await dJ({
+            hostId: l,
+            prompt: A,
+            projectlessPrewarmReservation: v,
+            workspaceRoots: s
+          }),
+          a = n.cwd ?? r,
+          o = await oJ({
+            activeCollaborationMode: t,
+            context: p,
+            hostId: l,
+            scope: e,
+            serviceTier: b
+          }),
+          u = await is({
+            context: p,
+            prompt: A,
+            workspaceRoots: n.workspaceRoots,
+            cwd: a,
+            hostId: l,
+            agentMode: d.agentMode,
+            permissionProfileId: d.permissionProfileId,
+            serviceTier: o.serviceTier,
+            collaborationMode: o.collaborationMode,
+            memoryPreferences: k ?? void 0,
+            workspaceKind: c ? `projectless` : `project`,
+            projectlessOutputDirectory: n.projectlessOutputDirectory,
+            projectAssignment: n.projectAssignment
+          }),
+          y = Qm({
+            ...u,
+            shouldSendPermissionOverrides: d.shouldSendPermissionOverrides
+          });
+        _.threadStartKind != null && (y.threadStartKind = _.threadStartKind);
+        let E = await C({
+          attachments: tu([...y.attachments ?? [], ...w]),
+          baseParams: y,
+          hostId: _.threadCreationHostId
+        });
+        S = !0;
+        let O = e.get(Xu, E)?.at(-1)?.turnId ?? null;
+        return NV(e, E, k, u.config), qh(T, E, l), uJ(), x(null), i || (h ? await h(E) : f() && m(`/local/${E}`)), await D(E, _.threadCreationHostId, g?.materialized.objective), g != null && await Qn({
+          draft: g.draft,
+          fallbackHostId: l
+        }), {
+          threadId: E,
+          turnId: O
+        }
+      } catch (t) {
+        g != null && !S && await Ut({
+          hostId: l,
+          materialized: g.materialized
+        }), o.error(`Error creating local task`, {
+          safe: {},
+          sensitive: {
+            error: t
+          }
+        });
+        let n = vi(t, u);
+        throw e.get(Ps).danger(n, {
+          id: `composer.taskError`
+        }), t
+      }
+    }, A = async (n, r, i, o, l, u) => {
+      let d = l?.workspaceRoots ?? n.workspaceRoots ?? [r],
+        f = l?.hostId ?? y,
+        p = E(l),
+        h = cJ(n, f),
+        g = e.get(PV),
+        _ = Lu(n),
+        v = await oJ({
+          activeCollaborationMode: t,
+          context: n,
+          hostId: f,
+          scope: e,
+          serviceTier: b
+        }),
+        C = await is({
+          context: n,
+          prompt: _,
+          workspaceRoots: d,
+          cwd: r,
+          hostId: f,
+          agentMode: p.agentMode,
+          permissionProfileId: p.permissionProfileId,
+          serviceTier: v.serviceTier,
+          collaborationMode: v.collaborationMode,
+          memoryPreferences: g ?? void 0,
+          workspaceKind: `project`,
+          projectAssignment: u
+        });
+      h.threadStartKind != null && (C.threadStartKind = h.threadStartKind);
+      let T = [],
+        D = null;
+      if (e.value.routeKind === `home` && a != null && e.get(Xr)) {
+        let {
+          getConversationBrowserTabIdsForTransfer: t,
+          getLastFocusedBrowserTabId: n
+        } = await ve(async () => {
+          let {
+            getConversationBrowserTabIdsForTransfer: e,
+            getLastFocusedBrowserTabId: t
+          } = await import(`./thread-browser-panel-tabs-BBhz5qN_.js`);
+          return {
+            getConversationBrowserTabIdsForTransfer: e,
+            getLastFocusedBrowserTabId: t
+          }
+        }, __vite__mapDeps([93, 4, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]), import.meta.url);
+        T = t(e, a), T.length > 0 && (D = n(e, a))
+      }
+      let O = D != null && T.includes(D) ? D : T.at(-1) ?? null,
+        k = c({
+          clientThreadId: s ?? void 0,
+          hostId: f,
+          label: fn(C.input),
+          ...a != null && O != null ? {
+            browserTransferSourceBrowserTabId: O,
+            browserTransferSourceBrowserTabIds: T,
+            browserTransferSourceConversationId: a
+          } : {},
+          sourceWorkspaceRoot: r,
+          startingState: i,
+          localEnvironmentConfigPath: o,
+          launchMode: `start-conversation`,
+          prompt: _,
+          startConversationParamsInput: {
+            ...C,
+            shouldSendPermissionOverrides: p.shouldSendPermissionOverrides
+          },
+          threadStartHostId: lJ(h),
+          threadGoalDraft: n.threadGoalDraft,
+          sourceConversationId: null,
+          sourceCollaborationMode: null
+        }),
+        A = e.value.kind === `new` && e.value.entrypoint !== `library-preview` && s != null ? qp({
+          entrypoint: e.value.entrypoint
+        }) : null;
+      if (A != null && e.set(kf, r), e.set(PV, null), uJ(), x(null), qm()) {
+        A != null && s != null && Xd(e, {
+          clientNewThreadId: s,
+          draftThreadLocationId: A
+        }), Ep.hotkeyWindowHotkeys?.open({
+          path: s == null ? Ne(k) : w(s)
+        });
+        return
+      }
+      if (A == null || s == null) {
+        m(`/worktree-init-v2/${k}`);
+        return
+      }(0, fJ.flushSync)(() => {
+        m(S(s))
+      }), Xd(e, {
+        clientNewThreadId: s,
+        draftThreadLocationId: A
+      })
+    }, j = () => {
+      if (l?.type !== `local` || e.value.routeKind !== `local-thread` || e.value.routeConversationId !== l.localConversationId || e.get(Ku, l.localConversationId) === `projectless`) return;
+      let t = l.localConversationId;
+      (async () => {
+        try {
+          let n = (await e.get(Er).refetch()).data;
+          await Ed(t, n)
+        } catch {
+          return
+        }
+      })()
+    }, M = async (n, r, i, a, o) => {
+      let s = a?.hostId ?? y,
+        c = E(a),
+        l = e.value.kind === `local` && e.value.placement === `side` && e.value.conversationId === r.localConversationId && (e.get(Xu, r.localConversationId)?.length ?? 0) === 0;
+      if (d) {
+        let a = await Nl({
+          scope: e,
+          manager: p,
+          hostId: s,
+          targetConversationId: r.localConversationId,
+          agentMode: c.agentMode,
+          permissionProfileId: c.permissionProfileId,
+          serviceTier: b,
+          shouldSendPermissionOverrides: c.shouldSendPermissionOverrides,
+          activeCollaborationMode: t,
+          restoreMessage: o ?? ks({
+            context: n,
+            cwd: i
+          })
+        });
+        return j(), {
+          threadId: r.localConversationId,
+          turnId: a
+        }
+      }
+      let u = await fl({
+        scope: e,
+        manager: p,
+        hostId: s,
+        context: n,
+        targetConversationId: r.localConversationId,
+        cwd: i,
+        agentMode: c.agentMode,
+        permissionProfileId: c.permissionProfileId,
+        serviceTier: b,
+        shouldSendPermissionOverrides: c.shouldSendPermissionOverrides,
+        activeCollaborationMode: t,
+        restoreMessage: o
+      });
+      return l && NA(e, r.localConversationId, MA(Lu(n))), j(), {
+        threadId: r.localConversationId,
+        turnId: u
+      }
+    }, N = async (n, r, i) => {
+      let a = i?.workspaceRoots ?? n.workspaceRoots ?? [`~`],
+        o = ss(a),
+        s = i?.hostId ?? y,
+        c = E(i),
+        {
+          context: l,
+          goal: u
+        } = await O(n, s),
+        d = cJ(l, s),
+        f = !1;
+      try {
+        let n = Ea(r.selectedTurn && r.selectedTurn.id !== r.taskDetails.current_assistant_turn?.id ? {
+            ...r.taskDetails,
+            current_assistant_turn: r.selectedTurn,
+            current_diff_task_turn: r.selectedTurn
+          } : r.taskDetails),
+          i = sd(l.imageAttachments),
+          p = e.get(PV),
+          g = Lu({
+            ...l,
+            priorConversation: n
+          }),
+          _ = await dJ({
+            hostId: s,
+            prompt: g,
+            projectlessPrewarmReservation: v,
+            workspaceRoots: a
+          }),
+          y = _.cwd;
+        if (!y) throw Error(`No project root found`);
+        let S = await oJ({
+            activeCollaborationMode: t,
+            context: l,
+            hostId: s,
+            scope: e,
+            serviceTier: b
+          }),
+          C = await is({
+            context: l,
+            prompt: g,
+            workspaceRoots: _.workspaceRoots,
+            cwd: y,
+            hostId: s,
+            agentMode: c.agentMode,
+            permissionProfileId: c.permissionProfileId,
+            serviceTier: S.serviceTier,
+            collaborationMode: S.collaborationMode,
+            memoryPreferences: p ?? void 0,
+            workspaceKind: o ? `projectless` : `project`,
+            projectlessOutputDirectory: _.projectlessOutputDirectory,
+            projectAssignment: _.projectAssignment
+          }),
+          w = Qm({
+            ...C,
+            shouldSendPermissionOverrides: c.shouldSendPermissionOverrides
+          });
+        d.threadStartKind != null && (w.threadStartKind = d.threadStartKind);
+        let T = await Jp(`start-conversation`, {
+          hostId: d.threadCreationHostId,
+          ...w,
+          attachments: tu([...w.attachments ?? [], ...i])
+        });
+        return f = !0, NV(e, T, p, C.config), x(null), h ? await h(T) : m(`/local/${T}`), await D(T, d.threadCreationHostId, u?.materialized.objective), u != null && await Qn({
+          draft: u.draft,
+          fallbackHostId: s
+        }), {
+          threadId: T,
+          turnId: null
+        }
+      } catch (e) {
+        throw u != null && !f && await Ut({
+          hostId: s,
+          materialized: u.materialized
+        }), e
+      }
+    };
+  return {
+    handleNewWorktreeConversation: A,
+    handleSubmitLocal: async (e, t, n, r, i) => {
+      let a = l?.type === `local` && !d;
+      a && _?.();
+      try {
+        switch (l?.type) {
+          case `local`:
+            return await M(e, l, t, r, i);
+          case `cloud`:
+            return await N(e, l, r);
+          case void 0:
+            return await k(e, t, n, r)
+        }
+      } catch (e) {
+        throw a && g?.(), e
+      }
+    }
+  }
+}
+
+function cJ(e, t) {
+  return {
+    localPreparationHostId: t,
+    threadCreationHostId: t
+  }
+}
+
+function lJ({
+  localPreparationHostId: e,
+  threadCreationHostId: t
+}) {
+  return t === e ? void 0 : t
+}
+
+function uJ() {
+  location.pathname === `/` && iu(`has-seen-multi-agent-composer-banner`, !0)
+}
+async function dJ({
+  hostId: e,
+  prompt: t,
+  projectlessPrewarmReservation: n,
+  workspaceRoots: r
+}) {
+  if (e === `local` && r.length === 1 && r[0] === `~`) try {
+    return await n.reserve(t).selection
+  } catch (e) {
+    return o.warning(`Failed to use reserved projectless workspace`, {
+      safe: {},
+      sensitive: {
+        error: e
+      }
+    }), hl(r, {
+      prompt: t
+    })
+  }
+  if (e !== `local` || r.length !== 1 || ss(r)) return hl(r, {
+    prompt: t
+  });
+  let i = r[0];
+  return await Ns({
+    projectId: i,
+    prompt: t
+  }) ?? hl(r, {
+    prompt: t
+  })
+}
+var fJ, pJ = e((() => {
+  k(), fJ = t(js(), 1), Qu(), Fp(), St(), Gp(), Ga(), hc(), cf(), Uf(), Jt(), et(), pv(), PA(), Il(), Xo(), LV(), ba(), On(), fp(), tp(), yf(), _d(), N(), vu(), iv(), nc(), Ju(), Hf(), qo(), io(), sh(), oe()
+}));
+
+function mJ() {
+  let e = null,
+    t = null;
+  return {
+    reserve(t) {
+      if (e != null) {
+        let t = e;
+        return {
+          created: !1,
+          isActive: () => e === t,
+          selection: t
+        }
+      }
+      let n = hl([`~`], {
+        prompt: t
+      });
+      return e = n, n.catch(() => {
+        e === n && (e = null)
+      }), {
+        created: !0,
+        isActive: () => e === n,
+        selection: n
+      }
+    },
+    prewarm({
+      hostId: e,
+      workspaceRoots: t,
+      prompt: n,
+      collaborationMode: r,
+      agentMode: i,
+      serviceTier: a
+    }) {
+      if (e !== `local` || t.length !== 1 || t[0] !== `~` || n.trim() === ``) return;
+      let {
+        created: s,
+        isActive: c,
+        selection: l
+      } = this.reserve(n);
+      s && l.then(t => {
+        if (c() && t.cwd != null) return Jp(`prewarm-conversation-for-host`, {
+          hostId: e,
+          cwd: t.cwd,
+          workspaceRoots: t.workspaceRoots,
+          workspaceKind: `projectless`,
+          projectlessOutputDirectory: t.projectlessOutputDirectory,
+          collaborationMode: r,
+          agentMode: i,
+          serviceTier: a
+        })
+      }).catch(e => {
+        o.warning(`Failed to prewarm projectless conversation`, {
+          safe: {},
+          sensitive: {
+            error: e
+          }
+        })
+      })
+    },
+    schedule(e) {
+      t ??= setTimeout(() => {
+        t = null, e()
+      }, hJ)
+    },
+    clear() {
+      t != null && (clearTimeout(t), t = null), e = null
+    }
+  }
+}
+var hJ, gJ = e((() => {
+  k(), Fp(), Il(), _d(), N(), hJ = 300
+}));
+
+function _J(e) {
+  let t = (0, vJ.c)(10),
+    {
+      children: n,
+      defaultText: r,
+      defaultTextKind: i
+    } = e,
+    a = i === void 0 ? `plain` : i,
+    o = Co(De.composerEnterBehavior),
+    s;
+  t[0] !== r || t[1] !== a ? (s = () => yt(r, {
+    defaultTextKind: a,
+    enableSelectedTextLinks: !0
+  }), t[0] = r, t[1] = a, t[2] = s) : s = t[2];
+  let [c] = (0, yJ.useState)(s), l, u;
+  t[3] !== c || t[4] !== o ? (l = () => {
+    c.setEnterBehavior(o)
+  }, u = [c, o], t[3] = c, t[4] = o, t[5] = l, t[6] = u) : (l = t[5], u = t[6]), (0, yJ.useLayoutEffect)(l, u);
+  let d;
+  return t[7] !== n || t[8] !== c ? (d = (0, bJ.jsx)(yl.Provider, {
+    value: c,
+    children: n
+  }), t[7] = n, t[8] = c, t[9] = d) : d = t[9], d
+}
+var vJ, yJ, bJ, xJ = e((() => {
+  vJ = q(), k(), yJ = t(U(), 1), Wl(), zl(), jt(), bJ = J()
+}));
+
+function SJ(e) {
+  let t = (0, TJ.c)(104),
+    {
+      browserConversationId: n,
+      className: r,
+      aboveComposerContent: i,
+      aboveComposerContentLayout: a,
+      belowComposerContent: o,
+      isResponseInProgress: s,
+      showWorkspaceDropdownInFooter: c,
+      showExternalFooter: l,
+      externalFooterVariant: u,
+      surfaceClassName: d,
+      showFooterBranchWhen: f,
+      freeUpsellButton: p,
+      onLocalConversationCreated: m,
+      onLocalSubmitStart: h,
+      onLocalSubmitError: _,
+      hideArtifactPluginSuggestions: v,
+      showPlanKeywordSuggestion: y,
+      hideRunLocationDropdownOverride: b,
+      composerModeAvailability: x,
+      placeholderText: S,
+      composerLayoutMode: w,
+      hotkeyWindowHomeFooterControls: T,
+      homeRunLocationRemoteProject: E,
+      defaultCwd: D,
+      lockedCollaborationMode: O,
+      localWorkspaceMaterialization: k,
+      onCreateSideConversation: A
+    } = e,
+    j = a === void 0 ? `floating` : a,
+    M = s === void 0 ? !1 : s,
+    N = c === void 0 ? !0 : c,
+    P = l === void 0 ? !0 : l,
+    F = u === void 0 ? `default` : u,
+    I = f === void 0 ? `local` : f,
+    L = v === void 0 ? !1 : v,
+    R = y === void 0 ? !0 : y,
+    ee = b === void 0 ? !1 : b,
+    te = w === void 0 ? `multiline` : w,
+    z = k === void 0 ? `available` : k,
+    B = C(ni),
+    [re] = (0, EJ.useState)(mJ),
+    V;
+  t[0] !== B.value.clientThreadId || t[1] !== B.value.kind ? (V = B.value.kind === `new` && se(B.value.clientThreadId) ? B.value.clientThreadId : null, t[0] = B.value.clientThreadId, t[1] = B.value.kind, t[2] = V) : V = t[2];
+  let H = V,
+    U = Ld(),
+    ie = yu(),
+    ae = _n(),
+    W = je(il),
+    oe;
+  t[3] === B.value ? oe = t[4] : (oe = Vi(B.value), t[3] = B.value, t[4] = oe);
+  let G = oe,
+    ce = B.get(Ul),
+    K;
+  t[5] === B ? K = t[6] : (K = za(B), t[5] = B, t[6] = K);
+  let le = K,
+    ue = Am(le),
+    de = g(lp, le),
+    {
+      createPendingWorktree: q
+    } = ct(),
+    fe = Mo(),
+    [pe, me] = (0, EJ.useState)(null),
+    {
+      activeMode: he,
+      modes: ge,
+      setSelectedMode: _e,
+      isLoading: ve
+    } = Zg(le, O),
+    ye;
+  t[7] !== O || t[8] !== _e ? (ye = e => {
+    O ?? _e(e)
+  }, t[7] = O, t[8] = _e, t[9] = ye) : ye = t[9];
+  let be = ye,
+    xe;
+  t[10] === ge ? xe = t[11] : (xe = ge.some(wJ), t[10] = ge, t[11] = xe);
+  let Se = xe,
+    Ce;
+  t[12] === ge ? Ce = t[13] : (Ce = ge.some(CJ), t[12] = ge, t[13] = Ce);
+  let J = Ce,
+    we;
+  t[14] !== he.mode || t[15] !== J || t[16] !== Se || t[17] !== be ? (we = () => {
+    EL({
+      hasPlanMode: Se,
+      hasDefaultMode: J,
+      isPlanMode: he.mode === `plan`,
+      setSelectedMode: be
+    })
+  }, t[14] = he.mode, t[15] = J, t[16] = Se, t[17] = be, t[18] = we) : we = t[18];
+  let Te = !ve && Se && O == null,
+    Ee;
+  t[19] === Te ? Ee = t[20] : (Ee = {
+    enabled: Te
+  }, t[19] = Te, t[20] = Ee), OE(`composer.togglePlanMode`, we, Ee);
+  let {
+    serviceTierSettings: De
+  } = Jh(le), Oe;
+  t[21] !== le || t[22] !== de ? (Oe = {
+    conversationId: le,
+    hostId: de
+  }, t[21] = le, t[22] = de, t[23] = Oe) : Oe = t[23];
+  let {
+    agentMode: ke,
+    permissionProfileId: Ae,
+    shouldSendPermissionOverrides: Me
+  } = ag(Oe), Ne = ne(), Pe = mE(), Fe;
+  t[24] !== he || t[25] !== ke || t[26] !== n || t[27] !== H || t[28] !== q || t[29] !== W || t[30] !== U || t[31] !== ae || t[32] !== M || t[33] !== ue || t[34] !== de || t[35] !== ie || t[36] !== m || t[37] !== _ || t[38] !== h || t[39] !== Ae || t[40] !== re || t[41] !== B || t[42] !== De.serviceTierForRequest || t[43] !== be || t[44] !== Me || t[45] !== Pe || t[46] !== Ne ? (Fe = sJ({
+    scope: B,
+    activeCollaborationMode: he,
+    agentMode: ke,
+    permissionProfileId: Ae,
+    shouldSendPermissionOverrides: Me,
+    browserConversationId: n,
+    clientThreadId: H,
+    createPendingWorktree: q,
+    followUp: W,
+    intl: U,
+    isResponseInProgress: M,
+    isMounted: ae,
+    mcpManager: ue,
+    navigate: ie,
+    onLocalConversationCreated: m,
+    onLocalSubmitError: _,
+    onLocalSubmitStart: h,
+    projectlessPrewarmReservation: re,
+    resolvedHostId: de,
+    serviceTier: De.serviceTierForRequest,
+    setEffectiveCollaborationMode: be,
+    startConversationWithPrimaryRuntimeForFirstTurn: Pe,
+    store: Ne
+  }), t[24] = he, t[25] = ke, t[26] = n, t[27] = H, t[28] = q, t[29] = W, t[30] = U, t[31] = ae, t[32] = M, t[33] = ue, t[34] = de, t[35] = ie, t[36] = m, t[37] = _, t[38] = h, t[39] = Ae, t[40] = re, t[41] = B, t[42] = De.serviceTierForRequest, t[43] = be, t[44] = Me, t[45] = Pe, t[46] = Ne, t[47] = Fe) : Fe = t[47];
+  let {
+    handleNewWorktreeConversation: Ie,
+    handleSubmitLocal: Le
+  } = Fe, Re;
+  t[48] !== fe || t[49] !== W ? (Re = async () => {
+    if (W?.type === `local`) {
+      await Jp(`interrupt-conversation`, {
+        conversationId: W.localConversationId,
+        initiatedBy: `user`
+      });
+      return
+    }
+    if (W?.type === `cloud`) {
+      me(W.taskDetails.current_assistant_turn?.id ?? null);
+      try {
+        await fe.mutateAsync(W.taskDetails.task.id)
+      } catch (e) {
+        let t = e;
+        throw me(null), t
+      }
+    }
+  }, t[48] = fe, t[49] = W, t[50] = Re) : Re = t[50];
+  let ze = Re,
+    Be;
+  t[51] === r ? Be = t[52] : (Be = Y(`min-w-0`, r), t[51] = r, t[52] = Be);
+  let Ve = le ?? void 0,
+    He;
+  t[53] === Ve ? He = t[54] : (He = (0, DJ.jsx)(`div`, {
+    id: Ft,
+    "data-above-composer-portal": !0,
+    "data-above-composer-conversation-id": Ve,
+    className: `relative px-5 empty:hidden`
+  }), t[53] = Ve, t[54] = He);
+  let Ue = le ?? void 0,
+    We;
+  t[55] === Ue ? We = t[56] : (We = (0, DJ.jsx)(`div`, {
+    id: $t,
+    "data-above-composer-queue-portal": !0,
+    "data-above-composer-conversation-id": Ue,
+    className: `relative px-5 empty:hidden`
+  }), t[55] = Ue, t[56] = We);
+  let Ge = _J,
+    Ke = Xc(ce) ? `prompt` : `plain`,
+    qe;
+  t[57] !== i || t[58] !== j || t[59] !== T ? (qe = T == null && i && j === `floating` ? (0, DJ.jsx)(`div`, {
+    className: `px-5 pb-2 empty:hidden`,
+    children: i
+  }) : null, t[57] = i, t[58] = j, t[59] = T, t[60] = qe) : qe = t[60];
+  let Je = T == null && i && j === `header` ? i : void 0,
+    Ye = W?.type === `cloud` && M && W.taskDetails.current_assistant_turn?.id === pe,
+    Xe;
+  t[61] !== he || t[62] !== o || t[63] !== n || t[64] !== ge || t[65] !== te || t[66] !== x || t[67] !== D || t[68] !== F || t[69] !== p || t[70] !== Ie || t[71] !== ze || t[72] !== Le || t[73] !== L || t[74] !== ee || t[75] !== E || t[76] !== T || t[77] !== M || t[78] !== z || t[79] !== A || t[80] !== S || t[81] !== re || t[82] !== De.serviceTierForRequest || t[83] !== be || t[84] !== P || t[85] !== I || t[86] !== R || t[87] !== N || t[88] !== d || t[89] !== Je || t[90] !== Ye ? (Xe = (0, DJ.jsx)(Zq, {
+    aboveComposerHeaderContent: Je,
+    belowComposerContent: o,
+    activeCollaborationMode: he,
+    browserConversationId: n,
+    collaborationModes: ge,
+    serviceTier: De.serviceTierForRequest,
+    setSelectedCollaborationMode: be,
+    isResponseInProgress: M,
+    onSubmitLocal: Le,
+    onSubmitWorktree: Ie,
+    onStop: ze,
+    isStopping: Ye,
+    showWorkspaceDropdownInFooter: N,
+    showExternalFooter: P,
+    externalFooterVariant: F,
+    hideRunLocationDropdownOverride: ee,
+    hideArtifactPluginSuggestions: L,
+    showPlanKeywordSuggestion: R,
+    composerModeAvailability: x,
+    placeholderText: S,
+    composerLayoutMode: te,
+    hotkeyWindowHomeFooterControls: T,
+    homeRunLocationRemoteProject: E,
+    defaultCwd: D,
+    localWorkspaceMaterialization: z,
+    surfaceClassName: d,
+    showFooterBranchWhen: I,
+    freeUpsellButton: p,
+    onCreateSideConversation: A,
+    projectlessPrewarmReservation: re
+  }), t[61] = he, t[62] = o, t[63] = n, t[64] = ge, t[65] = te, t[66] = x, t[67] = D, t[68] = F, t[69] = p, t[70] = Ie, t[71] = ze, t[72] = Le, t[73] = L, t[74] = ee, t[75] = E, t[76] = T, t[77] = M, t[78] = z, t[79] = A, t[80] = S, t[81] = re, t[82] = De.serviceTierForRequest, t[83] = be, t[84] = P, t[85] = I, t[86] = R, t[87] = N, t[88] = d, t[89] = Je, t[90] = Ye, t[91] = Xe) : Xe = t[91];
+  let Ze;
+  t[92] !== Ge || t[93] !== G || t[94] !== ce || t[95] !== Ke || t[96] !== qe || t[97] !== Xe ? (Ze = (0, DJ.jsxs)(Ge, {
+    defaultText: ce,
+    defaultTextKind: Ke,
+    children: [qe, Xe]
+  }, G), t[92] = Ge, t[93] = G, t[94] = ce, t[95] = Ke, t[96] = qe, t[97] = Xe, t[98] = Ze) : Ze = t[98];
+  let Qe;
+  return t[99] !== Be || t[100] !== He || t[101] !== We || t[102] !== Ze ? (Qe = (0, DJ.jsxs)(`div`, {
+    className: Be,
+    children: [He, We, Ze]
+  }), t[99] = Be, t[100] = He, t[101] = We, t[102] = Ze, t[103] = Qe) : Qe = t[103], Qe
+}
+
+function CJ(e) {
+  return e.mode === `default`
+}
+
+function wJ(e) {
+  return e.mode === `plan`
+}
+var TJ, EJ, DJ, OJ = e((() => {
+  TJ = q(), Ls(), _(), R(), EJ = t(U(), 1), Fu(), Up(), Mm(), Qu(), Fp(), na(), it(), bc(), gE(), Km(), Zi(), yf(), un(), Mn(), rn(), aJ(), pJ(), OL(), Gi(), gJ(), xJ(), rs(), NE(), e_(), sh(), DJ = J()
+}));
+export {
+  QF as $, fC as $n, Kb as $r, zA as $t, Mz as A, QC as An, Nx as Ar, Kj as At, xR as B, FC as Bn, hx as Br, fj as Bt, vH as C, nb as Ci, PD as Cn, Ix as Cr, oM as Ct, WV as D, Hy as Di, wE as Dn, Vx as Dr, Jj as Dt, $V as E, qy as Ei, _E as En, Bx as Er, Zj as Et, TR as F, UC as Fn, sx as Fr, Nj as Ft, CL as G, DC as Gn, xx as Gr, GA as Gt, wR as H, kC as Hn, yx as Hr, nj as Ht, MR as I, zC as In, dx as Ir, yj as It, KI as J, mC as Jn, tx as Jr, WA as Jt, OL as K, bC as Kn, lx as Kr, JA as Kt, ER as L, LC as Ln, mx as Lr, _j as Lt, NR as M, GC as Mn, jx as Mr, Rj as Mt, WR as N, KC as Nn, Sx as Nr, Pj as Nt, GV as O, Wy as Oi, MT as On, Lx as Or, qj as Ot, jR as P, VC as Pn, ax as Pr, Fj as Pt, bI as Q, uC as Qn, Gb as Qr, RA as Qt, vR as R, RC as Rn, vx as Rr, hj as Rt, VH as S, Yy as Si, OD as Sn, yS as Sr, tM as St, aH as T, Ky as Ti, DD as Tn, zx as Tr, $j as Tt, hR as U, MC as Un, px as Ur, YA as Ut, bR as V, OC as Vn, gx as Vr, tj as Vt, _R as W, EC as Wn, fx as Wr, $A as Wt, BI as X, hC as Xn, ix as Xr, VA as Xt, zI as Y, pC as Yn, rx as Yr, BA as Yt, yI as Z, _C as Zn, Xb as Zr, LA as Zt, aG as _, _b as _i, aO as _n, IS as _r, cN as _t, XK as a, Mb as ai, Ik as an, rC as ar, jN as at, HW as b, ib as bi, kD as bn, gS as br, sM as bt, JK as c, Tb as ci, wk as cn, eC as cr, yN as ct, hG as d, vb as di, pO as dn, HS as dr, uN as dt, Wb as ei, FA as en, lC as er, GF as et, vG as f, yb as fi, mO as fn, RS as fr, pN as ft, uG as g, fb as gi, oO as gn, FS as gr, lN as gt, dG as h, db as hi, gO as hn, BS as hr, sN as ht, Tq as i, Bb as ii, SA as in, iC as ir, sF as it, jz as j, $C as jn, Mx as jr, Lj as jt, Yz as k, pE as kn, vS as kr, Yj as kt, _G as l, Db as li, AO as ln, US as lr, xN as lt, pG as m, mb as mi, vO as mn, zS as mr, mN as mt, OJ as n, Jb as ni, kA as nn, sC as nr, WF as nt, ZK as o, jb as oi, Vk as on, tC as or, SN as ot, gG as p, pb as pi, TO as pn, LS as pr, fN as pt, GI as q, CC as qn, bx as qr, UA as qt, Aq as r, kb as ri, TA as rn, aC as rr, iF as rt, RK as s, xb as si, Dk as sn, ZS as sr, bN as st, SJ as t, ex as ti, jA as tn, cC as tr, JF as tt, mG as u, bb as ui, DO as un, VS as ur, dN as ut, iG as v, lb as vi, ZD as vn, _S as vr, oN as vt, xH as w, Jy as wi, CD as wn, Rx as wr, Xj as wt, IH as x, ab as xi, AD as xn, mS as xr, tN as xt, UW as y, ob as yi, nO as yn, hS as yr, nN as yt, yR as z, PC as zn, _x as zr, rj as zt
+};
+//# sourceMappingURL=app-initial~app-main~remote-conversation-page~new-thread-panel-page~appgen-library-page~hot~djo67r4n-CrVrqCBe.js.map

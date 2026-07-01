@@ -1,0 +1,33 @@
+import {
+  n as e
+} from "./rolldown-runtime-Czos8NxU.js";
+import {
+  gc as t,
+  lc as n
+} from "./app-initial~app-main~remote-conversation-page~hotkey-window-thread-page~automations-page~th~bnlvjk3w-ClqKjb2h.js";
+import {
+  hh as r,
+  mh as i
+} from "./app-initial~app-main~worktree-init-v2-page~remote-conversation-page~new-thread-panel-page~o~ko8xg8gw-DEdbMp8p.js";
+
+function a(e) {
+  let t = (0, o.c)(5),
+    {
+      children: n,
+      className: r
+    } = e,
+    a;
+  t[0] === r ? a = t[1] : (a = i(`flex items-center gap-2`, r), t[0] = r, t[1] = a);
+  let c;
+  return t[2] !== n || t[3] !== a ? (c = (0, s.jsx)(`div`, {
+    className: a,
+    children: n
+  }), t[2] = n, t[3] = a, t[4] = c) : c = t[4], c
+}
+var o, s, c = e((() => {
+  o = t(), r(), s = n()
+}));
+export {
+  c as n, a as t
+};
+//# sourceMappingURL=control-group-B8InwDgE.js.map
