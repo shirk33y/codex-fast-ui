@@ -1,7 +1,7 @@
 mod app_server;
 mod components;
-mod render;
 mod hooks;
+mod render;
 mod state;
 mod types;
 
@@ -33,10 +33,11 @@ fn AppContent() -> Element {
     let mut selected_thread_id = use_signal(|| initial_thread_id.clone());
     let selected_id_for_resource = selected_thread_id;
     let thread = use_resource(move || async move {
-        match selected_id_for_resource.read().clone() {
+        let selected_id = selected_id_for_resource();
+        match selected_id {
             Some(id) => app_server::read_thread(id)
                 .await
-                .map(|thread| (Some(thread.summary.title.clone()), thread.turns, None)),
+                .map(|thread| (thread.title, thread.turns, thread.error)),
             None => state::load_session_file()
                 .await
                 .map(|turns| (Some("Local fixture".to_string()), turns, None))
@@ -52,30 +53,30 @@ fn AppContent() -> Element {
         let mut selected_thread_id = selected_thread_id;
         let thread_list = thread_list.clone();
         move || {
-            if cached_threads.read().is_empty() {
+            if cached_threads.peek().is_empty() {
                 cached_threads.set(load_thread_cache());
             }
 
-            let current_selection = selected_thread_id.read().clone();
+            let current_selection = selected_thread_id.peek().clone();
             if current_selection.is_none() {
-                let selected = initial_thread_id
-                    .clone()
-                    .or_else(|| cached_threads.read().first().map(|thread| thread.id.clone()))
-                    .or_else(|| {
-                        thread_list
-                            .as_ref()
-                            .and_then(|result| result.as_ref().ok())
-                            .and_then(|list| list.first().map(|thread| thread.id.clone()))
-                    });
+                let cached_threads_snapshot = cached_threads.peek().clone();
+                let selected = choose_selected_thread_id(
+                    initial_thread_id.clone(),
+                    &cached_threads_snapshot,
+                    thread_list
+                        .as_ref()
+                        .and_then(|result| result.as_ref().ok())
+                        .map(|response| response.conversations.as_slice()),
+                );
                 if let Some(thread_id) = selected {
                     selected_thread_id.set(Some(thread_id));
                 }
             }
 
             if let Some(Ok(list)) = &thread_list {
-                if *cached_threads.read() != *list {
-                    cached_threads.set(list.clone());
-                    save_thread_cache(list);
+                if cached_threads.peek().as_slice() != list.conversations.as_slice() {
+                    cached_threads.set(list.conversations.clone());
+                    save_thread_cache(&list.conversations);
                 }
             }
         }
@@ -89,16 +90,21 @@ fn AppContent() -> Element {
     });
 
     let conversations: Vec<ConversationSummary> = match thread_list {
-        Some(Ok(list)) => list,
+        Some(Ok(list)) => list.conversations,
         _ => cached_threads.read().clone(),
     };
     let (title, turns, error): (Option<String>, Vec<Turn>, Option<String>) = match thread_result {
         Some(Ok((title, turns, error))) => (title, turns, error),
-        Some(Err(err)) => (None, Vec::new(), Some(err.to_string())),
+        Some(Err(err)) => (
+            None,
+            Vec::new(),
+            Some(app_server::user_facing_error_message(err)),
+        ),
         None => (None, Vec::new(), None),
     };
     let list_error = match threads.read().as_ref() {
-        Some(Err(err)) => Some(err.to_string()),
+        Some(Ok(list)) => list.error.clone(),
+        Some(Err(err)) => Some(app_server::user_facing_error_message(err)),
         _ => None,
     };
 
@@ -185,5 +191,18 @@ fn push_thread_id_to_url(thread_id: Option<&str>) {
 #[cfg(not(target_arch = "wasm32"))]
 fn push_thread_id_to_url(_thread_id: Option<&str>) {}
 
+fn choose_selected_thread_id(
+    initial_thread_id: Option<String>,
+    cached_threads: &[ConversationSummary],
+    thread_list: Option<&[ConversationSummary]>,
+) -> Option<String> {
+    initial_thread_id
+        .or_else(|| cached_threads.first().map(|thread| thread.id.clone()))
+        .or_else(|| thread_list.and_then(|list| list.first().map(|thread| thread.id.clone())))
+}
+
 #[cfg(test)]
 mod hooks_test;
+#[cfg(test)]
+#[path = "main_test.rs"]
+mod main_test;

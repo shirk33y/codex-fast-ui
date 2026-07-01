@@ -36,15 +36,14 @@ pub fn Sidebar(
 
             if let Some(err) = list_error {
                 div { class: "mx-4 mb-3 rounded border border-line-soft bg-panel px-3 py-2 text-xs text-muted",
-                    "App-server unavailable. Showing fixture fallback."
-                    div { class: "mt-1 line-clamp-3 text-faint", "{err}" }
+                    div { class: "line-clamp-4 text-faint", "{err}" }
                 }
             }
 
             nav { class: "px-2 pb-4",
                 if project_rows.is_empty() {
                     div { class: "px-2 py-3 text-xs text-muted",
-                        "No app-server conversations loaded."
+                        "No conversations loaded."
                     }
                 }
                 for (project, collapsed) in project_rows {

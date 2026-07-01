@@ -11,18 +11,42 @@ pub struct AppServerThread {
     pub turns: Vec<Turn>,
 }
 
-#[server]
-pub async fn list_threads() -> ServerFnResult<Vec<ConversationSummary>> {
-    list_threads_via_app_server()
-        .await
-        .map_err(ServerFnError::new)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AppServerListResponse {
+    pub conversations: Vec<ConversationSummary>,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AppServerThreadResponse {
+    pub title: Option<String>,
+    pub turns: Vec<Turn>,
+    pub error: Option<String>,
 }
 
 #[server]
-pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThread> {
-    read_thread_via_app_server(&thread_id)
-        .await
-        .map_err(ServerFnError::new)
+pub async fn list_threads() -> ServerFnResult<AppServerListResponse> {
+    match list_threads_via_app_server().await {
+        Ok(conversations) => Ok(AppServerListResponse {
+            conversations,
+            error: None,
+        }),
+        Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_list_response(err)),
+        Err(err) => Err(ServerFnError::new(err)),
+    }
+}
+
+#[server]
+pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThreadResponse> {
+    match read_thread_via_app_server(&thread_id).await {
+        Ok(thread) => Ok(AppServerThreadResponse {
+            title: Some(thread.summary.title),
+            turns: thread.turns,
+            error: None,
+        }),
+        Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_thread_response(err)),
+        Err(err) => Err(ServerFnError::new(err)),
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -198,6 +222,40 @@ where
 #[cfg(not(target_arch = "wasm32"))]
 fn app_server_url() -> String {
     std::env::var("CODEX_APP_SERVER_WS").unwrap_or_else(|_| "ws://127.0.0.1:4500".to_string())
+}
+
+pub(crate) fn user_facing_error_message(error: impl std::fmt::Display) -> String {
+    let error = error.to_string();
+    if is_app_server_unavailable(&error) {
+        "App-server unavailable. Showing fixture fallback.".to_string()
+    } else {
+        error
+    }
+}
+
+fn is_app_server_unavailable(error: &str) -> bool {
+    let error = error.to_ascii_lowercase();
+    error.contains("websocket open failed")
+        || error.contains("websocket connection failed")
+        || error.contains("connection refused")
+        || error.contains("connection closed")
+}
+
+pub(crate) fn unavailable_list_response(error: impl std::fmt::Display) -> AppServerListResponse {
+    AppServerListResponse {
+        conversations: Vec::new(),
+        error: Some(user_facing_error_message(error)),
+    }
+}
+
+pub(crate) fn unavailable_thread_response(
+    error: impl std::fmt::Display,
+) -> AppServerThreadResponse {
+    AppServerThreadResponse {
+        title: None,
+        turns: Vec::new(),
+        error: Some(user_facing_error_message(error)),
+    }
 }
 
 fn summary_from_thread(thread: &Value) -> ConversationSummary {
@@ -468,3 +526,7 @@ fn non_empty_text(value: &Value, key: &str) -> Option<String> {
 fn text_id(value: &Value) -> String {
     text(value, "id")
 }
+
+#[cfg(test)]
+#[path = "app_server_test.rs"]
+mod app_server_test;
