@@ -5,6 +5,7 @@ edition = "2021"
 
 [dependencies]
 dioxus-native = { git = "https://github.com/DioxusLabs/blitz", branch = "main", features = ["prelude"] }
+arboard = "3.6.1"
 comrak = "0.52"
 serde = { version = "1", features = ["derive"] }
 similar = "2.5"
@@ -25,6 +26,8 @@ tokio-tungstenite = "0.28"
 web-sys = { version = "0.3", features = [
     "ErrorEvent",
     "Event",
+    "Clipboard",
+    "Navigator",
     "MessageEvent",
     "Request",
     "RequestInit",

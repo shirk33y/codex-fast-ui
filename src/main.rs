@@ -1,6 +1,7 @@
 mod app_server;
 mod components;
 mod hooks;
+mod platform;
 mod render;
 mod state;
 mod types;

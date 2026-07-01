@@ -59,6 +59,11 @@ the product shape we want.
   path.
 - The Leptos fork base is more complete as a generic chat shell, so choosing
   Dioxus means rebuilding more UI.
+- Blitz/native still needs explicit handling for clipboard and drag-and-drop
+  behavior. Do not assume those interactions exist just because the renderer
+  launches.
+
+See [blitz-caveats.md](blitz-caveats.md) for the current fallback plan.
 
 ## Leptos + Tauri pros
 

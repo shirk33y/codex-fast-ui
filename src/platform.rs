@@ -1,0 +1,33 @@
+#[cfg(not(target_arch = "wasm32"))]
+use arboard::Clipboard;
+
+pub fn copy_text(text: String) {
+    if text.trim().is_empty() {
+        return;
+    }
+
+    let result = copy_text_impl(text);
+    if let Err(err) = result {
+        tracing::warn!("clipboard copy failed: {err}");
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn copy_text_impl(text: String) -> Result<(), String> {
+    let mut clipboard = Clipboard::new().map_err(|err| err.to_string())?;
+    clipboard.set_text(text).map_err(|err| err.to_string())
+}
+
+#[cfg(target_arch = "wasm32")]
+fn copy_text_impl(text: String) -> Result<(), String> {
+    let window = web_sys::window().ok_or_else(|| "window unavailable".to_string())?;
+    let clipboard = window.navigator().clipboard();
+
+    wasm_bindgen_futures::spawn_local(async move {
+        if let Err(err) = wasm_bindgen_futures::JsFuture::from(clipboard.write_text(&text)).await {
+            tracing::warn!("clipboard copy failed: {:?}", err);
+        }
+    });
+
+    Ok(())
+}

@@ -8,6 +8,8 @@ A fast, native Dioxus-based UI for Codex conversations.
 - **Styling**: Tailwind CSS v4 (ChatGPT-neutral dark palette)
 - **Markdown**: comrak + syntect for rendering and syntax highlighting
 - **UI Primitives**: dioxus-primitives (VirtualList, Collapsible, Dialog, etc.)
+- **Native caveats**: clipboard and drag-and-drop are handled through app-level
+  adapters so the renderer can switch between Blitz and webview cleanly.
 
 ## Project Structure
 

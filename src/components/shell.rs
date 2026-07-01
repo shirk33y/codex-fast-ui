@@ -18,12 +18,13 @@ pub fn AppShell(
         .iter()
         .filter(|t| t.user_message.is_some() || !t.items.is_empty())
         .collect();
+    let header_copy_text = header_copy_text(title.as_deref(), selected_thread_id.as_deref());
 
     rsx! {
         div { class: "flex h-screen bg-page text-ink",
             Sidebar {
                 conversations,
-                selected_thread_id,
+                selected_thread_id: selected_thread_id.clone(),
                 list_error,
                 on_select_thread,
             }
@@ -31,8 +32,22 @@ pub fn AppShell(
             div { class: "flex flex-1 flex-col min-w-0",
                 if let Some(title) = title {
                     header { class: "border-b border-line-soft bg-page/95 px-4 py-2",
-                        div { class: "mx-auto max-w-5xl",
-                            div { class: "truncate text-sm font-medium text-ink", "{title}" }
+                        div { class: "mx-auto flex max-w-5xl items-center gap-3",
+                            div { class: "min-w-0 flex-1 truncate text-sm font-medium text-ink", "{title}" }
+                            if let Some(copy_text) = header_copy_text.clone() {
+                                button {
+                                    class: "inline-flex shrink-0 items-center gap-1 rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink hover:bg-panel-soft",
+                                    aria_label: "Copy conversation identifier",
+                                    onclick: move |_| crate::platform::copy_text(copy_text.clone()),
+                                    svg {
+                                        class: "size-3.5",
+                                        view_box: "0 0 20 20",
+                                        fill: "currentColor",
+                                        path { d: "M6 2.75A1.75 1.75 0 0 0 4.25 4.5v8A1.75 1.75 0 0 0 6 14.25h1.5v1.25A1.75 1.75 0 0 0 9.25 17.25h4.5A1.75 1.75 0 0 0 15.5 15.5v-8a1.75 1.75 0 0 0-1.75-1.75H12.25V4.5A1.75 1.75 0 0 0 10.5 2.75H6Zm6.25 3.5H6a.25.25 0 0 0-.25.25v8c0 .138.112.25.25.25h1.5V7.25A1.75 1.75 0 0 1 9.25 5.5h3Zm-2.5-2.25a.25.25 0 0 0-.25.25V6h3.25a.25.25 0 0 0-.25-.25H9.75Z" }
+                                    }
+                                    span { "Copy" }
+                                }
+                            }
                         }
                     }
                 }
@@ -71,6 +86,18 @@ pub fn AppShell(
         }
     }
 }
+
+fn header_copy_text(title: Option<&str>, selected_thread_id: Option<&str>) -> Option<String> {
+    selected_thread_id.map(str::to_string).or_else(|| {
+        title
+            .filter(|value| !value.trim().is_empty())
+            .map(str::to_string)
+    })
+}
+
+#[cfg(test)]
+#[path = "shell_test.rs"]
+mod shell_test;
 
 /// Renders a single conversation turn: user message + all response items.
 #[component]
