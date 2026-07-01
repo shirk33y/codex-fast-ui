@@ -4,10 +4,6 @@ node_modules/
 .tmp/
 *.log
 
-# Large generated artifacts
-extracted/
-.agents/*.json
-.agents/*.jsonl
-.agents/*.html
-.agents/*.report.json
-codex-dioxus-ui-session.json
+# .agents/ holds tooling scripts (tracked) + heavy data dumps (ignored)
+.agents/*
+!.agents/*.mjs
