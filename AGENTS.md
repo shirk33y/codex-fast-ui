@@ -23,6 +23,18 @@
   summary label (`Created/Edited N files`), document resource card, then diff
   card with `+N/-N`, `Undo`, `Review`, and `Details`.
 
+## Dioxus dev server
+
+- Before trusting any browser-visible build error, stop stale project dev
+  servers with `.agents/scripts/0042-stop-stale-dioxus.sh`. Old `dx serve`
+  processes keep serving stale WASM/build overlays and have repeatedly made
+  fixed code look broken.
+- Preferred local restart:
+  `.agents/scripts/0042-stop-stale-dioxus.sh && dx serve --platform web --port 8766`.
+- `public/codex-dioxus-ui-session.jsonl` is newline-delimited JSON. Keep the
+  `.jsonl` extension; Dioxus tries to minify `.json` assets and reports JSONL as
+  `Failed to minify json: trailing characters`.
+
 ## Debugging with agent-browser (live desktop DOM)
 
 - `agent-browser` is a standalone browser CLI, cached and runnable via `npx`.
@@ -54,10 +66,11 @@
   browser state. Run `agent-browser close`, reopen the URL, wait longer, and
   capture again.
 - For Dioxus dev server captures, verify the served fixture first:
-  `curl -s http://127.0.0.1:8766/codex-dioxus-ui-session.json | wc -c`.
-  Keep the active fixture in `public/codex-dioxus-ui-session.json`; Dioxus copies
-  that into its generated public output. If the served byte count is stale,
-  restart/rebuild before trusting a DOM capture.
+  `curl -s http://127.0.0.1:8766/codex-dioxus-ui-session.jsonl | wc -c`.
+  Keep the active fixture in `public/codex-dioxus-ui-session.jsonl`; Dioxus copies
+  that into its generated public output. If the served byte count is stale, run
+  `.agents/scripts/0042-stop-stale-dioxus.sh` and restart `dx serve` before
+  trusting a DOM capture.
 - Treat the DOM capture as a test artifact, not a source file. Store raw/live
   dumps in `.agents/artifacts/`, summarize them with scripts, and compare counts
   like `Ran:`, `Worked for`, raw/developer labels, file-change labels, resource
