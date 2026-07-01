@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Browserless rendering audit — compares our render spec against real Codex HTML.
-// Usage: node .agents/audit-rendering.mjs [--fix]
+// Usage: node .agents/scripts/0009-audit-rendering.mjs [--fix]
 //
 // Pass --fix to auto-generate agnostic rendering-spec.json from the scroll dump.
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
-const SCROLL_DUMP = ".agents/codex-conversation-scroll-dump.html";
-const SPEC_FILE = ".agents/rendering-spec.json";
+const SCROLL_DUMP = ".agents/artifacts/0012-codex-conversation-scroll-dump.html";
+const SPEC_FILE = ".agents/plans/rendering-spec.json";
 const REPORT_FILE = ".tmp/rendering-audit-report.json";
 
 // ── 1. Extract reference patterns from real Codex scroll dump ──────────

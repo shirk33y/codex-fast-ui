@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Convert an HTML file with embedded CSS using kt474/tailwind-converter.
 // Usage:
-//   node .agents/convert-tailwind.mjs INPUT_HTML OUTPUT_PREFIX [exact|tokens]
+//   node .agents/scripts/0005-convert-tailwind.mjs INPUT_HTML OUTPUT_PREFIX [exact|tokens]
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -9,7 +9,7 @@ import { resolve } from "node:path";
 
 const [inputHtml, outputPrefix, mode = "exact"] = process.argv.slice(2);
 if (!inputHtml || !outputPrefix) {
-  console.error("usage: node .agents/convert-tailwind.mjs INPUT_HTML OUTPUT_PREFIX [exact|tokens]");
+  console.error("usage: node .agents/scripts/0005-convert-tailwind.mjs INPUT_HTML OUTPUT_PREFIX [exact|tokens]");
   process.exit(2);
 }
 

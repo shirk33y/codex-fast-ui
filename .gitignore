@@ -4,6 +4,5 @@ node_modules/
 .tmp/
 *.log
 
-# .agents/ holds tooling scripts (tracked) + heavy data dumps (ignored)
-.agents/*
-!.agents/*.mjs
+# .agents/: track scripts/todos/plans/done, ignore heavy write-once artifacts/
+.agents/artifacts/

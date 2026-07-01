@@ -5,10 +5,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const defaults = {
-  json: ".agents/codex-dioxus-ui-session.json",
-  dump: ".agents/codex-conversation-scroll-dump.tailwind.exact.html",
+  json: ".agents/artifacts/0010-codex-dioxus-ui-session.json",
+  dump: ".agents/artifacts/0014-codex-conversation-scroll-dump.tailwind.exact.html",
   cch: "docs/codex-conversation.html",
-  out: ".agents/codex-render-compare.report.json",
+  out: ".agents/artifacts/0026-codex-render-compare.report.json",
 };
 const args = {};
 for (let i = 0; i < process.argv.length; i++) {

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 //DESCRIPTION: Extract rendering rules from the Codex desktop scroll dump.
-//USAGE: node .agents/analyze-render-rules.mjs [--dump PATH] [--json PATH] [--out PATH]
+//USAGE: node .agents/scripts/0006-analyze-render-rules.mjs [--dump PATH] [--json PATH] [--out PATH]
 //   Ground truth = rendered HTML. Reports block kinds: hidden / collapsible / indent / display text.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "node-html-parser";
 
 const defaults = {
-  dump: ".agents/codex-conversation-scroll-dump.tailwind.exact.html",
-  json: ".agents/codex-dioxus-ui-session.json",
-  out: ".agents/render-rules.report.json",
+  dump: ".agents/artifacts/0014-codex-conversation-scroll-dump.tailwind.exact.html",
+  json: ".agents/artifacts/0010-codex-dioxus-ui-session.json",
+  out: ".agents/artifacts/0025-render-rules.report.json",
 };
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {

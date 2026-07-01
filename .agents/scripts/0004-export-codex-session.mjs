@@ -5,7 +5,7 @@ import { basename } from "node:path";
 const [, , inputPath, outPrefix = "docs/codex-session-export"] = process.argv;
 
 if (!inputPath) {
-  console.error("Usage: node .agents/export-codex-session.mjs <session.jsonl> [out-prefix]");
+  console.error("Usage: node .agents/scripts/0004-export-codex-session.mjs <session.jsonl> [out-prefix]");
   process.exit(2);
 }
 

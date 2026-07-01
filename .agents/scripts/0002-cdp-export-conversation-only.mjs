@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Export only the visible Codex conversation pane from a CDP page.
 // Usage:
-//   node .agents/cdp-export-conversation-only.mjs --out docs/codex-conversation-only.html
+//   node .agents/scripts/0002-cdp-export-conversation-only.mjs --out docs/codex-conversation-only.html
 
 import { writeFile } from "node:fs/promises";
 

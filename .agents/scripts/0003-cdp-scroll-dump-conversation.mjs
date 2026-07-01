@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Scroll a Codex CDP page through the conversation pane and dump unique visible chunks as HTML.
 // Usage:
-//   node .agents/cdp-scroll-dump-conversation.mjs --inspect
-//   node .agents/cdp-scroll-dump-conversation.mjs --out .agents/codex-conversation-scroll-dump.html
+//   node .agents/scripts/0003-cdp-scroll-dump-conversation.mjs --inspect
+//   node .agents/scripts/0003-cdp-scroll-dump-conversation.mjs --out .agents/artifacts/0012-codex-conversation-scroll-dump.html
 
 import { writeFile } from "node:fs/promises";
 
@@ -14,7 +14,7 @@ const getArg = (name, fallback = "") => {
 const hasArg = (name) => args.includes(name);
 
 const cdpUrl = getArg("--cdp", process.env.CODEX_CDP_URL || "http://127.0.0.1:9222");
-const outPath = getArg("--out", ".agents/codex-conversation-scroll-dump.html");
+const outPath = getArg("--out", ".agents/artifacts/0012-codex-conversation-scroll-dump.html");
 const inspect = hasArg("--inspect");
 const maxSteps = Number(getArg("--max-steps", "260"));
 const settleMs = Number(getArg("--settle-ms", "180"));

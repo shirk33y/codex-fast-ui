@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Export a CDP page as standalone-ish HTML with collected styles.
 // Usage:
-//   node .agents/cdp-export-page.mjs --list
-//   node .agents/cdp-export-page.mjs --match "Codex" --out docs/cdp-export.html
+//   node .agents/scripts/0001-cdp-export-page.mjs --list
+//   node .agents/scripts/0001-cdp-export-page.mjs --match "Codex" --out docs/cdp-export.html
 
 import { writeFile } from "node:fs/promises";
 
@@ -14,7 +14,7 @@ const getArg = (name, fallback = "") => {
 const hasArg = (name) => args.includes(name);
 
 const cdpUrlArg = getArg("--cdp", process.env.CODEX_CDP_URL || "");
-const outPath = getArg("--out", ".agents/codex-cdp-export.html");
+const outPath = getArg("--out", ".agents/artifacts/0016-codex-cdp-export.html");
 const match = getArg("--match", "");
 const listOnly = hasArg("--list");
 

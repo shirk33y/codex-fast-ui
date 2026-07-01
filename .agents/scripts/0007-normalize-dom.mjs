@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 //DESCRIPTION: Normalize a rendered conversation HTML into a canonical block list + per-kind fingerprint.
-//USAGE: node .agents/normalize-dom.mjs <input.html> [--out PATH]
+//USAGE: node .agents/scripts/0007-normalize-dom.mjs <input.html> [--out PATH]
 //   Works on Codex desktop dump OR our Dioxus output. Emits JSON for side-by-side diffing.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "node-html-parser";
