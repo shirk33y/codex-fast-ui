@@ -13,7 +13,7 @@
     "check": "scripts/check.sh",
     "dev": "scripts/dev.sh",
     "hooks:install": "scripts/install-hooks.sh",
-    "smoke:runtime": "node scripts/browser-smoke.mjs",
+    "smoke:runtime": "scripts/native-smoke.sh",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

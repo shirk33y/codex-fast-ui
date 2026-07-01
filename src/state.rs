@@ -1,5 +1,5 @@
 use crate::types::*;
-use dioxus::prelude::*;
+use dioxus_native::prelude::*;
 use std::collections::HashMap;
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 use super::sidebar::Sidebar;
 use crate::types::{ConversationSummary, Turn};
-use dioxus::prelude::*;
+use dioxus_native::prelude::*;
 
 /// Main layout: sidebar + conversation thread + composer.
 #[component]

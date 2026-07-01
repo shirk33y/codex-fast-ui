@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-dioxus = { version = "0.8.0-alpha.0", features = ["router", "fullstack"] }
+dioxus-native = { git = "https://github.com/DioxusLabs/blitz", branch = "main", features = ["prelude"] }
 comrak = "0.52"
 serde = { version = "1", features = ["derive"] }
 similar = "2.5"
@@ -16,6 +16,7 @@ wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 futures-util = "0.3"
 time = "=0.3.51"
+tokio = { version = "1", features = ["rt-multi-thread"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio-tungstenite = "0.28"
@@ -47,12 +48,6 @@ web-sys = { version = "0.3", features = [
     "MutationRecord",
     "Performance",
 ] }
-
-[features]
-fullstack = ["dioxus/fullstack"]
-server = ["dioxus/server"]
-web = ["dioxus/web", "fullstack"]
-desktop = ["dioxus/desktop"]
 
 [profile.release]
 lto = true

@@ -5,11 +5,11 @@ mod render;
 mod state;
 mod types;
 
-use dioxus::prelude::*;
+use dioxus_native::prelude::*;
 use types::{ConversationSummary, Turn};
 
 fn main() {
-    launch(app);
+    dioxus_native::launch(app);
 }
 
 fn app() -> Element {
@@ -40,8 +40,7 @@ fn AppContent() -> Element {
                 .map(|thread| (thread.title, thread.turns, thread.error)),
             None => state::load_session_file()
                 .await
-                .map(|turns| (Some("Local fixture".to_string()), turns, None))
-                .map_err(dioxus::prelude::ServerFnError::new),
+                .map(|turns| (Some("Local fixture".to_string()), turns, None)),
         }
     });
 
