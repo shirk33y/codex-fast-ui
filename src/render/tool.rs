@@ -28,8 +28,8 @@ pub fn WorkSummaryView(duration_ms: Option<i64>, command_count: usize) -> Elemen
         .unwrap_or_else(|| "Worked".to_string());
 
     rsx! {
-        article { class: "px-3",
-            div { class: "flex items-center gap-2 border-t border-line-soft py-2 text-sm text-muted",
+        article { class: "px-2",
+            div { class: "flex items-center gap-2 border-t border-line-soft py-0.5 text-xs text-muted",
                 svg {
                     class: "size-4 shrink-0",
                     view_box: "0 0 20 20",
@@ -70,9 +70,9 @@ pub fn CommandExecView(
     let show_dot = !dot_style.is_empty();
 
     rsx! {
-        article { class: "px-3",
+        article { class: "px-2",
             details { class: "group rounded transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
+                summary { class: "flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
                     // Chevron
                     svg {
                         class: "size-4 shrink-0 transition-transform group-open:rotate-90",
@@ -101,16 +101,16 @@ pub fn CommandExecView(
                     }
                 }
                 // Body
-                div { class: "px-3 pb-3 space-y-2",
+                div { class: "px-2 pb-1.5 space-y-1",
                     if !command.is_empty() {
-                        div { class: "rounded bg-code px-3 py-2 font-mono text-xs leading-5 text-faint",
+                        div { class: "rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint",
                             span { class: "text-good select-none", "$ " }
                             span { "{command}" }
                         }
                     }
                     if let Some(out) = output {
                         if !out.trim().is_empty() {
-                            pre { class: "max-h-96 overflow-auto rounded bg-code px-3 py-2 font-mono text-xs leading-5 text-faint",
+                            pre { class: "max-h-96 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint",
                                 "{out}"
                             }
                         }
@@ -156,23 +156,23 @@ pub fn McpToolCallViewDebug(
     let dur = duration_ms.map(fmt_duration);
 
     rsx! {
-        article { class: "px-3",
+        article { class: "px-2",
             if has_body {
                 details { class: "group rounded transition-colors",
-                    summary { class: "flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
+                    summary { class: "flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
                         svg { class: "size-4 shrink-0 transition-transform group-open:rotate-90", view_box: "0 0 20 20", fill: "currentColor",
                             path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
                         }
                         span { class: "text-muted", "{title}" }
                         if let Some(d) = dur { span { class: "ml-auto text-xs text-muted", "{d}" } }
                     }
-                    div { class: "px-3 pb-3",
-                        if let Some(e) = error { pre { class: "max-h-60 overflow-auto rounded bg-code p-3 font-mono text-xs leading-5 text-bad", "{e}" } }
-                        if let Some(r) = result { pre { class: "max-h-60 overflow-auto rounded bg-code p-3 font-mono text-xs leading-5 text-faint", "{r}" } }
+                    div { class: "px-2 pb-1.5",
+                        if let Some(e) = error { pre { class: "max-h-60 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-bad", "{e}" } }
+                        if let Some(r) = result { pre { class: "max-h-60 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint", "{r}" } }
                     }
                 }
             } else {
-                div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+                div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
                     span { "{title}" }
                     if let Some(d) = dur { span { class: "text-xs text-muted", "{d}" } }
                 }
@@ -215,8 +215,8 @@ pub fn DynamicToolCallViewDebug(
     };
 
     rsx! {
-        article { class: "px-3",
-            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+        article { class: "px-2",
+            div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
                 if show_dot { span { class: "inline-block size-2 shrink-0 rounded-full {dot_class}" } }
                 span { "{title}" }
             }
@@ -237,8 +237,8 @@ pub fn WebSearchViewDebug(query: String) -> Element {
         return rsx! {};
     }
     rsx! {
-        article { class: "px-3",
-            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+        article { class: "px-2",
+            div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
                 svg { class: "size-4", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2",
                     path { d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" }
                 }
@@ -253,8 +253,8 @@ pub fn WebSearchViewDebug(query: String) -> Element {
 pub fn SleepView(duration_ms: u64) -> Element {
     let display = fmt_duration_u64(duration_ms);
     rsx! {
-        article { class: "px-3",
-            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+        article { class: "px-2",
+            div { class: "flex items-center gap-2 rounded px-2 py-1.5 text-sm text-muted",
                 svg { class: "size-4", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2",
                     circle { cx: "12", cy: "12", r: "10" }
                     polyline { points: "12 6 12 12 16 14" }
@@ -269,7 +269,7 @@ pub fn SleepView(duration_ms: u64) -> Element {
 #[component]
 pub fn ImageView(path: String) -> Element {
     rsx! {
-        article { class: "px-3",
+        article { class: "px-2",
             div { class: "rounded bg-panel p-3",
                 div { class: "text-sm text-muted", "Image: {path}" }
             }
@@ -285,17 +285,17 @@ pub fn ImageGenerationView(
     result: String,
 ) -> Element {
     rsx! {
-        article { class: "px-3",
+        article { class: "px-2",
             details { class: "group rounded transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
+                summary { class: "flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
                     svg { class: "size-4 shrink-0 transition-transform group-open:rotate-90", view_box: "0 0 20 20", fill: "currentColor",
                         path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
                     }
                     span { "Image generation" }
                 }
-                div { class: "px-3 pb-3 space-y-2",
+                div { class: "px-2 pb-1.5 space-y-1",
                     if let Some(p) = revised_prompt { div { class: "text-sm text-faint", "\"{p}\"" } }
-                    pre { class: "max-h-60 overflow-auto rounded bg-code p-3 font-mono text-xs leading-5 text-faint", "{result}" }
+                    pre { class: "max-h-60 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint", "{result}" }
                 }
             }
         }
@@ -315,8 +315,8 @@ pub fn CollabAgentView(tool: String, status: String) -> Element {
     };
 
     rsx! {
-        article { class: "px-3",
-            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+        article { class: "px-2",
+            div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
                 if show_dot { span { class: "inline-block size-2 shrink-0 rounded-full {dot_class}" } }
                 span { "Agent: {tool}" }
             }
@@ -328,8 +328,8 @@ pub fn CollabAgentView(tool: String, status: String) -> Element {
 #[component]
 pub fn SubAgentActivityView(kind: String) -> Element {
     rsx! {
-        article { class: "px-3",
-            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+        article { class: "px-2",
+            div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
                 span { "{kind}" }
             }
         }
@@ -345,12 +345,12 @@ pub fn RawFallbackView(label: String, data: serde_json::Value) -> Element {
         return rsx! {};
     }
     rsx! {
-        article { class: "px-3",
+        article { class: "px-2",
             details { class: "group rounded transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
+                summary { class: "flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
                     span { "{label}" }
                 }
-                pre { class: "mt-2 max-h-60 overflow-auto rounded bg-code p-3 font-mono text-xs leading-5 text-faint", "{text}" }
+                pre { class: "mt-1.5 max-h-60 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint", "{text}" }
             }
         }
     }

@@ -29,7 +29,7 @@ pub fn Sidebar(
 
     rsx! {
         aside { class: "hidden lg:flex lg:flex-col w-[300px] border-r border-line-soft bg-code h-screen sticky top-0 overflow-y-auto",
-            div { class: "px-4 py-4",
+            div { class: "px-4 py-3",
                 div { class: "text-base font-semibold text-ink", "Codex Fast UI" }
                 div { class: "mt-1 text-sm text-muted", "Conversations" }
             }
@@ -41,7 +41,7 @@ pub fn Sidebar(
                 }
             }
 
-            nav { class: "px-2 pb-6",
+            nav { class: "px-2 pb-4",
                 if project_rows.is_empty() {
                     div { class: "px-2 py-3 text-xs text-muted",
                         "No app-server conversations loaded."
@@ -74,9 +74,9 @@ fn ProjectGroup(
     on_select_thread: EventHandler<String>,
 ) -> Element {
     rsx! {
-        section { class: "mb-4",
-            button {
-                class: "flex w-full items-center gap-2 px-2 pb-2 text-left",
+            section { class: "mb-2",
+                button {
+                class: "flex w-full items-center gap-2 px-2 pb-1 text-left",
                 onclick: move |_| on_toggle_project.call(project.cwd.clone()),
                 svg {
                     class: "size-3 shrink-0 text-faint transition-transform",
@@ -111,9 +111,9 @@ fn ThreadRow(
     on_select_thread: EventHandler<String>,
 ) -> Element {
     let row_class = if selected {
-        "w-full rounded text-left bg-panel-soft px-2 py-2 text-sm text-ink"
+        "w-full rounded text-left bg-panel-soft px-2 py-1 text-xs text-ink"
     } else {
-        "w-full rounded text-left px-2 py-2 text-sm text-muted hover:bg-panel-soft hover:text-ink"
+        "w-full rounded text-left px-2 py-1 text-xs text-muted hover:bg-panel-soft hover:text-ink"
     };
 
     let age = relative_time(thread.updated_at);

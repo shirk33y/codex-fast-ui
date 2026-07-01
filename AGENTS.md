@@ -30,7 +30,8 @@
   processes keep serving stale WASM/build overlays and have repeatedly made
   fixed code look broken.
 - Preferred local restart:
-  `.agents/scripts/0042-stop-stale-dioxus.sh && dx serve --platform web --port 8766`.
+  `.agents/scripts/0044-start-dioxus-web.sh`
+  (uses `--hot-reload false` to avoid stale interpreter bundles).
 - `public/codex-dioxus-ui-session.jsonl` is newline-delimited JSON. Keep the
   `.jsonl` extension; Dioxus tries to minify `.json` assets and reports JSONL as
   `Failed to minify json: trailing characters`.
@@ -71,6 +72,11 @@
   that into its generated public output. If the served byte count is stale, run
   `.agents/scripts/0042-stop-stale-dioxus.sh` and restart `dx serve` before
   trusting a DOM capture.
+- The conversation list is cached in browser `localStorage` under
+  `codex-fast-ui.conversations`. If the sidebar looks stale during debugging,
+  clear that key or hard-reload before chasing renderer issues.
+- Thread selection is mirrored into the browser URL as `?thread=<id>`. When
+  debugging selection or back/forward behavior, inspect the query string first.
 - Treat the DOM capture as a test artifact, not a source file. Store raw/live
   dumps in `.agents/artifacts/`, summarize them with scripts, and compare counts
   like `Ran:`, `Worked for`, raw/developer labels, file-change labels, resource

@@ -1,3 +1,124 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  .markdown {
+    @apply leading-6;
+  }
+
+  .markdown > :first-child {
+    margin-top: 0;
+  }
+
+  .markdown > :last-child {
+    margin-bottom: 0;
+  }
+
+  .markdown p {
+    margin: 0.25rem 0;
+  }
+
+  .markdown h1,
+  .markdown h2,
+  .markdown h3,
+  .markdown h4,
+  .markdown h5,
+  .markdown h6 {
+    margin: 1rem 0 0.375rem;
+    padding-bottom: 0.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+
+  .markdown h1 {
+    font-size: 1.125rem;
+  }
+
+  .markdown h2 {
+    font-size: 1rem;
+  }
+
+  .markdown h3 {
+    font-size: 0.9375rem;
+  }
+
+  .markdown h4,
+  .markdown h5,
+  .markdown h6 {
+    font-size: 0.875rem;
+  }
+
+  .markdown ul,
+  .markdown ol {
+    margin: 0.2rem 0;
+    padding-left: 1.25rem;
+  }
+
+  .markdown ul {
+    list-style: disc;
+  }
+
+  .markdown ol {
+    list-style: decimal;
+  }
+
+  .markdown li {
+    margin: 0.05rem 0;
+  }
+
+  .markdown li > p {
+    margin: 0.125rem 0;
+  }
+
+  .markdown blockquote {
+    margin: 0.5rem 0;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--color-line-soft);
+    color: var(--color-muted);
+  }
+
+  .markdown hr {
+    margin: 0.75rem 0;
+    border-color: var(--color-line-soft);
+  }
+
+  .markdown code {
+    padding: 0.0625rem 0.25rem;
+    border-radius: 0.25rem;
+    background: var(--color-code);
+    font-size: 0.875em;
+  }
+
+  .markdown pre {
+    margin: 0.4rem 0;
+    padding: 0.375rem 0.625rem;
+    overflow: auto;
+    border-radius: 0.25rem;
+    background: var(--color-code);
+  }
+
+  .markdown pre code {
+    padding: 0;
+    background: transparent;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .markdown table {
+    display: block;
+    width: 100%;
+    overflow: auto;
+    margin: 0.4rem 0;
+    border-collapse: collapse;
+  }
+
+  .markdown th,
+  .markdown td {
+    padding: 0.325rem 0.45rem;
+    border-bottom: 1px solid var(--color-line-soft);
+    vertical-align: top;
+    border-right: 0;
+  }
+}

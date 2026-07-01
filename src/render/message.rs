@@ -7,8 +7,8 @@ pub fn UserMessageView(text: String) -> Element {
         return rsx! {};
     }
     rsx! {
-        article { class: "flex justify-end py-3 px-4",
-            div { class: "max-w-[78%] rounded-lg bg-panel-soft px-4 py-3 text-[15px] leading-7 text-ink",
+        article { class: "flex justify-end py-1 px-4",
+            div { class: "max-w-[78%] rounded-md bg-panel-soft px-3 py-1.5 text-[14px] leading-6 text-ink",
                 "{text}"
             }
         }
@@ -24,9 +24,9 @@ pub fn AgentMessageView(text: String, _phase: Option<String>) -> Element {
     let html = render_markdown(&text);
 
     rsx! {
-        article { class: "py-3 px-4",
+        article { class: "py-1 px-4",
             div {
-                class: "max-w-3xl text-[15px] leading-7 text-ink prose",
+                class: "markdown max-w-3xl text-[14px] leading-6 text-ink",
                 dangerous_inner_html: "{html}"
             }
         }

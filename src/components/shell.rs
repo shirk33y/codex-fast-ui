@@ -30,7 +30,7 @@ pub fn AppShell(
 
             div { class: "flex flex-1 flex-col min-w-0",
                 if let Some(title) = title {
-                    header { class: "border-b border-line-soft bg-page/95 px-4 py-3",
+                    header { class: "border-b border-line-soft bg-page/95 px-4 py-2",
                         div { class: "mx-auto max-w-5xl",
                             div { class: "truncate text-sm font-medium text-ink", "{title}" }
                         }
@@ -52,7 +52,7 @@ pub fn AppShell(
                             }
                         }
                     } else {
-                        div { class: "mx-auto max-w-5xl px-4",
+                        div { class: "mx-auto max-w-5xl px-4 py-1.5",
                             for turn in &turns {
                                 if turn.user_message.is_some() || !turn.items.is_empty() {
                                     TurnView { turn: turn.clone() }
@@ -63,7 +63,7 @@ pub fn AppShell(
                 }
 
                 div { class: "border-t border-line-soft bg-page",
-                    div { class: "mx-auto max-w-5xl px-4 py-4",
+                    div { class: "mx-auto max-w-5xl px-4 py-1.5",
                         Composer { }
                     }
                 }
@@ -76,14 +76,12 @@ pub fn AppShell(
 #[component]
 fn TurnView(turn: Turn) -> Element {
     rsx! {
-        div { class: "py-2",
+        div { class: "py-0.5",
             if let Some(user_text) = &turn.user_message {
                 crate::render::UserMessageView { text: user_text.clone() }
             }
             for item in &turn.items {
-                if !matches!(item, crate::types::ThreadItem::CommandExecution { .. }) {
-                    {crate::render::render_item(item)}
-                }
+                {crate::render::render_item(item)}
             }
         }
     }
@@ -93,7 +91,7 @@ fn TurnView(turn: Turn) -> Element {
 #[component]
 fn Composer() -> Element {
     rsx! {
-        div { class: "flex items-center gap-3 rounded-lg border border-line bg-panel px-4 py-3",
+        div { class: "flex items-center gap-3 rounded-md border border-line bg-panel px-3 py-1.5",
             button { class: "flex items-center justify-center size-8 rounded-md text-muted hover:text-ink hover:bg-panel-soft transition-colors",
                 svg {
                     class: "size-5",
