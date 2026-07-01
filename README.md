@@ -4,7 +4,7 @@ A fast, native Dioxus-based UI for Codex conversations.
 
 ## Architecture
 
-- **Framework**: Dioxus 0.7 (web + desktop targets)
+- **Framework**: Dioxus 0.8 alpha (web + desktop targets)
 - **Styling**: Tailwind CSS v4 (ChatGPT-neutral dark palette)
 - **Markdown**: comrak + syntect for rendering and syntax highlighting
 - **UI Primitives**: dioxus-primitives (VirtualList, Collapsible, Dialog, etc.)
@@ -62,8 +62,13 @@ dx serve --platform desktop
 ### Web
 
 ```sh
-dx serve --platform web
+npm run dev
 ```
+
+`npm run dev` starts one clean localhost Dioxus web server on port 8766 with
+regular hot reload enabled. It first stops stale `dx serve` processes from this
+repo so the browser does not keep talking to an old bundle. Override the bind
+target with `CODEX_FAST_UI_ADDR` or `CODEX_FAST_UI_PORT`.
 
 ## v1: JSON transcript renderer
 
