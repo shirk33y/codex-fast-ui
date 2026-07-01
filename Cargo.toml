@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-dioxus = { version = "0.7", features = ["router"] }
+dioxus = { version = "0.7", features = ["router", "fullstack"] }
 comrak = "0.52"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -13,6 +13,11 @@ tracing = "0.1"
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
+futures-util = "0.3"
+time = "=0.3.51"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio-tungstenite = "0.28"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 web-sys = { version = "0.3", features = [
@@ -24,13 +29,14 @@ web-sys = { version = "0.3", features = [
     "Response",
     "Url",
     "UrlSearchParams",
-    "WebSocket",
     "Window",
     "console",
 ] }
 
 [features]
-web = ["dioxus/web"]
+fullstack = ["dioxus/fullstack"]
+server = ["dioxus/server"]
+web = ["dioxus/web", "fullstack"]
 desktop = ["dioxus/desktop"]
 
 [profile.release]

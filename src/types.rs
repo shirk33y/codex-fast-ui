@@ -18,7 +18,7 @@ pub struct SessionRecord {
 }
 
 /// A parsed conversation turn: user message + agent response items.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Turn {
     pub user_message: Option<String>,
     pub items: Vec<ThreadItem>,
@@ -26,7 +26,7 @@ pub struct Turn {
     pub work_duration_ms: Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ConversationSummary {
     pub id: String,
     pub title: String,
@@ -36,14 +36,14 @@ pub struct ConversationSummary {
     pub status: String,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ConversationProject {
     pub cwd: String,
     pub label: String,
     pub threads: Vec<ConversationSummary>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FileChangeEntry {
     pub path: String,
     pub change_type: String,
@@ -52,7 +52,7 @@ pub struct FileChangeEntry {
 }
 
 /// Canonical thread item types matching Codex protocol v2.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[allow(dead_code)]
 pub enum ThreadItem {
     UserMessage {

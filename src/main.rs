@@ -31,12 +31,13 @@ fn AppContent() -> Element {
     let selected_id_for_resource = selected_thread_id;
     let mut thread = use_resource(move || async move {
         match selected_id_for_resource.read().clone() {
-            Some(id) => app_server::read_thread(&id)
+            Some(id) => app_server::read_thread(id)
                 .await
                 .map(|thread| (Some(thread.summary.title.clone()), thread.turns, None)),
             None => state::load_session_file()
                 .await
-                .map(|turns| (Some("Local fixture".to_string()), turns, None)),
+                .map(|turns| (Some("Local fixture".to_string()), turns, None))
+                .map_err(dioxus::prelude::ServerFnError::new),
         }
     });
 
@@ -57,11 +58,11 @@ fn AppContent() -> Element {
     };
     let (title, turns, error): (Option<String>, Vec<Turn>, Option<String>) = match thread_result {
         Some(Ok((title, turns, error))) => (title, turns, error),
-        Some(Err(err)) => (None, Vec::new(), Some(err)),
+        Some(Err(err)) => (None, Vec::new(), Some(err.to_string())),
         None => (None, Vec::new(), None),
     };
     let list_error = match threads.read().as_ref() {
-        Some(Err(err)) => Some(err.clone()),
+        Some(Err(err)) => Some(err.to_string()),
         _ => None,
     };
 
