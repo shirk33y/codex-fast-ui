@@ -18,7 +18,7 @@ pub fn render_item(item: &ThreadItem) -> Element {
             rsx! { UserMessageView { text: text.clone() } }
         }
         ThreadItem::AgentMessage { text, phase, .. } => {
-            rsx! { AgentMessageView { text: text.clone(), phase: phase.clone() } }
+            rsx! { AgentMessageView { text: text.clone(), _phase: phase.clone() } }
         }
         ThreadItem::Reasoning {
             summary, content, ..

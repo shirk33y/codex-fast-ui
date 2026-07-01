@@ -95,3 +95,61 @@ fn apply_patch_custom_tool_call_is_hidden() {
 
     assert_eq!(item, None);
 }
+
+#[test]
+fn assistant_message_keeps_only_output_text() {
+    let item = map_payload_to_item(&json!({
+        "type": "message",
+        "role": "assistant",
+        "id": "msg-1",
+        "content": [
+            {"type": "input_text", "text": "internal commentary"},
+            {"type": "output_text", "text": "visible reply"},
+        ]
+    }));
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::AgentMessage {
+            id: "msg-1".to_string(),
+            text: "visible reply".to_string(),
+            phase: None,
+        })
+    );
+}
+
+#[test]
+fn commentary_role_message_is_hidden() {
+    let item = map_payload_to_item(&json!({
+        "type": "message",
+        "role": "commentary",
+        "id": "msg-2",
+        "content": [
+            {"type": "output_text", "text": "should not render"}
+        ]
+    }));
+
+    assert_eq!(item, None);
+}
+
+#[test]
+fn assistant_message_discards_phase_metadata() {
+    let item = map_payload_to_item(&json!({
+        "type": "message",
+        "role": "assistant",
+        "phase": "final_answer",
+        "id": "msg-3",
+        "content": [
+            {"type": "output_text", "text": "visible reply"}
+        ]
+    }));
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::AgentMessage {
+            id: "msg-3".to_string(),
+            text: "visible reply".to_string(),
+            phase: None,
+        })
+    );
+}

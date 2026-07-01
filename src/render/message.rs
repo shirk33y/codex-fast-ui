@@ -17,18 +17,14 @@ pub fn UserMessageView(text: String) -> Element {
 
 /// Agent/assistant message (left-aligned, markdown rendered).
 #[component]
-pub fn AgentMessageView(text: String, phase: Option<String>) -> Element {
+pub fn AgentMessageView(text: String, _phase: Option<String>) -> Element {
     if text.trim().is_empty() {
         return rsx! {};
     }
     let html = render_markdown(&text);
-    let phase_label = phase.as_deref().unwrap_or("");
 
     rsx! {
         article { class: "py-3 px-4",
-            if !phase_label.is_empty() {
-                div { class: "mb-2 text-xs text-muted font-medium", "{phase_label}" }
-            }
             div {
                 class: "max-w-3xl text-[15px] leading-7 text-ink prose",
                 dangerous_inner_html: "{html}"

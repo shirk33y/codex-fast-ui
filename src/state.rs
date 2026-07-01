@@ -38,7 +38,9 @@ pub async fn load_session_file() -> Result<Vec<Turn>, String> {
 #[cfg(not(target_arch = "wasm32"))]
 async fn fetch_file() -> Result<String, String> {
     for name in &[
+        "public/codex-dioxus-ui-session.jsonl",
         "public/codex-dioxus-ui-session.json",
+        "codex-dioxus-ui-session.jsonl",
         "codex-dioxus-ui-session.json",
     ] {
         if let Ok(d) = std::fs::read_to_string(name) {
@@ -56,7 +58,7 @@ async fn fetch_file() -> Result<String, String> {
     use wasm_bindgen_futures::JsFuture;
     let window = web_sys::window().ok_or("No window")?;
     let init = web_sys::RequestInit::new();
-    let request = web_sys::Request::new_with_str_and_init("/codex-dioxus-ui-session.json", &init)
+    let request = web_sys::Request::new_with_str_and_init("/codex-dioxus-ui-session.jsonl", &init)
         .map_err(|e| format!("Request failed: {:?}", e))?;
     let resp: web_sys::Response = JsFuture::from(window.fetch_with_request(&request))
         .await
@@ -226,7 +228,7 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
         "message" => {
             let role = payload["role"].as_str().unwrap_or("assistant");
             // Skip developer/system/system instructions
-            if role == "developer" || role == "system" {
+            if role == "developer" || role == "system" || role == "commentary" {
                 return None;
             }
             // Skip user messages — they are handled via event_msg.user_message
@@ -473,12 +475,17 @@ fn extract_text_from_content(content: &serde_json::Value) -> String {
     match content {
         serde_json::Value::Array(arr) => extract_text_from_content_array(arr),
         serde_json::Value::String(s) => s.clone(),
-        serde_json::Value::Object(obj) => obj
-            .get("text")
-            .and_then(|v| v.as_str())
-            .or_else(|| obj.get("value").and_then(|v| v.as_str()))
-            .unwrap_or("")
-            .to_string(),
+        serde_json::Value::Object(obj) => {
+            let content_type = obj.get("type").and_then(|v| v.as_str());
+            if matches!(content_type, Some("input_text")) {
+                return String::new();
+            }
+            obj.get("text")
+                .and_then(|v| v.as_str())
+                .or_else(|| obj.get("value").and_then(|v| v.as_str()))
+                .unwrap_or("")
+                .to_string()
+        }
         _ => String::new(),
     }
 }
@@ -487,9 +494,14 @@ fn extract_text_from_content_array(content: &[serde_json::Value]) -> String {
     let mut parts = Vec::new();
     for item in content {
         if let serde_json::Value::Object(obj) = item {
+            if matches!(obj.get("type").and_then(|v| v.as_str()), Some("input_text")) {
+                continue;
+            }
             if let Some(text) = obj.get("text").and_then(|v| v.as_str()) {
                 parts.push(text.to_string());
             }
+        } else if let serde_json::Value::String(text) = item {
+            parts.push(text.clone());
         }
     }
     parts.join("\n")
