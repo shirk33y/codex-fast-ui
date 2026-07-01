@@ -3,3 +3,10 @@
 node_modules/
 .tmp/
 *.log
+
+# Large generated artifacts
+extracted/
+.agents/*.json
+.agents/*.jsonl
+.agents/*.html
+.agents/*.report.json
