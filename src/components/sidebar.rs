@@ -40,23 +40,23 @@ pub fn Sidebar(turns: Vec<Turn>, title: Option<String>) -> Element {
     }
 
     rsx! {
-        aside { class: "hidden lg:flex lg:flex-col w-[260px] border-r border-[#2f2f2f] bg-[#171717] h-screen sticky top-0 overflow-y-auto",
+        aside { class: "hidden lg:flex lg:flex-col w-[260px] border-r border-line-soft bg-code h-screen sticky top-0 overflow-y-auto",
             div { class: "px-5 py-6",
-                div { class: "text-sm font-semibold text-[#ececec]", "Codex Fast UI" }
-                div { class: "mt-1 text-xs text-[#8b8b8b]", "session viewer" }
+                div { class: "text-sm font-semibold text-ink", "Codex Fast UI" }
+                div { class: "mt-1 text-xs text-muted", "session viewer" }
             }
 
             div { class: "px-5 pb-4 space-y-1",
-                div { class: "text-xs font-medium text-[#b4b4b4] truncate", "{thread_title}" }
-                div { class: "text-xs text-[#8b8b8b]", "{turn_count} turns" }
+                div { class: "text-xs font-medium text-faint truncate", "{thread_title}" }
+                div { class: "text-xs text-muted", "{turn_count} turns" }
             }
 
             nav { class: "px-5 space-y-1",
-                div { class: "mb-2 font-mono text-[11px] uppercase tracking-wider text-[#8b8b8b]", "Items" }
+                div { class: "mb-2 font-mono text-[11px] uppercase tracking-wider text-muted", "Items" }
                 for (key, count) in type_counts.iter() {
-                    div { class: "flex justify-between gap-3 text-xs text-[#8b8b8b] hover:text-[#ececec] transition-colors px-2 py-1 rounded",
+                    div { class: "flex justify-between gap-3 text-xs text-muted hover:text-ink transition-colors px-2 py-1 rounded",
                         span { "{key}" }
-                        span { class: "font-mono text-[10px] text-[#5f5f5f]", "{count}" }
+                        span { class: "font-mono text-[10px] text-muted/60", "{count}" }
                     }
                 }
             }

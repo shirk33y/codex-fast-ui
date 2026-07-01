@@ -23,6 +23,7 @@ pub struct Turn {
     pub user_message: Option<String>,
     pub items: Vec<ThreadItem>,
     pub turn_id: Option<String>,
+    pub work_duration_ms: Option<i64>,
 }
 
 /// Canonical thread item types matching Codex protocol v2.

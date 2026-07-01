@@ -3,14 +3,9 @@ use dioxus::prelude::*;
 /// File change / patch applied indicator.
 #[component]
 pub fn FileChangeView(status: String) -> Element {
-    let color = match status.as_str() {
-        "applied" => "text-[#6ee7b7]",
-        _ => "text-[#b4b4b4]",
-    };
-
     rsx! {
         article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded-lg px-3 py-2 text-sm {color}",
+            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
                 svg {
                     class: "size-4",
                     view_box: "0 0 24 24",
@@ -20,7 +15,7 @@ pub fn FileChangeView(status: String) -> Element {
                     path { d: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" }
                     polyline { points: "14 2 14 8 20 8" }
                 }
-                span { "File changes {status}" }
+                span { "{status}" }
             }
         }
     }
@@ -31,7 +26,7 @@ pub fn FileChangeView(status: String) -> Element {
 pub fn ContextCompactionView() -> Element {
     rsx! {
         article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b] italic",
+            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted italic",
                 svg {
                     class: "size-4",
                     view_box: "0 0 24 24",
@@ -52,7 +47,7 @@ pub fn ContextCompactionView() -> Element {
 pub fn ReviewModeView(review: String) -> Element {
     rsx! {
         article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b]",
+            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
                 svg {
                     class: "size-4",
                     view_box: "0 0 24 24",

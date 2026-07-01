@@ -2,6 +2,10 @@ use crate::types::*;
 use dioxus::prelude::*;
 use std::collections::HashMap;
 
+#[cfg(test)]
+#[path = "state_test.rs"]
+mod state_test;
+
 pub fn use_session_data() -> Resource<Result<Vec<Turn>, String>> {
     use_resource(|| async move { load_session_file().await })
 }
@@ -29,7 +33,7 @@ async fn load_session_file() -> Result<Vec<Turn>, String> {
 
 #[cfg(not(target_arch = "wasm32"))]
 async fn fetch_file() -> Result<String, String> {
-    for name in &["codex-dioxus-ui-session.json"] {
+    for name in &["public/codex-dioxus-ui-session.json", "codex-dioxus-ui-session.json"] {
         if let Ok(d) = std::fs::read_to_string(name) {
             if !d.trim().is_empty() { return Ok(d); }
         }
@@ -59,6 +63,7 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     let mut turns: Vec<Turn> = Vec::new();
     let mut current_items: Vec<ThreadItem> = Vec::new();
     let mut current_turn_id: Option<String> = None;
+    let mut current_work_duration_ms: Option<i64> = None;
     let mut last_user_text: Option<String> = None;
 
     // First pass: collect all function_call_outputs keyed by call_id.
@@ -76,14 +81,14 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     for record in records {
         match record.record_type.as_str() {
             "turn_context" => {
-                flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id);
+                flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id, &mut current_work_duration_ms);
                 current_turn_id = record.payload["turn_id"].as_str().map(String::from);
             }
             "event_msg" => {
                 let event_type = record.payload["type"].as_str().unwrap_or("");
                 match event_type {
                     "user_message" => {
-                        flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id);
+                        flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id, &mut current_work_duration_ms);
                         let raw_text = record.payload["message"].as_str()
                             .or_else(|| record.payload["text"].as_str())
                             .map(String::from);
@@ -91,8 +96,10 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
                             if is_injected_user_msg(&t) { None } else { Some(t) }
                         });
                     }
-                    "token_count" => {}
-                    "task_started" | "task_complete" | "turn_aborted" => {}
+                    "token_count" | "task_started" | "turn_aborted" => {}
+                    "task_complete" => {
+                        current_work_duration_ms = record.payload["duration_ms"].as_i64();
+                    }
                     _ => {
                         if let Some(item) = map_event_to_item(event_type, &record.payload) {
                             current_items.push(item);
@@ -132,16 +139,23 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
         }
     }
 
-    flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id);
+    flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id, &mut current_work_duration_ms);
     turns
 }
 
-fn flush_turn(turns: &mut Vec<Turn>, items: &mut Vec<ThreadItem>, user_text: &mut Option<String>, turn_id: &mut Option<String>) {
+fn flush_turn(
+    turns: &mut Vec<Turn>,
+    items: &mut Vec<ThreadItem>,
+    user_text: &mut Option<String>,
+    turn_id: &mut Option<String>,
+    work_duration_ms: &mut Option<i64>,
+) {
     if !items.is_empty() || user_text.is_some() {
         turns.push(Turn {
             user_message: user_text.take(),
             items: std::mem::take(items),
             turn_id: turn_id.take(),
+            work_duration_ms: work_duration_ms.take(),
         });
     }
 }
@@ -189,24 +203,41 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
         "function_call" => {
             let args_str = payload["arguments"].as_str().unwrap_or("{}");
             let args: serde_json::Value = serde_json::from_str(args_str).unwrap_or(serde_json::Value::Object(Default::default()));
-            ThreadItem::CommandExecution {
-                id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
-                command: args["cmd"].as_str().unwrap_or("").to_string(),
-                cwd: args["cwd"].as_str().map(String::from),
-                status: "running".to_string(), output: None, exit_code: None, duration_ms: None,
+            let name = payload["name"].as_str().unwrap_or("");
+            let id = payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string();
+            match name {
+                "exec_command" => ThreadItem::CommandExecution {
+                    id,
+                    command: args["cmd"].as_str().unwrap_or("").to_string(),
+                    cwd: args["cwd"].as_str().map(String::from),
+                    status: "running".to_string(), output: None, exit_code: None, duration_ms: None,
+                },
+                "update_plan" => ThreadItem::Plan {
+                    id,
+                    text: format_plan(&args),
+                },
+                "tool_search" => ThreadItem::WebSearch {
+                    id,
+                    query: args["query"].as_str().unwrap_or("").to_string(),
+                },
+                _ => ThreadItem::DynamicToolCall {
+                    id,
+                    namespace: None,
+                    tool: human_function_name(name, &args),
+                    status: "completed".to_string(),
+                    success: None,
+                    duration_ms: None,
+                },
             }
         },
+        "custom_tool_call" if payload["name"].as_str() == Some("apply_patch") => return None,
         "custom_tool_call" => ThreadItem::DynamicToolCall {
             id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
             namespace: payload["namespace"].as_str().map(String::from),
-            tool: payload["name"].as_str().unwrap_or("").to_string(),
+            tool: human_function_name(payload["name"].as_str().unwrap_or(""), payload),
             status: "running".to_string(), success: None, duration_ms: None,
         },
-        "custom_tool_call_output" => ThreadItem::DynamicToolCall {
-            id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
-            namespace: None, tool: String::new(), status: "completed".to_string(),
-            success: payload["success"].as_bool(), duration_ms: None,
-        },
+        "custom_tool_call_output" => return None,
         "tool_search_call" => ThreadItem::WebSearch {
             id: payload["id"].as_str().unwrap_or("").to_string(),
             query: payload["arguments"]["query"].as_str().unwrap_or("").to_string(),
@@ -242,7 +273,7 @@ fn map_event_to_item(event_type: &str, payload: &serde_json::Value) -> Option<Th
         "task_started" | "task_complete" | "turn_aborted" => None,
         "patch_apply_end" => Some(ThreadItem::FileChange {
             id: payload["turn_id"].as_str().unwrap_or("").to_string(),
-            status: "applied".to_string(),
+            status: file_change_label(payload),
         }),
         "context_compacted" => Some(ThreadItem::ContextCompaction {
             id: payload["turn_id"].as_str().unwrap_or("").to_string(),
@@ -254,6 +285,60 @@ fn map_event_to_item(event_type: &str, payload: &serde_json::Value) -> Option<Th
             status: "completed".to_string(), result: None, error: None, duration_ms: None,
         }),
         _ => None,
+    }
+}
+
+fn format_plan(args: &serde_json::Value) -> String {
+    let mut lines = Vec::new();
+    if let Some(explanation) = args["explanation"].as_str() {
+        if !explanation.trim().is_empty() {
+            lines.push(explanation.trim().to_string());
+        }
+    }
+    if let Some(plan) = args["plan"].as_array() {
+        for item in plan {
+            let step = item["step"].as_str().unwrap_or("").trim();
+            if step.is_empty() {
+                continue;
+            }
+            let marker = match item["status"].as_str().unwrap_or("") {
+                "completed" => "[x]",
+                "in_progress" => "[~]",
+                _ => "[ ]",
+            };
+            lines.push(format!("{marker} {step}"));
+        }
+    }
+    lines.join("\n")
+}
+
+fn file_change_label(payload: &serde_json::Value) -> String {
+    let Some(changes) = payload["changes"].as_object() else {
+        return "Edited files".to_string();
+    };
+    let created = changes.values().filter(|change| change["type"].as_str() == Some("add")).count();
+    let edited = changes.len().saturating_sub(created);
+    match (created, edited) {
+        (1, 0) => "Created 1 file".to_string(),
+        (n, 0) => format!("Created {n} files"),
+        (0, 1) => "Edited 1 file".to_string(),
+        (0, n) => format!("Edited {n} files"),
+        (c, e) => format!("Changed {} files", c + e),
+    }
+}
+
+fn human_function_name(name: &str, args: &serde_json::Value) -> String {
+    match name {
+        "automation_update" => args["name"]
+            .as_str()
+            .map(|n| format!("Suggested automation: {n}"))
+            .unwrap_or_else(|| "Suggested automation".to_string()),
+        "get_goal" => "Checked current goal".to_string(),
+        "load_workspace_dependencies" => "Loaded workspace dependencies".to_string(),
+        "list_mcp_resources" => "Listed MCP resources".to_string(),
+        "write_stdin" => "Sent terminal input".to_string(),
+        "" => "Tool call".to_string(),
+        other => other.replace('_', " "),
     }
 }
 

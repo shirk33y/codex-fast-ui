@@ -1,47 +1,40 @@
 use dioxus::prelude::*;
 
 fn fmt_duration(ms: i64) -> String {
-    let secs = ms / 1000;
-    if secs >= 60 {
-        format!("{}m {}s", secs / 60, secs % 60)
-    } else {
-        format!("{}s", secs)
-    }
+    let s = ms / 1000;
+    if s >= 60 { format!("{}m {}s", s / 60, s % 60) } else { format!("{}s", s) }
 }
 
 fn fmt_duration_u64(ms: u64) -> String {
-    let secs = ms / 1000;
-    if secs >= 60 {
-        format!("{}m {}s", secs / 60, secs % 60)
-    } else {
-        format!("{}s", secs)
-    }
+    let s = ms / 1000;
+    if s >= 60 { format!("{}m {}s", s / 60, s % 60) } else { format!("{}s", s) }
 }
 
-/// Shared tool call header with status indicator and collapse toggle.
 #[component]
-pub fn ToolHeader(title: String, status: String, duration_ms: Option<i64>) -> Element {
-    let dot_class = match status.as_str() {
-        "running" | "in_progress" => "bg-[#facc15]",
-        "completed" | "success" => "bg-[#6ee7b7]",
-        "failed" | "error" => "bg-[#fca5a5]",
-        "declined" => "bg-[#8b8b8b]",
-        _ => "bg-[#8b8b8b]",
-    };
-    let duration_text = duration_ms.map(fmt_duration);
+pub fn WorkSummaryView(duration_ms: Option<i64>, command_count: usize) -> Element {
+    if command_count == 0 {
+        return rsx! {};
+    }
+    let label = duration_ms
+        .map(|ms| format!("Worked for {}", fmt_duration(ms)))
+        .unwrap_or_else(|| "Worked".to_string());
 
     rsx! {
-        div { class: "flex items-center gap-2 text-sm",
-            span { class: "inline-block size-2 rounded-full {dot_class}" }
-            span { class: "font-medium text-[#ececec]", "{title}" }
-            if let Some(d) = duration_text {
-                span { class: "text-xs text-[#8b8b8b]", "{d}" }
+        article { class: "px-3",
+            div { class: "flex items-center gap-2 border-t border-line-soft py-2 text-sm text-muted",
+                svg {
+                    class: "size-4 shrink-0",
+                    view_box: "0 0 20 20",
+                    fill: "currentColor",
+                    path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
+                }
+                span { "{label}" }
             }
         }
     }
 }
 
-/// Command execution — Thinking-like collapsible block.
+/// Command execution — collapsible, styled like "Thinking" block.
 #[component]
 pub fn CommandExecView(
     command: String,
@@ -50,73 +43,69 @@ pub fn CommandExecView(
     exit_code: Option<i32>,
     duration_ms: Option<i64>,
 ) -> Element {
+    // Hide if both command and output are empty
     let has_output = output.as_deref().map(|s| !s.trim().is_empty()).unwrap_or(false);
-    let truncated_cmd: String = command.chars().take(80).collect();
-    let dot = match status.as_str() {
-        "running" | "in_progress" => "bg-[#facc15]",
-        "completed" | "success" => "bg-[#6ee7b7]",
-        "failed" | "error" => "bg-[#fca5a5]",
-        _ => "bg-[#8b8b8b]",
+    if command.trim().is_empty() && !has_output && exit_code.is_none() {
+        return rsx! {};
+    }
+
+    let dur = duration_ms.map(fmt_duration);
+    // Only show status dot for running/failed — omit for completed
+    let dot_style = match status.as_str() {
+        "running" | "in_progress" => "bg-warn",
+        "failed" | "error" => "bg-bad",
+        _ => "", // completed → no dot
     };
-    let dur = duration_ms.map(|ms| {
-        let s = ms / 1000;
-        if s >= 60 { format!("{}m {}s", s/60, s%60) } else { format!("{}s", s) }
-    });
+    let show_dot = !dot_style.is_empty();
 
     rsx! {
-        article { class: "py-1 px-4",
-            details { class: "group rounded-lg transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#b4b4b4] hover:text-[#ececec] hover:bg-[#262626] transition-colors list-none [-webkit-details-marker]:hidden",
+        article { class: "px-3",
+            details { class: "group rounded transition-colors",
+                summary { class: "flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
                     // Chevron
                     svg {
-                        class: "size-4 shrink-0 transition-transform group-open:rotate-90 text-[#8b8b8b]",
+                        class: "size-4 shrink-0 transition-transform group-open:rotate-90",
                         view_box: "0 0 20 20",
                         fill: "currentColor",
                         path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
                     }
-                    // Status dot
-                    span { class: "inline-block size-2 shrink-0 rounded-full {dot}" }
-                    // Collapsed: "Ran: cmd"
+                    // Status dot (only for running/failed)
+                    if show_dot {
+                        span { class: "inline-block size-2 shrink-0 rounded-full {dot_style}" }
+                    }
                     if !command.is_empty() {
                         span { class: "group-open:hidden truncate",
-                            span { class: "text-[#b4b4b4]", "Ran: " }
-                            span { class: "text-[#b4b4b4]/70", "{truncated_cmd}" }
+                            span { class: "text-muted", "Worked" }
+                            if exit_code.unwrap_or(0) != 0 {
+                                span { class: "text-muted/70", " (command failed)" }
+                            }
                         }
-                        // Expanded: "Ran command"
-                        span { class: "hidden group-open:inline text-[#b4b4b4]", "Ran command" }
+                        span { class: "hidden group-open:inline text-muted", "Command output" }
                     } else {
-                        span { class: "text-[#b4b4b4]", "Tool output" }
+                        span { class: "text-muted", "Tool output" }
                     }
                     // Duration
                     if let Some(d) = dur {
-                        span { class: "ml-auto text-xs text-[#8b8b8b]", {d} }
+                        span { class: "ml-auto text-xs text-muted", "{d}" }
                     }
                 }
-                // Expanded body: terminal command + output
+                // Body
                 div { class: "px-3 pb-3 space-y-2",
                     if !command.is_empty() {
-                        div { class: "rounded bg-[#171717] px-3 py-2 font-mono text-xs leading-5 text-[#b4b4b4]",
-                            span { class: "text-[#6ee7b7] select-none", "$ " }
+                        div { class: "rounded bg-code px-3 py-2 font-mono text-xs leading-5 text-faint",
+                            span { class: "text-good select-none", "$ " }
                             span { "{command}" }
                         }
                     }
-                    if has_output {
-                        if let Some(out) = output {
-                            pre { class: "max-h-80 overflow-auto rounded bg-[#171717]/80 p-3 font-mono text-xs leading-5 text-[#b4b4b4] whitespace-pre-wrap",
+                    if let Some(out) = output {
+                        if !out.trim().is_empty() {
+                            pre { class: "max-h-96 overflow-auto rounded bg-code px-3 py-2 font-mono text-xs leading-5 text-faint",
                                 "{out}"
                             }
                         }
                     }
                     if let Some(code) = exit_code {
-                        div { class: "text-xs text-[#8b8b8b]",
-                            "Exit code: {code}"
-                        }
-                    }
-                    if !has_output && exit_code.is_none() && status == "running" {
-                        div { class: "flex items-center gap-2 px-1 py-1",
-                            span { class: "inline-block size-2 rounded-full bg-[#facc15] animate-pulse" }
-                            span { class: "text-xs text-[#8b8b8b]", "Running..." }
-                        }
+                        div { class: "text-xs text-muted", "Exit code: {code}" }
                     }
                 }
             }
@@ -124,111 +113,85 @@ pub fn CommandExecView(
     }
 }
 
-/// MCP tool call renderer.
+/// MCP tool call — collapsible, thin style.
 #[component]
 pub fn McpToolCallView(
-    server: String,
-    tool: String,
-    status: String,
-    result: Option<String>,
-    error: Option<String>,
-    duration_ms: Option<i64>,
+    server: String, tool: String, status: String,
+    result: Option<String>, error: Option<String>, duration_ms: Option<i64>,
 ) -> Element {
     let title = format!("{} / {}", server, tool);
+    let has_body = result.as_deref().or(error.as_deref()).map(|s| !s.trim().is_empty()).unwrap_or(false);
+    let dur = duration_ms.map(fmt_duration);
 
     rsx! {
-        article { class: "py-2 px-4",
-            details { class: "group open:bg-[#262626] rounded-lg transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b] hover:text-[#ececec] hover:bg-[#262626] transition-colors",
-                    ToolHeader { title, status: status.clone(), duration_ms }
+        article { class: "px-3",
+            if has_body {
+                details { class: "group rounded transition-colors",
+                    summary { class: "flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
+                        svg { class: "size-4 shrink-0 transition-transform group-open:rotate-90", view_box: "0 0 20 20", fill: "currentColor",
+                            path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
+                        }
+                        span { class: "text-muted", "{title}" }
+                        if let Some(d) = dur { span { class: "ml-auto text-xs text-muted", "{d}" } }
+                    }
+                    div { class: "px-3 pb-3",
+                        if let Some(e) = error { pre { class: "max-h-60 overflow-auto rounded bg-code p-3 font-mono text-xs leading-5 text-bad", "{e}" } }
+                        if let Some(r) = result { pre { class: "max-h-60 overflow-auto rounded bg-code p-3 font-mono text-xs leading-5 text-faint", "{r}" } }
+                    }
                 }
-                div { class: "px-3 pb-3",
-                    if let Some(err) = error {
-                        pre { class: "mt-2 max-h-60 overflow-auto rounded bg-[#171717] p-3 font-mono text-xs leading-5 text-[#fca5a5]",
-                            "{err}"
-                        }
-                    }
-                    if let Some(res) = result {
-                        pre { class: "mt-2 max-h-60 overflow-auto rounded bg-[#171717] p-3 font-mono text-xs leading-5 text-[#b4b4b4]",
-                            "{res}"
-                        }
-                    }
+            } else {
+                div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+                    span { "{title}" }
+                    if let Some(d) = dur { span { class: "text-xs text-muted", "{d}" } }
                 }
             }
         }
     }
 }
 
-/// Dynamic tool call renderer.
+/// Dynamic tool call — thin label.
 #[component]
 pub fn DynamicToolCallView(
-    namespace: Option<String>,
-    tool: String,
-    status: String,
-    success: Option<bool>,
+    namespace: Option<String>, tool: String, status: String, success: Option<bool>,
 ) -> Element {
-    let title = if let Some(ns) = namespace {
-        format!("{}/{}", ns, tool)
-    } else {
-        tool
-    };
-
-    let dot_class = if success == Some(true) || status == "completed" {
-        "bg-[#6ee7b7]"
-    } else if success == Some(false) {
-        "bg-[#fca5a5]"
-    } else {
-        "bg-[#facc15]"
-    };
+    let title = if let Some(ns) = namespace { format!("{}/{}", ns, tool) } else { tool };
+    let show_dot = (success.is_some() && success != Some(true)) || status == "running";
+    let dot_class = if success == Some(false) || status == "failed" { "bg-bad" } else if status == "running" { "bg-warn" } else { "" };
 
     rsx! {
-        article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
-                span { class: "inline-block size-2 rounded-full {dot_class}" }
-                span { class: "text-[#b4b4b4]", "{title}" }
+        article { class: "px-3",
+            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+                if show_dot { span { class: "inline-block size-2 shrink-0 rounded-full {dot_class}" } }
+                span { "{title}" }
             }
         }
     }
 }
 
-/// Web search renderer.
+/// Web search — thin label.
 #[component]
 pub fn WebSearchView(query: String) -> Element {
-    if query.trim().is_empty() {
-        return rsx! {};
-    }
-
+    if query.trim().is_empty() { return rsx! {}; }
     rsx! {
-        article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b]",
-                svg {
-                    class: "size-4",
-                    view_box: "0 0 24 24",
-                    fill: "none",
-                    stroke: "currentColor",
-                    stroke_width: "2",
+        article { class: "px-3",
+            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+                svg { class: "size-4", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2",
                     path { d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" }
                 }
-                span { class: "text-[#b4b4b4]", "Search: {query}" }
+                span { "Search: {query}" }
             }
         }
     }
 }
 
-/// Sleep/duration renderer.
+/// Sleep view.
 #[component]
 pub fn SleepView(duration_ms: u64) -> Element {
     let display = fmt_duration_u64(duration_ms);
-
     rsx! {
-        article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b]",
-                svg {
-                    class: "size-4",
-                    view_box: "0 0 24 24",
-                    fill: "none",
-                    stroke: "currentColor",
-                    stroke_width: "2",
+        article { class: "px-3",
+            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+                svg { class: "size-4", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2",
                     circle { cx: "12", cy: "12", r: "10" }
                     polyline { points: "12 6 12 12 16 14" }
                 }
@@ -238,38 +201,33 @@ pub fn SleepView(duration_ms: u64) -> Element {
     }
 }
 
-/// Inline image viewer.
+/// Image viewer.
 #[component]
 pub fn ImageView(path: String) -> Element {
     rsx! {
-        article { class: "py-2 px-4",
-            div { class: "rounded-lg bg-[#262626] p-3",
-                div { class: "text-sm text-[#8b8b8b]", "Image: {path}" }
+        article { class: "px-3",
+            div { class: "rounded bg-panel p-3",
+                div { class: "text-sm text-muted", "Image: {path}" }
             }
         }
     }
 }
 
-/// Image generation result.
+/// Image generation.
 #[component]
-pub fn ImageGenerationView(
-    status: String,
-    revised_prompt: Option<String>,
-    result: String,
-) -> Element {
+pub fn ImageGenerationView(status: String, revised_prompt: Option<String>, result: String) -> Element {
     rsx! {
-        article { class: "py-2 px-4",
-            details { class: "group open:bg-[#262626] rounded-lg transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b] hover:text-[#ececec] hover:bg-[#262626] transition-colors",
-                    ToolHeader { title: "Image generation".to_string(), status, duration_ms: None }
+        article { class: "px-3",
+            details { class: "group rounded transition-colors",
+                summary { class: "flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
+                    svg { class: "size-4 shrink-0 transition-transform group-open:rotate-90", view_box: "0 0 20 20", fill: "currentColor",
+                        path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
+                    }
+                    span { "Image generation" }
                 }
                 div { class: "px-3 pb-3 space-y-2",
-                    if let Some(prompt) = revised_prompt {
-                        div { class: "text-sm text-[#b4b4b4]", "\"{prompt}\"" }
-                    }
-                    pre { class: "max-h-60 overflow-auto rounded bg-[#171717] p-3 font-mono text-xs leading-5 text-[#b4b4b4]",
-                        "{result}"
-                    }
+                    if let Some(p) = revised_prompt { div { class: "text-sm text-faint", "\"{p}\"" } }
+                    pre { class: "max-h-60 overflow-auto rounded bg-code p-3 font-mono text-xs leading-5 text-faint", "{result}" }
                 }
             }
         }
@@ -279,19 +237,14 @@ pub fn ImageGenerationView(
 /// Collab agent tool call.
 #[component]
 pub fn CollabAgentView(tool: String, status: String) -> Element {
-    let dot_class = if status == "completed" || status == "success" {
-        "bg-[#6ee7b7]"
-    } else if status == "failed" || status == "error" {
-        "bg-[#fca5a5]"
-    } else {
-        "bg-[#facc15]"
-    };
+    let show_dot = status == "running" || status == "failed";
+    let dot_class = if status == "failed" { "bg-bad" } else if status == "running" { "bg-warn" } else { "" };
 
     rsx! {
-        article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
-                span { class: "inline-block size-2 rounded-full {dot_class}" }
-                span { class: "font-medium text-[#b4b4b4]", "Agent: {tool}" }
+        article { class: "px-3",
+            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+                if show_dot { span { class: "inline-block size-2 shrink-0 rounded-full {dot_class}" } }
+                span { "Agent: {tool}" }
             }
         }
     }
@@ -301,28 +254,27 @@ pub fn CollabAgentView(tool: String, status: String) -> Element {
 #[component]
 pub fn SubAgentActivityView(kind: String) -> Element {
     rsx! {
-        article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b]",
-                span { "Activity: {kind}" }
+        article { class: "px-3",
+            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
+                span { "{kind}" }
             }
         }
     }
 }
 
-/// Raw fallback for unknown item types.
+/// Raw fallback.
 #[component]
 pub fn RawFallbackView(label: String, data: serde_json::Value) -> Element {
     let text = serde_json::to_string_pretty(&data).unwrap_or_default();
-
+    // Hide empty raws
+    if text.trim() == "null" || text.trim().is_empty() { return rsx! {}; }
     rsx! {
-        article { class: "py-2 px-4",
-            details { class: "group open:bg-[#262626] rounded-lg transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#8b8b8b] hover:text-[#ececec] hover:bg-[#262626] transition-colors",
+        article { class: "px-3",
+            details { class: "group rounded transition-colors",
+                summary { class: "flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
                     span { "{label}" }
                 }
-                pre { class: "mt-2 max-h-60 overflow-auto rounded bg-[#171717] p-3 font-mono text-xs leading-5 text-[#b4b4b4]",
-                    "{text}"
-                }
+                pre { class: "mt-2 max-h-60 overflow-auto rounded bg-code p-3 font-mono text-xs leading-5 text-faint", "{text}" }
             }
         }
     }

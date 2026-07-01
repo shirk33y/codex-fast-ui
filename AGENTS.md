@@ -10,6 +10,60 @@
   Don't guess from the codex CLI/tui or from memory.
 - Use `.agents/scripts/` tooling (analyze-render-rules, normalize-dom,
   compare-conversation-rendering) to diff our render against the desktop dump.
+- For turn work summaries, use `event_msg.task_complete.duration_ms` from the
+  session transcript. Desktop shows turn-level `Worked for ...` rows; do not
+  render one visible row per `exec_command`, and do not estimate duration from
+  timestamps when `duration_ms` exists.
+
+## Debugging with agent-browser (live desktop DOM)
+
+- `agent-browser` is a standalone browser CLI, cached and runnable via `npx`.
+  Prefer it for capturing live Codex Desktop DOM. It launches its own isolated
+  browser (no Electron, no flatpak flags), so the React app renders correctly.
+- Playwright MCP does not work in this environment. CDP on port 9222 reaches the
+  real Electron app but URL navigation breaks the app's React state machine.
+  agent-browser avoids both problems.
+- Prerequisites: codex-web running at http://127.0.0.1:8214
+  (`cd ~/stuff/codex-web && CODEX_CLI_PATH=$(which codex) node src/server/main.js`,
+  keep the session alive). It serves the real Codex Desktop webview in a browser.
+- Do NOT navigate to `/thread/<id>` directly — the SPA does not load the thread.
+  Instead: open root, snapshot the sidebar, click the target chat thread, wait.
+- Prefer reusable scripts in `.agents/scripts/` over inline `agent-browser`
+  chains. One script per task: capture thread, snapshot block, diff render.
+  Naming follows the global `{id:04d}-{dash-case}.mjs` convention.
+- Capture pattern (what a script should do):
+  1. `agent-browser open http://127.0.0.1:8214/`
+  2. `agent-browser snapshot -i` to find the thread's `@ref` in the sidebar
+  3. `agent-browser click @ref` then wait a few seconds
+  4. `agent-browser eval "<JS>"` to extract `document.querySelector('main').innerHTML`
+  5. write the dump to `.agents/artifacts/`
+- Useful `agent-browser` commands: `open`, `close`, `snapshot -i`, `click @ref`,
+  `fill @ref "text"`, `eval "<expr>"`, `get title`, `get url`, `wait --load networkidle`,
+  `screenshot path.png`. The browser persists between commands via a background
+  daemon; chaining with `&&` is safe when no intermediate output needs parsing.
+- If a capture returns only a tiny HTML shell (roughly 100-200 bytes, usually
+  just `<div id="main"></div>`), it captured before WASM mounted or reused a bad
+  browser state. Run `agent-browser close`, reopen the URL, wait longer, and
+  capture again.
+- For Dioxus dev server captures, verify the served fixture first:
+  `curl -s http://127.0.0.1:8766/codex-dioxus-ui-session.json | wc -c`.
+  Keep the active fixture in `public/codex-dioxus-ui-session.json`; Dioxus copies
+  that into its generated public output. If the served byte count is stale,
+  restart/rebuild before trusting a DOM capture.
+- Treat the DOM capture as a test artifact, not a source file. Store raw/live
+  dumps in `.agents/artifacts/`, summarize them with scripts, and compare counts
+  like `Ran:`, `Worked for`, raw/developer labels, file-change labels, resource
+  cards, and diff rows before changing renderer code.
+- When a repeatable debugging breakthrough is found, update this AGENTS.md
+  section immediately. Merge into the existing bullets and remove stale wording;
+  do not add duplicate tips.
+- Current known-good scripts:
+  `.agents/scripts/0031-capture-agent-browser-thread.sh` captures a codex-web
+  thread selected from the sidebar by visible title; `.agents/scripts/0035-capture-url-dom.sh`
+  captures any URL/selector, including our Dioxus app at http://127.0.0.1:8766/.
+- If a thread is not visible in the codex-web sidebar, prefer copying its local
+  JSONL from `~/.codex/sessions/...` into a small fixture and rendering that in
+  our app. Direct URL loading is not reliable enough to debug parity.
 
 ## Tests
 

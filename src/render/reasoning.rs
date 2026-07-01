@@ -20,7 +20,7 @@ pub fn ReasoningView(summary: Vec<String>, content: Vec<String>) -> Element {
     rsx! {
         article { class: "py-2 px-4",
             details { class: "group",
-                summary { class: "flex cursor-pointer items-center gap-2 text-sm text-[#8b8b8b] hover:text-[#ececec] transition-colors rounded px-2 py-1 -ml-2",
+                summary { class: "flex cursor-pointer items-center gap-2 text-sm text-muted hover:text-ink transition-colors rounded px-2 py-1 -ml-2",
                     svg {
                         class: "size-4 transition-transform group-open:rotate-90",
                         view_box: "0 0 20 20",
@@ -29,7 +29,7 @@ pub fn ReasoningView(summary: Vec<String>, content: Vec<String>) -> Element {
                     }
                     span { "Thinking" }
                 }
-                div { class: "mt-2 border-l-2 border-[#3f3f3f] pl-4 text-[15px] leading-7 text-[#b4b4b4] prose prose-invert",
+                div { class: "mt-2 border-l border-line pl-3 text-[15px] leading-7 text-faint prose",
                     dangerous_inner_html: "{html}"
                 }
             }
@@ -48,7 +48,7 @@ pub fn PlanView(text: String) -> Element {
     rsx! {
         article { class: "py-2 px-4",
             details { class: "group",
-                summary { class: "flex cursor-pointer items-center gap-2 text-sm text-[#8b8b8b] hover:text-[#ececec] transition-colors rounded px-2 py-1 -ml-2",
+                summary { class: "flex cursor-pointer items-center gap-2 text-sm text-muted hover:text-ink transition-colors rounded px-2 py-1 -ml-2",
                     svg {
                         class: "size-4 transition-transform group-open:rotate-90",
                         view_box: "0 0 20 20",
@@ -57,7 +57,7 @@ pub fn PlanView(text: String) -> Element {
                     }
                     span { "Plan" }
                 }
-                div { class: "mt-2 border-l-2 border-[#3f3f3f] pl-4 text-[15px] leading-7 text-[#b4b4b4] prose prose-invert",
+                div { class: "mt-2 border-l border-line pl-3 text-[15px] leading-7 text-faint prose",
                     dangerous_inner_html: "{html}"
                 }
             }

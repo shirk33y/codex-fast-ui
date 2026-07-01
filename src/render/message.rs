@@ -8,7 +8,7 @@ pub fn UserMessageView(text: String) -> Element {
     }
     rsx! {
         article { class: "flex justify-end py-3 px-4",
-            div { class: "max-w-[78%] rounded-lg bg-[#303030] px-4 py-3 text-[15px] leading-7 text-[#ececec]",
+            div { class: "max-w-[78%] rounded-lg bg-panel-soft px-4 py-3 text-[15px] leading-7 text-ink",
                 "{text}"
             }
         }
@@ -27,10 +27,10 @@ pub fn AgentMessageView(text: String, phase: Option<String>) -> Element {
     rsx! {
         article { class: "py-3 px-4",
             if !phase_label.is_empty() {
-                div { class: "mb-2 text-xs text-[#8b8b8b] font-medium", "{phase_label}" }
+                div { class: "mb-2 text-xs text-muted font-medium", "{phase_label}" }
             }
             div {
-                class: "max-w-3xl text-[15px] leading-7 text-[#ececec] prose prose-invert",
+                class: "max-w-3xl text-[15px] leading-7 text-ink prose",
                 dangerous_inner_html: "{html}"
             }
         }

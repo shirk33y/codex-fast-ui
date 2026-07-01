@@ -1,0 +1,73 @@
+use super::*;
+use serde_json::json;
+
+fn record(record_type: &str, payload: serde_json::Value) -> SessionRecord {
+    SessionRecord {
+        record_type: record_type.to_string(),
+        timestamp: None,
+        payload,
+    }
+}
+
+#[test]
+fn task_complete_duration_is_attached_to_turn() {
+    let records = vec![
+        record("turn_context", json!({"turn_id": "turn-1"})),
+        record("event_msg", json!({"type": "user_message", "message": "run date"})),
+        record("response_item", json!({
+            "type": "function_call",
+            "id": "fc-1",
+            "name": "exec_command",
+            "arguments": "{\"cmd\":\"date\"}",
+            "call_id": "call-1"
+        })),
+        record("response_item", json!({
+            "type": "function_call_output",
+            "call_id": "fc-1",
+            "output": "Wed Jul  1 07:37:22 CEST 2026"
+        })),
+        record("event_msg", json!({
+            "type": "task_complete",
+            "turn_id": "turn-1",
+            "duration_ms": 21_413
+        })),
+    ];
+
+    let turns = group_turns(&records);
+
+    assert_eq!(turns.len(), 1);
+    assert_eq!(turns[0].work_duration_ms, Some(21_413));
+    assert!(matches!(turns[0].items[0], ThreadItem::CommandExecution { .. }));
+}
+
+#[test]
+fn patch_apply_end_becomes_human_file_change_label() {
+    let item = map_event_to_item("patch_apply_end", &json!({
+        "turn_id": "turn-1",
+        "changes": {
+            "/repo/new.md": {
+                "type": "add",
+                "content": "# New"
+            }
+        }
+    }));
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::FileChange {
+            id: "turn-1".to_string(),
+            status: "Created 1 file".to_string(),
+        })
+    );
+}
+
+#[test]
+fn apply_patch_custom_tool_call_is_hidden() {
+    let item = map_payload_to_item(&json!({
+        "type": "custom_tool_call",
+        "id": "patch-1",
+        "name": "apply_patch"
+    }));
+
+    assert_eq!(item, None);
+}
