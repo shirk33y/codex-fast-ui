@@ -10,7 +10,7 @@ pub fn use_session_data() -> Resource<Result<Vec<Turn>, String>> {
     use_resource(|| async move { load_session_file().await })
 }
 
-async fn load_session_file() -> Result<Vec<Turn>, String> {
+pub async fn load_session_file() -> Result<Vec<Turn>, String> {
     let json_data = fetch_file().await?;
     if json_data.trim().is_empty() {
         return Err("Session file is empty.".to_string());
@@ -22,7 +22,11 @@ async fn load_session_file() -> Result<Vec<Turn>, String> {
         .lines()
         .filter_map(|line| {
             let t = line.trim();
-            if t.is_empty() { None } else { serde_json::from_str(t).ok() }
+            if t.is_empty() {
+                None
+            } else {
+                serde_json::from_str(t).ok()
+            }
         })
         .collect();
     if !records.is_empty() {
@@ -33,9 +37,14 @@ async fn load_session_file() -> Result<Vec<Turn>, String> {
 
 #[cfg(not(target_arch = "wasm32"))]
 async fn fetch_file() -> Result<String, String> {
-    for name in &["public/codex-dioxus-ui-session.json", "codex-dioxus-ui-session.json"] {
+    for name in &[
+        "public/codex-dioxus-ui-session.json",
+        "codex-dioxus-ui-session.json",
+    ] {
         if let Ok(d) = std::fs::read_to_string(name) {
-            if !d.trim().is_empty() { return Ok(d); }
+            if !d.trim().is_empty() {
+                return Ok(d);
+            }
         }
     }
     Err("No session file found".to_string())
@@ -50,12 +59,18 @@ async fn fetch_file() -> Result<String, String> {
     let request = web_sys::Request::new_with_str_and_init("/codex-dioxus-ui-session.json", &init)
         .map_err(|e| format!("Request failed: {:?}", e))?;
     let resp: web_sys::Response = JsFuture::from(window.fetch_with_request(&request))
-        .await.map_err(|e| format!("Fetch failed: {:?}", e))?
-        .dyn_into().map_err(|_| "Not a Response".to_string())?;
-    if !resp.ok() { return Err(format!("HTTP {}", resp.status())); }
+        .await
+        .map_err(|e| format!("Fetch failed: {:?}", e))?
+        .dyn_into()
+        .map_err(|_| "Not a Response".to_string())?;
+    if !resp.ok() {
+        return Err(format!("HTTP {}", resp.status()));
+    }
     let text: String = JsFuture::from(resp.text().map_err(|e| format!("text() failed: {:?}", e))?)
-        .await.map_err(|e| format!("text future: {:?}", e))?
-        .as_string().ok_or("Not a string")?;
+        .await
+        .map_err(|e| format!("text future: {:?}", e))?
+        .as_string()
+        .ok_or("Not a string")?;
     Ok(text)
 }
 
@@ -68,32 +83,48 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
 
     // First pass: collect all function_call_outputs keyed by call_id.
     // Outputs appear AFTER the call in the log, so we index them ahead.
-    let output_map: HashMap<&str, &serde_json::Value> = records.iter()
+    let output_map: HashMap<&str, &serde_json::Value> = records
+        .iter()
         .filter(|r| {
             r.record_type == "response_item"
                 && r.payload.get("type").and_then(|v| v.as_str()) == Some("function_call_output")
         })
-        .filter_map(|r| {
-            r.payload["call_id"].as_str().map(|id| (id, &r.payload))
-        })
+        .filter_map(|r| r.payload["call_id"].as_str().map(|id| (id, &r.payload)))
         .collect();
 
     for record in records {
         match record.record_type.as_str() {
             "turn_context" => {
-                flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id, &mut current_work_duration_ms);
+                flush_turn(
+                    &mut turns,
+                    &mut current_items,
+                    &mut last_user_text,
+                    &mut current_turn_id,
+                    &mut current_work_duration_ms,
+                );
                 current_turn_id = record.payload["turn_id"].as_str().map(String::from);
             }
             "event_msg" => {
                 let event_type = record.payload["type"].as_str().unwrap_or("");
                 match event_type {
                     "user_message" => {
-                        flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id, &mut current_work_duration_ms);
-                        let raw_text = record.payload["message"].as_str()
+                        flush_turn(
+                            &mut turns,
+                            &mut current_items,
+                            &mut last_user_text,
+                            &mut current_turn_id,
+                            &mut current_work_duration_ms,
+                        );
+                        let raw_text = record.payload["message"]
+                            .as_str()
                             .or_else(|| record.payload["text"].as_str())
                             .map(String::from);
                         last_user_text = raw_text.and_then(|t| {
-                            if is_injected_user_msg(&t) { None } else { Some(t) }
+                            if is_injected_user_msg(&t) {
+                                None
+                            } else {
+                                Some(t)
+                            }
                         });
                     }
                     "token_count" | "task_started" | "turn_aborted" => {}
@@ -110,14 +141,25 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
             "response_item" => {
                 let item_type = record.payload["type"].as_str().unwrap_or("");
                 // Skip function_call_output — merged into the call via output_map
-                if item_type == "function_call_output" { continue; }
+                if item_type == "function_call_output" {
+                    continue;
+                }
                 if let Some(mut item) = map_payload_to_item(&record.payload) {
                     // If this is a function_call with a matching output, merge it
-                    if let ThreadItem::CommandExecution { ref id, ref mut output, ref mut status, ref mut exit_code, duration_ms: _, .. } = item {
+                    if let ThreadItem::CommandExecution {
+                        ref id,
+                        ref mut output,
+                        ref mut status,
+                        ref mut exit_code,
+                        duration_ms: _,
+                        ..
+                    } = item
+                    {
                         if let Some(out_payload) = output_map.get(id.as_str()) {
                             *status = "completed".to_string();
                             *output = out_payload["output"].as_str().map(String::from);
-                            if let Some(code) = out_payload["output"].as_str()
+                            if let Some(code) = out_payload["output"]
+                                .as_str()
                                 .and_then(|s| s.trim().rsplit("exit code: ").nth(1))
                                 .and_then(|s| s.split('\n').next())
                                 .and_then(|s| s.trim().split(' ').next())
@@ -139,7 +181,13 @@ fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
         }
     }
 
-    flush_turn(&mut turns, &mut current_items, &mut last_user_text, &mut current_turn_id, &mut current_work_duration_ms);
+    flush_turn(
+        &mut turns,
+        &mut current_items,
+        &mut last_user_text,
+        &mut current_turn_id,
+        &mut current_work_duration_ms,
+    );
     turns
 }
 
@@ -178,11 +226,17 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
         "message" => {
             let role = payload["role"].as_str().unwrap_or("assistant");
             // Skip developer/system/system instructions
-            if role == "developer" || role == "system" { return None; }
+            if role == "developer" || role == "system" {
+                return None;
+            }
             // Skip user messages — they are handled via event_msg.user_message
-            if role == "user" { return None; }
+            if role == "user" {
+                return None;
+            }
             let text = extract_text(payload);
-            if text.trim().is_empty() { return None; }
+            if text.trim().is_empty() {
+                return None;
+            }
             ThreadItem::AgentMessage {
                 id: payload["id"].as_str().unwrap_or("").to_string(),
                 text,
@@ -191,26 +245,46 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
         }
         "reasoning" => ThreadItem::Reasoning {
             id: payload["id"].as_str().unwrap_or("").to_string(),
-            summary: payload["summary"].as_array().map(|a| {
-                a.iter().filter_map(|v| v.as_str().map(String::from)).collect()
-            }).unwrap_or_default(),
-            content: payload["content"].as_array().map(|a| {
-                a.iter().filter_map(|v| {
-                    v.as_str().map(String::from).or_else(|| v["text"].as_str().map(String::from))
-                }).collect()
-            }).unwrap_or_default(),
+            summary: payload["summary"]
+                .as_array()
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|v| v.as_str().map(String::from))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            content: payload["content"]
+                .as_array()
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|v| {
+                            v.as_str()
+                                .map(String::from)
+                                .or_else(|| v["text"].as_str().map(String::from))
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
         },
         "function_call" => {
             let args_str = payload["arguments"].as_str().unwrap_or("{}");
-            let args: serde_json::Value = serde_json::from_str(args_str).unwrap_or(serde_json::Value::Object(Default::default()));
+            let args: serde_json::Value = serde_json::from_str(args_str)
+                .unwrap_or(serde_json::Value::Object(Default::default()));
             let name = payload["name"].as_str().unwrap_or("");
-            let id = payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string();
+            let id = payload["id"]
+                .as_str()
+                .or_else(|| payload["call_id"].as_str())
+                .unwrap_or("")
+                .to_string();
             match name {
                 "exec_command" => ThreadItem::CommandExecution {
                     id,
                     command: args["cmd"].as_str().unwrap_or("").to_string(),
                     cwd: args["cwd"].as_str().map(String::from),
-                    status: "running".to_string(), output: None, exit_code: None, duration_ms: None,
+                    status: "running".to_string(),
+                    output: None,
+                    exit_code: None,
+                    duration_ms: None,
                 },
                 "update_plan" => ThreadItem::Plan {
                     id,
@@ -229,21 +303,31 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                     duration_ms: None,
                 },
             }
-        },
+        }
         "custom_tool_call" if payload["name"].as_str() == Some("apply_patch") => return None,
         "custom_tool_call" => ThreadItem::DynamicToolCall {
-            id: payload["id"].as_str().or_else(|| payload["call_id"].as_str()).unwrap_or("").to_string(),
+            id: payload["id"]
+                .as_str()
+                .or_else(|| payload["call_id"].as_str())
+                .unwrap_or("")
+                .to_string(),
             namespace: payload["namespace"].as_str().map(String::from),
             tool: human_function_name(payload["name"].as_str().unwrap_or(""), payload),
-            status: "running".to_string(), success: None, duration_ms: None,
+            status: "running".to_string(),
+            success: None,
+            duration_ms: None,
         },
         "custom_tool_call_output" => return None,
         "tool_search_call" => ThreadItem::WebSearch {
             id: payload["id"].as_str().unwrap_or("").to_string(),
-            query: payload["arguments"]["query"].as_str().unwrap_or("").to_string(),
+            query: payload["arguments"]["query"]
+                .as_str()
+                .unwrap_or("")
+                .to_string(),
         },
         "tool_search_output" => ThreadItem::WebSearch {
-            id: payload["id"].as_str().unwrap_or("").to_string(), query: String::new(),
+            id: payload["id"].as_str().unwrap_or("").to_string(),
+            query: String::new(),
         },
         _ => {
             if let Some(content) = payload.get("content") {
@@ -252,9 +336,13 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                     return None;
                 }
                 let role = payload["role"].as_str().unwrap_or("assistant");
-                if role == "user" { return None; }
+                if role == "user" {
+                    return None;
+                }
                 ThreadItem::AgentMessage {
-                    id: payload["id"].as_str().unwrap_or("").to_string(), text, phase: None,
+                    id: payload["id"].as_str().unwrap_or("").to_string(),
+                    text,
+                    phase: None,
                 }
             } else {
                 ThreadItem::Raw {
@@ -283,7 +371,10 @@ fn map_event_to_item(event_type: &str, payload: &serde_json::Value) -> Option<Th
             id: payload["turn_id"].as_str().unwrap_or("").to_string(),
             server: payload["server"].as_str().unwrap_or("").to_string(),
             tool: payload["tool"].as_str().unwrap_or("").to_string(),
-            status: "completed".to_string(), result: None, error: None, duration_ms: None,
+            status: "completed".to_string(),
+            result: None,
+            error: None,
+            duration_ms: None,
         }),
         _ => None,
     }
@@ -317,7 +408,10 @@ fn file_change_label(payload: &serde_json::Value) -> String {
     let Some(changes) = payload["changes"].as_object() else {
         return "Edited files".to_string();
     };
-    let created = changes.values().filter(|change| change["type"].as_str() == Some("add")).count();
+    let created = changes
+        .values()
+        .filter(|change| change["type"].as_str() == Some("add"))
+        .count();
     let edited = changes.len().saturating_sub(created);
     match (created, edited) {
         (1, 0) => "Created 1 file".to_string(),
@@ -363,9 +457,15 @@ fn human_function_name(name: &str, args: &serde_json::Value) -> String {
 }
 
 fn extract_text(payload: &serde_json::Value) -> String {
-    if let Some(text) = payload["text"].as_str() { return text.to_string(); }
-    if let Some(content) = payload["content"].as_array() { return extract_text_from_content_array(content); }
-    if let Some(content) = payload.get("content") { return extract_text_from_content(content); }
+    if let Some(text) = payload["text"].as_str() {
+        return text.to_string();
+    }
+    if let Some(content) = payload["content"].as_array() {
+        return extract_text_from_content_array(content);
+    }
+    if let Some(content) = payload.get("content") {
+        return extract_text_from_content(content);
+    }
     String::new()
 }
 
@@ -373,10 +473,12 @@ fn extract_text_from_content(content: &serde_json::Value) -> String {
     match content {
         serde_json::Value::Array(arr) => extract_text_from_content_array(arr),
         serde_json::Value::String(s) => s.clone(),
-        serde_json::Value::Object(obj) => obj.get("text")
+        serde_json::Value::Object(obj) => obj
+            .get("text")
             .and_then(|v| v.as_str())
             .or_else(|| obj.get("value").and_then(|v| v.as_str()))
-            .unwrap_or("").to_string(),
+            .unwrap_or("")
+            .to_string(),
         _ => String::new(),
     }
 }

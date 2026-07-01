@@ -1,15 +1,15 @@
-use dioxus::prelude::*;
 use crate::types::*;
+use dioxus::prelude::*;
 
+mod lifecycle;
 mod message;
 mod reasoning;
 mod tool;
-mod lifecycle;
 
+pub use lifecycle::*;
 pub use message::*;
 pub use reasoning::*;
 pub use tool::*;
-pub use lifecycle::*;
 
 /// Main dispatcher: renders any ThreadItem as the appropriate component.
 pub fn render_item(item: &ThreadItem) -> Element {
@@ -20,13 +20,22 @@ pub fn render_item(item: &ThreadItem) -> Element {
         ThreadItem::AgentMessage { text, phase, .. } => {
             rsx! { AgentMessageView { text: text.clone(), phase: phase.clone() } }
         }
-        ThreadItem::Reasoning { summary, content, .. } => {
+        ThreadItem::Reasoning {
+            summary, content, ..
+        } => {
             rsx! { ReasoningView { summary: summary.clone(), content: content.clone() } }
         }
         ThreadItem::Plan { text, .. } => {
             rsx! { PlanView { text: text.clone() } }
         }
-        ThreadItem::CommandExecution { command, status, output, exit_code, duration_ms, .. } => {
+        ThreadItem::CommandExecution {
+            command,
+            status,
+            output,
+            exit_code,
+            duration_ms,
+            ..
+        } => {
             rsx! { CommandExecView {
                 command: command.clone(),
                 status: status.clone(),
@@ -35,10 +44,20 @@ pub fn render_item(item: &ThreadItem) -> Element {
                 duration_ms: *duration_ms,
             } }
         }
-        ThreadItem::FileChange { status, entries, .. } => {
+        ThreadItem::FileChange {
+            status, entries, ..
+        } => {
             rsx! { FileChangeView { status: status.clone(), entries: entries.clone() } }
         }
-        ThreadItem::McpToolCall { server, tool, status, result, error, duration_ms, .. } => {
+        ThreadItem::McpToolCall {
+            server,
+            tool,
+            status,
+            result,
+            error,
+            duration_ms,
+            ..
+        } => {
             rsx! { McpToolCallView {
                 server: server.clone(),
                 tool: tool.clone(),
@@ -48,7 +67,13 @@ pub fn render_item(item: &ThreadItem) -> Element {
                 duration_ms: *duration_ms,
             } }
         }
-        ThreadItem::DynamicToolCall { namespace, tool, status, success, .. } => {
+        ThreadItem::DynamicToolCall {
+            namespace,
+            tool,
+            status,
+            success,
+            ..
+        } => {
             rsx! { DynamicToolCallView {
                 namespace: namespace.clone(),
                 tool: tool.clone(),
@@ -65,7 +90,12 @@ pub fn render_item(item: &ThreadItem) -> Element {
         ThreadItem::ImageView { path, .. } => {
             rsx! { ImageView { path: path.clone() } }
         }
-        ThreadItem::ImageGeneration { status, revised_prompt, result, .. } => {
+        ThreadItem::ImageGeneration {
+            status,
+            revised_prompt,
+            result,
+            ..
+        } => {
             rsx! { ImageGenerationView {
                 status: status.clone(),
                 revised_prompt: revised_prompt.clone(),
@@ -81,7 +111,8 @@ pub fn render_item(item: &ThreadItem) -> Element {
         ThreadItem::ContextCompaction { .. } => {
             rsx! { ContextCompactionView { } }
         }
-        ThreadItem::EnteredReviewMode { review, .. } | ThreadItem::ExitedReviewMode { review, .. } => {
+        ThreadItem::EnteredReviewMode { review, .. }
+        | ThreadItem::ExitedReviewMode { review, .. } => {
             rsx! { ReviewModeView { review: review.clone() } }
         }
         ThreadItem::Raw { label, data, .. } => {

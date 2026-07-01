@@ -27,6 +27,23 @@ pub struct Turn {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct ConversationSummary {
+    pub id: String,
+    pub title: String,
+    pub preview: String,
+    pub cwd: String,
+    pub updated_at: i64,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConversationProject {
+    pub cwd: String,
+    pub label: String,
+    pub threads: Vec<ConversationSummary>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct FileChangeEntry {
     pub path: String,
     pub change_type: String,
@@ -38,32 +55,96 @@ pub struct FileChangeEntry {
 #[derive(Debug, Clone, PartialEq)]
 #[allow(dead_code)]
 pub enum ThreadItem {
-    UserMessage { id: String, text: String },
-    AgentMessage { id: String, text: String, phase: Option<String> },
-    Reasoning { id: String, summary: Vec<String>, content: Vec<String> },
-    Plan { id: String, text: String },
+    UserMessage {
+        id: String,
+        text: String,
+    },
+    AgentMessage {
+        id: String,
+        text: String,
+        phase: Option<String>,
+    },
+    Reasoning {
+        id: String,
+        summary: Vec<String>,
+        content: Vec<String>,
+    },
+    Plan {
+        id: String,
+        text: String,
+    },
     CommandExecution {
-        id: String, command: String, cwd: Option<String>,
-        status: String, output: Option<String>, exit_code: Option<i32>,
+        id: String,
+        command: String,
+        cwd: Option<String>,
+        status: String,
+        output: Option<String>,
+        exit_code: Option<i32>,
         duration_ms: Option<i64>,
     },
-    FileChange { id: String, status: String, entries: Vec<FileChangeEntry> },
+    FileChange {
+        id: String,
+        status: String,
+        entries: Vec<FileChangeEntry>,
+    },
     McpToolCall {
-        id: String, server: String, tool: String, status: String,
-        result: Option<String>, error: Option<String>, duration_ms: Option<i64>,
+        id: String,
+        server: String,
+        tool: String,
+        status: String,
+        result: Option<String>,
+        error: Option<String>,
+        duration_ms: Option<i64>,
     },
     DynamicToolCall {
-        id: String, namespace: Option<String>, tool: String,
-        status: String, success: Option<bool>, duration_ms: Option<i64>,
+        id: String,
+        namespace: Option<String>,
+        tool: String,
+        status: String,
+        success: Option<bool>,
+        duration_ms: Option<i64>,
     },
-    WebSearch { id: String, query: String },
-    Sleep { id: String, duration_ms: u64 },
-    ImageView { id: String, path: String },
-    ImageGeneration { id: String, status: String, revised_prompt: Option<String>, result: String },
-    CollabAgentToolCall { id: String, tool: String, status: String },
-    SubAgentActivity { id: String, kind: String },
-    ContextCompaction { id: String },
-    EnteredReviewMode { id: String, review: String },
-    ExitedReviewMode { id: String, review: String },
-    Raw { id: Option<String>, label: String, data: serde_json::Value },
+    WebSearch {
+        id: String,
+        query: String,
+    },
+    Sleep {
+        id: String,
+        duration_ms: u64,
+    },
+    ImageView {
+        id: String,
+        path: String,
+    },
+    ImageGeneration {
+        id: String,
+        status: String,
+        revised_prompt: Option<String>,
+        result: String,
+    },
+    CollabAgentToolCall {
+        id: String,
+        tool: String,
+        status: String,
+    },
+    SubAgentActivity {
+        id: String,
+        kind: String,
+    },
+    ContextCompaction {
+        id: String,
+    },
+    EnteredReviewMode {
+        id: String,
+        review: String,
+    },
+    ExitedReviewMode {
+        id: String,
+        review: String,
+    },
+    Raw {
+        id: Option<String>,
+        label: String,
+        data: serde_json::Value,
+    },
 }

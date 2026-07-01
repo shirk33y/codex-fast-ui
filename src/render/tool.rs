@@ -2,12 +2,20 @@ use dioxus::prelude::*;
 
 fn fmt_duration(ms: i64) -> String {
     let s = ms / 1000;
-    if s >= 60 { format!("{}m {}s", s / 60, s % 60) } else { format!("{}s", s) }
+    if s >= 60 {
+        format!("{}m {}s", s / 60, s % 60)
+    } else {
+        format!("{}s", s)
+    }
 }
 
 fn fmt_duration_u64(ms: u64) -> String {
     let s = ms / 1000;
-    if s >= 60 { format!("{}m {}s", s / 60, s % 60) } else { format!("{}s", s) }
+    if s >= 60 {
+        format!("{}m {}s", s / 60, s % 60)
+    } else {
+        format!("{}s", s)
+    }
 }
 
 #[component]
@@ -44,7 +52,10 @@ pub fn CommandExecView(
     duration_ms: Option<i64>,
 ) -> Element {
     // Hide if both command and output are empty
-    let has_output = output.as_deref().map(|s| !s.trim().is_empty()).unwrap_or(false);
+    let has_output = output
+        .as_deref()
+        .map(|s| !s.trim().is_empty())
+        .unwrap_or(false);
     if command.trim().is_empty() && !has_output && exit_code.is_none() {
         return rsx! {};
     }
@@ -116,8 +127,12 @@ pub fn CommandExecView(
 /// MCP tool call — collapsible, thin style.
 #[component]
 pub fn McpToolCallView(
-    server: String, tool: String, status: String,
-    result: Option<String>, error: Option<String>, duration_ms: Option<i64>,
+    server: String,
+    tool: String,
+    status: String,
+    result: Option<String>,
+    error: Option<String>,
+    duration_ms: Option<i64>,
 ) -> Element {
     let _ = (server, tool, status, result, error, duration_ms);
     return rsx! {};
@@ -125,11 +140,19 @@ pub fn McpToolCallView(
 
 #[component]
 pub fn McpToolCallViewDebug(
-    server: String, tool: String, status: String,
-    result: Option<String>, error: Option<String>, duration_ms: Option<i64>,
+    server: String,
+    tool: String,
+    status: String,
+    result: Option<String>,
+    error: Option<String>,
+    duration_ms: Option<i64>,
 ) -> Element {
     let title = format!("{} / {}", server, tool);
-    let has_body = result.as_deref().or(error.as_deref()).map(|s| !s.trim().is_empty()).unwrap_or(false);
+    let has_body = result
+        .as_deref()
+        .or(error.as_deref())
+        .map(|s| !s.trim().is_empty())
+        .unwrap_or(false);
     let dur = duration_ms.map(fmt_duration);
 
     rsx! {
@@ -161,7 +184,10 @@ pub fn McpToolCallViewDebug(
 /// Dynamic tool call — thin label.
 #[component]
 pub fn DynamicToolCallView(
-    namespace: Option<String>, tool: String, status: String, success: Option<bool>,
+    namespace: Option<String>,
+    tool: String,
+    status: String,
+    success: Option<bool>,
 ) -> Element {
     let _ = (namespace, tool, status, success);
     return rsx! {};
@@ -169,11 +195,24 @@ pub fn DynamicToolCallView(
 
 #[component]
 pub fn DynamicToolCallViewDebug(
-    namespace: Option<String>, tool: String, status: String, success: Option<bool>,
+    namespace: Option<String>,
+    tool: String,
+    status: String,
+    success: Option<bool>,
 ) -> Element {
-    let title = if let Some(ns) = namespace { format!("{}/{}", ns, tool) } else { tool };
+    let title = if let Some(ns) = namespace {
+        format!("{}/{}", ns, tool)
+    } else {
+        tool
+    };
     let show_dot = (success.is_some() && success != Some(true)) || status == "running";
-    let dot_class = if success == Some(false) || status == "failed" { "bg-bad" } else if status == "running" { "bg-warn" } else { "" };
+    let dot_class = if success == Some(false) || status == "failed" {
+        "bg-bad"
+    } else if status == "running" {
+        "bg-warn"
+    } else {
+        ""
+    };
 
     rsx! {
         article { class: "px-3",
@@ -194,7 +233,9 @@ pub fn WebSearchView(query: String) -> Element {
 
 #[component]
 pub fn WebSearchViewDebug(query: String) -> Element {
-    if query.trim().is_empty() { return rsx! {}; }
+    if query.trim().is_empty() {
+        return rsx! {};
+    }
     rsx! {
         article { class: "px-3",
             div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted",
@@ -238,7 +279,11 @@ pub fn ImageView(path: String) -> Element {
 
 /// Image generation.
 #[component]
-pub fn ImageGenerationView(status: String, revised_prompt: Option<String>, result: String) -> Element {
+pub fn ImageGenerationView(
+    status: String,
+    revised_prompt: Option<String>,
+    result: String,
+) -> Element {
     rsx! {
         article { class: "px-3",
             details { class: "group rounded transition-colors",
@@ -261,7 +306,13 @@ pub fn ImageGenerationView(status: String, revised_prompt: Option<String>, resul
 #[component]
 pub fn CollabAgentView(tool: String, status: String) -> Element {
     let show_dot = status == "running" || status == "failed";
-    let dot_class = if status == "failed" { "bg-bad" } else if status == "running" { "bg-warn" } else { "" };
+    let dot_class = if status == "failed" {
+        "bg-bad"
+    } else if status == "running" {
+        "bg-warn"
+    } else {
+        ""
+    };
 
     rsx! {
         article { class: "px-3",
@@ -290,7 +341,9 @@ pub fn SubAgentActivityView(kind: String) -> Element {
 pub fn RawFallbackView(label: String, data: serde_json::Value) -> Element {
     let text = serde_json::to_string_pretty(&data).unwrap_or_default();
     // Hide empty raws
-    if text.trim() == "null" || text.trim().is_empty() { return rsx! {}; }
+    if text.trim() == "null" || text.trim().is_empty() {
+        return rsx! {};
+    }
     rsx! {
         article { class: "px-3",
             details { class: "group rounded transition-colors",

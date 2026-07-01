@@ -39,8 +39,8 @@ pub fn AgentMessageView(text: String, phase: Option<String>) -> Element {
 
 /// Simple markdown-to-HTML renderer using comrak.
 pub fn render_markdown(text: &str) -> String {
-    use comrak::options::{Extension, Render, Parse};
-    
+    use comrak::options::{Extension, Parse, Render};
+
     let mut extension = Extension::default();
     extension.strikethrough = true;
     extension.tagfilter = true;

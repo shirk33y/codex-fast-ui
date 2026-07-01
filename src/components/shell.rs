@@ -1,6 +1,6 @@
-use dioxus::prelude::*;
-use crate::types::Turn;
 use super::sidebar::Sidebar;
+use crate::types::{ConversationSummary, Turn};
+use dioxus::prelude::*;
 
 /// Main layout: sidebar + conversation thread + composer.
 #[component]
@@ -8,6 +8,10 @@ pub fn AppShell(
     turns: Vec<Turn>,
     title: Option<String>,
     error: Option<String>,
+    conversations: Vec<ConversationSummary>,
+    selected_thread_id: Option<String>,
+    list_error: Option<String>,
+    on_select_thread: EventHandler<String>,
 ) -> Element {
     // Filter out empty turns
     let visible_turns: Vec<&Turn> = turns
@@ -17,9 +21,21 @@ pub fn AppShell(
 
     rsx! {
         div { class: "flex h-screen bg-page text-ink",
-            Sidebar { turns: turns.clone(), title: title.clone() }
+            Sidebar {
+                conversations,
+                selected_thread_id,
+                list_error,
+                on_select_thread,
+            }
 
             div { class: "flex flex-1 flex-col min-w-0",
+                if let Some(title) = title {
+                    header { class: "border-b border-line-soft bg-page/95 px-4 py-3",
+                        div { class: "mx-auto max-w-5xl",
+                            div { class: "truncate text-sm font-medium text-ink", "{title}" }
+                        }
+                    }
+                }
                 main { class: "flex-1 overflow-y-auto",
                     if let Some(err) = error {
                         div { class: "flex items-center justify-center h-full",
@@ -36,7 +52,7 @@ pub fn AppShell(
                             }
                         }
                     } else {
-                        div { class: "mx-auto max-w-3xl px-4",
+                        div { class: "mx-auto max-w-5xl px-4",
                             for turn in &turns {
                                 if turn.user_message.is_some() || !turn.items.is_empty() {
                                     TurnView { turn: turn.clone() }
@@ -47,7 +63,7 @@ pub fn AppShell(
                 }
 
                 div { class: "border-t border-line-soft bg-page",
-                    div { class: "mx-auto max-w-3xl px-4 py-4",
+                    div { class: "mx-auto max-w-5xl px-4 py-4",
                         Composer { }
                     }
                 }
@@ -90,7 +106,7 @@ fn Composer() -> Element {
                 }
             }
             div { class: "flex-1 text-sm text-muted",
-                "Loading session..."
+                "Read-only history view"
             }
             button { class: "flex items-center justify-center size-8 rounded-md text-muted",
                 svg {
