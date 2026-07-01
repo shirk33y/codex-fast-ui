@@ -35,8 +35,8 @@ pub fn render_item(item: &ThreadItem) -> Element {
                 duration_ms: *duration_ms,
             } }
         }
-        ThreadItem::FileChange { status, .. } => {
-            rsx! { FileChangeView { status: status.clone() } }
+        ThreadItem::FileChange { status, entries, .. } => {
+            rsx! { FileChangeView { status: status.clone(), entries: entries.clone() } }
         }
         ThreadItem::McpToolCall { server, tool, status, result, error, duration_ms, .. } => {
             rsx! { McpToolCallView {

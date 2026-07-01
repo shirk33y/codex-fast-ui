@@ -59,20 +59,10 @@ pub fn AppShell(
 /// Renders a single conversation turn: user message + all response items.
 #[component]
 fn TurnView(turn: Turn) -> Element {
-    let command_count = turn.items.iter()
-        .filter(|item| matches!(item, crate::types::ThreadItem::CommandExecution { .. }))
-        .count();
-
     rsx! {
         div { class: "py-2",
             if let Some(user_text) = &turn.user_message {
                 crate::render::UserMessageView { text: user_text.clone() }
-            }
-            if command_count > 0 {
-                crate::render::WorkSummaryView {
-                    duration_ms: turn.work_duration_ms,
-                    command_count,
-                }
             }
             for item in &turn.items {
                 if !matches!(item, crate::types::ThreadItem::CommandExecution { .. }) {

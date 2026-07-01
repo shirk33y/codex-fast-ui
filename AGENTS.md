@@ -14,6 +14,14 @@
   session transcript. Desktop shows turn-level `Worked for ...` rows; do not
   render one visible row per `exec_command`, and do not estimate duration from
   timestamps when `duration_ms` exists.
+- Screenshot comparison against codex-web showed that compact desktop parity for
+  the current local thread hides reasoning rows, command/work rows, search rows,
+  and low-value tool-status rows (`get_goal`, workspace dependency load, MCP
+  listing, automation suggestions). Prefer hiding these until a live desktop DOM
+  capture proves they should be visible.
+- Patch/file changes should render as a stack aligned with assistant content:
+  summary label (`Created/Edited N files`), document resource card, then diff
+  card with `+N/-N`, `Undo`, `Review`, and `Details`.
 
 ## Debugging with agent-browser (live desktop DOM)
 

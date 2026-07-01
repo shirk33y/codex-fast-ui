@@ -3,6 +3,12 @@ use dioxus::prelude::*;
 /// Thinking/reasoning block (collapsible, ChatGPT-style).
 #[component]
 pub fn ReasoningView(summary: Vec<String>, content: Vec<String>) -> Element {
+    let _ = (summary, content);
+    return rsx! {};
+}
+
+#[component]
+pub fn ReasoningViewDebug(summary: Vec<String>, content: Vec<String>) -> Element {
     let summary_text = summary.join("\n");
     let content_text = content.join("\n\n");
     let display_text = if content_text.trim().is_empty() {

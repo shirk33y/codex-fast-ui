@@ -274,6 +274,7 @@ fn map_event_to_item(event_type: &str, payload: &serde_json::Value) -> Option<Th
         "patch_apply_end" => Some(ThreadItem::FileChange {
             id: payload["turn_id"].as_str().unwrap_or("").to_string(),
             status: file_change_label(payload),
+            entries: file_change_entries(payload),
         }),
         "context_compacted" => Some(ThreadItem::ContextCompaction {
             id: payload["turn_id"].as_str().unwrap_or("").to_string(),
@@ -325,6 +326,25 @@ fn file_change_label(payload: &serde_json::Value) -> String {
         (0, n) => format!("Edited {n} files"),
         (c, e) => format!("Changed {} files", c + e),
     }
+}
+
+fn file_change_entries(payload: &serde_json::Value) -> Vec<FileChangeEntry> {
+    let Some(changes) = payload["changes"].as_object() else {
+        return Vec::new();
+    };
+    changes
+        .iter()
+        .map(|(path, change)| {
+            let content = change["content"].as_str().unwrap_or("");
+            let additions = content.lines().count();
+            FileChangeEntry {
+                path: path.clone(),
+                change_type: change["type"].as_str().unwrap_or("edit").to_string(),
+                additions,
+                deletions: 0,
+            }
+        })
+        .collect()
 }
 
 fn human_function_name(name: &str, args: &serde_json::Value) -> String {

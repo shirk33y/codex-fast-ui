@@ -119,6 +119,15 @@ pub fn McpToolCallView(
     server: String, tool: String, status: String,
     result: Option<String>, error: Option<String>, duration_ms: Option<i64>,
 ) -> Element {
+    let _ = (server, tool, status, result, error, duration_ms);
+    return rsx! {};
+}
+
+#[component]
+pub fn McpToolCallViewDebug(
+    server: String, tool: String, status: String,
+    result: Option<String>, error: Option<String>, duration_ms: Option<i64>,
+) -> Element {
     let title = format!("{} / {}", server, tool);
     let has_body = result.as_deref().or(error.as_deref()).map(|s| !s.trim().is_empty()).unwrap_or(false);
     let dur = duration_ms.map(fmt_duration);
@@ -154,6 +163,14 @@ pub fn McpToolCallView(
 pub fn DynamicToolCallView(
     namespace: Option<String>, tool: String, status: String, success: Option<bool>,
 ) -> Element {
+    let _ = (namespace, tool, status, success);
+    return rsx! {};
+}
+
+#[component]
+pub fn DynamicToolCallViewDebug(
+    namespace: Option<String>, tool: String, status: String, success: Option<bool>,
+) -> Element {
     let title = if let Some(ns) = namespace { format!("{}/{}", ns, tool) } else { tool };
     let show_dot = (success.is_some() && success != Some(true)) || status == "running";
     let dot_class = if success == Some(false) || status == "failed" { "bg-bad" } else if status == "running" { "bg-warn" } else { "" };
@@ -171,6 +188,12 @@ pub fn DynamicToolCallView(
 /// Web search — thin label.
 #[component]
 pub fn WebSearchView(query: String) -> Element {
+    let _ = query;
+    return rsx! {};
+}
+
+#[component]
+pub fn WebSearchViewDebug(query: String) -> Element {
     if query.trim().is_empty() { return rsx! {}; }
     rsx! {
         article { class: "px-3",

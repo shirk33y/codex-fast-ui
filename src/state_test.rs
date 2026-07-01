@@ -57,6 +57,12 @@ fn patch_apply_end_becomes_human_file_change_label() {
         Some(ThreadItem::FileChange {
             id: "turn-1".to_string(),
             status: "Created 1 file".to_string(),
+            entries: vec![FileChangeEntry {
+                path: "/repo/new.md".to_string(),
+                change_type: "add".to_string(),
+                additions: 1,
+                deletions: 0,
+            }],
         })
     );
 }

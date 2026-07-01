@@ -26,6 +26,14 @@ pub struct Turn {
     pub work_duration_ms: Option<i64>,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct FileChangeEntry {
+    pub path: String,
+    pub change_type: String,
+    pub additions: usize,
+    pub deletions: usize,
+}
+
 /// Canonical thread item types matching Codex protocol v2.
 #[derive(Debug, Clone, PartialEq)]
 #[allow(dead_code)]
@@ -39,7 +47,7 @@ pub enum ThreadItem {
         status: String, output: Option<String>, exit_code: Option<i32>,
         duration_ms: Option<i64>,
     },
-    FileChange { id: String, status: String },
+    FileChange { id: String, status: String, entries: Vec<FileChangeEntry> },
     McpToolCall {
         id: String, server: String, tool: String, status: String,
         result: Option<String>, error: Option<String>, duration_ms: Option<i64>,
