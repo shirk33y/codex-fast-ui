@@ -21,6 +21,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 mkdir -p .tmp
+scripts/build-tailwind.sh
 if scripts/app-server.sh health >/dev/null 2>&1; then
   scripts/app-server.sh status
 else

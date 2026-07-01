@@ -2,9 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
+
+  --color-page: #212121;
+  --color-sidebar: #171717;
+  --color-panel: #262626;
+  --color-panel-soft: #303030;
+  --color-ink: #ececec;
+  --color-muted: #8b8b8b;
+  --color-faint: #b4b4b4;
+  --color-code: #171717;
+  --color-line: #3f3f3f;
+  --color-line-soft: #2f2f2f;
+  --color-line-faint: rgba(255, 255, 255, 0.05);
+  --color-good: #6ee7b7;
+  --color-warn: #facc15;
+  --color-bad: #fca5a5;
+  --color-conversation-body: color-mix(in oklab, #ececec 60%, transparent);
+  --color-dropdown-surface: color-mix(in oklab, #262626 50%, transparent);
+  --color-input-surface: color-mix(in oklab, #303030 90%, transparent);
+  --color-hover: rgba(255, 255, 255, 0.05);
+  --color-hover-soft: rgba(255, 255, 255, 0.03);
+}
+
 @layer base {
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+
   .markdown {
-    @apply leading-6;
+    line-height: 1.5rem;
   }
 
   .markdown > :first-child {

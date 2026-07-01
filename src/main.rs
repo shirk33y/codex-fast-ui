@@ -9,12 +9,15 @@ mod types;
 use dioxus_native::prelude::*;
 use types::{ConversationSummary, Turn};
 
+const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
+
 fn main() {
     dioxus_native::launch(app);
 }
 
 fn app() -> Element {
     rsx! {
+        document::Style { "{APP_STYLESHEET}" }
         SuspenseBoundary {
             fallback: move |_| rsx! {
                 div { class: "flex items-center justify-center h-screen bg-page",

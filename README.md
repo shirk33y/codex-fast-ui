@@ -10,6 +10,8 @@ A fast, native Dioxus-based UI for Codex conversations.
 - **UI Primitives**: dioxus-primitives (VirtualList, Collapsible, Dialog, etc.)
 - **Native caveats**: clipboard and drag-and-drop are handled through app-level
   adapters so the renderer can switch between Blitz and webview cleanly.
+- **Stylesheet**: generated Tailwind CSS in `public/tailwind.generated.css`,
+  rebuilt by `scripts/build-tailwind.sh` before dev and checks.
 
 ## Project Structure
 

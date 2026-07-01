@@ -12,7 +12,7 @@ reload_html = true
 watch_path = ["src", "public"]
 
 [web.resource]
-style = ["tailwind.css"]
+style = ["tailwind.generated.css"]
 script = []
 
 [web.resource.dev]
