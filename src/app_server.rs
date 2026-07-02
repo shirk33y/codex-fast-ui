@@ -1,4 +1,4 @@
-use crate::types::{ConversationSummary, FileChangeEntry, ThreadItem, Turn};
+use crate::types::{ConversationSummary, FileChangeEntry, ModelSummary, ThreadItem, Turn};
 use dioxus::prelude::*;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use futures_util::{SinkExt, StreamExt};
@@ -22,6 +22,30 @@ pub struct AppServerThreadResponse {
     pub title: Option<String>,
     pub turns: Vec<Turn>,
     pub error: Option<String>,
+    pub status: Option<String>,
+    pub cwd: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AppServerModelListResponse {
+    pub models: Vec<ModelSummary>,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PromptSubmitRequest {
+    pub thread_id: Option<String>,
+    pub prompt: String,
+    pub model: Option<String>,
+    pub effort: Option<String>,
+    pub cwd: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PromptSubmitResponse {
+    pub thread_id: Option<String>,
+    pub turn_id: Option<String>,
+    pub error: Option<String>,
 }
 
 #[server]
@@ -40,19 +64,59 @@ pub async fn list_threads() -> ServerFnResult<AppServerListResponse> {
 pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThreadResponse> {
     match read_thread_via_app_server(&thread_id).await {
         Ok(thread) => Ok(AppServerThreadResponse {
-            title: Some(thread.summary.title),
+            title: Some(thread.summary.title.clone()),
             turns: thread.turns,
             error: None,
+            status: Some(thread.summary.status),
+            cwd: Some(thread.summary.cwd),
         }),
         Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_thread_response(err)),
         Err(err) => Err(ServerFnError::new(err)),
     }
 }
 
+#[server]
+pub async fn list_models() -> ServerFnResult<AppServerModelListResponse> {
+    match list_models_via_app_server().await {
+        Ok(models) => Ok(AppServerModelListResponse {
+            models,
+            error: None,
+        }),
+        Err(err) if is_app_server_unavailable(&err) => Ok(AppServerModelListResponse {
+            models: fallback_models(),
+            error: Some(user_facing_error_message(err)),
+        }),
+        Err(err) => Ok(AppServerModelListResponse {
+            models: fallback_models(),
+            error: Some(err),
+        }),
+    }
+}
+
+#[server]
+pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<PromptSubmitResponse> {
+    let prompt = request.prompt.trim();
+    if prompt.is_empty() {
+        return Ok(PromptSubmitResponse {
+            thread_id: request.thread_id,
+            turn_id: None,
+            error: Some("Prompt is empty.".to_string()),
+        });
+    }
+
+    match submit_prompt_via_app_server(request).await {
+        Ok(response) => Ok(response),
+        Err(err) => Ok(PromptSubmitResponse {
+            thread_id: None,
+            turn_id: None,
+            error: Some(user_facing_error_message(err)),
+        }),
+    }
+}
+
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn list_threads_via_app_server() -> Result<Vec<ConversationSummary>, String> {
     let mut client = AppServerClient::connect(&app_server_url()).await?;
-    client.initialize().await?;
     let mut conversations = Vec::new();
     let mut cursor = None::<String>;
     let mut seen_cursors = std::collections::BTreeSet::new();
@@ -90,7 +154,6 @@ async fn list_threads_via_app_server() -> Result<Vec<ConversationSummary>, Strin
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn read_thread_via_app_server(thread_id: &str) -> Result<AppServerThread, String> {
     let mut client = AppServerClient::connect(&app_server_url()).await?;
-    client.initialize().await?;
     let result = client
         .request(
             "thread/read",
@@ -110,27 +173,99 @@ async fn read_thread_via_app_server(thread_id: &str) -> Result<AppServerThread, 
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-struct AppServerClient;
+async fn list_models_via_app_server() -> Result<Vec<ModelSummary>, String> {
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    let mut models = Vec::new();
+    let mut cursor = None::<String>;
+    let mut seen_cursors = std::collections::BTreeSet::new();
+    loop {
+        let result = client
+            .request(
+                "model/list",
+                serde_json::json!({
+                    "cursor": cursor,
+                    "includeHidden": false,
+                    "limit": 200,
+                }),
+            )
+            .await?;
+        if let Some(data) = result["data"].as_array() {
+            models.extend(data.iter().map(model_from_value));
+        }
+        cursor = result
+            .get("nextCursor")
+            .and_then(|value| value.as_str())
+            .map(str::to_owned);
+        if let Some(next_cursor) = &cursor {
+            if !seen_cursors.insert(next_cursor.clone()) {
+                return Err("model/list repeated a cursor".to_string());
+            }
+        } else {
+            break;
+        }
+    }
+    if models.is_empty() {
+        Ok(fallback_models())
+    } else {
+        Ok(models)
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn submit_prompt_via_app_server(
+    request: PromptSubmitRequest,
+) -> Result<PromptSubmitResponse, String> {
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    let thread_id = match request
+        .thread_id
+        .as_deref()
+        .filter(|id| !id.trim().is_empty())
+    {
+        Some(thread_id) => thread_id.to_string(),
+        None => {
+            let result = client
+                .request("thread/start", thread_start_params(&request))
+                .await?;
+            result["thread"]["id"]
+                .as_str()
+                .ok_or_else(|| "thread/start returned no thread id".to_string())?
+                .to_string()
+        }
+    };
+
+    let result = client
+        .request("turn/start", turn_start_params(&thread_id, &request))
+        .await?;
+    Ok(PromptSubmitResponse {
+        thread_id: Some(thread_id),
+        turn_id: result["turn"]["id"].as_str().map(String::from),
+        error: None,
+    })
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+type AppServerWs =
+    tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+struct AppServerClient {
+    ws: AppServerWs,
+    next_id: i64,
+}
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 impl AppServerClient {
     async fn connect(url: &str) -> Result<Self, String> {
-        let _ = url;
-        Ok(Self)
+        let (ws, _) = tokio_tungstenite::connect_async(url)
+            .await
+            .map_err(|err| format!("WebSocket open failed: {err}"))?;
+        let mut client = Self { ws, next_id: 1 };
+        client.initialize().await?;
+        Ok(client)
     }
 
     async fn initialize(&mut self) -> Result<(), String> {
-        Ok(())
-    }
-
-    async fn request(&mut self, method: &str, params: Value) -> Result<Value, String> {
-        let (mut ws, _) = tokio_tungstenite::connect_async(app_server_url())
-            .await
-            .map_err(|err| format!("WebSocket open failed: {err}"))?;
-        let mut next_id = 1_i64;
-        app_server_round_trip(
-            &mut ws,
-            &mut next_id,
+        self.request_raw(
             "initialize",
             serde_json::json!({
                 "clientInfo": {
@@ -144,8 +279,15 @@ impl AppServerClient {
             }),
         )
         .await?;
-        app_server_notify(&mut ws, "initialized", serde_json::json!({})).await?;
-        app_server_round_trip(&mut ws, &mut next_id, method, params).await
+        app_server_notify(&mut self.ws, "initialized", serde_json::json!({})).await
+    }
+
+    async fn request(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        self.request_raw(method, params).await
+    }
+
+    async fn request_raw(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        app_server_round_trip(&mut self.ws, &mut self.next_id, method, params).await
     }
 }
 
@@ -255,6 +397,8 @@ pub(crate) fn unavailable_thread_response(
         title: None,
         turns: Vec::new(),
         error: Some(user_facing_error_message(error)),
+        status: None,
+        cwd: None,
     }
 }
 
@@ -285,7 +429,7 @@ fn summary_from_thread(thread: &Value) -> ConversationSummary {
             .as_i64()
             .or_else(|| thread["updatedAt"].as_i64())
             .unwrap_or_default(),
-        status: thread["status"].as_str().unwrap_or("").to_string(),
+        status: thread_status_label(&thread["status"]),
     }
 }
 
@@ -525,6 +669,116 @@ fn non_empty_text(value: &Value, key: &str) -> Option<String> {
 
 fn text_id(value: &Value) -> String {
     text(value, "id")
+}
+
+fn model_from_value(value: &Value) -> ModelSummary {
+    let model = text(value, "model");
+    ModelSummary {
+        id: text(value, "id"),
+        model: model.clone(),
+        display_name: non_empty_text(value, "displayName").unwrap_or_else(|| {
+            if model.is_empty() {
+                "Default".to_string()
+            } else {
+                model.clone()
+            }
+        }),
+        is_default: value["isDefault"].as_bool().unwrap_or(false),
+        default_reasoning_effort: value["defaultReasoningEffort"].as_str().map(String::from),
+        supported_reasoning_efforts: value["supportedReasoningEfforts"]
+            .as_array()
+            .map(|efforts| {
+                efforts
+                    .iter()
+                    .filter_map(|effort| {
+                        effort["reasoningEffort"]
+                            .as_str()
+                            .or_else(|| effort.as_str())
+                            .map(String::from)
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+    }
+}
+
+fn fallback_models() -> Vec<ModelSummary> {
+    vec![ModelSummary {
+        id: String::new(),
+        model: String::new(),
+        display_name: "Default".to_string(),
+        is_default: true,
+        default_reasoning_effort: None,
+        supported_reasoning_efforts: vec![
+            "low".to_string(),
+            "medium".to_string(),
+            "high".to_string(),
+        ],
+    }]
+}
+
+fn thread_status_label(status: &Value) -> String {
+    if let Some(status) = status.as_str() {
+        return status.to_string();
+    }
+    let Some(status_type) = status["type"].as_str() else {
+        return String::new();
+    };
+    match status_type {
+        "active" => {
+            let flags = status["activeFlags"]
+                .as_array()
+                .map(|flags| {
+                    flags
+                        .iter()
+                        .filter_map(|flag| flag.as_str())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            if flags.contains(&"waitingOnApproval") {
+                "waiting on approval".to_string()
+            } else if flags.contains(&"waitingOnUserInput") {
+                "waiting on input".to_string()
+            } else {
+                "running".to_string()
+            }
+        }
+        "idle" => "idle".to_string(),
+        "systemError" => "system error".to_string(),
+        "notLoaded" => "not loaded".to_string(),
+        other => other.to_string(),
+    }
+}
+
+fn nullable_text(value: Option<&str>) -> Value {
+    match value.map(str::trim).filter(|value| !value.is_empty()) {
+        Some(value) => Value::String(value.to_string()),
+        None => Value::Null,
+    }
+}
+
+fn thread_start_params(request: &PromptSubmitRequest) -> Value {
+    serde_json::json!({
+        "cwd": nullable_text(request.cwd.as_deref()),
+        "model": nullable_text(request.model.as_deref()),
+        "modelProvider": Value::Null,
+        "approvalPolicy": Value::Null,
+        "sandbox": Value::Null,
+        "experimentalRawEvents": false,
+    })
+}
+
+fn turn_start_params(thread_id: &str, request: &PromptSubmitRequest) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+        "input": [{
+            "type": "text",
+            "text": request.prompt.trim(),
+        }],
+        "cwd": nullable_text(request.cwd.as_deref()),
+        "model": nullable_text(request.model.as_deref()),
+        "effort": nullable_text(request.effort.as_deref()),
+    })
 }
 
 #[cfg(test)]

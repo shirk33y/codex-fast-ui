@@ -6,8 +6,7 @@ A fast, native Dioxus-based UI for Codex conversations.
 
 - **Framework**: Dioxus 0.8 alpha with Blitz native rendering for desktop
 - **Styling**: Tailwind CSS v4 (ChatGPT-neutral dark palette)
-- **Markdown**: comrak + syntect for rendering and syntax highlighting
-- **UI Primitives**: dioxus-primitives (VirtualList, Collapsible, Dialog, etc.)
+- **Markdown**: comrak with GFM-style HTML output
 - **Native rendering**: GPU-backed via Blitz/Vello on top of wgpu/winit
 - **Native caveats**: clipboard and drag-and-drop are handled through app-level
   adapters so the renderer can switch between Blitz and webview cleanly.
@@ -29,7 +28,8 @@ src/
     lifecycle.rs   — Lifecycle event renderers
   components/
     mod.rs         — Component exports
-    shell.rs       — AppShell layout, TurnView, Composer
+    composer.rs    — prompt input, model selector, context usage
+    shell.rs       — AppShell layout and TurnView
     sidebar.rs     — Conversation list sidebar
 ```
 
@@ -65,8 +65,8 @@ scripts/dev.sh
 ```
 
 `scripts/dev.sh` starts the web Dioxus dev server on
-`http://127.0.0.1:8766/` and starts a local Codex app-server on
-`ws://127.0.0.1:4500` if one is not already healthy.
+`http://127.0.0.1:8766/`, ensures a local Codex app-server is healthy on
+`ws://127.0.0.1:4500`, and keeps that app-server alive for the dev session.
 
 ### Blitz dev
 
@@ -95,15 +95,30 @@ baseline, including scroll-window and resize-reflow timings.
 
 ## v1: JSON transcript renderer
 
-First version loads a pre-exported Codex session JSON file and renders it.
-No live connection to Codex app-server yet.
+The app can still load a pre-exported Codex session JSON/JSONL file as a
+fallback fixture when app-server is unavailable.
 
 Session file is loaded from `codex-dioxus-ui-session.json` (or `.jsonl`) in the cwd.
 Copy a Codex session file:
 
 ```sh
-cp ~/.codex/sessions/2026/06/30/rollout-*.jsonl .
+cp /path/to/codex/session/rollout-*.jsonl .
 ```
+
+## Current live path
+
+- `scripts/dev.sh` starts/uses `codex app-server` over local WebSocket.
+- The sidebar and selected thread are loaded through Dioxus server functions:
+  `thread/list`, `thread/read`, and `model/list`.
+- The bottom composer sends prompts with `turn/start`; if no thread is selected
+  it creates one with `thread/start` first.
+- After submission the UI runs a bounded live refresh loop against
+  `thread/read`, so new turns, status changes, and command output become visible
+  while a response is active.
+- Direct browser-side push notifications (`item/agentMessage/delta`,
+  `item/commandExecution/outputDelta`, `turn/completed`, etc.) are still the next
+  protocol step. They should replace the refresh loop once the WebSocket owner
+  and cleanup path are implemented safely.
 
 ## Design
 
@@ -111,4 +126,4 @@ cp ~/.codex/sessions/2026/06/30/rollout-*.jsonl .
 - All border-radius ≤ 4px
 - Minimal, ultra-fast, no decorative chrome
 - Virtualized thread rendering (future: dioxus-primitives VirtualList)
-- Aggressive browser caching with SSE invalidation (future)
+- Aggressive browser caching with push-event invalidation (future)

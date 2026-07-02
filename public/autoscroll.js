@@ -6,9 +6,91 @@
 
   const THRESHOLD = 80; // px from bottom considered "at bottom"
   window.__cfuUserScrolled = false;
+  let pendingUserAnchor = false;
+  let lastUserSignature = '';
 
   const getEl = () => document.getElementById('thread-scroll');
   const getBtn = () => document.getElementById('scroll-to-bottom');
+  const getUserMessages = () => document.querySelectorAll('[data-role="user"]');
+
+  function userSignature(messages) {
+    const last = messages[messages.length - 1];
+    if (!last) return '';
+    return `${messages.length}:${last.textContent || ''}`;
+  }
+
+  function bindScrollableOutputs(root = document) {
+    root.querySelectorAll('[data-autoscroll-output]').forEach((el) => {
+      if (el.__cfuOutputBound) return;
+      el.__cfuOutputBound = true;
+      const stick = () => {
+        if (el.dataset.fullOutput === 'true') return;
+        el.scrollTop = el.scrollHeight;
+      };
+      new MutationObserver(stick).observe(el, { childList: true, subtree: true, characterData: true });
+      stick();
+    });
+  }
+
+  function bindMarkdownCode(root = document) {
+    root.querySelectorAll('.markdown pre').forEach((pre) => {
+      if (pre.__cfuCodeBound) return;
+      pre.__cfuCodeBound = true;
+      requestAnimationFrame(() => {
+        const lineHeight = parseFloat(getComputedStyle(pre).lineHeight) || 20;
+        const maxHeight = lineHeight * 12;
+        if (pre.scrollHeight <= maxHeight + 4) return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'cfu-code-wrap';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        pre.classList.add('cfu-code-collapsed');
+        pre.style.maxHeight = `${maxHeight}px`;
+
+        const button = document.createElement('button');
+        button.className = 'cfu-code-expand';
+        button.type = 'button';
+        button.setAttribute('aria-label', 'Expand code block');
+        button.innerHTML =
+          '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z"/></svg>';
+        button.addEventListener('click', () => {
+          const expanded = pre.classList.toggle('cfu-code-full');
+          pre.classList.toggle('cfu-code-collapsed', !expanded);
+          pre.style.maxHeight = expanded ? 'none' : `${maxHeight}px`;
+          button.classList.toggle('is-open', expanded);
+          button.setAttribute('aria-label', expanded ? 'Collapse code block' : 'Expand code block');
+          if (expanded) pre.scrollTop = pre.scrollHeight;
+        });
+        wrap.appendChild(button);
+      });
+    });
+  }
+
+  function bindDynamicBlocks(root = document) {
+    bindScrollableOutputs(root);
+    bindMarkdownCode(root);
+  }
+
+  function anchorSubmittedUser() {
+    if (document.querySelector('[data-testid="composer"][data-cfu-sending="true"]')) {
+      pendingUserAnchor = true;
+    }
+
+    const messages = getUserMessages();
+    const signature = userSignature(messages);
+    if (pendingUserAnchor && signature && signature !== lastUserSignature) {
+      const last = messages[messages.length - 1];
+      requestAnimationFrame(() => {
+        last.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        window.__cfuUserScrolled = false;
+        const btn = getBtn();
+        if (btn) btn.style.display = 'none';
+      });
+      pendingUserAnchor = false;
+    }
+    lastUserSignature = signature;
+  }
 
   function update() {
     const el = getEl();
@@ -27,7 +109,9 @@
 
     // Stick to bottom on content changes unless user scrolled up.
     const mo = new MutationObserver(() => {
+      anchorSubmittedUser();
       if (!window.__cfuUserScrolled) el.scrollTop = el.scrollHeight;
+      bindDynamicBlocks(el);
     });
     mo.observe(el, { childList: true, subtree: true });
 
@@ -40,6 +124,8 @@
       });
     }
     update();
+    anchorSubmittedUser();
+    bindDynamicBlocks(el);
   }
 
   // Initial bind + re-check after Dioxus hydration.
@@ -49,6 +135,8 @@
   let tries = 0;
   const iv = setInterval(() => {
     bind();
+    bindDynamicBlocks();
+    anchorSubmittedUser();
     if (++tries > 10) clearInterval(iv);
   }, 300);
 })();

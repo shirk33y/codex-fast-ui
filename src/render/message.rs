@@ -11,7 +11,7 @@ pub fn UserMessageView(text: String) -> Element {
         return rsx! {};
     }
     rsx! {
-        article { class: "flex justify-end py-1.5 px-4",
+        article { class: "flex justify-end py-1.5 px-4", "data-role": "user",
             div { class: "max-w-[78%] rounded-md bg-panel-soft px-3 py-1.5 text-[14px] leading-6 text-ink",
                 "{text}"
             }

@@ -1,5 +1,6 @@
 use super::sidebar::Sidebar;
-use crate::types::{ConversationSummary, Turn};
+use crate::components::composer::{estimate_context_usage, Composer};
+use crate::types::{ConversationSummary, ModelSummary, Turn};
 use dioxus::prelude::*;
 
 /// Main layout: sidebar + conversation thread + composer.
@@ -11,7 +12,17 @@ pub fn AppShell(
     conversations: Vec<ConversationSummary>,
     selected_thread_id: Option<String>,
     list_error: Option<String>,
+    models: Vec<ModelSummary>,
+    selected_model: String,
+    selected_effort: String,
+    thread_status: Option<String>,
+    composer_status: Option<String>,
+    composer_error: Option<String>,
+    sending: bool,
     on_select_thread: EventHandler<String>,
+    on_select_model: EventHandler<String>,
+    on_select_effort: EventHandler<String>,
+    on_submit_prompt: EventHandler<String>,
 ) -> Element {
     // Filter out empty turns
     let visible_turns: Vec<&Turn> = turns
@@ -29,11 +40,17 @@ pub fn AppShell(
                 on_select_thread,
             }
 
-            div { class: "flex flex-1 flex-col min-w-0",
+            div { class: "relative flex flex-1 flex-col min-w-0",
                 if let Some(title) = title {
                     header { class: "border-b border-line-soft bg-page/95 px-4 py-2",
                         div { class: "mx-auto flex max-w-5xl items-center gap-3",
                             div { class: "min-w-0 flex-1 truncate text-sm font-medium text-ink", "{title}" }
+                            if let Some(thread_status) = thread_status.clone() {
+                                div { class: "hidden shrink-0 items-center gap-1 text-xs text-muted sm:flex",
+                                    span { class: status_dot_class(&thread_status) }
+                                    span { "{thread_status}" }
+                                }
+                            }
                             if let Some(copy_text) = header_copy_text.clone() {
                                 button {
                                     class: "inline-flex shrink-0 items-center gap-1 rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink hover:bg-panel-soft",
@@ -51,7 +68,7 @@ pub fn AppShell(
                         }
                     }
                 }
-                main { class: "flex-1 overflow-y-auto",
+                main { id: "thread-scroll", class: "flex-1 overflow-y-auto scroll-smooth",
                     if let Some(err) = error {
                         div { class: "flex items-center justify-center h-full",
                             div { class: "text-sm text-bad bg-panel rounded-lg p-4", "{err}" }
@@ -74,10 +91,32 @@ pub fn AppShell(
                         }
                     }
                 }
+                button {
+                    id: "scroll-to-bottom",
+                    class: "absolute bottom-24 right-5 hidden size-8 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-lg hover:text-ink",
+                    aria_label: "Scroll to bottom",
+                    svg {
+                        class: "size-4",
+                        view_box: "0 0 20 20",
+                        fill: "currentColor",
+                        path { d: "M10 14.25a.75.75 0 0 1-.53-.22l-4-4a.75.75 0 1 1 1.06-1.06l2.72 2.72V4.5a.75.75 0 0 1 1.5 0v7.19l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-.53.22Z" }
+                    }
+                }
 
                 div { class: "border-t border-line-soft bg-page",
                     div { class: "mx-auto max-w-5xl px-4 py-1.5",
-                        Composer { }
+                        Composer {
+                            models,
+                            selected_model,
+                            selected_effort,
+                            context_usage: estimate_context_usage(&turns, Some(200_000)),
+                            sending,
+                            status: composer_status,
+                            error: composer_error,
+                            on_select_model,
+                            on_select_effort,
+                            on_submit_prompt,
+                        }
                     }
                 }
             }
@@ -91,6 +130,16 @@ fn header_copy_text(title: Option<&str>, selected_thread_id: Option<&str>) -> Op
             .filter(|value| !value.trim().is_empty())
             .map(str::to_string)
     })
+}
+
+fn status_dot_class(status: &str) -> &'static str {
+    match status {
+        "running" | "waiting on approval" | "waiting on input" => {
+            "inline-block size-2 rounded-full bg-warn"
+        }
+        "system error" => "inline-block size-2 rounded-full bg-bad",
+        _ => "inline-block size-2 rounded-full bg-muted",
+    }
 }
 
 #[cfg(test)]
@@ -109,37 +158,6 @@ fn TurnView(turn: Turn) -> Element {
             }
             for item in &turn.items {
                 {crate::render::render_item(item)}
-            }
-        }
-    }
-}
-
-/// Bottom composer bar (v1: static placeholder).
-#[component]
-fn Composer() -> Element {
-    rsx! {
-        div { class: "flex items-center gap-3 rounded-md border border-line bg-panel px-3 py-1.5",
-            button { class: "flex items-center justify-center size-8 rounded-md text-muted hover:text-ink hover:bg-panel-soft transition-colors",
-                svg {
-                    class: "size-5",
-                    view_box: "0 0 24 24",
-                    fill: "none",
-                    stroke: "currentColor",
-                    stroke_width: "2",
-                    line { x1: "12", y1: "5", x2: "12", y2: "19" }
-                    line { x1: "5", y1: "12", x2: "19", y2: "12" }
-                }
-            }
-            div { class: "flex-1 text-sm text-muted",
-                "Read-only history view"
-            }
-            button { class: "flex items-center justify-center size-8 rounded-md text-muted",
-                svg {
-                    class: "size-5",
-                    view_box: "0 0 24 24",
-                    fill: "currentColor",
-                    path { d: "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" }
-                }
             }
         }
     }

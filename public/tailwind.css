@@ -18,6 +18,7 @@
   --color-line-soft: #2f2f2f;
   --color-line-faint: rgba(255, 255, 255, 0.05);
   --color-good: #6ee7b7;
+  --color-accent: #22d3ee;
   --color-warn: #facc15;
   --color-bad: #fca5a5;
   --color-conversation-body: color-mix(in oklab, #ececec 60%, transparent);
@@ -151,6 +152,65 @@
     border-bottom: 1px solid var(--color-line-soft);
     vertical-align: top;
     border-right: 0;
+  }
+
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
+
+.cfu-live-chunk {
+  animation: cfu-chunk-fade 140ms ease-out;
+}
+
+.cfu-code-wrap {
+  position: relative;
+}
+
+.cfu-code-wrap pre {
+  padding-bottom: 1.75rem;
+}
+
+.cfu-code-expand {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: flex;
+  width: 3rem;
+  height: 1.5rem;
+  transform: translateX(-50%);
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: color-mix(in oklab, var(--color-code) 92%, transparent);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.cfu-code-expand:hover {
+  color: var(--color-ink);
+}
+
+.cfu-code-expand svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cfu-code-expand.is-open svg {
+  transform: rotate(180deg);
+}
+
+@keyframes cfu-chunk-fade {
+  from {
+    opacity: 0.72;
+    transform: translateY(1px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

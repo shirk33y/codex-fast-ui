@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
 
+use crate::hooks::terminal::{strip_ansi, terminal_preview};
+
 fn fmt_duration(ms: i64) -> String {
     let s = ms / 1000;
     if s >= 60 {
@@ -51,72 +53,87 @@ pub fn CommandExecView(
     exit_code: Option<i32>,
     duration_ms: Option<i64>,
 ) -> Element {
-    // Hide if both command and output are empty
-    let has_output = output
+    let clean_output = output
         .as_deref()
-        .map(|s| !s.trim().is_empty())
-        .unwrap_or(false);
+        .map(strip_ansi)
+        .filter(|value| !value.trim().is_empty());
+    let has_output = clean_output.is_some();
     if command.trim().is_empty() && !has_output && exit_code.is_none() {
         return rsx! {};
     }
 
-    let dur = duration_ms.map(fmt_duration);
-    // Only show status dot for running/failed — omit for completed
-    let dot_style = match status.as_str() {
-        "running" | "in_progress" => "bg-warn",
-        "failed" | "error" => "bg-bad",
-        _ => "", // completed → no dot
+    let mut show_full_output = use_signal(|| false);
+    let preview = clean_output
+        .as_deref()
+        .map(|output| terminal_preview(output, 12, 2400));
+    let output_is_full = show_full_output();
+    let output_text = match (&clean_output, &preview, output_is_full) {
+        (Some(output), _, true) => output.clone(),
+        (_, Some(preview), false) => preview.text.clone(),
+        _ => String::new(),
     };
-    let show_dot = !dot_style.is_empty();
+    let output_truncated = preview
+        .as_ref()
+        .map(|preview| preview.truncated)
+        .unwrap_or(false);
+    let dur = duration_ms.map(fmt_duration);
+    let label = command_status_label(&command, &status, exit_code);
+    let dot_class = tool_dot_class(&status, exit_code);
+    let output_class = if output_is_full {
+        "overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
+    } else {
+        "max-h-[15rem] overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
+    };
 
     rsx! {
-        article { class: "px-2",
-            details { class: "group rounded transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
-                    // Chevron
+        article { class: "cfu-live-chunk px-2 py-1",
+            details { class: "group rounded-md border border-line-soft bg-panel/55", open: true,
+                summary { class: "flex cursor-pointer items-center gap-2 border-b border-line-soft px-2 py-1.5 text-xs text-muted transition-colors list-none hover:text-ink [-webkit-details-marker]:hidden",
+                    span { class: "{dot_class}" }
+                    span { class: "min-w-0 flex-1 truncate", "{label}" }
+                    if let Some(d) = dur {
+                        span { class: "shrink-0 text-[11px] text-muted", "{d}" }
+                    }
                     svg {
-                        class: "size-4 shrink-0 transition-transform group-open:rotate-90",
+                        class: "size-4 shrink-0 transition-transform group-open:rotate-180",
                         view_box: "0 0 20 20",
                         fill: "currentColor",
-                        path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
-                    }
-                    // Status dot (only for running/failed)
-                    if show_dot {
-                        span { class: "inline-block size-2 shrink-0 rounded-full {dot_style}" }
-                    }
-                    if !command.is_empty() {
-                        span { class: "group-open:hidden truncate",
-                            span { class: "text-muted", "Worked" }
-                            if exit_code.unwrap_or(0) != 0 {
-                                span { class: "text-muted/70", " (command failed)" }
-                            }
-                        }
-                        span { class: "hidden group-open:inline text-muted", "Command output" }
-                    } else {
-                        span { class: "text-muted", "Tool output" }
-                    }
-                    // Duration
-                    if let Some(d) = dur {
-                        span { class: "ml-auto text-xs text-muted", "{d}" }
+                        path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
                     }
                 }
-                // Body
-                div { class: "px-2 pb-1.5 space-y-1",
+                div { class: "space-y-0",
                     if !command.is_empty() {
-                        div { class: "rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint",
-                            span { class: "text-good select-none", "$ " }
-                            span { "{command}" }
+                        div { class: "border-b border-line-soft bg-code px-3 py-2 font-mono text-[12px] leading-5 text-ink",
+                            span { class: "select-none text-accent", "● " }
+                            span { class: "whitespace-pre-wrap break-words", "{command}" }
                         }
                     }
-                    if let Some(out) = output {
-                        if !out.trim().is_empty() {
-                            pre { class: "max-h-96 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint",
-                                "{out}"
+                    if has_output {
+                        div { class: "relative",
+                            pre {
+                                class: "{output_class}",
+                                "data-scrollable": "true",
+                                "data-autoscroll-output": "true",
+                                "data-full-output": if output_is_full { "true" } else { "false" },
+                                "{output_text}"
+                            }
+                            if output_truncated {
+                                button {
+                                    class: "absolute inset-x-0 bottom-0 mx-auto flex h-7 w-12 items-center justify-center rounded-t-md bg-code/90 text-muted hover:text-ink",
+                                    aria_label: if output_is_full { "Collapse output" } else { "Expand full output" },
+                                    onclick: move |_| show_full_output.toggle(),
+                                    svg {
+                                        class: if output_is_full { "size-4 rotate-180" } else { "size-4" },
+                                        view_box: "0 0 20 20",
+                                        fill: "currentColor",
+                                        path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
+                                    }
+                                }
                             }
                         }
                     }
                     if let Some(code) = exit_code {
-                        div { class: "text-xs text-muted", "Exit code: {code}" }
+                        div { class: "border-t border-line-soft px-3 py-1 text-[11px] text-muted", "exit {code}" }
                     }
                 }
             }
@@ -124,22 +141,33 @@ pub fn CommandExecView(
     }
 }
 
+fn command_status_label(command: &str, status: &str, exit_code: Option<i32>) -> String {
+    let command = command.trim();
+    let command = if command.is_empty() {
+        "command"
+    } else {
+        command.lines().next().unwrap_or(command)
+    };
+    match status {
+        "running" | "in_progress" => format!("Running: {command}"),
+        "failed" | "error" => format!("Failed: {command}"),
+        _ if exit_code.unwrap_or(0) != 0 => format!("Failed: {command}"),
+        _ => format!("Ran: {command}"),
+    }
+}
+
+fn tool_dot_class(status: &str, exit_code: Option<i32>) -> &'static str {
+    match status {
+        "running" | "in_progress" => "inline-block size-2 shrink-0 rounded-full bg-warn",
+        "failed" | "error" => "inline-block size-2 shrink-0 rounded-full bg-bad",
+        _ if exit_code.unwrap_or(0) != 0 => "inline-block size-2 shrink-0 rounded-full bg-bad",
+        _ => "hidden",
+    }
+}
+
 /// MCP tool call — collapsible, thin style.
 #[component]
 pub fn McpToolCallView(
-    server: String,
-    tool: String,
-    status: String,
-    result: Option<String>,
-    error: Option<String>,
-    duration_ms: Option<i64>,
-) -> Element {
-    let _ = (server, tool, status, result, error, duration_ms);
-    return rsx! {};
-}
-
-#[component]
-pub fn McpToolCallViewDebug(
     server: String,
     tool: String,
     status: String,
@@ -156,25 +184,27 @@ pub fn McpToolCallViewDebug(
     let dur = duration_ms.map(fmt_duration);
 
     rsx! {
-        article { class: "px-2",
+        article { class: "cfu-live-chunk px-2 py-0.5",
             if has_body {
-                details { class: "group rounded transition-colors",
-                    summary { class: "flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
-                        svg { class: "size-4 shrink-0 transition-transform group-open:rotate-90", view_box: "0 0 20 20", fill: "currentColor",
-                            path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
+                details { class: "group rounded-md border border-line-soft bg-panel/45",
+                    summary { class: "flex cursor-pointer items-center gap-2 px-2 py-1.5 text-xs text-muted hover:text-ink transition-colors list-none [-webkit-details-marker]:hidden",
+                        span { class: "{tool_dot_class(&status, None)}" }
+                        span { class: "min-w-0 flex-1 truncate", "{tool_status_label(&title, &status)}" }
+                        if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
+                        svg { class: "size-4 shrink-0 transition-transform group-open:rotate-180", view_box: "0 0 20 20", fill: "currentColor",
+                            path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
                         }
-                        span { class: "text-muted", "{title}" }
-                        if let Some(d) = dur { span { class: "ml-auto text-xs text-muted", "{d}" } }
                     }
-                    div { class: "px-2 pb-1.5",
-                        if let Some(e) = error { pre { class: "max-h-60 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-bad", "{e}" } }
-                        if let Some(r) = result { pre { class: "max-h-60 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint", "{r}" } }
+                    div { class: "border-t border-line-soft",
+                        if let Some(e) = error { pre { class: "max-h-[15rem] overflow-auto bg-code px-3 py-2 font-mono text-[12px] leading-5 text-bad", "data-scrollable": "true", "{e}" } }
+                        if let Some(r) = result { pre { class: "max-h-[15rem] overflow-auto bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint", "data-scrollable": "true", "{r}" } }
                     }
                 }
             } else {
                 div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
-                    span { "{title}" }
-                    if let Some(d) = dur { span { class: "text-xs text-muted", "{d}" } }
+                    span { class: "{tool_dot_class(&status, None)}" }
+                    span { class: "min-w-0 truncate", "{tool_status_label(&title, &status)}" }
+                    if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
                 }
             }
         }
@@ -189,55 +219,48 @@ pub fn DynamicToolCallView(
     status: String,
     success: Option<bool>,
 ) -> Element {
-    let _ = (namespace, tool, status, success);
-    return rsx! {};
-}
-
-#[component]
-pub fn DynamicToolCallViewDebug(
-    namespace: Option<String>,
-    tool: String,
-    status: String,
-    success: Option<bool>,
-) -> Element {
     let title = if let Some(ns) = namespace {
         format!("{}/{}", ns, tool)
     } else {
         tool
     };
-    let show_dot = (success.is_some() && success != Some(true)) || status == "running";
-    let dot_class = if success == Some(false) || status == "failed" {
-        "bg-bad"
+    let normalized_status = if success == Some(false) {
+        "failed"
+    } else if success == Some(true) && status.is_empty() {
+        "completed"
     } else if status == "running" {
-        "bg-warn"
+        "running"
     } else {
-        ""
+        status.as_str()
     };
 
     rsx! {
-        article { class: "px-2",
+        article { class: "cfu-live-chunk px-2 py-0.5",
             div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
-                if show_dot { span { class: "inline-block size-2 shrink-0 rounded-full {dot_class}" } }
-                span { "{title}" }
+                span { class: "{tool_dot_class(normalized_status, None)}" }
+                span { class: "min-w-0 truncate", "{tool_status_label(&title, normalized_status)}" }
             }
         }
+    }
+}
+
+fn tool_status_label(title: &str, status: &str) -> String {
+    match status {
+        "running" | "in_progress" => format!("Running: {title}"),
+        "failed" | "error" => format!("Failed: {title}"),
+        "completed" | "success" => format!("Ran: {title}"),
+        _ => title.to_string(),
     }
 }
 
 /// Web search — thin label.
 #[component]
 pub fn WebSearchView(query: String) -> Element {
-    let _ = query;
-    return rsx! {};
-}
-
-#[component]
-pub fn WebSearchViewDebug(query: String) -> Element {
     if query.trim().is_empty() {
         return rsx! {};
     }
     rsx! {
-        article { class: "px-2",
+        article { class: "cfu-live-chunk px-2 py-0.5",
             div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
                 svg { class: "size-4", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2",
                     path { d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" }
@@ -262,6 +285,39 @@ pub fn SleepView(duration_ms: u64) -> Element {
                 span { "Worked for {display}" }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tool_test {
+    use super::{command_status_label, tool_status_label};
+
+    #[test]
+    fn command_status_label_uses_first_command_line() {
+        assert_eq!(
+            command_status_label("cargo test\nnext", "running", None),
+            "Running: cargo test"
+        );
+        assert_eq!(
+            command_status_label("cargo test", "completed", Some(1)),
+            "Failed: cargo test"
+        );
+    }
+
+    #[test]
+    fn tool_status_label_adds_dynamic_prefixes() {
+        assert_eq!(
+            tool_status_label("web/search", "running"),
+            "Running: web/search"
+        );
+        assert_eq!(
+            tool_status_label("web/search", "completed"),
+            "Ran: web/search"
+        );
+        assert_eq!(
+            tool_status_label("web/search", "failed"),
+            "Failed: web/search"
+        );
     }
 }
 

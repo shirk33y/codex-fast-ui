@@ -3,39 +3,36 @@
 ## System overview
 
 ```
-codex app-server (external process, stdio/unix-socket)
+codex app-server (managed local process, WebSocket JSON-RPC)
     |
-    | JSON-RPC 2.0: thread/start, thread/turn, item.started/updated/completed,
-    |              approval requests (server-initiated)
+    | thread/list, thread/read, thread/start, turn/start, model/list
     |
 [Dioxus fullstack server functions]
-    |  - own the app-server subprocess
-    |  - speak JSON-RPC over stdio/unix-socket
+    |  - speak JSON-RPC over ws://127.0.0.1:4500 by default
     |  - expose typed commands to the UI
-    |  - stream ThreadItem updates to the client
-    |
-    | Dioxus fullstack streams + server functions
+    |  - return user-visible app-server failure messages
     |
 [Dioxus client]
-    |  - Dioxus signals hold the thread store
-    |  - Dioxus Primitives provide VirtualList, Dialog, Collapsible, ScrollArea
-    |  - dioxus-client-storage / web-sys IndexedDB hydrates instantly
-    |  - markdown and diff rendering are delegated to libraries/workers
+    |  - Dioxus signals hold selected thread, model, composer, and refresh state
+    |  - prompt submission starts a bounded live refresh loop
+    |  - markdown, terminal output, and dynamic tool rows render from ThreadItem
     |
 [DOM / WebView / future Dioxus Native] styled with Tailwind
 ```
 
 ## Why Dioxus fullstack
 
-App-server does not expose a stable browser-friendly transport. It supports
-stdio, unix-socket, and experimental websocket transport. A web app still needs
-a trusted local process that owns the app-server subprocess and translates its
-JSON-RPC stream into UI events.
+App-server exposes stdio, unix-socket, and experimental WebSocket transports.
+The current web dev path uses the local WebSocket endpoint through Dioxus server
+functions, which keeps browser code simple and centralizes app-server failure
+handling.
 
-With Dioxus, that process does not need to be a separate Axum bridge service.
-Dioxus Fullstack server functions are Axum-backed and can host the bridge logic
-inside the same project. This gives one codebase and one dev workflow across
-web, desktop, and mobile.
+Direct push streaming remains the next protocol step. The likely target is a
+browser-side WebSocket owner that can receive `item/agentMessage/delta`,
+`item/commandExecution/outputDelta`, `turn/completed`, and app-server approval
+requests on the same connection that starts the turn. Until that owner has a
+safe cleanup path, prompt submission uses server functions and refreshes
+`thread/read` during the active turn.
 
 ## Runtime targets
 
@@ -47,15 +44,18 @@ web, desktop, and mobile.
 
 ## Data flow: one item update
 
-1. App-server emits `item.updated` with a full `ThreadItem` snapshot keyed by id.
-2. The Dioxus server function stream forwards it to the client.
-3. `use_event_stream` receives it and calls `store.apply(item)`.
-4. `use_thread_store` replaces the item by id.
-5. Dioxus reactivity updates only the affected renderer.
-6. `use_thread_cache` persists the snapshot to IndexedDB.
+1. User submits a prompt from the composer.
+2. A server function sends `turn/start` for the selected thread, or
+   `thread/start` followed by `turn/start` when no thread is selected.
+3. The client immediately refreshes `thread/read`, then continues a bounded
+   refresh loop while the turn is expected to be active.
+4. Dioxus reactivity replaces the visible `Turn` list from the authoritative
+   app-server history.
+5. Terminal and tool renderers cap nested output and auto-scroll their own
+   scrollable regions.
 
-The merge is idempotent: event replay is safe because updates replace by id.
-On reconnect, call `thread/read` and reconcile the authoritative state.
+The refresh loop is intentionally replaceable: direct push notifications should
+merge by item id and reconcile with `thread/read` after reconnect.
 
 ## Approval flow
 

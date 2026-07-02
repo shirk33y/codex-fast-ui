@@ -50,11 +50,11 @@ pub fn collapse_tool_output(input: &str) -> (String, bool) {
     let max_lines = 10;
     let max_chars = 2000;
 
-    if lines.len() <= max_lines && input.len() <= max_chars {
+    if lines.len() <= max_lines && input.chars().count() <= max_chars {
         (input.to_string(), false)
     } else {
-        let truncated = if input.len() > max_chars {
-            format!("{}...", &input[..max_chars.saturating_sub(3)])
+        let truncated = if input.chars().count() > max_chars {
+            format!("{}...", head_chars(input, max_chars.saturating_sub(3)))
         } else {
             lines
                 .iter()
@@ -66,6 +66,58 @@ pub fn collapse_tool_output(input: &str) -> (String, bool) {
 
         (truncated, true)
     }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TerminalPreview {
+    pub text: String,
+    pub truncated: bool,
+    pub total_lines: usize,
+}
+
+/// Sanitize and cap terminal output for the default expanded command view.
+pub fn terminal_preview(input: &str, max_lines: usize, max_chars: usize) -> TerminalPreview {
+    let clean = strip_ansi(input);
+    let total_lines = clean.lines().count();
+    if total_lines <= max_lines && clean.chars().count() <= max_chars {
+        return TerminalPreview {
+            text: clean,
+            truncated: false,
+            total_lines,
+        };
+    }
+
+    let mut text = clean
+        .lines()
+        .rev()
+        .take(max_lines)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    if text.chars().count() > max_chars {
+        text = format!("...{}", tail_chars(&text, max_chars));
+    }
+
+    TerminalPreview {
+        text,
+        truncated: true,
+        total_lines,
+    }
+}
+
+fn head_chars(input: &str, max_chars: usize) -> String {
+    input.chars().take(max_chars).collect()
+}
+
+fn tail_chars(input: &str, max_chars: usize) -> String {
+    let char_count = input.chars().count();
+    input
+        .chars()
+        .skip(char_count.saturating_sub(max_chars))
+        .collect()
 }
 
 #[cfg(test)]
@@ -119,5 +171,36 @@ mod tests {
         assert!(collapsed);
         assert!(result.len() <= 2000);
         assert!(result.ends_with("..."));
+    }
+
+    #[test]
+    fn terminal_preview_keeps_recent_lines() {
+        let input = (0..16)
+            .map(|i| format!("line{i}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let preview = terminal_preview(&input, 12, 2000);
+
+        assert!(preview.truncated);
+        assert_eq!(preview.total_lines, 16);
+        assert_eq!(preview.text.lines().next(), Some("line4"));
+        assert_eq!(preview.text.lines().last(), Some("line15"));
+        assert_eq!(preview.text.lines().count(), 12);
+    }
+
+    #[test]
+    fn terminal_preview_strips_ansi_before_capping() {
+        let preview = terminal_preview("\x1b[31merror\x1b[0m", 12, 2000);
+
+        assert_eq!(preview.text, "error");
+        assert!(!preview.truncated);
+    }
+
+    #[test]
+    fn terminal_preview_truncates_utf8_without_panicking() {
+        let preview = terminal_preview(&"ż".repeat(3000), 12, 11);
+
+        assert!(preview.truncated);
+        assert_eq!(preview.text, format!("...{}", "ż".repeat(11)));
     }
 }
