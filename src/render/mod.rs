@@ -1,5 +1,5 @@
 use crate::types::*;
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 
 mod lifecycle;
 mod message;

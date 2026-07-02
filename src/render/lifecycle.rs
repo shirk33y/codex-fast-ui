@@ -1,5 +1,5 @@
 use crate::types::FileChangeEntry;
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 
 /// File change / patch applied indicator.
 #[component]

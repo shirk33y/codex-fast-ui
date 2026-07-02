@@ -1,6 +1,6 @@
 use crate::hooks::run_status::{derive_run_status, RunStatusKind};
 use crate::types::ThreadItem;
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 
 /// Status bar component showing run status.
 /// Renders "Running: command", "Ran: command", "Thought for X.Xs", etc.

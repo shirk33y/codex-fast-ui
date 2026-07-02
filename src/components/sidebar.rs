@@ -1,5 +1,5 @@
 use crate::types::{ConversationProject, ConversationSummary};
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
 use js_sys::Date;
 use std::collections::BTreeMap;

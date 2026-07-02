@@ -86,8 +86,9 @@ cargo test perf_report_many_metrics -- --nocapture
 ```
 
 `npm run check` runs Rust formatting checks, clippy, unit tests, and a native
-startup smoke test against a freshly started app. The pre-commit hook
-installed by `npm run hooks:install` runs the same command.
+startup smoke test against a freshly started app, plus a browser layout smoke
+that compares the current web render against the captured web DOM baseline. The
+pre-commit hook installed by `npm run hooks:install` runs the same command.
 
 `cargo test perf_report_many_metrics -- --nocapture` prints the render
 baseline, including scroll-window and resize-reflow timings.

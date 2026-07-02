@@ -9,3 +9,4 @@ cargo fmt -- --check
 cargo clippy --all-targets
 cargo test
 npm run smoke:runtime
+npm run smoke:layout

@@ -14,6 +14,7 @@
     "dev": "scripts/dev.sh",
     "hooks:install": "scripts/install-hooks.sh",
     "smoke:runtime": "scripts/native-smoke.sh",
+    "smoke:layout": "scripts/web-layout-smoke.sh",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

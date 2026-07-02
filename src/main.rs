@@ -6,13 +6,15 @@ mod render;
 mod state;
 mod types;
 
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
+#[cfg(not(target_arch = "wasm32"))]
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
 use types::{ConversationSummary, Turn};
 
 const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
 
 fn main() {
+    #[cfg(not(target_arch = "wasm32"))]
     dioxus_native::launch_cfg(
         app,
         vec![],
@@ -20,6 +22,9 @@ fn main() {
             WindowAttributes::default().with_surface_size(LogicalSize::new(1280.0, 800.0)),
         ))],
     );
+
+    #[cfg(target_arch = "wasm32")]
+    dioxus_web::launch::launch_cfg(app, dioxus_web::Config::default());
 }
 
 fn app() -> Element {

@@ -1,4 +1,4 @@
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 
 /// Thinking/reasoning block (collapsible, ChatGPT-style).
 #[component]

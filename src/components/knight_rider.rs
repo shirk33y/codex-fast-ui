@@ -1,4 +1,4 @@
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 
 /// Knight Rider spinner component (CSS-only)
 /// Uses animated gradient background clip for moving glow effect

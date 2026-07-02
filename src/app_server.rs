@@ -28,6 +28,7 @@ pub struct AppServerThreadResponse {
     pub error: Option<String>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub async fn list_threads() -> Result<AppServerListResponse, String> {
     match list_threads_via_app_server() {
         Ok(conversations) => Ok(AppServerListResponse {
@@ -39,6 +40,14 @@ pub async fn list_threads() -> Result<AppServerListResponse, String> {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+pub async fn list_threads() -> Result<AppServerListResponse, String> {
+    Ok(unavailable_list_response(
+        "App-server unavailable. Showing fixture fallback.",
+    ))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub async fn read_thread(thread_id: String) -> Result<AppServerThreadResponse, String> {
     match read_thread_via_app_server(&thread_id) {
         Ok(thread) => Ok(AppServerThreadResponse {
@@ -49,6 +58,13 @@ pub async fn read_thread(thread_id: String) -> Result<AppServerThreadResponse, S
         Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_thread_response(err)),
         Err(err) => Err(err.to_string()),
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub async fn read_thread(_thread_id: String) -> Result<AppServerThreadResponse, String> {
+    Ok(unavailable_thread_response(
+        "App-server unavailable. Showing fixture fallback.",
+    ))
 }
 
 #[cfg(not(target_arch = "wasm32"))]

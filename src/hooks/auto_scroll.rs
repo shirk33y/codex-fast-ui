@@ -1,4 +1,4 @@
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum AutoScrollMode {

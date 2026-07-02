@@ -1,4 +1,4 @@
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 
 fn fmt_duration(ms: i64) -> String {
     let s = ms / 1000;

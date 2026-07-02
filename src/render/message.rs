@@ -1,4 +1,4 @@
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
