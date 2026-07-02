@@ -6,29 +6,54 @@ cd "$repo_root"
 
 log_file=".tmp/dev-native.log"
 app_pid=0
+app_server_watch_pid=0
 app_server_started=0
 mode="${1:-web}"
+owned_app_server_flag=".tmp/dev-owned-app-server"
 
 cleanup() {
+  if [[ "$app_server_watch_pid" -ne 0 ]] && kill -0 "$app_server_watch_pid" 2>/dev/null; then
+    kill "$app_server_watch_pid" 2>/dev/null || true
+    wait "$app_server_watch_pid" 2>/dev/null || true
+  fi
   if [[ "$app_pid" -ne 0 ]] && kill -0 "$app_pid" 2>/dev/null; then
     kill "$app_pid" 2>/dev/null || true
     wait "$app_pid" 2>/dev/null || true
   fi
-  if [[ "$app_server_started" -eq 1 ]]; then
+  if [[ "$app_server_started" -eq 1 || -f "$owned_app_server_flag" ]]; then
     scripts/app-server.sh stop >/dev/null 2>&1 || true
+    rm -f "$owned_app_server_flag"
   fi
 }
 
 trap cleanup EXIT INT TERM
 
+ensure_app_server() {
+  if scripts/app-server.sh health >/dev/null 2>&1; then
+    scripts/app-server.sh status
+  else
+    scripts/app-server.sh start
+    app_server_started=1
+    touch "$owned_app_server_flag"
+  fi
+}
+
+watch_app_server() {
+  while true; do
+    sleep 2
+    if ! scripts/app-server.sh health >/dev/null 2>&1; then
+      printf 'app-server health lost; restarting\n' >&2
+      scripts/app-server.sh start && touch "$owned_app_server_flag"
+    fi
+  done
+}
+
 mkdir -p .tmp
+rm -f "$owned_app_server_flag"
 scripts/build-tailwind.sh
-if scripts/app-server.sh health >/dev/null 2>&1; then
-  scripts/app-server.sh status
-else
-  scripts/app-server.sh start
-  app_server_started=1
-fi
+ensure_app_server
+watch_app_server &
+app_server_watch_pid="$!"
 
 case "$mode" in
   web)

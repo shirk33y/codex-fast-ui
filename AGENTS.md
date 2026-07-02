@@ -30,8 +30,10 @@
   processes keep serving stale WASM/build overlays and have repeatedly made
   fixed code look broken.
 - Preferred local restart:
-  `.agents/scripts/0044-start-dioxus-web.sh`
-  (uses `--hot-reload false` to avoid stale interpreter bundles).
+  `scripts/dev.sh`
+  (starts web by default, manages app-server, and uses `--hot-reload false`
+  to avoid stale interpreter bundles). Use `scripts/dev.sh blitz` only for the
+  secondary native renderer.
 - `public/codex-dioxus-ui-session.jsonl` is newline-delimited JSON. Keep the
   `.jsonl` extension; Dioxus tries to minify `.json` assets and reports JSONL as
   `Failed to minify json: trailing characters`.

@@ -27,8 +27,10 @@ if ! curl -fsS "$url" >/dev/null 2>&1; then
 fi
 
 for _ in {1..180}; do
-  if curl -fsS "$url" | rg -q "Codex Fast UI"; then
+  page="$(curl -fsS "$url" 2>/dev/null || true)"
+  if rg -q "Codex Fast UI" <<<"$page"; then
     if scripts/app-server.sh health >/dev/null 2>&1; then
+      node scripts/browser-smoke.mjs
       printf 'web smoke ok: %s\n' "$url"
       exit 0
     fi
