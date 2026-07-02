@@ -25,7 +25,7 @@ if curl -fsS "$url" >/dev/null 2>&1; then
   exit 0
 fi
 
-.agents/scripts/0044-start-dioxus-web.sh >"$log_file" 2>&1 &
+scripts/dev.sh web >"$log_file" 2>&1 &
 server_pid="$!"
 started_server=1
 

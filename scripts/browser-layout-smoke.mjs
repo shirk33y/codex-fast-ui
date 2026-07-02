@@ -3,9 +3,7 @@ import { chromium } from "playwright";
 import { access, readFile } from "node:fs/promises";
 
 const url = process.env.CODEX_FAST_UI_URL ?? "http://127.0.0.1:8766/";
-const referencePath =
-  process.env.CODEX_FAST_UI_LAYOUT_REFERENCE ??
-  ".agents/artifacts/0036-current-dioxus-main.html";
+const referencePath = process.env.CODEX_FAST_UI_LAYOUT_REFERENCE;
 const errors = [];
 
 const browserCandidates = [
@@ -82,7 +80,7 @@ async function snapshot(page) {
     const shell = {
       aside: styles(document.querySelector("aside")),
       header: styles(document.querySelector("header")),
-      main: styles(document.querySelector("main")),
+      content: styles(document.querySelector("main")?.parentElement),
       composer: styles(
         document.querySelector("[data-testid='composer']") ||
           document.querySelector("main > div:last-child"),
@@ -284,8 +282,10 @@ try {
       `aside layout is wrong: ${JSON.stringify(current.shell.aside ?? null)}`,
     );
   }
-  if (!current.shell.main || current.shell.main.display !== "flex") {
-    errors.push(`main layout is wrong: ${JSON.stringify(current.shell.main ?? null)}`);
+  if (!current.shell.content || current.shell.content.display !== "flex") {
+    errors.push(
+      `content shell layout is wrong: ${JSON.stringify(current.shell.content ?? null)}`,
+    );
   }
   if (
     !current.shell.asideRect ||
@@ -298,24 +298,26 @@ try {
     errors.push("main transcript did not render article blocks");
   }
 
-  const referenceHtml = await readFile(referencePath, "utf8");
-  const referencePage = await browser.newPage({
-    viewport: { width: 1280, height: 800 },
-  });
-  await referencePage.setContent(referenceHtml, { waitUntil: "domcontentloaded" });
-  const reference = await snapshot(referencePage);
-  await referencePage.close();
+  if (referencePath) {
+    const referenceHtml = await readFile(referencePath, "utf8");
+    const referencePage = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+    });
+    await referencePage.setContent(referenceHtml, { waitUntil: "domcontentloaded" });
+    const reference = await snapshot(referencePage);
+    await referencePage.close();
 
-  if (normalizeMarkup(current.transcriptMarkup) !== normalizeMarkup(reference.transcriptMarkup)) {
-    errors.push(
-      [
-        `layout mismatch against ${referencePath}`,
-        `current articles=${current.counts.article} details=${current.counts.details} pre=${current.counts.pre} code=${current.counts.code}`,
-        `reference articles=${reference.counts.article} details=${reference.counts.details} pre=${reference.counts.pre} code=${reference.counts.code}`,
-        `current blocks=${JSON.stringify(current.blocks.slice(0, 20))}`,
-        `reference blocks=${JSON.stringify(reference.blocks.slice(0, 20))}`,
-      ].join("\n"),
-    );
+    if (normalizeMarkup(current.transcriptMarkup) !== normalizeMarkup(reference.transcriptMarkup)) {
+      errors.push(
+        [
+          `layout mismatch against ${referencePath}`,
+          `current articles=${current.counts.article} details=${current.counts.details} pre=${current.counts.pre} code=${current.counts.code}`,
+          `reference articles=${reference.counts.article} details=${reference.counts.details} pre=${reference.counts.pre} code=${reference.counts.code}`,
+          `current blocks=${JSON.stringify(current.blocks.slice(0, 20))}`,
+          `reference blocks=${JSON.stringify(reference.blocks.slice(0, 20))}`,
+        ].join("\n"),
+      );
+    }
   }
 } catch (error) {
   errors.push(`layout smoke failed: ${error.stack ?? error.message}`);

@@ -8,5 +8,6 @@ scripts/build-tailwind.sh
 cargo fmt -- --check
 cargo clippy --all-targets
 cargo test
-npm run smoke:runtime
-npm run smoke:layout
+scripts/native-smoke.sh
+scripts/web-smoke.sh
+scripts/web-layout-smoke.sh
