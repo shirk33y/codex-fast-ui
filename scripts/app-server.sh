@@ -14,7 +14,10 @@ log_file="$state_dir/app-server.log"
 mkdir -p "$state_dir"
 
 health() {
-  node scripts/app-server-health.mjs "$url" >/dev/null 2>&1
+  local readyz_url
+  readyz_url="${url/#ws:/http:}"
+  readyz_url="${readyz_url/#wss:/https:}/readyz"
+  curl -fsS "$readyz_url" >/dev/null 2>&1
 }
 
 start() {
@@ -25,7 +28,8 @@ start() {
 
   if [[ -f "$pid_file" ]]; then
     if kill -0 "$(cat "$pid_file")" 2>/dev/null; then
-      printf 'app-server already running but not healthy yet: %s\n' "$url"
+      printf 'stopping unhealthy app-server pid=%s\n' "$(cat "$pid_file")"
+      stop
     else
       rm -f "$pid_file"
     fi

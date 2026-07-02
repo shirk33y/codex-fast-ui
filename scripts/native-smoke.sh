@@ -15,7 +15,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-scripts/dev.sh >"$log_file" 2>&1 &
+scripts/dev.sh blitz >"$log_file" 2>&1 &
 smoke_pid="$!"
 
 for _ in {1..20}; do

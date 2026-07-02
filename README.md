@@ -58,37 +58,37 @@ src/
 
 ## Running
 
-### Desktop
+### Web dev
 
 ```sh
-cargo run
+scripts/dev.sh
 ```
 
-The default native window opens at `1280x800`.
+`scripts/dev.sh` starts the web Dioxus dev server on
+`http://127.0.0.1:8766/` and starts a local Codex app-server on
+`ws://127.0.0.1:4500` if one is not already healthy.
 
-### Native dev
+### Blitz dev
 
 ```sh
-npm run dev
+scripts/dev.sh blitz
 ```
 
-`npm run dev` starts the native Blitz renderer and a local Codex app-server
-on `ws://127.0.0.1:4500` if one is not already healthy. It keeps both alive
-and stops the app-server on exit if the launcher started it. Native dev does
-not use the webview bundle or the old stale `dx serve` path.
+Blitz opens a native window at `1280x800`. Treat it as the secondary renderer
+until layout and performance match the web path.
 
 ## Verification
 
 ```sh
-npm run check
-npm run hooks:install
+scripts/check.sh
+scripts/install-hooks.sh
 cargo test perf_report_many_metrics -- --nocapture
 ```
 
-`npm run check` runs Rust formatting checks, clippy, unit tests, and a native
-startup smoke test against a freshly started app, plus a browser layout smoke
-that compares the current web render against the captured web DOM baseline. The
-pre-commit hook installed by `npm run hooks:install` runs the same command.
+`scripts/check.sh` runs Rust formatting checks, clippy, unit tests, and the
+current smoke checks, including the desktop-layout smoke that verifies the
+sidebar renders at desktop width. The pre-commit hook installed by
+`scripts/install-hooks.sh` runs the same command.
 
 `cargo test perf_report_many_metrics -- --nocapture` prints the render
 baseline, including scroll-window and resize-reflow timings.

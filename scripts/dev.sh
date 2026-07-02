@@ -7,6 +7,7 @@ cd "$repo_root"
 log_file=".tmp/dev-native.log"
 app_pid=0
 app_server_started=0
+mode="${1:-web}"
 
 cleanup() {
   if [[ "$app_pid" -ne 0 ]] && kill -0 "$app_pid" 2>/dev/null; then
@@ -29,8 +30,37 @@ else
   app_server_started=1
 fi
 
-RUST_BACKTRACE="${RUST_BACKTRACE:-1}" cargo run > >(tee -a "$log_file") 2>&1 &
+case "$mode" in
+  web)
+    log_file=".tmp/dev-web.log"
+    : >"$log_file"
+    scripts/stop-stale-dioxus.sh
+    dx serve \
+      --web \
+      --port "${CODEX_FAST_UI_PORT:-8766}" \
+      --addr "${CODEX_FAST_UI_ADDR:-127.0.0.1}" \
+      --open false \
+      --hot-reload false \
+      --hot-patch false \
+      --interactive false \
+      --fullstack true \
+      --force-sequential true \
+      --no-default-features > >(tee -a "$log_file") 2>&1 &
 
-app_pid="$!"
+    app_pid="$!"
 
-wait "$app_pid"
+    wait "$app_pid"
+    ;;
+  blitz | native | desktop)
+    : >"$log_file"
+    RUST_BACKTRACE="${RUST_BACKTRACE:-1}" cargo run --no-default-features --features native > >(tee -a "$log_file") 2>&1 &
+
+    app_pid="$!"
+
+    wait "$app_pid"
+    ;;
+  *)
+    printf 'usage: %s [web|blitz]\n' "$0" >&2
+    exit 2
+    ;;
+esac
