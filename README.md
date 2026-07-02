@@ -4,10 +4,11 @@ A fast, native Dioxus-based UI for Codex conversations.
 
 ## Architecture
 
-- **Framework**: Dioxus 0.8 alpha (web + desktop targets)
+- **Framework**: Dioxus 0.8 alpha with Blitz native rendering for desktop
 - **Styling**: Tailwind CSS v4 (ChatGPT-neutral dark palette)
 - **Markdown**: comrak + syntect for rendering and syntax highlighting
 - **UI Primitives**: dioxus-primitives (VirtualList, Collapsible, Dialog, etc.)
+- **Native rendering**: GPU-backed via Blitz/Vello on top of wgpu/winit
 - **Native caveats**: clipboard and drag-and-drop are handled through app-level
   adapters so the renderer can switch between Blitz and webview cleanly.
 - **Stylesheet**: generated Tailwind CSS in `public/tailwind.generated.css`,
@@ -63,6 +64,8 @@ src/
 cargo run
 ```
 
+The default native window opens at `1280x800`.
+
 ### Native dev
 
 ```sh
@@ -79,11 +82,15 @@ not use the webview bundle or the old stale `dx serve` path.
 ```sh
 npm run check
 npm run hooks:install
+cargo test perf_report_many_metrics -- --nocapture
 ```
 
 `npm run check` runs Rust formatting checks, clippy, unit tests, and a native
 startup smoke test against a freshly started app. The pre-commit hook
 installed by `npm run hooks:install` runs the same command.
+
+`cargo test perf_report_many_metrics -- --nocapture` prints the render
+baseline, including scroll-window and resize-reflow timings.
 
 ## v1: JSON transcript renderer
 

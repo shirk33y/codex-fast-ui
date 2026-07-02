@@ -82,6 +82,72 @@ where
     Metric::from_samples(label, &durations, bytes)
 }
 
+fn measure_item(label: &'static str, item: &ThreadItem, repeats: &[usize]) -> Metric {
+    measure(label, repeats, |_| {
+        let _ = render_item(item);
+        item_payload_size(item)
+    })
+}
+
+fn measure_item_bundle(label: &'static str, items: &[ThreadItem], repeats: &[usize]) -> Metric {
+    measure(label, repeats, |_| {
+        let mut bytes = 0usize;
+        for item in items {
+            let _ = render_item(item);
+            bytes += item_payload_size(item);
+        }
+        bytes
+    })
+}
+
+fn measure_turn_frame(
+    label: &'static str,
+    turns: &[Turn],
+    repeats: &[usize],
+    include_empty_turns: bool,
+) -> Metric {
+    measure(label, repeats, |_| {
+        let mut bytes = 0usize;
+        for turn in turns {
+            if let Some(text) = &turn.user_message {
+                let _ = render_markdown_cached(text);
+                bytes += text.len();
+            }
+            if include_empty_turns || turn.user_message.is_some() || !turn.items.is_empty() {
+                for item in &turn.items {
+                    let _ = render_item(item);
+                    bytes += item_payload_size(item);
+                }
+            }
+        }
+        bytes
+    })
+}
+
+fn measure_turn_window(
+    label: &'static str,
+    turns: &[Turn],
+    window_size: usize,
+    offsets: &[usize],
+) -> Metric {
+    measure(label, offsets, |offset| {
+        let start = (*offset).min(turns.len());
+        let end = (start + window_size).min(turns.len());
+        let mut bytes = 0usize;
+        for turn in &turns[start..end] {
+            if let Some(text) = &turn.user_message {
+                let _ = render_markdown_cached(text);
+                bytes += text.len();
+            }
+            for item in &turn.items {
+                let _ = render_item(item);
+                bytes += item_payload_size(item);
+            }
+        }
+        bytes
+    })
+}
+
 fn markdown_sample(idx: usize) -> String {
     format!(
         "# Heading {idx}\n\n- alpha\n- beta\n- gamma\n\n| name | value |\n|---|---:|\n| rows | {} |\n| cols | {} |\n\n```rust\nfn sample_{idx}() -> usize {{ {value} }}\n```\n\nParagraph {idx} with **bold** text and a [link](https://example.com/{idx}).",
@@ -93,6 +159,12 @@ fn markdown_sample(idx: usize) -> String {
 
 fn markdown_corpus() -> Vec<String> {
     (0..64).map(markdown_sample).collect()
+}
+
+fn repeated_markdown_sample(sample: &str, count: usize) -> Vec<String> {
+    std::iter::repeat_with(|| sample.to_string())
+        .take(count)
+        .collect()
 }
 
 fn sample_items() -> Vec<ThreadItem> {
@@ -188,6 +260,36 @@ fn sample_items() -> Vec<ThreadItem> {
             data: json!({"kind":"raw"}),
         },
     ]
+}
+
+fn sample_item_cases() -> Vec<(&'static str, ThreadItem)> {
+    sample_items()
+        .into_iter()
+        .enumerate()
+        .map(|(idx, item)| {
+            let label = match idx {
+                0 => "render_item_user",
+                1 => "render_item_agent",
+                2 => "render_item_reasoning",
+                3 => "render_item_plan",
+                4 => "render_item_command",
+                5 => "render_item_file_change",
+                6 => "render_item_mcp",
+                7 => "render_item_dynamic",
+                8 => "render_item_web_search",
+                9 => "render_item_sleep",
+                10 => "render_item_image_view",
+                11 => "render_item_image_generation",
+                12 => "render_item_collab",
+                13 => "render_item_subagent",
+                14 => "render_item_context_compaction",
+                15 => "render_item_review_entered",
+                16 => "render_item_review_exited",
+                _ => "render_item_raw",
+            };
+            (label, item)
+        })
+        .collect()
 }
 
 fn item_payload_size(item: &ThreadItem) -> usize {
@@ -318,10 +420,13 @@ fn perf_report_many_metrics() {
     clear_markdown_cache_for_tests();
 
     let markdown = markdown_corpus();
+    let replay_markdown = repeated_markdown_sample(&markdown[0], 64);
     let items = sample_items();
+    let item_cases = sample_item_cases();
     let turns = sample_turns();
     let records = sample_records();
     let repeats = vec![0usize; 32];
+    let scroll_offsets = vec![0usize, 8, 16, 24, 32, 40, 48, 56];
 
     let uncached = measure("markdown_uncached", &markdown, |text| {
         render_markdown(text).len()
@@ -335,14 +440,15 @@ fn perf_report_many_metrics() {
         render_markdown_cached(text).len()
     });
 
-    let item_render = measure("thread_item_render", &repeats, |_| {
-        let mut bytes = 0usize;
-        for item in &items {
-            let _ = render_item(item);
-            bytes += item_payload_size(item);
-        }
-        bytes
+    let cached_replay = measure("markdown_cache_replay", &replay_markdown, |text| {
+        render_markdown_cached(text).len()
     });
+
+    let item_render = measure_item_bundle("thread_item_render_all", &items, &repeats);
+    let item_case_metrics: Vec<Metric> = item_cases
+        .iter()
+        .map(|(label, item)| measure_item(label, item, &repeats))
+        .collect();
 
     let turn_filter = measure("turn_filter", &repeats, |_| {
         turns
@@ -355,13 +461,20 @@ fn perf_report_many_metrics() {
         group_turns(&records).len()
     });
 
-    let frame_render = measure("conversation_frame", &repeats, |_| {
+    let frame_messages = measure("conversation_frame_messages", &repeats, |_| {
         let mut bytes = 0usize;
         for turn in &turns {
             if let Some(text) = &turn.user_message {
                 let _ = render_markdown_cached(text);
                 bytes += text.len();
             }
+        }
+        bytes
+    });
+
+    let frame_items = measure("conversation_frame_items", &repeats, |_| {
+        let mut bytes = 0usize;
+        for turn in &turns {
             if turn.user_message.is_some() || !turn.items.is_empty() {
                 for item in &turn.items {
                     let _ = render_item(item);
@@ -372,16 +485,34 @@ fn perf_report_many_metrics() {
         bytes
     });
 
+    let frame_render = measure_turn_frame("conversation_frame_full", &turns, &repeats, false);
+    let scroll_window_24 = measure_turn_window("scroll_window_24", &turns, 24, &scroll_offsets);
+    let scroll_window_64 = measure_turn_window("scroll_window_64", &turns, 64, &scroll_offsets);
+    let resize_reflow_full = measure_turn_frame("resize_reflow_full", &turns, &repeats, true);
+
     eprintln!("{}", uncached.line());
     eprintln!("{}", cached.line());
+    eprintln!("{}", cached_replay.line());
     eprintln!("{}", item_render.line());
+    for metric in item_case_metrics {
+        eprintln!("{}", metric.line());
+    }
     eprintln!("{}", turn_filter.line());
     eprintln!("{}", turn_grouping.line());
+    eprintln!("{}", frame_messages.line());
+    eprintln!("{}", frame_items.line());
     eprintln!("{}", frame_render.line());
+    eprintln!("{}", scroll_window_24.line());
+    eprintln!("{}", scroll_window_64.line());
+    eprintln!("{}", resize_reflow_full.line());
 
     assert!(
         cached.total <= uncached.total,
         "markdown cache did not improve total time"
+    );
+    assert!(
+        cached_replay.total <= cached.total,
+        "repeated markdown cache lookups should stay cheap"
     );
     assert!(turn_grouping.bytes > 0, "expected grouped turns");
     assert!(item_render.count > 0, "expected items to render");
