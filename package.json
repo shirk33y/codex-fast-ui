@@ -1,32 +1,6 @@
 {
-  "name": "codex-fast-ui",
-  "version": "1.0.0",
-  "description": "A fast, native Dioxus-based UI for Codex conversations.",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
-  "scripts": {
-    "app-server:health": "scripts/app-server.sh health",
-    "app-server:start": "scripts/app-server.sh start",
-    "app-server:stop": "scripts/app-server.sh stop",
-    "check": "scripts/check.sh",
-    "dev": "scripts/dev.sh",
-    "hooks:install": "scripts/install-hooks.sh",
-    "smoke:runtime": "scripts/native-smoke.sh",
-    "smoke:layout": "scripts/web-layout-smoke.sh",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/shirk33y/codex-fast-ui.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/shirk33y/codex-fast-ui/issues"
-  },
-  "homepage": "https://github.com/shirk33y/codex-fast-ui#readme"
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.2",
+    "tailwindcss": "^4.3.2"
+  }
 }
