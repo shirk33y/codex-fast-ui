@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #DESCRIPTION: Probe the local Codex app-server websocket and print thread/list response shapes.
-#USAGE: python3 .agents/scripts/0043-probe-app-server.py [ws-url]
+#USAGE: python3 .agents/scripts/0056-probe-app-server.py [ws://127.0.0.1:4500]
 
 import json
 import sys
@@ -24,8 +24,12 @@ def send(ws, counter, method, params):
             return msg["result"]
 
 
+def notify(ws, method, params):
+    ws.send(json.dumps({"method": method, "params": params}))
+
+
 def probe(label, params):
-    ws = websocket.create_connection(WS_URL, timeout=10)
+    ws = websocket.create_connection(WS_URL, timeout=10, suppress_origin=True)
     ids = count(1)
     try:
         send(
@@ -41,16 +45,15 @@ def probe(label, params):
                 "capabilities": {"experimentalApi": True},
             },
         )
-        send(ws, ids, "initialized", {})
+        notify(ws, "initialized", {})
         result = send(ws, ids, "thread/list", params)
         data = result.get("data") or []
-        next_cursor = result.get("nextCursor")
         print(
             json.dumps(
                 {
                     "label": label,
                     "count": len(data),
-                    "nextCursor": next_cursor,
+                    "nextCursor": result.get("nextCursor"),
                     "ids": [item.get("id") for item in data[:5]],
                 },
                 ensure_ascii=False,
@@ -80,18 +83,6 @@ def main():
                 "limit": 200,
                 "modelProviders": None,
                 "sortKey": "updated_at",
-                "useStateDbOnly": True,
-            },
-        ),
-        (
-            "current_proxy",
-            {
-                "archived": False,
-                "cursor": None,
-                "limit": 200,
-                "modelProviders": None,
-                "sortKey": "recency_at",
-                "sortDirection": "desc",
                 "useStateDbOnly": True,
             },
         ),

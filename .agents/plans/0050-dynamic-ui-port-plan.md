@@ -269,8 +269,23 @@ Run in this order:
 
 ```bash
 .agents/scripts/0042-stop-stale-dioxus.sh
-cargo test --features web
-.agents/scripts/0044-start-dioxus-web.sh
+scripts/dev.sh web
+scripts/check.sh
+```
+
+`scripts/dev.sh` is the default web launcher. It builds Tailwind, stops stale
+Dioxus dev servers, starts or reuses `codex app-server`, and keeps the
+app-server healthy during the dev session. Use `scripts/dev.sh blitz` only for
+the secondary native renderer.
+
+`scripts/check.sh` is the commit gate: Tailwind build, `cargo fmt -- --check`,
+`cargo clippy --all-targets`, `cargo test`, native smoke, web smoke, and layout
+smoke. The current browser smoke scripts are JS/Playwright-based; replace them
+with Rust-owned smoke tests per `.agents/todos/0052-rust-smoke-tests.md`.
+
+Use thread comparison only when changing renderer parity:
+
+```bash
 .agents/scripts/0045-compare-threads.sh
 ```
 
