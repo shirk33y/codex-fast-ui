@@ -1,13 +1,9 @@
 use crate::types::{ConversationSummary, FileChangeEntry, ThreadItem, Turn};
-#[cfg(not(target_arch = "wasm32"))]
+use dioxus::prelude::*;
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-#[cfg(not(target_arch = "wasm32"))]
-use std::sync::OnceLock;
-
-#[cfg(not(target_arch = "wasm32"))]
-use tokio::runtime::Runtime;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThread {
@@ -28,113 +24,95 @@ pub struct AppServerThreadResponse {
     pub error: Option<String>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-pub async fn list_threads() -> Result<AppServerListResponse, String> {
-    match list_threads_via_app_server() {
+#[server]
+pub async fn list_threads() -> ServerFnResult<AppServerListResponse> {
+    match list_threads_via_app_server().await {
         Ok(conversations) => Ok(AppServerListResponse {
             conversations,
             error: None,
         }),
         Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_list_response(err)),
-        Err(err) => Err(err.to_string()),
+        Err(err) => Err(ServerFnError::new(err)),
     }
 }
 
-#[cfg(target_arch = "wasm32")]
-pub async fn list_threads() -> Result<AppServerListResponse, String> {
-    Ok(unavailable_list_response(
-        "App-server unavailable. Showing fixture fallback.",
-    ))
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub async fn read_thread(thread_id: String) -> Result<AppServerThreadResponse, String> {
-    match read_thread_via_app_server(&thread_id) {
+#[server]
+pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThreadResponse> {
+    match read_thread_via_app_server(&thread_id).await {
         Ok(thread) => Ok(AppServerThreadResponse {
             title: Some(thread.summary.title),
             turns: thread.turns,
             error: None,
         }),
         Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_thread_response(err)),
-        Err(err) => Err(err.to_string()),
+        Err(err) => Err(ServerFnError::new(err)),
     }
 }
 
-#[cfg(target_arch = "wasm32")]
-pub async fn read_thread(_thread_id: String) -> Result<AppServerThreadResponse, String> {
-    Ok(unavailable_thread_response(
-        "App-server unavailable. Showing fixture fallback.",
-    ))
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn list_threads_via_app_server() -> Result<Vec<ConversationSummary>, String> {
-    app_server_runtime().block_on(async {
-        let mut client = AppServerClient::connect(&app_server_url()).await?;
-        client.initialize().await?;
-        let mut conversations = Vec::new();
-        let mut cursor = None::<String>;
-        let mut seen_cursors = std::collections::BTreeSet::new();
-        loop {
-            let result = client
-                .request(
-                    "thread/list",
-                    serde_json::json!({
-                        "archived": false,
-                        "cursor": cursor,
-                        "limit": 200,
-                        "modelProviders": null,
-                        "sortKey": "updated_at",
-                    }),
-                )
-                .await?;
-            if let Some(threads) = result["data"].as_array() {
-                conversations.extend(threads.iter().map(summary_from_thread));
-            }
-            cursor = result
-                .get("nextCursor")
-                .and_then(|value| value.as_str())
-                .map(str::to_owned);
-            if let Some(next_cursor) = &cursor {
-                if !seen_cursors.insert(next_cursor.clone()) {
-                    return Err("thread/list repeated a cursor".to_string());
-                }
-            } else {
-                break;
-            }
-        }
-        Ok(conversations)
-    })
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn read_thread_via_app_server(thread_id: &str) -> Result<AppServerThread, String> {
-    app_server_runtime().block_on(async move {
-        let mut client = AppServerClient::connect(&app_server_url()).await?;
-        client.initialize().await?;
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn list_threads_via_app_server() -> Result<Vec<ConversationSummary>, String> {
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    client.initialize().await?;
+    let mut conversations = Vec::new();
+    let mut cursor = None::<String>;
+    let mut seen_cursors = std::collections::BTreeSet::new();
+    loop {
         let result = client
             .request(
-                "thread/read",
+                "thread/list",
                 serde_json::json!({
-                    "threadId": thread_id,
-                    "includeTurns": true,
+                    "archived": false,
+                    "cursor": cursor,
+                    "limit": 200,
+                    "modelProviders": null,
+                    "sortKey": "updated_at",
                 }),
             )
             .await?;
-        let thread = result
-            .get("thread")
-            .ok_or_else(|| "thread/read returned no thread".to_string())?;
-        Ok(AppServerThread {
-            summary: summary_from_thread(thread),
-            turns: turns_from_thread(thread),
-        })
+        if let Some(threads) = result["data"].as_array() {
+            conversations.extend(threads.iter().map(summary_from_thread));
+        }
+        cursor = result
+            .get("nextCursor")
+            .and_then(|value| value.as_str())
+            .map(str::to_owned);
+        if let Some(next_cursor) = &cursor {
+            if !seen_cursors.insert(next_cursor.clone()) {
+                return Err("thread/list repeated a cursor".to_string());
+            }
+        } else {
+            break;
+        }
+    }
+    Ok(conversations)
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn read_thread_via_app_server(thread_id: &str) -> Result<AppServerThread, String> {
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    client.initialize().await?;
+    let result = client
+        .request(
+            "thread/read",
+            serde_json::json!({
+                "threadId": thread_id,
+                "includeTurns": true,
+            }),
+        )
+        .await?;
+    let thread = result
+        .get("thread")
+        .ok_or_else(|| "thread/read returned no thread".to_string())?;
+    Ok(AppServerThread {
+        summary: summary_from_thread(thread),
+        turns: turns_from_thread(thread),
     })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 struct AppServerClient;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 impl AppServerClient {
     async fn connect(url: &str) -> Result<Self, String> {
         let _ = url;
@@ -171,7 +149,7 @@ impl AppServerClient {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn app_server_round_trip<S>(
     ws: &mut S,
     next_id: &mut i64,
@@ -225,7 +203,7 @@ where
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn app_server_notify<S>(ws: &mut S, method: &str, params: Value) -> Result<(), String>
 where
     S: futures_util::Sink<
@@ -241,15 +219,9 @@ where
     .map_err(|err| format!("{method} notify failed: {err}"))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 fn app_server_url() -> String {
     std::env::var("CODEX_APP_SERVER_WS").unwrap_or_else(|_| "ws://127.0.0.1:4500".to_string())
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn app_server_runtime() -> &'static Runtime {
-    static RUNTIME: OnceLock<Runtime> = OnceLock::new();
-    RUNTIME.get_or_init(|| Runtime::new().expect("failed to initialize app-server runtime"))
 }
 
 pub(crate) fn user_facing_error_message(error: impl std::fmt::Display) -> String {

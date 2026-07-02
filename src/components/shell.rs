@@ -18,14 +18,6 @@ pub fn AppShell(
         .iter()
         .filter(|t| t.user_message.is_some() || !t.items.is_empty())
         .collect();
-    let turns_for_render = turns.clone();
-    let rendered_turns = use_memo(move || {
-        turns_for_render
-            .iter()
-            .filter(|turn| turn.user_message.is_some() || !turn.items.is_empty())
-            .map(|turn| rsx! { TurnView { turn: turn.clone() } })
-            .collect::<Vec<_>>()
-    });
     let header_copy_text = header_copy_text(title.as_deref(), selected_thread_id.as_deref());
 
     rsx! {
@@ -76,8 +68,8 @@ pub fn AppShell(
                         }
                     } else {
                         div { class: "mx-auto max-w-5xl px-4 py-1.5",
-                            for turn_node in rendered_turns.read().iter().cloned() {
-                                {turn_node}
+                            for turn in visible_turns {
+                                TurnView { turn: turn.clone() }
                             }
                         }
                     }

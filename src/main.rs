@@ -7,14 +7,14 @@ mod state;
 mod types;
 
 use dioxus::prelude::*;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
 use types::{ConversationSummary, Turn};
 
 const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
 
 fn main() {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
     dioxus_native::launch_cfg(
         app,
         vec![],
@@ -23,8 +23,8 @@ fn main() {
         ))],
     );
 
-    #[cfg(target_arch = "wasm32")]
-    dioxus_web::launch::launch_cfg(app, dioxus_web::Config::default());
+    #[cfg(not(feature = "native"))]
+    dioxus::launch(app);
 }
 
 fn app() -> Element {
@@ -56,7 +56,8 @@ fn AppContent() -> Element {
                 .map(|thread| (thread.title, thread.turns, thread.error)),
             None => state::load_session_file()
                 .await
-                .map(|turns| (Some("Local fixture".to_string()), turns, None)),
+                .map(|turns| (Some("Local fixture".to_string()), turns, None))
+                .map_err(ServerFnError::new),
         }
     });
 
