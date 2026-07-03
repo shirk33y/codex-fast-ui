@@ -31,3 +31,25 @@ fn copy_text_impl(text: String) -> Result<(), String> {
 
     Ok(())
 }
+
+#[cfg(target_arch = "wasm32")]
+pub fn focus_prompt() {
+    use wasm_bindgen::JsCast;
+
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Some(document) = window.document() else {
+        return;
+    };
+    let Some(element) = document.get_element_by_id("composer-prompt") else {
+        return;
+    };
+    let Ok(element) = element.dyn_into::<web_sys::HtmlElement>() else {
+        return;
+    };
+    let _ = element.focus();
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn focus_prompt() {}

@@ -2,7 +2,10 @@ use dioxus::prelude::*;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
+use crate::types::HookPromptFragment;
+
 static MARKDOWN_CACHE: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
+static SYNTAX_HIGHLIGHTER: OnceLock<comrak::plugins::syntect::SyntectAdapter> = OnceLock::new();
 
 /// User message bubble (right-aligned, ChatGPT-style).
 #[component]
@@ -14,6 +17,27 @@ pub fn UserMessageView(text: String) -> Element {
         article { class: "flex justify-end py-1.5 px-4", "data-role": "user",
             div { class: "max-w-[78%] rounded-md bg-panel-soft px-3 py-1.5 text-[14px] leading-6 text-ink",
                 "{text}"
+            }
+        }
+    }
+}
+
+#[component]
+pub fn HookPromptView(fragments: Vec<HookPromptFragment>) -> Element {
+    let text = fragments
+        .iter()
+        .map(|fragment| fragment.text.trim())
+        .filter(|text| !text.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n");
+    if text.is_empty() {
+        return rsx! {};
+    }
+
+    rsx! {
+        article { class: "py-1.5 px-4",
+            div { class: "max-w-3xl rounded-md border border-line-soft bg-panel/45 px-3 py-2 text-[13px] leading-5 text-muted",
+                pre { class: "whitespace-pre-wrap font-mono", "{text}" }
             }
         }
     }
@@ -57,7 +81,12 @@ pub fn render_markdown(text: &str) -> String {
         parse: Parse::default(),
     };
 
-    comrak::markdown_to_html_with_plugins(text, &options, &comrak::options::Plugins::default())
+    let syntax_highlighter = SYNTAX_HIGHLIGHTER
+        .get_or_init(|| comrak::plugins::syntect::SyntectAdapter::new(Some("base16-ocean.dark")));
+    let mut plugins = comrak::options::Plugins::default();
+    plugins.render.codefence_syntax_highlighter = Some(syntax_highlighter);
+
+    comrak::markdown_to_html_with_plugins(text, &options, &plugins)
 }
 
 pub fn render_markdown_cached(text: &str) -> String {
@@ -81,3 +110,7 @@ pub(crate) fn clear_markdown_cache_for_tests() {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "message_test.rs"]
+mod message_test;

@@ -14,8 +14,12 @@ pub use tool::*;
 /// Main dispatcher: renders any ThreadItem as the appropriate component.
 pub fn render_item(item: &ThreadItem) -> Element {
     match item {
-        ThreadItem::UserMessage { text, .. } => {
+        ThreadItem::UserMessage { content, .. } => {
+            let text = user_input_text(content);
             rsx! { UserMessageView { text: text.clone() } }
+        }
+        ThreadItem::HookPrompt { fragments, .. } => {
+            rsx! { HookPromptView { fragments: fragments.clone() } }
         }
         ThreadItem::AgentMessage { text, phase, .. } => {
             rsx! { AgentMessageView { text: text.clone(), _phase: phase.clone() } }
@@ -62,8 +66,8 @@ pub fn render_item(item: &ThreadItem) -> Element {
                 server: server.clone(),
                 tool: tool.clone(),
                 status: status.clone(),
-                result: result.clone(),
-                error: error.clone(),
+                result: result.as_ref().map(json_display_text),
+                error: error.as_ref().map(json_display_text),
                 duration_ms: *duration_ms,
             } }
         }
@@ -119,4 +123,10 @@ pub fn render_item(item: &ThreadItem) -> Element {
             rsx! { RawFallbackView { label: label.clone(), data: data.clone() } }
         }
     }
+}
+
+fn json_display_text(value: &serde_json::Value) -> String {
+    value.as_str().map(String::from).unwrap_or_else(|| {
+        serde_json::to_string_pretty(value).unwrap_or_else(|_| value.to_string())
+    })
 }

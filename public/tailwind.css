@@ -125,7 +125,7 @@
 
   .markdown pre {
     margin: 0.4rem 0;
-    padding: 0.375rem 0.625rem;
+    padding: 0.5rem 0.625rem;
     overflow: auto;
     border-radius: 0.25rem;
     background: var(--color-code);
@@ -134,8 +134,8 @@
   .markdown pre code {
     padding: 0;
     background: transparent;
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
   }
 
   .markdown table {
@@ -170,13 +170,13 @@
 }
 
 .cfu-code-wrap pre {
-  padding-bottom: 1.75rem;
+  padding-top: 1.75rem;
 }
 
 .cfu-code-expand {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  top: 0;
   display: flex;
   width: 3rem;
   height: 1.5rem;
@@ -184,7 +184,7 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 0.25rem 0.25rem 0 0;
+  border-radius: 0 0 0.25rem 0.25rem;
   background: color-mix(in oklab, var(--color-code) 92%, transparent);
   color: var(--color-muted);
   cursor: pointer;

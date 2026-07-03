@@ -2,7 +2,7 @@ use crate::render::{
     clear_markdown_cache_for_tests, render_item, render_markdown, render_markdown_cached,
 };
 use crate::state::group_turns;
-use crate::types::{SessionRecord, ThreadItem, Turn};
+use crate::types::*;
 use serde_json::json;
 use std::time::{Duration, Instant};
 
@@ -171,7 +171,18 @@ fn sample_items() -> Vec<ThreadItem> {
     vec![
         ThreadItem::UserMessage {
             id: "u1".into(),
-            text: "run status".into(),
+            client_id: None,
+            content: vec![UserInput::Text {
+                text: "run status".into(),
+                text_elements: Vec::new(),
+            }],
+        },
+        ThreadItem::HookPrompt {
+            id: "h1".into(),
+            fragments: vec![HookPromptFragment {
+                text: "hook says continue".into(),
+                hook_run_id: "hook-run-1".into(),
+            }],
         },
         ThreadItem::AgentMessage {
             id: "a1".into(),
@@ -206,7 +217,11 @@ fn sample_items() -> Vec<ThreadItem> {
             server: "files".into(),
             tool: "read".into(),
             status: "completed".into(),
-            result: Some("ok".into()),
+            arguments: json!({"path": "README.md"}),
+            app_context: None,
+            mcp_app_resource_uri: None,
+            plugin_id: None,
+            result: Some(json!({"content": [{"type": "text", "text": "ok"}]})),
             error: None,
             duration_ms: Some(5),
         },
@@ -214,13 +229,16 @@ fn sample_items() -> Vec<ThreadItem> {
             id: "d1".into(),
             namespace: Some("fs".into()),
             tool: "copy".into(),
+            arguments: json!({"from": "a", "to": "b"}),
             status: "completed".into(),
+            content_items: Some(vec![json!({"type": "input_text", "text": "ok"})]),
             success: Some(true),
             duration_ms: Some(7),
         },
         ThreadItem::WebSearch {
             id: "w1".into(),
             query: "dioxus native clipboard".into(),
+            action: Some(json!({"type": "search", "query": "dioxus native clipboard"})),
         },
         ThreadItem::Sleep {
             id: "s1".into(),
@@ -269,22 +287,23 @@ fn sample_item_cases() -> Vec<(&'static str, ThreadItem)> {
         .map(|(idx, item)| {
             let label = match idx {
                 0 => "render_item_user",
-                1 => "render_item_agent",
-                2 => "render_item_reasoning",
-                3 => "render_item_plan",
-                4 => "render_item_command",
-                5 => "render_item_file_change",
-                6 => "render_item_mcp",
-                7 => "render_item_dynamic",
-                8 => "render_item_web_search",
-                9 => "render_item_sleep",
-                10 => "render_item_image_view",
-                11 => "render_item_image_generation",
-                12 => "render_item_collab",
-                13 => "render_item_subagent",
-                14 => "render_item_context_compaction",
-                15 => "render_item_review_entered",
-                16 => "render_item_review_exited",
+                1 => "render_item_hook_prompt",
+                2 => "render_item_agent",
+                3 => "render_item_reasoning",
+                4 => "render_item_plan",
+                5 => "render_item_command",
+                6 => "render_item_file_change",
+                7 => "render_item_mcp",
+                8 => "render_item_dynamic",
+                9 => "render_item_web_search",
+                10 => "render_item_sleep",
+                11 => "render_item_image_view",
+                12 => "render_item_image_generation",
+                13 => "render_item_collab",
+                14 => "render_item_subagent",
+                15 => "render_item_context_compaction",
+                16 => "render_item_review_entered",
+                17 => "render_item_review_exited",
                 _ => "render_item_raw",
             };
             (label, item)
@@ -294,7 +313,10 @@ fn sample_item_cases() -> Vec<(&'static str, ThreadItem)> {
 
 fn item_payload_size(item: &ThreadItem) -> usize {
     match item {
-        ThreadItem::UserMessage { text, .. } => text.len(),
+        ThreadItem::UserMessage { content, .. } => user_input_text(content).len(),
+        ThreadItem::HookPrompt { fragments, .. } => {
+            fragments.iter().map(|fragment| fragment.text.len()).sum()
+        }
         ThreadItem::AgentMessage { text, phase, .. } => {
             text.len() + phase.as_deref().unwrap_or("").len()
         }
@@ -337,8 +359,14 @@ fn item_payload_size(item: &ThreadItem) -> usize {
             server.len()
                 + tool.len()
                 + status.len()
-                + result.as_deref().unwrap_or("").len()
-                + error.as_deref().unwrap_or("").len()
+                + result
+                    .as_ref()
+                    .map(|value| value.to_string().len())
+                    .unwrap_or(0)
+                + error
+                    .as_ref()
+                    .map(|value| value.to_string().len())
+                    .unwrap_or(0)
         }
         ThreadItem::DynamicToolCall {
             namespace,

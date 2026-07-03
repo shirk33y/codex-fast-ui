@@ -295,12 +295,15 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                 "tool_search" => ThreadItem::WebSearch {
                     id,
                     query: args["query"].as_str().unwrap_or("").to_string(),
+                    action: None,
                 },
                 _ => ThreadItem::DynamicToolCall {
                     id,
                     namespace: None,
                     tool: human_function_name(name, &args),
+                    arguments: args,
                     status: "completed".to_string(),
+                    content_items: None,
                     success: None,
                     duration_ms: None,
                 },
@@ -315,7 +318,14 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                 .to_string(),
             namespace: payload["namespace"].as_str().map(String::from),
             tool: human_function_name(payload["name"].as_str().unwrap_or(""), payload),
+            arguments: payload
+                .get("input")
+                .filter(|value| !value.is_null())
+                .or_else(|| payload.get("arguments"))
+                .cloned()
+                .unwrap_or(serde_json::Value::Null),
             status: "running".to_string(),
+            content_items: None,
             success: None,
             duration_ms: None,
         },
@@ -326,10 +336,12 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                 .as_str()
                 .unwrap_or("")
                 .to_string(),
+            action: payload.get("arguments").cloned(),
         },
         "tool_search_output" => ThreadItem::WebSearch {
             id: payload["id"].as_str().unwrap_or("").to_string(),
             query: String::new(),
+            action: None,
         },
         _ => {
             if let Some(content) = payload.get("content") {
@@ -374,6 +386,10 @@ fn map_event_to_item(event_type: &str, payload: &serde_json::Value) -> Option<Th
             server: payload["server"].as_str().unwrap_or("").to_string(),
             tool: payload["tool"].as_str().unwrap_or("").to_string(),
             status: "completed".to_string(),
+            arguments: serde_json::Value::Null,
+            app_context: None,
+            mcp_app_resource_uri: None,
+            plugin_id: None,
             result: None,
             error: None,
             duration_ms: None,

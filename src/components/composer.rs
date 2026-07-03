@@ -1,4 +1,5 @@
-use crate::types::{ModelSummary, ThreadItem, Turn};
+use crate::types::{user_input_text, ModelSummary, ThreadItem, Turn};
+use dioxus::html::{Key, Modifiers};
 use dioxus::prelude::*;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,13 +30,8 @@ pub fn Composer(
         "background: conic-gradient(var(--color-good) {degrees}deg, var(--color-line-soft) 0deg);"
     );
     let context_title = context_title(&context_usage);
-    let effort_options = effort_options(&models, &selected_model);
-    let selected_effort_label = if selected_effort.trim().is_empty() {
-        "Auto".to_string()
-    } else {
-        effort_label(&selected_effort)
-    };
-    let model_count = models.len();
+    let model_options = model_select_options(&models);
+    let effort_options = effort_select_options(&models, &selected_model);
 
     rsx! {
         div {
@@ -68,11 +64,26 @@ pub fn Composer(
                         }
                     }
                     textarea {
+                        id: "composer-prompt",
                         class: "max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 text-ink outline-none placeholder:text-muted",
                         rows: "1",
                         value: "{current_text}",
                         placeholder: "Ask Codex",
+                        autofocus: true,
                         oninput: move |event| prompt_text.set(event.value()),
+                        onkeydown: move |event| {
+                            if event.key() == Key::Enter
+                                && !event.modifiers().contains(Modifiers::SHIFT)
+                            {
+                                event.prevent_default();
+                                let prompt = { prompt_text.peek().trim().to_string() };
+                                if prompt.is_empty() {
+                                    return;
+                                }
+                                prompt_text.set(String::new());
+                                on_submit_prompt.call(prompt);
+                            }
+                        },
                     }
                     button {
                         class: if can_submit {
@@ -111,30 +122,113 @@ pub fn Composer(
                             aria_label: "{context_title}",
                             div { class: "absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-input-surface" }
                         }
-                        select {
-                            class: "max-w-40 bg-transparent text-xs text-ink outline-none hover:text-faint",
-                            value: "{selected_model}",
-                            disabled: model_count == 0,
-                            onchange: move |event| on_select_model.call(event.value()),
-                            for model in models {
-                                option {
-                                    value: "{model_request_value(&model)}",
-                                    "{model.display_name}"
-                                }
-                            }
+                        ComposerPopupSelect {
+                            label: "Model",
+                            selected_value: selected_model.clone(),
+                            selected_label: selected_model_placeholder(&models, &selected_model),
+                            options: model_options,
+                            searchable: true,
+                            min_width_class: "min-w-48",
+                            on_select: on_select_model,
                         }
-                        select {
-                            class: "max-w-32 bg-transparent text-xs text-muted outline-none hover:text-ink",
-                            value: "{selected_effort}",
-                            title: "{selected_effort_label}",
-                            onchange: move |event| on_select_effort.call(event.value()),
-                            option { value: "", "Auto" }
-                            for effort in effort_options {
-                                option { value: "{effort}", "{effort_label(&effort)}" }
-                            }
+                        ComposerPopupSelect {
+                            label: "Effort",
+                            selected_value: selected_effort.clone(),
+                            selected_label: selected_effort_label(&selected_effort),
+                            options: effort_options,
+                            searchable: false,
+                            min_width_class: "min-w-28",
+                            on_select: on_select_effort,
                         }
                     }
                     div { class: "shrink-0 text-[11px] tabular-nums text-muted", "{percent}%" }
+                }
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SelectChoice {
+    pub value: String,
+    pub label: String,
+}
+
+#[component]
+fn ComposerPopupSelect(
+    label: &'static str,
+    selected_value: String,
+    selected_label: String,
+    options: Vec<SelectChoice>,
+    searchable: bool,
+    min_width_class: &'static str,
+    on_select: EventHandler<String>,
+) -> Element {
+    let mut open = use_signal(|| false);
+    let mut query = use_signal(String::new);
+    let is_open = open();
+    let query_value = query.read().clone();
+    let visible_options = filter_select_options(&options, &query_value, 12);
+    let button_label = if selected_label.trim().is_empty() {
+        label.to_string()
+    } else {
+        selected_label
+    };
+
+    rsx! {
+        div { class: "relative",
+            button {
+                class: "{min_width_class} inline-flex h-7 items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
+                type: "button",
+                aria_label: "{label}",
+                onclick: move |_| {
+                    query.set(String::new());
+                    open.set(true);
+                },
+                span { class: "min-w-0 flex-1 truncate", "{button_label}" }
+                svg {
+                    class: "size-3 shrink-0",
+                    view_box: "0 0 20 20",
+                    fill: "currentColor",
+                    path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
+                }
+            }
+            if is_open {
+                div {
+                    class: "absolute bottom-8 left-0 z-50 w-72 rounded-md border border-line bg-panel p-1 shadow-lg",
+                    "data-testid": "composer-popup-select",
+                    if searchable {
+                        input {
+                            class: "mb-1 h-8 w-full rounded bg-code px-2 text-xs text-ink outline-none placeholder:text-muted",
+                            value: "{query_value}",
+                            placeholder: "{button_label}",
+                            autofocus: true,
+                            oninput: move |event| query.set(event.value()),
+                            onkeydown: move |event| {
+                                if event.key() == Key::Escape {
+                                    open.set(false);
+                                }
+                            },
+                        }
+                    }
+                    div { class: "max-h-72 overflow-y-auto py-0.5",
+                        for choice in visible_options {
+                            button {
+                                class: if choice.value == selected_value {
+                                    "flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-ink bg-panel-soft"
+                                } else {
+                                    "flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-muted hover:bg-panel-soft hover:text-ink"
+                                },
+                                type: "button",
+                                onclick: move |_| {
+                                    on_select.call(choice.value.clone());
+                                    query.set(String::new());
+                                    open.set(false);
+                                },
+                                span { class: "min-w-0 truncate", "{choice.label}" }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -180,7 +274,11 @@ fn turn_visible_chars(turn: &Turn) -> usize {
 
 fn item_visible_chars(item: &ThreadItem) -> usize {
     match item {
-        ThreadItem::UserMessage { text, .. } | ThreadItem::AgentMessage { text, .. } => text.len(),
+        ThreadItem::UserMessage { content, .. } => user_input_text(content).len(),
+        ThreadItem::HookPrompt { fragments, .. } => {
+            fragments.iter().map(|item| item.text.len()).sum()
+        }
+        ThreadItem::AgentMessage { text, .. } => text.len(),
         ThreadItem::Reasoning {
             summary, content, ..
         } => summary.iter().chain(content.iter()).map(String::len).sum(),
@@ -197,8 +295,14 @@ fn item_visible_chars(item: &ThreadItem) -> usize {
         } => {
             server.len()
                 + tool.len()
-                + result.as_deref().map(str::len).unwrap_or(0)
-                + error.as_deref().map(str::len).unwrap_or(0)
+                + result
+                    .as_ref()
+                    .map(|value| value.to_string().len())
+                    .unwrap_or(0)
+                + error
+                    .as_ref()
+                    .map(|value| value.to_string().len())
+                    .unwrap_or(0)
         }
         ThreadItem::DynamicToolCall {
             namespace, tool, ..
@@ -226,6 +330,57 @@ fn effort_options(models: &[ModelSummary], selected_model: &str) -> Vec<String> 
     options
 }
 
+pub fn model_select_options(models: &[ModelSummary]) -> Vec<SelectChoice> {
+    models
+        .iter()
+        .map(|model| SelectChoice {
+            value: model_request_value(model).to_string(),
+            label: if model.display_name.trim().is_empty() {
+                model_request_value(model).to_string()
+            } else {
+                model.display_name.clone()
+            },
+        })
+        .filter(|choice| !choice.value.trim().is_empty())
+        .collect()
+}
+
+pub fn effort_select_options(models: &[ModelSummary], selected_model: &str) -> Vec<SelectChoice> {
+    effort_options(models, selected_model)
+        .into_iter()
+        .map(|effort| SelectChoice {
+            label: effort_label(&effort),
+            value: effort,
+        })
+        .collect()
+}
+
+pub fn filter_select_options(
+    options: &[SelectChoice],
+    query: &str,
+    limit: usize,
+) -> Vec<SelectChoice> {
+    let query = query.trim().to_ascii_lowercase();
+    options
+        .iter()
+        .filter(|choice| {
+            query.is_empty()
+                || choice.value.to_ascii_lowercase().contains(&query)
+                || choice.label.to_ascii_lowercase().contains(&query)
+        })
+        .take(limit)
+        .cloned()
+        .collect()
+}
+
+pub fn selected_effort_label(selected_effort: &str) -> String {
+    if selected_effort.trim().is_empty() {
+        "Effort".to_string()
+    } else {
+        effort_label(selected_effort)
+    }
+}
+
 pub fn effort_label(effort: &str) -> String {
     effort
         .split(['_', '-'])
@@ -247,6 +402,19 @@ pub fn model_request_value(model: &ModelSummary) -> &str {
     } else {
         &model.model
     }
+}
+
+pub fn selected_model_placeholder(models: &[ModelSummary], selected_model: &str) -> String {
+    let selected_model = selected_model.trim();
+    if selected_model.is_empty() {
+        return "Select model".to_string();
+    }
+    models
+        .iter()
+        .find(|model| model_request_value(model) == selected_model)
+        .map(|model| model.display_name.clone())
+        .filter(|name| !name.trim().is_empty())
+        .unwrap_or_else(|| selected_model.to_string())
 }
 
 #[cfg(test)]

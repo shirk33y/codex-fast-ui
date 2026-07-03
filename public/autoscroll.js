@@ -47,6 +47,7 @@
         wrap.appendChild(pre);
         pre.classList.add('cfu-code-collapsed');
         pre.style.maxHeight = `${maxHeight}px`;
+        pre.scrollTop = pre.scrollHeight;
 
         const button = document.createElement('button');
         button.className = 'cfu-code-expand';
@@ -60,7 +61,7 @@
           pre.style.maxHeight = expanded ? 'none' : `${maxHeight}px`;
           button.classList.toggle('is-open', expanded);
           button.setAttribute('aria-label', expanded ? 'Collapse code block' : 'Expand code block');
-          if (expanded) pre.scrollTop = pre.scrollHeight;
+          pre.scrollTop = expanded ? 0 : pre.scrollHeight;
         });
         wrap.appendChild(button);
       });
@@ -123,6 +124,7 @@
         btn.style.display = 'none';
       });
     }
+    if (!window.__cfuUserScrolled) el.scrollTop = el.scrollHeight;
     update();
     anchorSubmittedUser();
     bindDynamicBlocks(el);

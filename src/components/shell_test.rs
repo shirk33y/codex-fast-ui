@@ -1,4 +1,6 @@
-use super::{header_copy_text, status_dot_class};
+use super::{
+    empty_thread_message, header_copy_text, notice_class, status_dot_class, AppNoticeTone,
+};
 
 #[test]
 fn prefers_selected_thread_id_for_copy_payload() {
@@ -24,4 +26,31 @@ fn status_dot_highlights_active_states() {
     assert!(status_dot_class("waiting on approval").contains("bg-warn"));
     assert!(status_dot_class("system error").contains("bg-bad"));
     assert!(status_dot_class("idle").contains("bg-muted"));
+}
+
+#[test]
+fn notice_class_distinguishes_info_and_error() {
+    assert!(notice_class(&AppNoticeTone::Info).contains("text-ink"));
+    assert!(notice_class(&AppNoticeTone::Error).contains("text-bad"));
+}
+
+#[test]
+fn empty_selected_thread_shows_loading_instead_of_missing_data() {
+    let message = empty_thread_message(true, Some("thread-123"), None);
+
+    assert_eq!(message, "Thread is loading.");
+}
+
+#[test]
+fn empty_idle_thread_is_distinct_from_loading() {
+    let message = empty_thread_message(true, Some("thread-123"), Some("idle"));
+
+    assert_eq!(message, "Thread has no messages yet.");
+}
+
+#[test]
+fn empty_visible_turns_are_labeled_without_claiming_load_failure() {
+    let message = empty_thread_message(false, Some("thread-123"), Some("idle"));
+
+    assert_eq!(message, "No visible messages yet.");
 }

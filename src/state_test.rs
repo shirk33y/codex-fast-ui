@@ -153,3 +153,28 @@ fn assistant_message_discards_phase_metadata() {
         })
     );
 }
+
+#[test]
+fn custom_tool_call_preserves_dynamic_arguments() {
+    let item = map_payload_to_item(&json!({
+        "type": "custom_tool_call",
+        "id": "tool-1",
+        "namespace": "apps",
+        "name": "lookup_item",
+        "input": {"id": "123"}
+    }));
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::DynamicToolCall {
+            id: "tool-1".to_string(),
+            namespace: Some("apps".to_string()),
+            tool: "lookup item".to_string(),
+            arguments: json!({"id": "123"}),
+            status: "running".to_string(),
+            content_items: None,
+            success: None,
+            duration_ms: None,
+        })
+    );
+}

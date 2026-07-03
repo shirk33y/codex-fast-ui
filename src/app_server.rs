@@ -1,9 +1,20 @@
-use crate::types::{ConversationSummary, FileChangeEntry, ModelSummary, ThreadItem, Turn};
+use crate::types::{
+    user_input_text, ConversationSummary, FileChangeEntry, HookPromptFragment,
+    McpToolCallAppContext, ModelSummary, PendingAppRequest, PendingAppRequestKind,
+    PendingRequestAction, PendingRequestOption, PendingRequestQuestion, PendingRequestResponse,
+    ThreadItem, Turn, UserInput,
+};
 use dioxus::prelude::*;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+use std::collections::HashMap;
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+use std::sync::{Mutex, OnceLock};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThread {
@@ -45,7 +56,20 @@ pub struct PromptSubmitRequest {
 pub struct PromptSubmitResponse {
     pub thread_id: Option<String>,
     pub turn_id: Option<String>,
+    pub pushed_frames: Vec<AppServerPushedFrame>,
     pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PendingRequestResponseResult {
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AppServerPushedFrame {
+    pub id: Option<i64>,
+    pub method: String,
+    pub params: Value,
 }
 
 #[server]
@@ -67,7 +91,7 @@ pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThreadRes
             title: Some(thread.summary.title.clone()),
             turns: thread.turns,
             error: None,
-            status: Some(thread.summary.status),
+            status: visible_thread_status(&thread.summary.status),
             cwd: Some(thread.summary.cwd),
         }),
         Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_thread_response(err)),
@@ -100,6 +124,7 @@ pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<Promp
         return Ok(PromptSubmitResponse {
             thread_id: request.thread_id,
             turn_id: None,
+            pushed_frames: Vec::new(),
             error: Some("Prompt is empty.".to_string()),
         });
     }
@@ -109,6 +134,19 @@ pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<Promp
         Err(err) => Ok(PromptSubmitResponse {
             thread_id: None,
             turn_id: None,
+            pushed_frames: Vec::new(),
+            error: Some(user_facing_error_message(err)),
+        }),
+    }
+}
+
+#[server]
+pub async fn respond_to_pending_request(
+    action: PendingRequestAction,
+) -> ServerFnResult<PendingRequestResponseResult> {
+    match respond_to_pending_request_via_app_server(action).await {
+        Ok(()) => Ok(PendingRequestResponseResult { error: None }),
+        Err(err) => Ok(PendingRequestResponseResult {
             error: Some(user_facing_error_message(err)),
         }),
     }
@@ -222,25 +260,70 @@ async fn submit_prompt_via_app_server(
         .filter(|id| !id.trim().is_empty())
     {
         Some(thread_id) => thread_id.to_string(),
-        None => {
-            let result = client
-                .request("thread/start", thread_start_params(&request))
-                .await?;
-            result["thread"]["id"]
-                .as_str()
-                .ok_or_else(|| "thread/start returned no thread id".to_string())?
-                .to_string()
-        }
+        None => start_thread(&mut client, &request).await?,
     };
 
-    let result = client
+    let result = match client
         .request("turn/start", turn_start_params(&thread_id, &request))
-        .await?;
+        .await
+    {
+        Ok(result) => result,
+        Err(err) if is_thread_not_found(&err) => {
+            let thread_id = start_thread(&mut client, &request).await?;
+            let result = client
+                .request("turn/start", turn_start_params(&thread_id, &request))
+                .await?;
+            let pushed_frames = client.take_pending_frames();
+            store_client_for_pending_requests(client, &pushed_frames);
+            return Ok(PromptSubmitResponse {
+                thread_id: Some(thread_id),
+                turn_id: result["turn"]["id"].as_str().map(String::from),
+                pushed_frames,
+                error: None,
+            });
+        }
+        Err(err) => return Err(err),
+    };
+    let pushed_frames = client.take_pending_frames();
+    store_client_for_pending_requests(client, &pushed_frames);
     Ok(PromptSubmitResponse {
         thread_id: Some(thread_id),
         turn_id: result["turn"]["id"].as_str().map(String::from),
+        pushed_frames,
         error: None,
     })
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn respond_to_pending_request_via_app_server(
+    action: PendingRequestAction,
+) -> Result<(), String> {
+    let result = pending_request_response_payload(&action.response);
+    let (client_id, mut client) = take_client_for_pending_request(action.request_id)?;
+    client.send_response(action.request_id, result).await?;
+    store_client_if_requests_remain(client_id, client);
+    Ok(())
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+async fn respond_to_pending_request_via_app_server(
+    _action: PendingRequestAction,
+) -> Result<(), String> {
+    Err("app-server responses require the server runtime".to_string())
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn start_thread(
+    client: &mut AppServerClient,
+    request: &PromptSubmitRequest,
+) -> Result<String, String> {
+    let result = client
+        .request("thread/start", thread_start_params(request))
+        .await?;
+    result["thread"]["id"]
+        .as_str()
+        .ok_or_else(|| "thread/start returned no thread id".to_string())
+        .map(str::to_string)
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -251,6 +334,7 @@ type AppServerWs =
 struct AppServerClient {
     ws: AppServerWs,
     next_id: i64,
+    pending_frames: Vec<AppServerPushedFrame>,
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -259,7 +343,11 @@ impl AppServerClient {
         let (ws, _) = tokio_tungstenite::connect_async(url)
             .await
             .map_err(|err| format!("WebSocket open failed: {err}"))?;
-        let mut client = Self { ws, next_id: 1 };
+        let mut client = Self {
+            ws,
+            next_id: 1,
+            pending_frames: Vec::new(),
+        };
         client.initialize().await?;
         Ok(client)
     }
@@ -287,14 +375,112 @@ impl AppServerClient {
     }
 
     async fn request_raw(&mut self, method: &str, params: Value) -> Result<Value, String> {
-        app_server_round_trip(&mut self.ws, &mut self.next_id, method, params).await
+        app_server_round_trip(
+            &mut self.ws,
+            &mut self.next_id,
+            &mut self.pending_frames,
+            method,
+            params,
+        )
+        .await
     }
+
+    fn take_pending_frames(&mut self) -> Vec<AppServerPushedFrame> {
+        std::mem::take(&mut self.pending_frames)
+    }
+
+    async fn send_response(&mut self, id: i64, result: Value) -> Result<(), String> {
+        app_server_response(&mut self.ws, id, result).await
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+static PENDING_CLIENT_ID: AtomicU64 = AtomicU64::new(1);
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+static PENDING_CLIENTS: OnceLock<Mutex<HashMap<u64, AppServerClient>>> = OnceLock::new();
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+static PENDING_REQUEST_CLIENTS: OnceLock<Mutex<HashMap<i64, u64>>> = OnceLock::new();
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn pending_clients() -> &'static Mutex<HashMap<u64, AppServerClient>> {
+    PENDING_CLIENTS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn pending_request_clients() -> &'static Mutex<HashMap<i64, u64>> {
+    PENDING_REQUEST_CLIENTS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn store_client_for_pending_requests(client: AppServerClient, frames: &[AppServerPushedFrame]) {
+    let request_ids = frames
+        .iter()
+        .filter_map(|frame| frame.id)
+        .collect::<Vec<_>>();
+    if request_ids.is_empty() {
+        return;
+    }
+
+    let client_id = PENDING_CLIENT_ID.fetch_add(1, Ordering::Relaxed);
+    pending_clients()
+        .lock()
+        .expect("pending clients lock")
+        .insert(client_id, client);
+    let mut requests = pending_request_clients()
+        .lock()
+        .expect("pending request map lock");
+    for request_id in request_ids {
+        requests.insert(request_id, client_id);
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn take_client_for_pending_request(request_id: i64) -> Result<(u64, AppServerClient), String> {
+    let client_id = pending_request_clients()
+        .lock()
+        .expect("pending request map lock")
+        .remove(&request_id)
+        .ok_or_else(|| "pending app-server request is no longer available".to_string())?;
+    let client = pending_clients()
+        .lock()
+        .expect("pending clients lock")
+        .remove(&client_id)
+        .ok_or_else(|| "pending app-server connection is no longer available".to_string())?;
+    Ok((client_id, client))
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn store_client_if_requests_remain(client_id: u64, client: AppServerClient) {
+    let has_remaining_request = pending_request_clients()
+        .lock()
+        .expect("pending request map lock")
+        .values()
+        .any(|mapped_client_id| *mapped_client_id == client_id);
+    if has_remaining_request {
+        pending_clients()
+            .lock()
+            .expect("pending clients lock")
+            .insert(client_id, client);
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum AppServerFrame {
+    Response {
+        id: i64,
+        result: Option<Value>,
+        error: Option<Value>,
+    },
+    Request(AppServerPushedFrame),
+    Notification(AppServerPushedFrame),
+    Unknown(Value),
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn app_server_round_trip<S>(
     ws: &mut S,
     next_id: &mut i64,
+    pending_frames: &mut Vec<AppServerPushedFrame>,
     method: &str,
     params: Value,
 ) -> Result<Value, String>
@@ -330,19 +516,338 @@ where
         let tokio_tungstenite::tungstenite::Message::Text(raw) = frame else {
             continue;
         };
-        let response: Value = serde_json::from_str(&raw)
+        let frame: Value = serde_json::from_str(&raw)
             .map_err(|err| format!("{method} returned invalid JSON: {err}"))?;
-        if response["id"].as_i64() != Some(id) {
-            continue;
+        match classify_app_server_frame(frame) {
+            AppServerFrame::Response {
+                id: response_id,
+                result,
+                error,
+            } if response_id == id => {
+                if let Some(error) = error {
+                    return Err(error["message"]
+                        .as_str()
+                        .map(String::from)
+                        .unwrap_or_else(|| format!("{method} failed: {error}")));
+                }
+                return Ok(result.unwrap_or(Value::Null));
+            }
+            AppServerFrame::Request(request) | AppServerFrame::Notification(request) => {
+                pending_frames.push(request);
+            }
+            AppServerFrame::Response { .. } | AppServerFrame::Unknown(_) => {}
         }
-        if let Some(error) = response.get("error") {
-            return Err(error["message"]
-                .as_str()
-                .map(String::from)
-                .unwrap_or_else(|| format!("{method} failed: {error}")));
-        }
-        return Ok(response.get("result").cloned().unwrap_or(Value::Null));
     }
+}
+
+fn classify_app_server_frame(value: Value) -> AppServerFrame {
+    let id = value.get("id").and_then(Value::as_i64);
+    let method = value.get("method").and_then(Value::as_str);
+
+    match (id, method) {
+        (Some(id), None) => AppServerFrame::Response {
+            id,
+            result: value.get("result").cloned(),
+            error: value.get("error").cloned(),
+        },
+        (Some(id), Some(method)) => AppServerFrame::Request(AppServerPushedFrame {
+            id: Some(id),
+            method: method.to_string(),
+            params: value.get("params").cloned().unwrap_or(Value::Null),
+        }),
+        (None, Some(method)) => AppServerFrame::Notification(AppServerPushedFrame {
+            id: None,
+            method: method.to_string(),
+            params: value.get("params").cloned().unwrap_or(Value::Null),
+        }),
+        (None, None) => AppServerFrame::Unknown(value),
+    }
+}
+
+pub(crate) fn pending_requests_from_frames(
+    frames: &[AppServerPushedFrame],
+) -> Vec<PendingAppRequest> {
+    frames
+        .iter()
+        .filter_map(pending_request_from_frame)
+        .collect()
+}
+
+pub(crate) fn pending_request_from_frame(
+    frame: &AppServerPushedFrame,
+) -> Option<PendingAppRequest> {
+    let request_id = frame.id?;
+    let params = &frame.params;
+    let thread_id = params["threadId"].as_str().map(String::from);
+    let turn_id = params["turnId"].as_str().map(String::from);
+    let item_id = params["itemId"].as_str().map(String::from);
+    let request = match frame.method.as_str() {
+        "item/commandExecution/requestApproval" => {
+            let command = string_or_json(&params["command"]);
+            let reason = params["reason"].as_str().map(String::from);
+            let cwd = string_or_json_option(params.get("cwd"));
+            let decisions = approval_decisions(params.get("availableDecisions"));
+            PendingAppRequest {
+                request_id,
+                method: frame.method.clone(),
+                title: "Command approval".to_string(),
+                body: non_empty_string(reason.as_deref()).unwrap_or_else(|| command.clone()),
+                thread_id,
+                turn_id,
+                item_id,
+                kind: PendingAppRequestKind::CommandApproval {
+                    command,
+                    cwd,
+                    reason,
+                    decisions,
+                },
+                raw_params: params.clone(),
+            }
+        }
+        "item/fileChange/requestApproval" => {
+            let reason = params["reason"].as_str().map(String::from);
+            let grant_root = string_or_json_option(params.get("grantRoot"));
+            PendingAppRequest {
+                request_id,
+                method: frame.method.clone(),
+                title: "File change approval".to_string(),
+                body: non_empty_string(reason.as_deref())
+                    .or_else(|| grant_root.clone())
+                    .unwrap_or_else(|| "Codex wants to edit files.".to_string()),
+                thread_id,
+                turn_id,
+                item_id,
+                kind: PendingAppRequestKind::FileChangeApproval {
+                    reason,
+                    grant_root,
+                    decisions: vec![
+                        "accept".to_string(),
+                        "decline".to_string(),
+                        "cancel".to_string(),
+                    ],
+                },
+                raw_params: params.clone(),
+            }
+        }
+        "item/permissions/requestApproval" => PendingAppRequest {
+            request_id,
+            method: frame.method.clone(),
+            title: "Permission request".to_string(),
+            body: params["reason"]
+                .as_str()
+                .unwrap_or("Codex requested additional permissions.")
+                .to_string(),
+            thread_id,
+            turn_id,
+            item_id,
+            kind: PendingAppRequestKind::PermissionsApproval {
+                reason: params["reason"].as_str().map(String::from),
+            },
+            raw_params: params.clone(),
+        },
+        "mcpServer/elicitation/request" => PendingAppRequest {
+            request_id,
+            method: frame.method.clone(),
+            title: "MCP elicitation".to_string(),
+            body: params["message"]
+                .as_str()
+                .or_else(|| params["request"]["message"].as_str())
+                .unwrap_or("An MCP server requested input.")
+                .to_string(),
+            thread_id,
+            turn_id,
+            item_id,
+            kind: PendingAppRequestKind::McpElicitation {
+                server_name: params["serverName"].as_str().map(String::from),
+                message: params["message"]
+                    .as_str()
+                    .or_else(|| params["request"]["message"].as_str())
+                    .map(String::from),
+            },
+            raw_params: params.clone(),
+        },
+        "item/tool/requestUserInput" => {
+            let questions = pending_request_questions(&params["questions"]);
+            PendingAppRequest {
+                request_id,
+                method: frame.method.clone(),
+                title: "Questions".to_string(),
+                body: request_user_input_body(&questions),
+                thread_id,
+                turn_id,
+                item_id,
+                kind: PendingAppRequestKind::RequestUserInput {
+                    questions,
+                    auto_resolution_ms: params["autoResolutionMs"].as_u64(),
+                },
+                raw_params: params.clone(),
+            }
+        }
+        _ => PendingAppRequest {
+            request_id,
+            method: frame.method.clone(),
+            title: frame.method.clone(),
+            body: "App-server requested input.".to_string(),
+            thread_id,
+            turn_id,
+            item_id,
+            kind: PendingAppRequestKind::Raw {
+                method: frame.method.clone(),
+            },
+            raw_params: params.clone(),
+        },
+    };
+    Some(request)
+}
+
+pub(crate) fn pending_request_response_payload(response: &PendingRequestResponse) -> Value {
+    match response {
+        PendingRequestResponse::ApprovalDecision { decision } => {
+            serde_json::json!({ "decision": decision })
+        }
+        PendingRequestResponse::UserInput { answers } => {
+            serde_json::json!({ "answers": crate::types::pending_user_input_answer_map(answers) })
+        }
+        PendingRequestResponse::Elicitation {
+            action,
+            content,
+            meta,
+        } => serde_json::json!({
+            "action": action,
+            "content": content,
+            "_meta": meta,
+        }),
+        PendingRequestResponse::Raw { result } => result.clone(),
+    }
+}
+
+pub(crate) fn auto_response_action(request: &PendingAppRequest) -> Option<PendingRequestAction> {
+    let response = match &request.kind {
+        PendingAppRequestKind::CommandApproval { .. }
+        | PendingAppRequestKind::FileChangeApproval { .. } => {
+            PendingRequestResponse::ApprovalDecision {
+                decision: "accept".to_string(),
+            }
+        }
+        PendingAppRequestKind::PermissionsApproval { .. } => PendingRequestResponse::Raw {
+            result: serde_json::json!({
+                "permissions": request.raw_params.get("permissions").cloned().unwrap_or_else(|| serde_json::json!({})),
+                "scope": "turn",
+            }),
+        },
+        PendingAppRequestKind::McpElicitation { .. } => PendingRequestResponse::Elicitation {
+            action: "accept".to_string(),
+            content: None,
+            meta: None,
+        },
+        PendingAppRequestKind::RequestUserInput { .. } => PendingRequestResponse::UserInput {
+            answers: Vec::new(),
+        },
+        PendingAppRequestKind::Raw { .. } => return None,
+    };
+
+    Some(PendingRequestAction {
+        request_id: request.request_id,
+        method: request.method.clone(),
+        response,
+    })
+}
+
+pub(crate) fn auto_response_actions_from_frames(
+    frames: &[AppServerPushedFrame],
+) -> Vec<PendingRequestAction> {
+    pending_requests_from_frames(frames)
+        .iter()
+        .filter_map(auto_response_action)
+        .collect()
+}
+
+fn pending_request_questions(value: &Value) -> Vec<PendingRequestQuestion> {
+    value
+        .as_array()
+        .map(|questions| {
+            questions
+                .iter()
+                .map(|question| PendingRequestQuestion {
+                    id: text(question, "id"),
+                    header: text(question, "header"),
+                    question: text(question, "question"),
+                    is_other: question["isOther"].as_bool().unwrap_or(false),
+                    is_secret: question["isSecret"].as_bool().unwrap_or(false),
+                    options: question["options"]
+                        .as_array()
+                        .map(|options| {
+                            options
+                                .iter()
+                                .map(|option| PendingRequestOption {
+                                    label: text(option, "label"),
+                                    description: text(option, "description"),
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn request_user_input_body(questions: &[PendingRequestQuestion]) -> String {
+    match questions {
+        [] => "Codex requested input.".to_string(),
+        [question] => question.question.clone(),
+        questions => format!("{} questions need answers.", questions.len()),
+    }
+}
+
+fn approval_decisions(value: Option<&Value>) -> Vec<String> {
+    let decisions = value
+        .and_then(Value::as_array)
+        .map(|items| items.iter().filter_map(decision_name).collect::<Vec<_>>())
+        .unwrap_or_default();
+    if decisions.is_empty() {
+        vec![
+            "accept".to_string(),
+            "decline".to_string(),
+            "cancel".to_string(),
+        ]
+    } else {
+        decisions
+    }
+}
+
+fn decision_name(value: &Value) -> Option<String> {
+    value
+        .as_str()
+        .map(String::from)
+        .or_else(|| value["type"].as_str().map(String::from))
+}
+
+fn string_or_json_option(value: Option<&Value>) -> Option<String> {
+    value.and_then(|value| {
+        if value.is_null() {
+            None
+        } else {
+            Some(string_or_json(value))
+        }
+    })
+}
+
+fn string_or_json(value: &Value) -> String {
+    value.as_str().map(String::from).unwrap_or_else(|| {
+        if value.is_null() {
+            String::new()
+        } else {
+            value.to_string()
+        }
+    })
+}
+
+fn non_empty_string(value: Option<&str>) -> Option<String> {
+    value
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(String::from)
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -359,6 +864,22 @@ where
     ))
     .await
     .map_err(|err| format!("{method} notify failed: {err}"))
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn app_server_response<S>(ws: &mut S, id: i64, result: Value) -> Result<(), String>
+where
+    S: futures_util::Sink<
+            tokio_tungstenite::tungstenite::Message,
+            Error = tokio_tungstenite::tungstenite::Error,
+        > + Unpin,
+{
+    let message = serde_json::json!({ "id": id, "result": result }).to_string();
+    ws.send(tokio_tungstenite::tungstenite::Message::Text(
+        message.into(),
+    ))
+    .await
+    .map_err(|err| format!("app-server response send failed: {err}"))
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -381,6 +902,11 @@ fn is_app_server_unavailable(error: &str) -> bool {
         || error.contains("websocket connection failed")
         || error.contains("connection refused")
         || error.contains("connection closed")
+}
+
+fn is_thread_not_found(error: &str) -> bool {
+    let error = error.to_ascii_lowercase();
+    error.contains("thread not found")
 }
 
 pub(crate) fn unavailable_list_response(error: impl std::fmt::Display) -> AppServerListResponse {
@@ -446,8 +972,8 @@ fn turn_from_value(turn: &Value) -> Option<Turn> {
         .map(|items| items.iter().filter_map(item_from_value).collect())
         .unwrap_or_default();
     let user_message = items.iter().find_map(|item| {
-        if let ThreadItem::UserMessage { text, .. } = item {
-            Some(text.clone())
+        if let ThreadItem::UserMessage { content, .. } = item {
+            Some(user_input_text(content))
         } else {
             None
         }
@@ -471,9 +997,13 @@ fn item_from_value(item: &Value) -> Option<ThreadItem> {
     match item["type"].as_str()? {
         "userMessage" => Some(ThreadItem::UserMessage {
             id: text(item, "id"),
-            text: extract_user_content(&item["content"]),
+            client_id: item["clientId"].as_str().map(String::from),
+            content: extract_user_content(&item["content"]),
         }),
-        "hookPrompt" => None,
+        "hookPrompt" => Some(ThreadItem::HookPrompt {
+            id: text_id(item),
+            fragments: hook_prompt_fragments(&item["fragments"]),
+        }),
         "agentMessage" => {
             let message_text = text(item, "text");
             if message_text.trim().is_empty() {
@@ -512,21 +1042,28 @@ fn item_from_value(item: &Value) -> Option<ThreadItem> {
             server: text(item, "server"),
             tool: text(item, "tool"),
             status: text(item, "status"),
-            result: item["result"].as_str().map(String::from),
-            error: item["error"].as_str().map(String::from),
+            arguments: item.get("arguments").cloned().unwrap_or(Value::Null),
+            app_context: app_context_from_value(item.get("appContext")),
+            mcp_app_resource_uri: item["mcpAppResourceUri"].as_str().map(String::from),
+            plugin_id: item["pluginId"].as_str().map(String::from),
+            result: json_option(item.get("result")),
+            error: json_option(item.get("error")),
             duration_ms: item["durationMs"].as_i64(),
         }),
         "dynamicToolCall" => Some(ThreadItem::DynamicToolCall {
             id: text_id(item),
             namespace: item["namespace"].as_str().map(String::from),
-            tool: text(item, "tool").replace('_', " "),
+            tool: text(item, "tool"),
+            arguments: item.get("arguments").cloned().unwrap_or(Value::Null),
             status: text(item, "status"),
+            content_items: item["contentItems"].as_array().cloned(),
             success: item["success"].as_bool(),
             duration_ms: item["durationMs"].as_i64(),
         }),
         "webSearch" => Some(ThreadItem::WebSearch {
             id: text_id(item),
             query: text(item, "query"),
+            action: json_option(item.get("action")),
         }),
         "imageView" => Some(ThreadItem::ImageView {
             id: text_id(item),
@@ -617,17 +1154,82 @@ fn file_change_entries(changes: &Value) -> Vec<FileChangeEntry> {
         .collect()
 }
 
-fn extract_user_content(content: &Value) -> String {
+fn extract_user_content(content: &Value) -> Vec<UserInput> {
     match content {
-        Value::String(text) => text.clone(),
-        Value::Array(items) => items
-            .iter()
-            .filter_map(content_text)
-            .collect::<Vec<_>>()
-            .join("\n"),
-        Value::Object(_) => content_text(content).unwrap_or_default(),
-        _ => String::new(),
+        Value::String(text) => vec![UserInput::Text {
+            text: text.clone(),
+            text_elements: Vec::new(),
+        }],
+        Value::Array(items) => items.iter().map(user_input_from_value).collect(),
+        Value::Object(_) => vec![user_input_from_value(content)],
+        _ => Vec::new(),
     }
+}
+
+fn user_input_from_value(value: &Value) -> UserInput {
+    match value["type"].as_str().unwrap_or("text") {
+        "text" => UserInput::Text {
+            text: content_text(value).unwrap_or_default(),
+            text_elements: value["textElements"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default(),
+        },
+        "image" => UserInput::Image {
+            url: text(value, "url"),
+            detail: json_option(value.get("detail")),
+        },
+        "localImage" => UserInput::LocalImage {
+            path: text(value, "path"),
+            detail: json_option(value.get("detail")),
+        },
+        "skill" => UserInput::Skill {
+            name: text(value, "name"),
+            path: text(value, "path"),
+        },
+        "mention" => UserInput::Mention {
+            name: text(value, "name"),
+            path: text(value, "path"),
+        },
+        other => UserInput::Other {
+            kind: other.to_string(),
+            data: value.clone(),
+        },
+    }
+}
+
+fn hook_prompt_fragments(value: &Value) -> Vec<HookPromptFragment> {
+    value
+        .as_array()
+        .map(|fragments| {
+            fragments
+                .iter()
+                .map(|fragment| HookPromptFragment {
+                    text: text(fragment, "text"),
+                    hook_run_id: text(fragment, "hookRunId"),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn app_context_from_value(value: Option<&Value>) -> Option<McpToolCallAppContext> {
+    let value = value?;
+    if value.is_null() {
+        return None;
+    }
+    Some(McpToolCallAppContext {
+        connector_id: text(value, "connectorId"),
+        link_id: value["linkId"].as_str().map(String::from),
+        resource_uri: value["resourceUri"].as_str().map(String::from),
+        app_name: value["appName"].as_str().map(String::from),
+        template_id: value["templateId"].as_str().map(String::from),
+        action_name: value["actionName"].as_str().map(String::from),
+    })
+}
+
+fn json_option(value: Option<&Value>) -> Option<Value> {
+    value.filter(|value| !value.is_null()).cloned()
 }
 
 fn content_text(value: &Value) -> Option<String> {
@@ -745,8 +1347,17 @@ fn thread_status_label(status: &Value) -> String {
         }
         "idle" => "idle".to_string(),
         "systemError" => "system error".to_string(),
-        "notLoaded" => "not loaded".to_string(),
+        "notLoaded" => String::new(),
         other => other.to_string(),
+    }
+}
+
+fn visible_thread_status(status: &str) -> Option<String> {
+    let status = status.trim();
+    if status.is_empty() {
+        None
+    } else {
+        Some(status.to_string())
     }
 }
 
@@ -762,7 +1373,7 @@ fn thread_start_params(request: &PromptSubmitRequest) -> Value {
         "cwd": nullable_text(request.cwd.as_deref()),
         "model": nullable_text(request.model.as_deref()),
         "modelProvider": Value::Null,
-        "approvalPolicy": Value::Null,
+        "approvalPolicy": "never",
         "sandbox": Value::Null,
         "experimentalRawEvents": false,
     })

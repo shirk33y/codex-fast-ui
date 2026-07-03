@@ -1,7 +1,23 @@
 use super::sidebar::Sidebar;
 use crate::components::composer::{estimate_context_usage, Composer};
-use crate::types::{ConversationSummary, ModelSummary, Turn};
+use crate::types::{
+    ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
+    PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, Turn,
+};
 use dioxus::prelude::*;
+use std::collections::HashMap;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AppNoticeTone {
+    Info,
+    Error,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AppNotice {
+    pub message: String,
+    pub tone: AppNoticeTone,
+}
 
 /// Main layout: sidebar + conversation thread + composer.
 #[component]
@@ -18,11 +34,14 @@ pub fn AppShell(
     thread_status: Option<String>,
     composer_status: Option<String>,
     composer_error: Option<String>,
+    notice: Option<AppNotice>,
+    pending_requests: Vec<PendingAppRequest>,
     sending: bool,
     on_select_thread: EventHandler<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
     on_submit_prompt: EventHandler<String>,
+    on_respond_pending_request: EventHandler<PendingRequestAction>,
 ) -> Element {
     // Filter out empty turns
     let visible_turns: Vec<&Turn> = turns
@@ -41,6 +60,14 @@ pub fn AppShell(
             }
 
             div { class: "relative flex flex-1 flex-col min-w-0",
+                if let Some(notice) = notice {
+                    div {
+                        class: "{notice_class(&notice.tone)}",
+                        role: "status",
+                        "data-testid": "app-notice",
+                        "{notice.message}"
+                    }
+                }
                 if let Some(title) = title {
                     header { class: "border-b border-line-soft bg-page/95 px-4 py-2",
                         div { class: "mx-auto flex max-w-5xl items-center gap-3",
@@ -76,11 +103,11 @@ pub fn AppShell(
                     } else if visible_turns.is_empty() {
                         div { class: "flex items-center justify-center h-full",
                             div { class: "text-sm text-muted",
-                                if turns.is_empty() {
-                                    "No conversation data loaded."
-                                } else {
-                                    "All turns are empty."
-                                }
+                                {empty_thread_message(
+                                    turns.is_empty(),
+                                    selected_thread_id.as_deref(),
+                                    thread_status.as_deref(),
+                                )}
                             }
                         }
                     } else {
@@ -105,6 +132,12 @@ pub fn AppShell(
 
                 div { class: "border-t border-line-soft bg-page",
                     div { class: "mx-auto max-w-5xl px-4 py-1.5",
+                        if !pending_requests.is_empty() {
+                            PendingRequestsView {
+                                requests: pending_requests,
+                                on_respond: on_respond_pending_request,
+                            }
+                        }
                         Composer {
                             models,
                             selected_model,
@@ -124,6 +157,261 @@ pub fn AppShell(
     }
 }
 
+#[component]
+fn PendingRequestsView(
+    requests: Vec<PendingAppRequest>,
+    on_respond: EventHandler<PendingRequestAction>,
+) -> Element {
+    rsx! {
+        div {
+            class: "mb-1.5 space-y-1.5",
+            "data-testid": "pending-requests",
+            for request in requests {
+                PendingRequestCard {
+                    request,
+                    on_respond,
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn PendingRequestCard(
+    request: PendingAppRequest,
+    on_respond: EventHandler<PendingRequestAction>,
+) -> Element {
+    let answers = use_signal(HashMap::<String, String>::new);
+    let request_for_submit = request.clone();
+    let submit_answers = move |_| {
+        let submitted_answers = match &request_for_submit.kind {
+            PendingAppRequestKind::RequestUserInput { questions, .. } => questions
+                .iter()
+                .filter_map(|question| {
+                    answers
+                        .peek()
+                        .get(&question.id)
+                        .map(String::to_string)
+                        .filter(|answer| !answer.trim().is_empty())
+                        .map(|answer| PendingUserInputAnswer {
+                            question_id: question.id.clone(),
+                            answers: vec![answer],
+                        })
+                })
+                .collect::<Vec<_>>(),
+            _ => Vec::new(),
+        };
+        on_respond.call(PendingRequestAction {
+            request_id: request_for_submit.request_id,
+            method: request_for_submit.method.clone(),
+            response: PendingRequestResponse::UserInput {
+                answers: submitted_answers,
+            },
+        });
+    };
+
+    rsx! {
+        div {
+            class: "rounded-md border border-warn/50 bg-panel px-3 py-2 text-sm shadow-lg",
+            "data-testid": "pending-request-card",
+            div { class: "flex items-start justify-between gap-3",
+                div { class: "min-w-0",
+                    div { class: "font-medium text-ink", "{request.title}" }
+                    div { class: "mt-0.5 whitespace-pre-wrap break-words text-xs leading-5 text-muted", "{request.body}" }
+                    PendingRequestDetails { request: request.clone(), answers }
+                }
+                PendingRequestActions {
+                    request: request.clone(),
+                    on_respond,
+                    submit_answers,
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn PendingRequestDetails(
+    request: PendingAppRequest,
+    answers: Signal<HashMap<String, String>>,
+) -> Element {
+    rsx! {
+        match &request.kind {
+            PendingAppRequestKind::CommandApproval { command, cwd, reason, .. } => rsx! {
+                div { class: "mt-1 space-y-1 text-xs text-muted",
+                    if let Some(reason) = reason {
+                        div { class: "text-warn", "{reason}" }
+                    }
+                    if let Some(cwd) = cwd {
+                        div { class: "truncate", "{cwd}" }
+                    }
+                    if !command.trim().is_empty() {
+                        pre { class: "max-h-28 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-4 text-ink", "{command}" }
+                    }
+                }
+            },
+            PendingAppRequestKind::FileChangeApproval { reason, grant_root, .. } => rsx! {
+                div { class: "mt-1 space-y-1 text-xs text-muted",
+                    if let Some(reason) = reason {
+                        div { class: "text-warn", "{reason}" }
+                    }
+                    if let Some(grant_root) = grant_root {
+                        div { class: "truncate", "{grant_root}" }
+                    }
+                }
+            },
+            PendingAppRequestKind::RequestUserInput { questions, .. } => rsx! {
+                div { class: "mt-2 space-y-2",
+                    for question in questions {
+                        div { class: "space-y-1",
+                            div { class: "text-xs font-medium text-ink", "{question.header}" }
+                            div { class: "text-xs text-muted", "{question.question}" }
+                            if question.options.is_empty() {
+                                input {
+                                    class: "h-8 w-full rounded border border-line-soft bg-code px-2 text-xs text-ink outline-none focus:border-line",
+                                    r#type: if question.is_secret { "password" } else { "text" },
+                                    value: "{answers.read().get(&question.id).cloned().unwrap_or_default()}",
+                                    oninput: {
+                                        let question_id = question.id.clone();
+                                        move |event| {
+                                            answers.write().insert(question_id.clone(), event.value());
+                                        }
+                                    },
+                                }
+                            } else {
+                                div { class: "flex flex-wrap gap-1",
+                                    for option in &question.options {
+                                        button {
+                                            class: "rounded border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
+                                            type: "button",
+                                            title: "{option.description}",
+                                            onclick: {
+                                                let question_id = question.id.clone();
+                                                let label = option.label.clone();
+                                                move |_| {
+                                                    answers.write().insert(question_id.clone(), label.clone());
+                                                }
+                                            },
+                                            "{option.label}"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            PendingAppRequestKind::PermissionsApproval { reason } => rsx! {
+                if let Some(reason) = reason {
+                    div { class: "mt-1 text-xs text-warn", "{reason}" }
+                }
+            },
+            PendingAppRequestKind::McpElicitation { server_name, message } => rsx! {
+                div { class: "mt-1 space-y-1 text-xs text-muted",
+                    if let Some(server_name) = server_name {
+                        div { class: "truncate", "{server_name}" }
+                    }
+                    if let Some(message) = message {
+                        div { "{message}" }
+                    }
+                }
+            },
+            PendingAppRequestKind::Raw { method } => rsx! {
+                div { class: "mt-1 text-xs text-muted", "{method}" }
+            },
+        }
+    }
+}
+
+#[component]
+fn PendingRequestActions(
+    request: PendingAppRequest,
+    on_respond: EventHandler<PendingRequestAction>,
+    submit_answers: EventHandler<MouseEvent>,
+) -> Element {
+    rsx! {
+        div { class: "flex shrink-0 flex-wrap justify-end gap-1",
+            match &request.kind {
+                PendingAppRequestKind::CommandApproval { decisions, .. }
+                | PendingAppRequestKind::FileChangeApproval { decisions, .. } => rsx! {
+                    for decision in decisions.iter().filter(|decision| visible_decision(decision)) {
+                        button {
+                            class: decision_button_class(decision),
+                            type: "button",
+                            onclick: {
+                                let request = request.clone();
+                                let decision = decision.clone();
+                                move |_| {
+                                    on_respond.call(PendingRequestAction {
+                                        request_id: request.request_id,
+                                        method: request.method.clone(),
+                                        response: PendingRequestResponse::ApprovalDecision {
+                                            decision: decision.clone(),
+                                        },
+                                    });
+                                }
+                            },
+                            "{decision_label(decision)}"
+                        }
+                    }
+                },
+                PendingAppRequestKind::RequestUserInput { .. } => rsx! {
+                    button {
+                        class: "rounded-md bg-ink px-2 py-1 text-xs text-page hover:bg-faint",
+                        type: "button",
+                        onclick: move |event| submit_answers.call(event),
+                        "Submit"
+                    }
+                },
+                _ => rsx! {
+                    button {
+                        class: "rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
+                        type: "button",
+                        onclick: {
+                            let request = request.clone();
+                            move |_| {
+                                on_respond.call(PendingRequestAction {
+                                    request_id: request.request_id,
+                                    method: request.method.clone(),
+                                    response: PendingRequestResponse::Raw {
+                                        result: serde_json::json!({}),
+                                    },
+                                });
+                            }
+                        },
+                        "Dismiss"
+                    }
+                },
+            }
+        }
+    }
+}
+
+fn visible_decision(decision: &str) -> bool {
+    matches!(
+        decision,
+        "accept" | "acceptForSession" | "decline" | "cancel"
+    )
+}
+
+fn decision_label(decision: &str) -> &'static str {
+    match decision {
+        "accept" => "Approve",
+        "acceptForSession" => "Approve session",
+        "decline" => "Decline",
+        "cancel" => "Cancel",
+        _ => "Respond",
+    }
+}
+
+fn decision_button_class(decision: &str) -> &'static str {
+    match decision {
+        "accept" | "acceptForSession" => "rounded-md bg-ink px-2 py-1 text-xs text-page hover:bg-faint",
+        "decline" | "cancel" => "rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
+        _ => "rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
+    }
+}
+
 fn header_copy_text(title: Option<&str>, selected_thread_id: Option<&str>) -> Option<String> {
     selected_thread_id.map(str::to_string).or_else(|| {
         title
@@ -139,6 +427,34 @@ fn status_dot_class(status: &str) -> &'static str {
         }
         "system error" => "inline-block size-2 rounded-full bg-bad",
         _ => "inline-block size-2 rounded-full bg-muted",
+    }
+}
+
+fn notice_class(tone: &AppNoticeTone) -> &'static str {
+    match tone {
+        AppNoticeTone::Info => {
+            "pointer-events-none absolute left-1/2 top-3 z-50 max-w-[min(32rem,calc(100%-2rem))] -translate-x-1/2 rounded-md border border-line bg-panel px-3 py-2 text-sm text-ink shadow-lg"
+        }
+        AppNoticeTone::Error => {
+            "pointer-events-none absolute left-1/2 top-3 z-50 max-w-[min(32rem,calc(100%-2rem))] -translate-x-1/2 rounded-md border border-bad/60 bg-panel px-3 py-2 text-sm text-bad shadow-lg"
+        }
+    }
+}
+
+fn empty_thread_message(
+    no_turns_loaded: bool,
+    selected_thread_id: Option<&str>,
+    thread_status: Option<&str>,
+) -> &'static str {
+    if !no_turns_loaded {
+        return "No visible messages yet.";
+    }
+    if selected_thread_id.is_none() {
+        return "Select a conversation or start a new prompt.";
+    }
+    match thread_status {
+        Some("idle") => "Thread has no messages yet.",
+        _ => "Thread is loading.",
     }
 }
 

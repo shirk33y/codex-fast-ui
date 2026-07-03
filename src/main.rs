@@ -6,12 +6,26 @@ mod render;
 mod state;
 mod types;
 
+use components::shell::{AppNotice, AppNoticeTone};
 use dioxus::prelude::*;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
-use types::{ConversationSummary, ModelSummary};
+use types::{ConversationSummary, ModelSummary, PendingRequestAction, Turn};
 
 const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
+const DEFAULT_MODEL: &str = "opencode-zen/big-pickle";
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const SELECTED_MODEL_STORAGE_KEY: &str = "codex-fast-ui.selected-model";
+
+#[derive(Clone, Debug, PartialEq)]
+struct LiveThreadSnapshot {
+    thread_id: String,
+    title: Option<String>,
+    turns: Vec<Turn>,
+    error: Option<String>,
+    status: Option<String>,
+    cwd: Option<String>,
+}
 
 fn main() {
     #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
@@ -49,10 +63,11 @@ fn AppContent() -> Element {
     let cached_threads = use_signal(Vec::<ConversationSummary>::new);
     let initial_thread_id = initial_thread_id_from_url();
     let mut selected_thread_id = use_signal(|| initial_thread_id.clone());
-    let mut selected_model = use_signal(String::new);
+    let mut selected_model = use_signal(load_selected_model);
     let mut selected_effort = use_signal(String::new);
     let mut composer_status = use_signal(|| None::<String>);
     let mut composer_error = use_signal(|| None::<String>);
+    let mut live_thread_snapshot = use_signal(|| None::<LiveThreadSnapshot>);
     let sending_prompt = use_signal(|| false);
     let refresh_nonce = use_signal(|| 0_u64);
     let selected_id_for_resource = selected_thread_id;
@@ -139,21 +154,31 @@ fn AppContent() -> Element {
         }
     });
 
+    use_effect({
+        let selected_model = selected_model;
+        move || {
+            save_selected_model(&selected_model.read());
+        }
+    });
+
     let conversations: Vec<ConversationSummary> = match thread_list {
         Some(Ok(list)) => list.conversations,
         _ => cached_threads.read().clone(),
     };
-    let loaded_thread = match thread_result {
-        Some(Ok((title, turns, error, status, cwd))) => (title, turns, error, status, cwd),
-        Some(Err(err)) => (
-            None,
-            Vec::new(),
-            Some(app_server::user_facing_error_message(err)),
-            None,
-            None,
-        ),
-        None => (None, Vec::new(), None, None, None),
-    };
+    let selected_id = selected_thread_id.read().clone();
+    let loaded_thread =
+        live_snapshot_for_selected(live_thread_snapshot.read().as_ref(), selected_id.as_deref())
+            .unwrap_or_else(|| match thread_result {
+                Some(Ok((title, turns, error, status, cwd))) => (title, turns, error, status, cwd),
+                Some(Err(err)) => (
+                    None,
+                    Vec::new(),
+                    Some(app_server::user_facing_error_message(err)),
+                    None,
+                    None,
+                ),
+                None => (None, Vec::new(), None, None, None),
+            });
     let (title, turns, error, thread_status, thread_cwd) = loaded_thread;
     let list_error = match threads.read().as_ref() {
         Some(Ok(list)) => list.error.clone(),
@@ -174,6 +199,13 @@ fn AppContent() -> Element {
             .map(|status| format!("Thread {status}"))
     });
     let composer_error_value = composer_error.read().clone().or(model_error);
+    let notice = app_notice(
+        composer_error_value.as_deref(),
+        error.as_deref(),
+        list_error.as_deref(),
+        composer_status_value.as_deref(),
+        thread_status.as_deref(),
+    );
     let current_cwd = thread_cwd.clone().or_else(|| {
         selected_thread_id.read().as_ref().and_then(|selected_id| {
             conversations
@@ -197,10 +229,13 @@ fn AppContent() -> Element {
             thread_status,
             composer_status: composer_status_value,
             composer_error: composer_error_value,
+            notice,
+            pending_requests: Vec::new(),
             sending: sending_prompt(),
             on_select_thread: move |thread_id: String| {
                 composer_error.set(None);
                 composer_status.set(None);
+                live_thread_snapshot.set(None);
                 selected_thread_id.set(Some(thread_id));
             },
             on_select_model: move |model: String| {
@@ -218,6 +253,8 @@ fn AppContent() -> Element {
                     cwd: current_cwd.clone(),
                 };
                 let mut selected_thread_id = selected_thread_id;
+                let mut thread_resource = thread;
+                let mut live_thread_snapshot = live_thread_snapshot;
                 let refresh_nonce = refresh_nonce;
                 let mut composer_status = composer_status;
                 let mut composer_error = composer_error;
@@ -235,15 +272,87 @@ fn AppContent() -> Element {
                                 composer_status.set(None);
                                 return;
                             }
-                            if let Some(thread_id) = response.thread_id {
-                                selected_thread_id.set(Some(thread_id));
+                            let active_thread_id = response.thread_id.clone();
+                            if let Some(thread_id) = &active_thread_id {
+                                selected_thread_id.set(Some(thread_id.clone()));
+                            }
+                            let auto_actions = app_server::auto_response_actions_from_frames(
+                                &response.pushed_frames,
+                            );
+                            if !auto_actions.is_empty() {
+                                composer_status.set(Some("Auto-approving requests...".to_string()));
+                                for action in auto_actions {
+                                    match app_server::respond_to_pending_request(action).await {
+                                        Ok(result) => {
+                                            if let Some(error) = result.error {
+                                                composer_error.set(Some(error));
+                                                composer_status.set(None);
+                                                return;
+                                            }
+                                        }
+                                        Err(err) => {
+                                            composer_error.set(Some(
+                                                app_server::user_facing_error_message(err),
+                                            ));
+                                            composer_status.set(None);
+                                            return;
+                                        }
+                                    }
+                                }
+                            }
+                            if let Some(thread_id) = active_thread_id.as_deref() {
+                                refresh_live_thread_snapshot(
+                                    thread_id,
+                                    &mut live_thread_snapshot,
+                                )
+                                .await;
                             }
                             composer_status.set(Some("Streaming response...".to_string()));
-                            refresh_for_live_turn(refresh_nonce).await;
+                            refresh_for_live_turn(
+                                active_thread_id.as_deref(),
+                                &mut live_thread_snapshot,
+                                &mut thread_resource,
+                                refresh_nonce,
+                            )
+                            .await;
                             composer_status.set(None);
                         }
                         Err(err) => {
                             sending_prompt.set(false);
+                            composer_error.set(Some(app_server::user_facing_error_message(err)));
+                            composer_status.set(None);
+                        }
+                    }
+                });
+            },
+            on_respond_pending_request: move |action: PendingRequestAction| {
+                let mut composer_status = composer_status;
+                let mut composer_error = composer_error;
+                let mut thread_resource = thread;
+                let mut live_thread_snapshot = live_thread_snapshot;
+                let refresh_nonce = refresh_nonce;
+                let active_thread_id = selected_thread_id.read().clone();
+                spawn(async move {
+                    composer_error.set(None);
+                    composer_status.set(Some("Sending response...".to_string()));
+                    match app_server::respond_to_pending_request(action).await {
+                        Ok(result) => {
+                            if let Some(error) = result.error {
+                                composer_error.set(Some(error));
+                                composer_status.set(None);
+                                return;
+                            }
+                            composer_status.set(Some("Streaming response...".to_string()));
+                            refresh_for_live_turn(
+                                active_thread_id.as_deref(),
+                                &mut live_thread_snapshot,
+                                &mut thread_resource,
+                                refresh_nonce,
+                            )
+                            .await;
+                            composer_status.set(None);
+                        }
+                        Err(err) => {
                             composer_error.set(Some(app_server::user_facing_error_message(err)));
                             composer_status.set(None);
                         }
@@ -263,20 +372,105 @@ fn optional_string(value: String) -> Option<String> {
     }
 }
 
+fn app_notice(
+    composer_error: Option<&str>,
+    thread_error: Option<&str>,
+    list_error: Option<&str>,
+    composer_status: Option<&str>,
+    thread_status: Option<&str>,
+) -> Option<AppNotice> {
+    if let Some(message) = composer_error
+        .or(thread_error)
+        .or_else(|| thread_status.filter(|status| *status == "system error"))
+    {
+        return Some(AppNotice {
+            message: message.to_string(),
+            tone: AppNoticeTone::Error,
+        });
+    }
+
+    if let Some(message) =
+        composer_status.filter(|status| !stale_streaming_status(status, thread_status))
+    {
+        return Some(AppNotice {
+            message: message.to_string(),
+            tone: AppNoticeTone::Info,
+        });
+    }
+
+    list_error.map(|message| AppNotice {
+        message: message.to_string(),
+        tone: AppNoticeTone::Info,
+    })
+}
+
+fn stale_streaming_status(status: &str, thread_status: Option<&str>) -> bool {
+    status == "Streaming response..." && matches!(thread_status, Some("idle" | "system error"))
+}
+
+fn live_snapshot_for_selected(
+    snapshot: Option<&LiveThreadSnapshot>,
+    selected_thread_id: Option<&str>,
+) -> Option<(
+    Option<String>,
+    Vec<Turn>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+)> {
+    let snapshot = snapshot?;
+    if Some(snapshot.thread_id.as_str()) != selected_thread_id {
+        return None;
+    }
+    Some((
+        snapshot.title.clone(),
+        snapshot.turns.clone(),
+        snapshot.error.clone(),
+        snapshot.status.clone(),
+        snapshot.cwd.clone(),
+    ))
+}
+
+async fn refresh_live_thread_snapshot(
+    thread_id: &str,
+    snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+) {
+    match app_server::read_thread(thread_id.to_string()).await {
+        Ok(thread) => snapshot.set(Some(LiveThreadSnapshot {
+            thread_id: thread_id.to_string(),
+            title: thread.title,
+            turns: thread.turns,
+            error: thread.error,
+            status: thread.status,
+            cwd: thread.cwd,
+        })),
+        Err(err) => snapshot.set(Some(LiveThreadSnapshot {
+            thread_id: thread_id.to_string(),
+            title: None,
+            turns: Vec::new(),
+            error: Some(app_server::user_facing_error_message(err)),
+            status: None,
+            cwd: None,
+        })),
+    }
+}
+
 fn choose_default_model(models: &[ModelSummary]) -> Option<String> {
     models
         .iter()
-        .find(|model| model.is_default)
+        .find(|model| components::composer::model_request_value(model) == DEFAULT_MODEL)
+        .or_else(|| models.iter().find(|model| model.is_default))
         .or_else(|| models.first())
         .map(|model| components::composer::model_request_value(model).to_string())
         .filter(|model| !model.trim().is_empty())
+        .or_else(|| Some(DEFAULT_MODEL.to_string()))
 }
 
 fn fallback_models() -> Vec<ModelSummary> {
     vec![ModelSummary {
-        id: String::new(),
-        model: String::new(),
-        display_name: "Default".to_string(),
+        id: DEFAULT_MODEL.to_string(),
+        model: DEFAULT_MODEL.to_string(),
+        display_name: DEFAULT_MODEL.to_string(),
         is_default: true,
         default_reasoning_effort: None,
         supported_reasoning_efforts: vec![
@@ -292,10 +486,41 @@ fn bump_refresh(mut refresh_nonce: Signal<u64>) {
     refresh_nonce.set(next);
 }
 
-async fn refresh_for_live_turn(refresh_nonce: Signal<u64>) {
+trait ThreadResourceRefresh {
+    fn refresh_thread(&mut self);
+}
+
+impl<T: 'static> ThreadResourceRefresh for Resource<T> {
+    fn refresh_thread(&mut self) {
+        self.restart();
+    }
+}
+
+fn restart_thread_resource(thread_resource: &mut impl ThreadResourceRefresh) {
+    thread_resource.refresh_thread();
+}
+
+fn refresh_thread_resource(
+    thread_resource: &mut impl ThreadResourceRefresh,
+    refresh_nonce: Signal<u64>,
+) {
+    bump_refresh(refresh_nonce);
+    restart_thread_resource(thread_resource);
+}
+
+async fn refresh_for_live_turn<T: 'static>(
+    thread_id: Option<&str>,
+    live_thread_snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+    thread_resource: &mut Resource<T>,
+    refresh_nonce: Signal<u64>,
+) {
+    let thread_id = thread_id.map(str::to_string);
     for tick in 0..90 {
         sleep_ms(if tick < 20 { 500 } else { 1_000 }).await;
-        bump_refresh(refresh_nonce);
+        if let Some(thread_id) = thread_id.as_deref() {
+            refresh_live_thread_snapshot(thread_id, live_thread_snapshot).await;
+        }
+        refresh_thread_resource(thread_resource, refresh_nonce);
     }
 }
 
@@ -344,6 +569,43 @@ fn save_thread_cache(conversations: &[ConversationSummary]) {
 fn save_thread_cache(_conversations: &[ConversationSummary]) {}
 
 #[cfg(target_arch = "wasm32")]
+fn load_selected_model() -> String {
+    let Some(window) = web_sys::window() else {
+        return DEFAULT_MODEL.to_string();
+    };
+    let Ok(Some(storage)) = window.local_storage() else {
+        return DEFAULT_MODEL.to_string();
+    };
+    storage
+        .get_item(SELECTED_MODEL_STORAGE_KEY)
+        .ok()
+        .flatten()
+        .filter(|model| !model.trim().is_empty())
+        .unwrap_or_else(|| DEFAULT_MODEL.to_string())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load_selected_model() -> String {
+    DEFAULT_MODEL.to_string()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn save_selected_model(model: &str) {
+    let model = model.trim();
+    if model.is_empty() {
+        return;
+    }
+    if let Some(window) = web_sys::window() {
+        if let Ok(Some(storage)) = window.local_storage() {
+            let _ = storage.set_item(SELECTED_MODEL_STORAGE_KEY, model);
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn save_selected_model(_model: &str) {}
+
+#[cfg(target_arch = "wasm32")]
 fn initial_thread_id_from_url() -> Option<String> {
     let window = web_sys::window()?;
     let search = window.location().search().ok()?;
@@ -372,6 +634,7 @@ fn push_thread_id_to_url(thread_id: Option<&str>) {
         url.push_str(thread_id);
     }
     let _ = history.push_state_with_url(&JsValue::NULL, "", Some(&url));
+    crate::platform::focus_prompt();
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -382,9 +645,18 @@ fn choose_selected_thread_id(
     cached_threads: &[ConversationSummary],
     thread_list: Option<&[ConversationSummary]>,
 ) -> Option<String> {
-    initial_thread_id
-        .or_else(|| cached_threads.first().map(|thread| thread.id.clone()))
-        .or_else(|| thread_list.and_then(|list| list.first().map(|thread| thread.id.clone())))
+    if let Some(thread_list) = thread_list {
+        if let Some(initial_thread_id) = initial_thread_id {
+            if thread_list
+                .iter()
+                .any(|thread| thread.id == initial_thread_id)
+            {
+                return Some(initial_thread_id);
+            }
+        }
+        return thread_list.first().map(|thread| thread.id.clone());
+    }
+    initial_thread_id.or_else(|| cached_threads.first().map(|thread| thread.id.clone()))
 }
 
 #[cfg(test)]

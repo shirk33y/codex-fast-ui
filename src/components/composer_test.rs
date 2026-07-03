@@ -1,5 +1,7 @@
 use super::{
-    context_percent, effort_label, estimate_context_usage, model_request_value, ContextUsage,
+    context_percent, effort_label, effort_select_options, estimate_context_usage,
+    filter_select_options, model_request_value, model_select_options, selected_effort_label,
+    selected_model_placeholder, ContextUsage, SelectChoice,
 };
 use crate::types::{ModelSummary, ThreadItem, Turn};
 
@@ -76,4 +78,118 @@ fn model_request_value_prefers_wire_model() {
     };
 
     assert_eq!(model_request_value(&model), "wire-model");
+}
+
+#[test]
+fn selected_model_placeholder_uses_display_name_when_known() {
+    let model = ModelSummary {
+        id: "catalog-id".to_string(),
+        model: "wire-model".to_string(),
+        display_name: "Readable Model".to_string(),
+        is_default: false,
+        default_reasoning_effort: None,
+        supported_reasoning_efforts: Vec::new(),
+    };
+
+    assert_eq!(
+        selected_model_placeholder(&[model], "wire-model"),
+        "Readable Model"
+    );
+}
+
+#[test]
+fn selected_model_placeholder_keeps_unknown_model_value() {
+    assert_eq!(
+        selected_model_placeholder(&[], "opencode-zen/big-pickle"),
+        "opencode-zen/big-pickle"
+    );
+    assert_eq!(selected_model_placeholder(&[], " "), "Select model");
+}
+
+#[test]
+fn model_select_options_keep_wire_value_and_display_label() {
+    let model = ModelSummary {
+        id: "catalog-id".to_string(),
+        model: "wire-model".to_string(),
+        display_name: "Readable Model".to_string(),
+        is_default: false,
+        default_reasoning_effort: None,
+        supported_reasoning_efforts: Vec::new(),
+    };
+
+    assert_eq!(
+        model_select_options(&[model]),
+        [SelectChoice {
+            value: "wire-model".to_string(),
+            label: "Readable Model".to_string(),
+        }]
+    );
+}
+
+#[test]
+fn filter_select_options_keeps_popup_populated_for_empty_query() {
+    let options = (0..16)
+        .map(|idx| SelectChoice {
+            value: format!("model-{idx:02}"),
+            label: format!("Model {idx:02}"),
+        })
+        .collect::<Vec<_>>();
+
+    let filtered = filter_select_options(&options, "", 12);
+
+    assert_eq!(filtered.len(), 12);
+    assert_eq!(filtered[0].value, "model-00");
+    assert_eq!(filtered[11].value, "model-11");
+}
+
+#[test]
+fn filter_select_options_matches_label_or_value() {
+    let options = vec![
+        SelectChoice {
+            value: "opencode-zen/big-pickle".to_string(),
+            label: "Big Pickle".to_string(),
+        },
+        SelectChoice {
+            value: "other".to_string(),
+            label: "Small".to_string(),
+        },
+    ];
+
+    assert_eq!(
+        filter_select_options(&options, "pickle", 12),
+        [options[0].clone()]
+    );
+}
+
+#[test]
+fn effort_select_options_drop_auto_and_sort_values() {
+    let model = ModelSummary {
+        id: "m".to_string(),
+        model: "m".to_string(),
+        display_name: "M".to_string(),
+        is_default: false,
+        default_reasoning_effort: None,
+        supported_reasoning_efforts: vec![
+            "medium".to_string(),
+            "low".to_string(),
+            "high".to_string(),
+        ],
+    };
+
+    let options = effort_select_options(&[model], "m");
+
+    assert_eq!(
+        options
+            .iter()
+            .map(|option| option.value.as_str())
+            .collect::<Vec<_>>(),
+        ["high", "low", "medium"]
+    );
+    assert!(!options.iter().any(|option| option.value.is_empty()));
+}
+
+#[test]
+fn selected_effort_label_has_no_auto_fallback() {
+    assert_eq!(selected_effort_label(""), "Effort");
+    assert_eq!(selected_effort_label("extra_high"), "Extra High");
 }
