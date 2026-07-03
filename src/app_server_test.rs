@@ -26,6 +26,13 @@ fn unrelated_error_is_left_as_is() {
 }
 
 #[test]
+fn rate_limit_error_gets_user_facing_banner() {
+    let message =
+        user_facing_error_message("ResponseTooManyFailedAttempts { http_status_code: Some(429) }");
+    assert_eq!(message, "Rate limit reached. Try again later.");
+}
+
+#[test]
 fn unavailable_list_response_is_empty_and_labeled() {
     let response = unavailable_list_response(
         "error running server function: WebSocket connection failed: Connection closed",

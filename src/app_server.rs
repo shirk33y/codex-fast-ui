@@ -891,9 +891,23 @@ pub(crate) fn user_facing_error_message(error: impl std::fmt::Display) -> String
     let error = error.to_string();
     if is_app_server_unavailable(&error) {
         "App-server unavailable. Showing fixture fallback.".to_string()
+    } else if is_rate_limit_error(&error) {
+        "Rate limit reached. Try again later.".to_string()
     } else {
         error
     }
+}
+
+fn is_rate_limit_error(error: &str) -> bool {
+    let lower = error.to_ascii_lowercase();
+    lower.contains("http_status_code: some(429)")
+        || lower.contains("\"httpstatuscode\":429")
+        || lower.contains("\"httpstatuscode\": 429")
+        || lower.contains("\"http_status_code\":429")
+        || lower.contains("\"http_status_code\": 429")
+        || lower.contains("status 429")
+        || lower.contains("too many requests")
+        || lower.contains("rate limit")
 }
 
 fn is_app_server_unavailable(error: &str) -> bool {

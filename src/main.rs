@@ -304,8 +304,8 @@ fn AppContent() -> Element {
                 composer_status.set(None);
                 live_thread_snapshot.set(None);
                 protected_thread_id.set(None);
-                selected_thread_id.set(None);
                 new_chat_active.set(true);
+                selected_thread_id.set(None);
                 bump_refresh(refresh_nonce);
             },
             on_select_thread: move |thread_id: String| {

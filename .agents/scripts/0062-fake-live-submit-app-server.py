@@ -18,6 +18,7 @@ PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 4567
 THREAD_ALPHA = "thread-alpha-e2e"
 THREAD_BETA = "thread-beta-e2e"
 THREAD_NEW = "thread-new-e2e"
+THREAD_EXTRAS = [f"thread-extra-e2e-{index}" for index in range(7)]
 
 PROMPT_TEXT = "live submit e2e prompt"
 EXISTING_PROMPT_TEXT = "prompt existing beta"
@@ -171,6 +172,25 @@ def thread_payload(thread_id: str):
         payload = thread_summary(THREAD_NEW, "New chat e2e", NEW_PROMPT_TEXT, 20_000)
         payload["turns"] = new_turns()
         return payload
+    if thread_id in THREAD_EXTRAS:
+        index = THREAD_EXTRAS.index(thread_id)
+        payload = thread_summary(
+            thread_id,
+            f"Extra thread {index}",
+            "extra sidebar coverage",
+            30_000 + (index * 1000),
+        )
+        payload["turns"] = [
+            {
+                "id": f"extra-{index}",
+                "durationMs": 40,
+                "items": [
+                    user_item(f"extra-user-{index}", f"open extra thread {index}"),
+                    agent_item(f"extra-agent-{index}", f"EXTRA_THREAD_{index}_VISIBLE"),
+                ],
+            }
+        ]
+        return payload
     raise KeyError(thread_id)
 
 
@@ -179,6 +199,7 @@ def thread_list_payload():
         thread_payload(THREAD_ALPHA),
         thread_payload(THREAD_BETA),
     ]
+    threads.extend(thread_payload(thread_id) for thread_id in THREAD_EXTRAS)
     if state["new_thread_created"]:
         threads.insert(0, thread_payload(THREAD_NEW))
     return threads

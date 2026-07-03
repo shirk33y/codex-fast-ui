@@ -101,7 +101,7 @@ pub fn AppShell(
                 }
                 main {
                     id: "thread-scroll",
-                    class: "flex-1 overflow-y-auto scroll-smooth bg-conversation-shell",
+                    class: "flex-1 overflow-y-auto bg-conversation-shell",
                     role: "main",
                     aria_label: "Conversation",
                     "data-testid": "conversation-scroll",

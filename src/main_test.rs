@@ -153,6 +153,96 @@ fn stale_thread_resource_result_does_not_match_new_selection() {
     assert!(thread_resource_matches(&beta_payload, Some("thread-beta")));
 }
 
+#[test]
+fn rapid_switching_only_accepts_the_current_thread_payload() {
+    let alpha_payload: ThreadResourcePayload = (
+        Some("thread-alpha".to_string()),
+        Some("Alpha".to_string()),
+        Vec::new(),
+        None,
+        Some("idle".to_string()),
+        None,
+    );
+    let beta_payload: ThreadResourcePayload = (
+        Some("thread-beta".to_string()),
+        Some("Beta".to_string()),
+        Vec::new(),
+        None,
+        Some("idle".to_string()),
+        None,
+    );
+    let gamma_payload: ThreadResourcePayload = (
+        Some("thread-gamma".to_string()),
+        Some("Gamma".to_string()),
+        Vec::new(),
+        None,
+        Some("idle".to_string()),
+        None,
+    );
+
+    assert!(!thread_resource_matches(
+        &alpha_payload,
+        Some("thread-gamma")
+    ));
+    assert!(!thread_resource_matches(
+        &beta_payload,
+        Some("thread-gamma")
+    ));
+    assert!(thread_resource_matches(
+        &gamma_payload,
+        Some("thread-gamma")
+    ));
+    assert!(!live_refresh_should_continue(
+        "thread-alpha",
+        Some("thread-gamma")
+    ));
+}
+
+#[test]
+fn new_chat_submission_stays_selected_through_stale_and_fresh_lists() {
+    let stale_threads = [summary("thread-alpha")];
+    let fresh_threads = [summary("thread-new"), summary("thread-alpha")];
+    let new_thread_payload: ThreadResourcePayload = (
+        Some("thread-new".to_string()),
+        Some("New title".to_string()),
+        Vec::new(),
+        None,
+        Some("running".to_string()),
+        None,
+    );
+
+    assert_eq!(
+        thread_id_for_submit(Some("thread-alpha".to_string()), true),
+        None
+    );
+    assert!(!should_auto_select_thread(
+        None,
+        true,
+        false,
+        Some(&stale_threads)
+    ));
+    assert!(!should_auto_select_thread(
+        Some("thread-new"),
+        false,
+        true,
+        Some(&stale_threads)
+    ));
+    assert!(thread_resource_matches(
+        &new_thread_payload,
+        Some("thread-new")
+    ));
+    assert!(protected_thread_is_listed(
+        Some("thread-new"),
+        &fresh_threads
+    ));
+    assert!(!should_auto_select_thread(
+        Some("thread-new"),
+        false,
+        false,
+        Some(&fresh_threads)
+    ));
+}
+
 fn model(id: &str, wire_model: &str, is_default: bool) -> ModelSummary {
     ModelSummary {
         id: id.to_string(),

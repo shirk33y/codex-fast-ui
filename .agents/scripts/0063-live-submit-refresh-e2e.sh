@@ -12,12 +12,13 @@ ui_port="${CODEX_FAST_UI_E2E_UI_PORT:-8876}"
 artifact_dir=".agents/artifacts/0063-live-submit-refresh-e2e"
 fake_log="$artifact_dir/fake-app-server.log"
 ui_log="$artifact_dir/dx-serve.log"
+browser_log="$artifact_dir/agent-browser.log"
 
 fake_pid=0
 ui_pid=0
 
 cleanup() {
-  agent-browser close >/dev/null 2>&1 || true
+  agent-browser close >>"$browser_log" 2>&1 || true
   if [[ "$ui_pid" -ne 0 ]] && kill -0 "$ui_pid" 2>/dev/null; then
     kill "$ui_pid" 2>/dev/null || true
     wait "$ui_pid" 2>/dev/null || true
@@ -79,7 +80,7 @@ wait_for_http() {
 
 fail_with_artifacts() {
   local message="$1"
-  body_text="$(agent-browser get text body || true)"
+  body_text="$(agent-browser get text body 2>>"$browser_log" || true)"
   printf '%s\n' "$body_text" >"$artifact_dir/final-body.txt"
   browser_eval "JSON.stringify({url: location.href, selectedThread: document.querySelector('[data-testid=\"conversation-scroll\"]')?.getAttribute('data-thread-id'), title: document.querySelector('header')?.innerText, rows: [...document.querySelectorAll('[data-testid=\"sidebar-thread-row\"]')].map((row)=>({text: row.innerText, threadId: row.getAttribute('data-thread-id'), hasSelect: Boolean(row.querySelector('[data-testid=\"sidebar-thread-select\"]'))}))})" >"$artifact_dir/final-dom-state.txt" 2>/dev/null || true
   agent-browser screenshot "$artifact_dir/failure.png" >/dev/null 2>&1 || true
@@ -91,7 +92,7 @@ wait_for_body_text() {
   local expected="$1"
   local deadline=$((SECONDS + 30))
   while true; do
-    body_text="$(agent-browser get text body || true)"
+    body_text="$(agent-browser get text body 2>>"$browser_log" || true)"
     if grep -q "$expected" <<<"$body_text"; then
       return 0
     fi
@@ -103,11 +104,11 @@ wait_for_body_text() {
 }
 
 browser_eval() {
-  agent-browser eval "$1" 2>/dev/null || true
+  agent-browser eval "$1" 2>>"$browser_log" || true
 }
 
 strict_browser_eval() {
-  agent-browser eval "$1"
+  agent-browser eval "$1" 2>>"$browser_log"
 }
 
 click_thread_row() {
@@ -147,6 +148,7 @@ trap cleanup EXIT
 mkdir -p "$artifact_dir"
 : >"$fake_log"
 : >"$ui_log"
+: >"$browser_log"
 
 .agents/scripts/0042-stop-stale-dioxus.sh >/dev/null 2>&1 || true
 kill_port_listeners "$app_server_port"
@@ -157,7 +159,7 @@ rm -f .tmp/dev.pid .tmp/dev.lock
 fake_pid="$!"
 sleep 1
 
-scripts/build-tailwind.sh >/dev/null
+scripts/build-tailwind.sh >>"$ui_log" 2>&1
 CODEX_APP_SERVER_WS="ws://127.0.0.1:$app_server_port" \
   dx serve \
     --web \
@@ -174,8 +176,8 @@ ui_pid="$!"
 
 wait_for_http "http://127.0.0.1:$ui_port/"
 
-agent-browser open "http://127.0.0.1:$ui_port/" >/dev/null
-agent-browser wait 3000 >/dev/null
+agent-browser open "http://127.0.0.1:$ui_port/" >>"$browser_log" 2>&1
+agent-browser wait 3000 >>"$browser_log" 2>&1
 
 wait_for_body_text 'Alpha long scroll'
 wait_for_body_text 'Beta prompt target'
@@ -183,22 +185,30 @@ wait_for_body_text 'Alpha history assistant line 33'
 
 assert_js_true "new chat button is visible" "document.querySelector('[data-testid=\"new-chat-button\"]')"
 assert_js_true "sidebar thread menu exists" "document.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]')"
+assert_js_true "sidebar initially limits long project rows" "document.querySelectorAll('[data-testid=\"sidebar-thread-row\"]').length === 5"
+assert_js_true "hidden sidebar thread is not rendered before show more" "!document.querySelector('[data-thread-id=\"thread-extra-e2e-6\"]')"
+agent-browser click '[data-testid="sidebar-show-more"]' >>"$browser_log" 2>&1
+assert_js_true "show more reveals hidden sidebar thread" "document.querySelector('[data-thread-id=\"thread-extra-e2e-6\"]')"
+assert_js_true "conversation scroll behavior is instant" "getComputedStyle(document.getElementById('thread-scroll')).scrollBehavior !== 'smooth'"
 assert_js_true "conversation starts near bottom" "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()"
 
 browser_eval "document.getElementById('thread-scroll').scrollTop = 0; true;" >/dev/null
+strict_browser_eval "(() => { for (const id of ['thread-beta-e2e','thread-alpha-e2e','thread-beta-e2e','thread-alpha-e2e','thread-beta-e2e']) { const row=document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"'+id+'\"]'); if (!row) throw new Error('missing row during rapid switch: '+id); row.querySelector('[data-testid=\"sidebar-thread-select\"]').click(); } return true; })()" >/dev/null
+wait_for_selected_thread "thread-beta-e2e"
 click_thread_row "thread-beta-e2e"
 wait_for_selected_thread "thread-beta-e2e"
 wait_for_body_text 'BETA_THREAD_VISIBLE'
 
-agent-browser fill '#composer-prompt' 'prompt existing beta' >/dev/null
-agent-browser press Enter >/dev/null
+agent-browser fill '#composer-prompt' 'prompt existing beta' >>"$browser_log" 2>&1
+agent-browser press Enter >>"$browser_log" 2>&1
 wait_for_body_text 'EXISTING_THREAD_PROMPT_VISIBLE'
 
-agent-browser click '[data-testid="new-chat-button"]' >/dev/null
+agent-browser click '[data-testid="new-chat-button"]' >>"$browser_log" 2>&1
 wait_for_body_text 'Thread has no messages yet.'
-agent-browser fill '#composer-prompt' 'new chat e2e prompt' >/dev/null
-agent-browser press Enter >/dev/null
+agent-browser fill '#composer-prompt' 'new chat e2e prompt' >>"$browser_log" 2>&1
+agent-browser press Enter >>"$browser_log" 2>&1
 wait_for_body_text 'NEW_CHAT_ASSISTANT_VISIBLE'
+wait_for_selected_thread "thread-new-e2e"
 
 browser_eval "document.getElementById('thread-scroll').scrollTop = 0; true;" >/dev/null
 click_thread_row "thread-beta-e2e"
@@ -207,11 +217,11 @@ wait_for_body_text 'BETA_THREAD_VISIBLE'
 click_thread_row "thread-alpha-e2e"
 wait_for_selected_thread "thread-alpha-e2e"
 wait_for_body_text 'Alpha history assistant line 33'
-agent-browser wait 1000 >/dev/null
+agent-browser wait 1000 >>"$browser_log" 2>&1
 assert_js_true "switching to a long chat scrolls to bottom" "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()"
 
-agent-browser fill '#composer-prompt' 'live submit e2e prompt' >/dev/null
-agent-browser press Enter >/dev/null
+agent-browser fill '#composer-prompt' 'live submit e2e prompt' >>"$browser_log" 2>&1
+agent-browser press Enter >>"$browser_log" 2>&1
 wait_for_body_text 'LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE'
 
 printf 'conversation ui e2e passed\n'

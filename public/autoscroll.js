@@ -101,7 +101,7 @@
     if (pendingUserAnchor && signature && signature !== lastUserSignature) {
       const last = messages[messages.length - 1];
       requestAnimationFrame(() => {
-        last.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        last.scrollIntoView({ block: 'start', behavior: 'auto' });
         window.__cfuUserScrolled = false;
         const btn = getBtn();
         if (btn) btn.style.display = 'none';
@@ -191,5 +191,5 @@ window.cfuScrollToBottom = () => {
 window.cfuScrollUserToTop = () => {
   const msgs = document.querySelectorAll('[data-role="user"]');
   const last = msgs[msgs.length - 1];
-  if (last) last.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (last) last.scrollIntoView({ block: 'start', behavior: 'auto' });
 };

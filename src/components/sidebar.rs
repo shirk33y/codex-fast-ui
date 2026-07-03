@@ -19,15 +19,21 @@ pub fn Sidebar(
 ) -> Element {
     let projects = group_projects(&conversations);
     let mut collapsed_projects = use_signal(BTreeMap::<String, bool>::new);
+    let mut expanded_projects = use_signal(BTreeMap::<String, bool>::new);
     let collapsed_snapshot = collapsed_projects.read().clone();
-    let project_rows: Vec<(ConversationProject, bool)> = projects
+    let expanded_snapshot = expanded_projects.read().clone();
+    let project_rows: Vec<(ConversationProject, bool, bool)> = projects
         .into_iter()
         .map(|project| {
             let collapsed = collapsed_snapshot
                 .get(&project.cwd)
                 .copied()
                 .unwrap_or(false);
-            (project, collapsed)
+            let expanded = expanded_snapshot
+                .get(&project.cwd)
+                .copied()
+                .unwrap_or(false);
+            (project, collapsed, expanded)
         })
         .collect();
 
@@ -65,13 +71,19 @@ pub fn Sidebar(
                         "No conversations loaded."
                     }
                 }
-                for (project, collapsed) in project_rows {
+                for (project, collapsed, expanded) in project_rows {
                     ProjectGroup {
                         project,
                         selected_thread_id: selected_thread_id.clone(),
                         collapsed,
+                        expanded,
                         on_toggle_project: move |cwd: String| {
                             let mut state = collapsed_projects.write();
+                            let entry = state.entry(cwd).or_insert(false);
+                            *entry = !*entry;
+                        },
+                        on_toggle_show_more: move |cwd: String| {
+                            let mut state = expanded_projects.write();
                             let entry = state.entry(cwd).or_insert(false);
                             *entry = !*entry;
                         },
@@ -88,19 +100,19 @@ fn ProjectGroup(
     project: ConversationProject,
     selected_thread_id: Option<String>,
     collapsed: bool,
+    expanded: bool,
     on_toggle_project: EventHandler<String>,
+    on_toggle_show_more: EventHandler<String>,
     on_select_thread: EventHandler<String>,
 ) -> Element {
-    let hidden_count = project
-        .threads
-        .len()
-        .saturating_sub(MAX_VISIBLE_THREADS_PER_PROJECT);
-    let visible_threads = project
-        .threads
-        .iter()
-        .take(MAX_VISIBLE_THREADS_PER_PROJECT)
-        .cloned()
-        .collect::<Vec<_>>();
+    let thread_window = sidebar_thread_window(&project.threads, expanded);
+    let hidden_count = thread_window.hidden_count;
+    let visible_threads = thread_window.visible;
+    let can_toggle_more = project.threads.len() > MAX_VISIBLE_THREADS_PER_PROJECT;
+    let show_more_label = if expanded { "Show less" } else { "Show more" };
+    let project_cwd_for_toggle = project.cwd.clone();
+    let project_cwd_for_more = project.cwd.clone();
+    let project_cwd_attr = project.cwd.clone();
 
     rsx! {
         section { class: "mb-5",
@@ -108,7 +120,7 @@ fn ProjectGroup(
                 class: "mb-1 flex h-7 w-full items-center gap-2 px-2 text-left text-sm text-sidebar-ink hover:text-ink",
                 type: "button",
                 aria_label: "Toggle project",
-                onclick: move |_| on_toggle_project.call(project.cwd.clone()),
+                onclick: move |_| on_toggle_project.call(project_cwd_for_toggle.clone()),
                 SidebarIcon { kind: SidebarIconKind::Project }
                 div { class: "min-w-0 flex-1",
                     div { class: "truncate", "{project.label}" }
@@ -124,12 +136,18 @@ fn ProjectGroup(
                         }
                     }
                 }
-                if hidden_count > 0 {
+                if can_toggle_more {
                     button {
                         class: "mt-1 h-7 px-8 text-left text-sm text-sidebar-muted hover:text-sidebar-ink",
                         type: "button",
                         aria_label: "Show more conversations",
-                        "Show more"
+                        "data-testid": "sidebar-show-more",
+                        "data-project-cwd": "{project_cwd_attr}",
+                        onclick: move |_| on_toggle_show_more.call(project_cwd_for_more.clone()),
+                        "{show_more_label}"
+                        if hidden_count > 0 {
+                            span { class: "text-xs", " ({hidden_count})" }
+                        }
                     }
                 }
             }
@@ -278,12 +296,34 @@ fn group_projects(conversations: &[ConversationSummary]) -> Vec<ConversationProj
     projects
 }
 
+#[derive(Clone, Debug, PartialEq)]
+struct SidebarThreadWindow {
+    visible: Vec<ConversationSummary>,
+    hidden_count: usize,
+}
+
+fn sidebar_thread_window(threads: &[ConversationSummary], expanded: bool) -> SidebarThreadWindow {
+    let visible_count = if expanded {
+        threads.len()
+    } else {
+        threads.len().min(MAX_VISIBLE_THREADS_PER_PROJECT)
+    };
+    SidebarThreadWindow {
+        visible: threads.iter().take(visible_count).cloned().collect(),
+        hidden_count: threads.len().saturating_sub(visible_count),
+    }
+}
+
 fn project_label(cwd: &str) -> String {
     cwd.rsplit('/')
         .find(|part| !part.is_empty())
         .unwrap_or("No project")
         .to_string()
 }
+
+#[cfg(test)]
+#[path = "sidebar_test.rs"]
+mod sidebar_test;
 
 fn relative_time(timestamp: i64) -> String {
     if timestamp <= 0 {
