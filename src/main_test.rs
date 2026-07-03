@@ -1,6 +1,6 @@
 use super::{
-    app_notice, choose_default_model, choose_selected_thread_id, live_poll_delay_ms,
-    live_refresh_should_continue, optional_string, protected_thread_is_listed,
+    app_notice, choose_default_model, choose_selected_thread_id, filter_conversations_for_search,
+    live_poll_delay_ms, live_refresh_should_continue, optional_string, protected_thread_is_listed,
     restart_thread_resource, should_auto_select_thread, stale_streaming_status,
     thread_id_for_submit, thread_resource_matches, ThreadResourcePayload, ThreadResourceRefresh,
 };
@@ -65,16 +65,19 @@ fn new_chat_mode_prevents_auto_selecting_first_thread() {
         None,
         false,
         false,
+        false,
         Some(&threads)
     ));
     assert!(!should_auto_select_thread(
         None,
         true,
         false,
+        false,
         Some(&threads)
     ));
     assert!(!should_auto_select_thread(
         Some("thread-1"),
+        false,
         false,
         false,
         Some(&threads)
@@ -83,13 +86,35 @@ fn new_chat_mode_prevents_auto_selecting_first_thread() {
         Some("stale-thread"),
         false,
         false,
+        false,
         Some(&threads)
     ));
     assert!(!should_auto_select_thread(
         Some("stale-thread"),
         false,
         false,
+        false,
         None
+    ));
+}
+
+#[test]
+fn sidebar_search_prevents_auto_selecting_filtered_results() {
+    let threads = [summary("thread-1")];
+
+    assert!(!should_auto_select_thread(
+        None,
+        false,
+        false,
+        true,
+        Some(&threads)
+    ));
+    assert!(!should_auto_select_thread(
+        Some("stale-thread"),
+        false,
+        false,
+        true,
+        Some(&threads)
     ));
 }
 
@@ -101,14 +126,37 @@ fn protected_new_thread_is_not_replaced_by_stale_thread_list() {
         Some("thread-new"),
         false,
         true,
+        false,
         Some(&stale_threads)
     ));
     assert!(should_auto_select_thread(
         Some("thread-new"),
         false,
         false,
+        false,
         Some(&stale_threads)
     ));
+}
+
+#[test]
+fn cached_threads_filter_by_title_for_sidebar_search_fallback() {
+    let threads = [
+        ConversationSummary {
+            title: "Fix sidebar search".to_string(),
+            ..summary("alpha")
+        },
+        ConversationSummary {
+            title: "Improve rendering parity".to_string(),
+            ..summary("beta")
+        },
+    ];
+
+    let filtered = filter_conversations_for_search(&threads, "sidebar");
+    assert_eq!(filtered.len(), 1);
+    assert_eq!(filtered[0].id, "alpha");
+
+    let unfiltered = filter_conversations_for_search(&threads, "  ");
+    assert_eq!(unfiltered, threads);
 }
 
 #[test]
@@ -219,12 +267,14 @@ fn new_chat_submission_stays_selected_through_stale_and_fresh_lists() {
         None,
         true,
         false,
+        false,
         Some(&stale_threads)
     ));
     assert!(!should_auto_select_thread(
         Some("thread-new"),
         false,
         true,
+        false,
         Some(&stale_threads)
     ));
     assert!(thread_resource_matches(
@@ -237,6 +287,7 @@ fn new_chat_submission_stays_selected_through_stale_and_fresh_lists() {
     ));
     assert!(!should_auto_select_thread(
         Some("thread-new"),
+        false,
         false,
         false,
         Some(&fresh_threads)

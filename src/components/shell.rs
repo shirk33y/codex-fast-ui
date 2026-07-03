@@ -28,6 +28,7 @@ pub fn AppShell(
     conversations: Vec<ConversationSummary>,
     selected_thread_id: Option<String>,
     list_error: Option<String>,
+    sidebar_search_query: String,
     models: Vec<ModelSummary>,
     selected_model: String,
     selected_effort: String,
@@ -40,6 +41,7 @@ pub fn AppShell(
     new_chat_active: bool,
     on_new_chat: EventHandler<()>,
     on_select_thread: EventHandler<String>,
+    on_sidebar_search: EventHandler<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
     on_submit_prompt: EventHandler<String>,
@@ -58,9 +60,11 @@ pub fn AppShell(
                 conversations,
                 selected_thread_id: selected_thread_id.clone(),
                 list_error,
+                search_query: sidebar_search_query,
                 new_chat_active,
                 on_new_chat,
                 on_select_thread,
+                on_search: on_sidebar_search,
             }
 
             div { class: "relative flex flex-1 flex-col min-w-0 bg-conversation-shell",

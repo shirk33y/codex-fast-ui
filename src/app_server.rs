@@ -28,6 +28,12 @@ pub struct AppServerListResponse {
     pub error: Option<String>,
 }
 
+#[cfg_attr(not(feature = "server"), allow(dead_code))]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AppServerActionResponse {
+    pub error: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThreadResponse {
     pub title: Option<String>,
@@ -65,6 +71,35 @@ pub struct PendingRequestResponseResult {
     pub error: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TurnSteerRequest {
+    pub thread_id: String,
+    pub expected_turn_id: String,
+    pub prompt: String,
+    pub client_user_message_id: Option<String>,
+}
+
+#[cfg_attr(not(feature = "server"), allow(dead_code))]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TurnSteerResponse {
+    pub turn_id: Option<String>,
+    pub error: Option<String>,
+}
+
+#[cfg_attr(not(feature = "server"), allow(dead_code))]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ThreadSearchMatch {
+    pub thread: ConversationSummary,
+    pub snippet: Option<String>,
+}
+
+#[cfg_attr(not(feature = "server"), allow(dead_code))]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ThreadSearchResponse {
+    pub matches: Vec<ThreadSearchMatch>,
+    pub error: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AppServerPushedFrame {
     pub id: Option<i64>,
@@ -73,8 +108,8 @@ pub struct AppServerPushedFrame {
 }
 
 #[server]
-pub async fn list_threads() -> ServerFnResult<AppServerListResponse> {
-    match list_threads_via_app_server().await {
+pub async fn list_threads(search_term: Option<String>) -> ServerFnResult<AppServerListResponse> {
+    match list_threads_via_app_server(search_term.as_deref()).await {
         Ok(conversations) => Ok(AppServerListResponse {
             conversations,
             error: None,
@@ -152,8 +187,78 @@ pub async fn respond_to_pending_request(
     }
 }
 
+#[server]
+pub async fn archive_thread(thread_id: String) -> ServerFnResult<AppServerActionResponse> {
+    match archive_thread_via_app_server(&thread_id).await {
+        Ok(()) => Ok(AppServerActionResponse { error: None }),
+        Err(err) => Ok(AppServerActionResponse {
+            error: Some(user_facing_error_message(err)),
+        }),
+    }
+}
+
+#[server]
+pub async fn interrupt_turn(
+    thread_id: String,
+    turn_id: String,
+) -> ServerFnResult<AppServerActionResponse> {
+    match interrupt_turn_via_app_server(&thread_id, &turn_id).await {
+        Ok(()) => Ok(AppServerActionResponse { error: None }),
+        Err(err) => Ok(AppServerActionResponse {
+            error: Some(user_facing_error_message(err)),
+        }),
+    }
+}
+
+#[server]
+pub async fn steer_turn(request: TurnSteerRequest) -> ServerFnResult<TurnSteerResponse> {
+    let prompt = request.prompt.trim();
+    if prompt.is_empty() {
+        return Ok(TurnSteerResponse {
+            turn_id: None,
+            error: Some("Steer message is empty.".to_string()),
+        });
+    }
+
+    match steer_turn_via_app_server(&request).await {
+        Ok(turn_id) => Ok(TurnSteerResponse {
+            turn_id,
+            error: None,
+        }),
+        Err(err) => Ok(TurnSteerResponse {
+            turn_id: None,
+            error: Some(user_facing_error_message(err)),
+        }),
+    }
+}
+
+#[server]
+pub async fn search_threads(search_term: String) -> ServerFnResult<ThreadSearchResponse> {
+    let search_term = search_term.trim();
+    if search_term.is_empty() {
+        return Ok(ThreadSearchResponse {
+            matches: Vec::new(),
+            error: None,
+        });
+    }
+
+    match search_threads_via_app_server(search_term).await {
+        Ok(matches) => Ok(ThreadSearchResponse {
+            matches,
+            error: None,
+        }),
+        Err(err) if is_app_server_unavailable(&err) => Ok(ThreadSearchResponse {
+            matches: Vec::new(),
+            error: Some(user_facing_error_message(err)),
+        }),
+        Err(err) => Err(ServerFnError::new(err)),
+    }
+}
+
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-async fn list_threads_via_app_server() -> Result<Vec<ConversationSummary>, String> {
+async fn list_threads_via_app_server(
+    search_term: Option<&str>,
+) -> Result<Vec<ConversationSummary>, String> {
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     let mut conversations = Vec::new();
     let mut cursor = None::<String>;
@@ -162,13 +267,7 @@ async fn list_threads_via_app_server() -> Result<Vec<ConversationSummary>, Strin
         let result = client
             .request(
                 "thread/list",
-                serde_json::json!({
-                    "archived": false,
-                    "cursor": cursor,
-                    "limit": 200,
-                    "modelProviders": null,
-                    "sortKey": "updated_at",
-                }),
+                thread_list_params(cursor.as_deref(), search_term),
             )
             .await?;
         if let Some(threads) = result["data"].as_array() {
@@ -187,6 +286,82 @@ async fn list_threads_via_app_server() -> Result<Vec<ConversationSummary>, Strin
         }
     }
     Ok(conversations)
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn archive_thread_via_app_server(thread_id: &str) -> Result<(), String> {
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    client
+        .request("thread/archive", thread_archive_params(thread_id))
+        .await
+        .map(|_| ())
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+#[allow(dead_code)]
+async fn archive_thread_via_app_server(_thread_id: &str) -> Result<(), String> {
+    Err("thread/archive requires the server runtime".to_string())
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn interrupt_turn_via_app_server(thread_id: &str, turn_id: &str) -> Result<(), String> {
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    client
+        .request("turn/interrupt", turn_interrupt_params(thread_id, turn_id))
+        .await
+        .map(|_| ())
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+#[allow(dead_code)]
+async fn interrupt_turn_via_app_server(_thread_id: &str, _turn_id: &str) -> Result<(), String> {
+    Err("turn/interrupt requires the server runtime".to_string())
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn steer_turn_via_app_server(request: &TurnSteerRequest) -> Result<Option<String>, String> {
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    let result = client
+        .request("turn/steer", turn_steer_params(request))
+        .await?;
+    Ok(result["turnId"].as_str().map(String::from))
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+#[allow(dead_code)]
+async fn steer_turn_via_app_server(_request: &TurnSteerRequest) -> Result<Option<String>, String> {
+    Err("turn/steer requires the server runtime".to_string())
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn search_threads_via_app_server(
+    search_term: &str,
+) -> Result<Vec<ThreadSearchMatch>, String> {
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    let result = client
+        .request("thread/search", thread_search_params(search_term, 50))
+        .await?;
+    let matches = result["data"]
+        .as_array()
+        .map(|items| {
+            items
+                .iter()
+                .map(|item| ThreadSearchMatch {
+                    thread: summary_from_thread(&item["thread"]),
+                    snippet: item["snippet"].as_str().map(String::from),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(matches)
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+#[allow(dead_code)]
+async fn search_threads_via_app_server(
+    _search_term: &str,
+) -> Result<Vec<ThreadSearchMatch>, String> {
+    Err("thread/search requires the server runtime".to_string())
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -1392,6 +1567,33 @@ fn nullable_text(value: Option<&str>) -> Value {
     }
 }
 
+fn thread_list_params(cursor: Option<&str>, search_term: Option<&str>) -> Value {
+    serde_json::json!({
+        "archived": false,
+        "cursor": nullable_text(cursor),
+        "limit": 200,
+        "modelProviders": Value::Null,
+        "sortKey": "updated_at",
+        "searchTerm": nullable_text(search_term),
+    })
+}
+
+fn thread_archive_params(thread_id: &str) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+    })
+}
+
+fn thread_search_params(search_term: &str, limit: usize) -> Value {
+    serde_json::json!({
+        "limit": limit,
+        "sortKey": "updated_at",
+        "archived": false,
+        "sourceKinds": ["cli", "vscode"],
+        "searchTerm": search_term.trim(),
+    })
+}
+
 fn thread_start_params(request: &PromptSubmitRequest) -> Value {
     serde_json::json!({
         "cwd": nullable_text(request.cwd.as_deref()),
@@ -1413,6 +1615,25 @@ fn turn_start_params(thread_id: &str, request: &PromptSubmitRequest) -> Value {
         "cwd": nullable_text(request.cwd.as_deref()),
         "model": nullable_text(request.model.as_deref()),
         "effort": nullable_text(request.effort.as_deref()),
+    })
+}
+
+fn turn_interrupt_params(thread_id: &str, turn_id: &str) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+        "turnId": turn_id,
+    })
+}
+
+fn turn_steer_params(request: &TurnSteerRequest) -> Value {
+    serde_json::json!({
+        "threadId": request.thread_id,
+        "clientUserMessageId": nullable_text(request.client_user_message_id.as_deref()),
+        "expectedTurnId": request.expected_turn_id,
+        "input": [{
+            "type": "text",
+            "text": request.prompt.trim(),
+        }],
     })
 }
 

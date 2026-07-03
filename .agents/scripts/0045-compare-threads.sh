@@ -7,7 +7,7 @@ THREAD_ID=""
 WAIT_SECONDS="5"
 OUTDIR=".agents/artifacts/compare"
 CODEX_WEB="http://127.0.0.1:8214"
-FAST_UI="http://127.0.0.1:8766"
+FAST_UI="http://127.0.0.1:10000"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

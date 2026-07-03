@@ -13,11 +13,14 @@ pub fn Sidebar(
     conversations: Vec<ConversationSummary>,
     selected_thread_id: Option<String>,
     list_error: Option<String>,
+    search_query: String,
     new_chat_active: bool,
     on_new_chat: EventHandler<()>,
     on_select_thread: EventHandler<String>,
+    on_search: EventHandler<String>,
 ) -> Element {
     let projects = group_projects(&conversations);
+    let is_searching = !search_query.trim().is_empty();
     let mut collapsed_projects = use_signal(BTreeMap::<String, bool>::new);
     let mut expanded_projects = use_signal(BTreeMap::<String, bool>::new);
     let collapsed_snapshot = collapsed_projects.read().clone();
@@ -65,10 +68,27 @@ pub fn Sidebar(
                 }
             }
 
+            div { class: "mx-2.5 mb-3 flex h-8 items-center gap-2 rounded-lg border border-sidebar-line bg-sidebar-active px-2 text-sidebar-muted",
+                SidebarIcon { kind: SidebarIconKind::Search }
+                input {
+                    class: "min-w-0 flex-1 bg-transparent text-sm text-sidebar-ink outline-none placeholder:text-muted",
+                    r#type: "search",
+                    value: "{search_query}",
+                    placeholder: "Search chats",
+                    aria_label: "Search chats",
+                    "data-testid": "sidebar-search-input",
+                    oninput: move |event| on_search.call(event.value()),
+                }
+            }
+
             nav { class: "px-2.5 pb-4",
                 if project_rows.is_empty() {
                     div { class: "px-2 py-3 text-xs text-sidebar-muted",
-                        "No conversations loaded."
+                        if is_searching {
+                            "No matching conversations."
+                        } else {
+                            "No conversations loaded."
+                        }
                     }
                 }
                 for (project, collapsed, expanded) in project_rows {
@@ -229,6 +249,7 @@ fn ThreadRow(
 enum SidebarIconKind {
     NewChat,
     Project,
+    Search,
 }
 
 #[component]
@@ -260,6 +281,19 @@ fn SidebarIcon(kind: SidebarIconKind) -> Element {
                 path { d: "M13 3v6h6" }
                 path { d: "M8 13h8" }
                 path { d: "M8 17h6" }
+            }
+        },
+        SidebarIconKind::Search => rsx! {
+            svg {
+                class: "size-4 shrink-0 text-sidebar-icon",
+                view_box: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                stroke_width: "1.8",
+                stroke_linecap: "round",
+                stroke_linejoin: "round",
+                circle { cx: "11", cy: "11", r: "7" }
+                path { d: "m20 20-3.5-3.5" }
             }
         },
     }

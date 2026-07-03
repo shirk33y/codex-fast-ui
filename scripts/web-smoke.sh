@@ -4,7 +4,9 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$repo_root"
 
-url="${CODEX_FAST_UI_URL:-http://127.0.0.1:8766/}"
+default_addr="${CODEX_FAST_UI_ADDR:-127.0.0.1}"
+default_port="${CODEX_FAST_UI_PORT:-10000}"
+url="${CODEX_FAST_UI_URL:-http://${default_addr}:${default_port}/}"
 log_file=".tmp/web-smoke.log"
 started_server=0
 server_pid=""

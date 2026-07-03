@@ -8,7 +8,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 cd "$repo_root"
 
 app_server_port="${CODEX_FAST_UI_E2E_APP_SERVER_PORT:-4567}"
-ui_port="${CODEX_FAST_UI_E2E_UI_PORT:-8876}"
+ui_port="${CODEX_FAST_UI_E2E_UI_PORT:-10000}"
 artifact_dir=".agents/artifacts/0063-live-submit-refresh-e2e"
 fake_log="$artifact_dir/fake-app-server.log"
 ui_log="$artifact_dir/dx-serve.log"

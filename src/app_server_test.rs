@@ -1,16 +1,17 @@
 use super::{
     auto_response_actions_from_frames, classify_app_server_frame, is_thread_not_found,
     item_from_value, model_from_value, pending_request_response_payload,
-    pending_requests_from_frames, summary_from_thread, thread_start_params, thread_status_label,
-    turn_from_value, turn_start_params, unavailable_list_response, unavailable_thread_response,
-    user_facing_error_message, visible_thread_status, AppServerFrame, AppServerPushedFrame,
-    PromptSubmitRequest,
+    pending_requests_from_frames, summary_from_thread, thread_archive_params, thread_list_params,
+    thread_search_params, thread_start_params, thread_status_label, turn_from_value,
+    turn_interrupt_params, turn_start_params, turn_steer_params, unavailable_list_response,
+    unavailable_thread_response, user_facing_error_message, visible_thread_status, AppServerFrame,
+    AppServerPushedFrame, PromptSubmitRequest, TurnSteerRequest,
 };
 use crate::types::{
     HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind, PendingRequestResponse,
     PendingUserInputAnswer, ThreadItem, UserInput,
 };
-use serde_json::json;
+use serde_json::{json, Value};
 
 #[test]
 fn transport_failure_gets_offline_banner() {
@@ -164,6 +165,87 @@ fn thread_start_params_disable_approval_prompts() {
     });
 
     assert_eq!(params["approvalPolicy"], "never");
+}
+
+#[test]
+fn thread_list_params_include_search_filter_and_paging() {
+    let params = thread_list_params(Some("cursor-1"), Some("  Alpha  "));
+
+    assert_eq!(params["archived"], false);
+    assert_eq!(params["cursor"], "cursor-1");
+    assert_eq!(params["limit"], 200);
+    assert_eq!(params["modelProviders"], Value::Null);
+    assert_eq!(params["sortKey"], "updated_at");
+    assert_eq!(params["searchTerm"], "Alpha");
+}
+
+#[test]
+fn thread_list_params_null_empty_search_filter() {
+    let params = thread_list_params(None, Some("  "));
+
+    assert!(params["cursor"].is_null());
+    assert!(params["searchTerm"].is_null());
+}
+
+#[test]
+fn thread_archive_params_match_app_server_contract() {
+    let params = thread_archive_params("thread-1");
+
+    assert_eq!(params, json!({"threadId": "thread-1"}));
+}
+
+#[test]
+fn thread_search_params_use_desktop_search_shape() {
+    let params = thread_search_params("  failure  ", 25);
+
+    assert_eq!(params["limit"], 25);
+    assert_eq!(params["sortKey"], "updated_at");
+    assert_eq!(params["archived"], false);
+    assert_eq!(params["sourceKinds"], json!(["cli", "vscode"]));
+    assert_eq!(params["searchTerm"], "failure");
+}
+
+#[test]
+fn turn_interrupt_params_match_app_server_contract() {
+    let params = turn_interrupt_params("thread-1", "turn-1");
+
+    assert_eq!(
+        params,
+        json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+        })
+    );
+}
+
+#[test]
+fn turn_steer_params_trim_text_and_keep_expected_turn() {
+    let params = turn_steer_params(&TurnSteerRequest {
+        thread_id: "thread-1".to_string(),
+        expected_turn_id: "turn-1".to_string(),
+        prompt: "  focus tests  ".to_string(),
+        client_user_message_id: Some("client-1".to_string()),
+    });
+
+    assert_eq!(params["threadId"], "thread-1");
+    assert_eq!(params["expectedTurnId"], "turn-1");
+    assert_eq!(params["clientUserMessageId"], "client-1");
+    assert_eq!(
+        params["input"],
+        json!([{"type": "text", "text": "focus tests"}])
+    );
+}
+
+#[test]
+fn turn_steer_params_null_empty_client_message_id() {
+    let params = turn_steer_params(&TurnSteerRequest {
+        thread_id: "thread-1".to_string(),
+        expected_turn_id: "turn-1".to_string(),
+        prompt: "message".to_string(),
+        client_user_message_id: Some("  ".to_string()),
+    });
+
+    assert!(params["clientUserMessageId"].is_null());
 }
 
 #[test]

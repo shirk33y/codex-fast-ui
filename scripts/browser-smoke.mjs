@@ -2,7 +2,10 @@
 import { chromium } from "playwright";
 import { access } from "node:fs/promises";
 
-const url = process.env.CODEX_FAST_UI_URL ?? "http://127.0.0.1:8766/";
+const defaultAddr = process.env.CODEX_FAST_UI_ADDR ?? "127.0.0.1";
+const defaultPort = process.env.CODEX_FAST_UI_PORT ?? "10000";
+const url =
+  process.env.CODEX_FAST_UI_URL ?? `http://${defaultAddr}:${defaultPort}/`;
 const errors = [];
 const responseFailures = [];
 const browserCandidates = [

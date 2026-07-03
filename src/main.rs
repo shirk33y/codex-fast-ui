@@ -75,11 +75,11 @@ fn app() -> Element {
 
 #[component]
 fn AppContent() -> Element {
-    let threads = use_resource(app_server::list_threads);
     let models = use_resource(app_server::list_models);
     let cached_threads = use_signal(Vec::<ConversationSummary>::new);
     let initial_thread_id = initial_thread_id_from_url();
     let mut selected_thread_id = use_signal(|| initial_thread_id.clone());
+    let mut sidebar_search_query = use_signal(String::new);
     let mut new_chat_active = use_signal(|| false);
     let mut selected_model = use_signal(load_selected_model);
     let mut selected_effort = use_signal(String::new);
@@ -89,6 +89,11 @@ fn AppContent() -> Element {
     let mut protected_thread_id = use_signal(|| None::<String>);
     let sending_prompt = use_signal(|| false);
     let refresh_nonce = use_signal(|| 0_u64);
+    let sidebar_search_for_resource = sidebar_search_query;
+    let threads = use_resource(move || {
+        let search_term = optional_string(sidebar_search_for_resource());
+        async move { app_server::list_threads(search_term).await }
+    });
     let selected_id_for_resource = selected_thread_id;
     let new_chat_for_resource = new_chat_active;
     let thread = use_resource(move || async move {
@@ -147,6 +152,7 @@ fn AppContent() -> Element {
                 .peek()
                 .as_deref()
                 .is_some_and(|thread_id| Some(thread_id) == current_selection.as_deref());
+            let searching_sidebar = !sidebar_search_query.peek().trim().is_empty();
             let cached_threads_snapshot = { cached_threads.peek().clone() };
             let thread_list_snapshot = thread_list
                 .as_ref()
@@ -156,6 +162,7 @@ fn AppContent() -> Element {
                 current_selection.as_deref(),
                 new_chat_active(),
                 protected_selection,
+                searching_sidebar,
                 thread_list_snapshot,
             );
             if should_select {
@@ -216,7 +223,10 @@ fn AppContent() -> Element {
 
     let conversations: Vec<ConversationSummary> = match thread_list {
         Some(Ok(list)) => list.conversations,
-        _ => cached_threads.read().clone(),
+        _ => filter_conversations_for_search(
+            &cached_threads.read(),
+            sidebar_search_query.read().as_str(),
+        ),
     };
     let selected_id = selected_thread_id.read().clone();
     let loaded_thread = if new_chat_active() && selected_id.is_none() {
@@ -289,6 +299,7 @@ fn AppContent() -> Element {
             conversations,
             selected_thread_id: selected_thread_id.read().clone(),
             list_error,
+            sidebar_search_query: sidebar_search_query.read().clone(),
             models: model_list,
             selected_model: selected_model.read().clone(),
             selected_effort: selected_effort.read().clone(),
@@ -315,6 +326,9 @@ fn AppContent() -> Element {
                 protected_thread_id.set(None);
                 new_chat_active.set(false);
                 selected_thread_id.set(Some(thread_id));
+            },
+            on_sidebar_search: move |search_query: String| {
+                sidebar_search_query.set(search_query);
             },
             on_select_model: move |model: String| {
                 selected_model.set(model);
@@ -775,12 +789,16 @@ fn should_auto_select_thread(
     selected_thread_id: Option<&str>,
     new_chat_active: bool,
     protected_selection: bool,
+    searching_sidebar: bool,
     thread_list: Option<&[ConversationSummary]>,
 ) -> bool {
     if new_chat_active {
         return false;
     }
     if protected_selection {
+        return false;
+    }
+    if searching_sidebar {
         return false;
     }
     let Some(selected_thread_id) = selected_thread_id else {
@@ -793,6 +811,21 @@ fn should_auto_select_thread(
                 .any(|thread| thread.id.as_str() == selected_thread_id)
         })
         .unwrap_or(false)
+}
+
+fn filter_conversations_for_search(
+    conversations: &[ConversationSummary],
+    search_query: &str,
+) -> Vec<ConversationSummary> {
+    let search_query = search_query.trim();
+    if search_query.is_empty() {
+        return conversations.to_vec();
+    }
+    conversations
+        .iter()
+        .filter(|thread| thread.title.contains(search_query))
+        .cloned()
+        .collect()
 }
 
 fn protected_thread_is_listed(

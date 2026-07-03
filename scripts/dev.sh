@@ -9,6 +9,9 @@ app_pid=0
 app_server_watch_pid=0
 app_server_started=0
 mode="${1:-web}"
+web_addr="${CODEX_FAST_UI_ADDR:-127.0.0.1}"
+web_port="${CODEX_FAST_UI_PORT:-10000}"
+web_url="http://${web_addr}:${web_port}/"
 owned_app_server_flag=".tmp/dev-owned-app-server"
 lock_file=".tmp/dev.lock"
 pid_file=".tmp/dev.pid"
@@ -75,10 +78,11 @@ case "$mode" in
     log_file=".tmp/dev-web.log"
     : >"$log_file"
     scripts/stop-stale-dioxus.sh
+    printf 'codex-fast-ui web UI: %s\n' "$web_url"
     dx serve \
       --web \
-      --port "${CODEX_FAST_UI_PORT:-8766}" \
-      --addr "${CODEX_FAST_UI_ADDR:-127.0.0.1}" \
+      --port "$web_port" \
+      --addr "$web_addr" \
       --open false \
       --hot-reload false \
       --hot-patch false \
