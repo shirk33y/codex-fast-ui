@@ -5,24 +5,28 @@
 - Start from `kalosm-chat` patterns or fork it directly.
 - Strip kalosm/fusor inference code.
 - Add `codex-app-server-protocol`.
-- Keep Dioxus 0.7, web + desktop targets first.
-- Enable built-in Tailwind.
+- Keep the current Dioxus 0.8 alpha pin, with web as the default target and
+  Blitz/native as the secondary target.
+- Generate Tailwind through `scripts/build-tailwind.sh`.
 - Add initial contexts for thread store, cache, stream, approvals, and command
   dispatch.
 - Deliverable: `dx serve --platform web` and `dx serve --platform desktop`
   show an empty Codex thread shell.
 
-## Phase 1 - App-server bridge in server functions (3-5 days)
+## Phase 1 - App-server bridge in server functions (current)
 
-- Spawn `codex app-server` from Dioxus server-side code.
-- Speak JSON-RPC over stdio or unix-socket.
+- Start and supervise `codex app-server` from the dev launcher for now.
+- Speak JSON-RPC over the local WebSocket endpoint through Dioxus server
+  functions.
 - Model request/response routing for server-initiated approvals.
 - Expose typed server functions for prompt submit, interrupt, approval, and
   thread read.
-- Expose a Dioxus stream of `ThreadItem` events.
-- Deliverable: send a prompt, receive raw ThreadItem events in the UI.
+- Replace the current bounded `thread/read` refresh loop with a Dioxus stream
+  of `ThreadItem` updates.
+- Deliverable: send a prompt, receive live app-server updates in the UI.
 
-This replaces the earlier standalone Axum bridge phase.
+This replaces the earlier standalone Axum bridge phase. Embedding app-server
+startup inside Rust remains a future packaging goal, not the current dev path.
 
 ## Phase 2 - State, cache, and streaming hooks (1-2 weeks)
 

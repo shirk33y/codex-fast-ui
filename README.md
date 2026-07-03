@@ -67,6 +67,9 @@ scripts/dev.sh
 `scripts/dev.sh` starts the web Dioxus dev server on
 `http://127.0.0.1:8766/`, ensures a local Codex app-server is healthy on
 `ws://127.0.0.1:4500`, and keeps that app-server alive for the dev session.
+The launcher is singleton-guarded with `.tmp/dev.lock`; starting it twice exits
+quickly instead of letting two Dioxus launchers fight over `dx serve` and the
+local app-server.
 
 ### Blitz dev
 
@@ -85,10 +88,12 @@ scripts/install-hooks.sh
 cargo test perf_report_many_metrics -- --nocapture
 ```
 
-`scripts/check.sh` runs Rust formatting checks, clippy, unit tests, and the
-current smoke checks, including the desktop-layout smoke that verifies the
-sidebar renders at desktop width. The pre-commit hook installed by
-`scripts/install-hooks.sh` runs the same command.
+`scripts/check.sh` runs the dev-launcher stability test, Rust formatting
+checks, clippy, unit tests, and the native smoke check. Browser layout
+regressions should be reproduced as Rust unit tests around renderer state and
+protocol mapping first; the older Playwright smoke scripts are kept only for
+manual investigation. The pre-commit hook installed by `scripts/install-hooks.sh`
+runs the same command.
 
 `cargo test perf_report_many_metrics -- --nocapture` prints the render
 baseline, including scroll-window and resize-reflow timings.
@@ -127,3 +132,8 @@ cp /path/to/codex/session/rollout-*.jsonl .
 - Minimal, ultra-fast, no decorative chrome
 - Virtualized thread rendering (future: dioxus-primitives VirtualList)
 - Aggressive browser caching with push-event invalidation (future)
+
+
+## Name alternatives
+
+- codey

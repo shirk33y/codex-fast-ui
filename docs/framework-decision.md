@@ -1,4 +1,4 @@
-# Framework decision: Dioxus 0.7
+# Framework decision: Dioxus 0.8 alpha
 
 Both Leptos and Dioxus are fine-grained reactive Rust frontend frameworks.
 Both can reuse `codex-app-server-protocol`. This decision was revisited after
@@ -7,7 +7,11 @@ codebase." That changes the answer.
 
 ## Decision
 
-Use **Dioxus 0.7.9** for `codex-fast-ui`.
+Use **Dioxus 0.8.0-alpha.0** for `codex-fast-ui`.
+
+The project previously used Dioxus 0.7.9. Do not downgrade back to 0.7.9 as a
+general troubleshooting step: the 0.8 alpha upgrade fixed issues in the current
+dev/runtime path, even though it still carries alpha-version risk.
 
 Leptos is still the better pick for a browser-only renderer. It has slightly
 better raw web performance and the strongest web-only ecosystem. But Leptos is
@@ -16,21 +20,22 @@ Tauri. Tauri desktop is strong, while Tauri mobile is still the fragile part
 of that stack.
 
 Dioxus owns the full cross-platform path: web, desktop, iOS, Android, server
-functions, built-in Tailwind, official primitives, and an experimental native
-renderer. It is less mature than Leptos for pure web, but better aligned with
-the product shape we want.
+functions, official primitives, and an experimental native renderer. It is less
+mature than Leptos for pure web, but better aligned with the product shape we
+want. Tailwind is intentionally handled by project scripts rather than relying
+on framework magic.
 
 ## Decision matrix
 
 | Criterion | Leptos + Tauri | Dioxus |
 |---|---|---|
 | Best role | fastest web UI wrapped in Tauri | one Rust app across web/desktop/mobile |
-| Web performance | best in class | close second after 0.7 signal rewrite |
+| Web performance | best in class | close second after the signal rewrite |
 | Desktop | Tauri shell | first-class `dx serve --platform desktop` |
 | Mobile | Tauri mobile shell | first-class `dx serve --platform ios/android` |
 | Native renderer path | none | Dioxus Native / Blitz, experimental WGPU renderer |
 | Bridge backend | separate Axum bridge | Dioxus server functions can host bridge logic |
-| Tailwind | normal web setup | built-in automatic Tailwind |
+| Tailwind | normal web setup | project-managed Tailwind CLI |
 | Component library | external ports / custom | official Dioxus Primitives |
 | Virtual list | third-party crate | official `VirtualList` primitive |
 | Fork base | `wasm-knowledge-chatbot-rs` | `kalosm-chat` |
@@ -46,17 +51,17 @@ the product shape we want.
 - `dx components add <name>` gives shadcn-style styled components that can be
   copied into the app and restyled for Codex.
 - Dioxus Native / Blitz gives a future escape hatch away from webviews.
-- Subsecond hot-patching should make UI iteration much faster.
-- `kalosm-chat` is a small Dioxus 0.7 chat app by Evan Almloff, a Dioxus core
-  developer, and is a credible fork/reference base.
+- The 0.8 alpha path is the current working version for this repo.
+- `kalosm-chat` remains a useful Dioxus chat reference, but this repo should
+  follow its own current Dioxus version and dev constraints first.
 
 ## Dioxus cons
 
 - Smaller ecosystem than Leptos for browser-only apps.
 - Mobile production evidence is still thin. Rust mobile is not as mature as
   Swift/Kotlin/React Native/Flutter.
-- Dioxus Native is experimental. Treat webview targets as the initial shipping
-  path.
+- Dioxus Native / Blitz is experimental. Treat the web path as the default dev
+  and shipping path until native layout and performance catch up.
 - The Leptos fork base is more complete as a generic chat shell, so choosing
   Dioxus means rebuilding more UI.
 - Blitz/native still needs explicit handling for clipboard and drag-and-drop
@@ -82,18 +87,20 @@ See [blitz-caveats.md](blitz-caveats.md) for the current fallback plan.
 
 ## Evidence checked
 
-- Dioxus 0.7.9 is current stable on crates.io (May 2026); 0.8 cycle has begun.
-- Dioxus 0.7 release notes: Subsecond hot-patching, Dioxus Native / Blitz,
-  WASM splitting, Axum-based server functions, built-in Tailwind, official
-  primitives.
-- `DioxusLabs/dioxus-components`: official primitives, 318 stars, active in
-  June 2026, includes `VirtualList`.
-- `floneum/kalosm-chat`: Dioxus 0.7 chat app, pushed June 2026, small enough
-  to understand and reuse.
+- This repo currently pins Dioxus `0.8.0-alpha.0` in `Cargo.toml`.
+- Earlier research found Dioxus 0.7.9 as the stable release line, but 0.7.9
+  caused problems in this project and should not be restored without a targeted
+  regression proving 0.8 is the cause.
+- Dioxus release notes and roadmap: signal rewrite, Dioxus Native / Blitz,
+  WASM splitting, server functions, and official primitives.
+- `DioxusLabs/dioxus-components`: official primitives, including `VirtualList`.
+- `floneum/kalosm-chat`: useful Dioxus chat reference, small enough to
+  understand and reuse selectively.
 - Tauri 2 desktop is stable, but public mobile feedback and issues still show
   iOS/Android friction.
 
 ## Final recommendation
 
-Start Dioxus. Keep Leptos only as the fallback if the product scope returns to
+Stay on Dioxus, with the web path as default and Blitz/native as the secondary
+renderer. Keep Leptos only as the fallback if the product scope returns to
 web-only.

@@ -278,10 +278,11 @@ Dioxus dev servers, starts or reuses `codex app-server`, and keeps the
 app-server healthy during the dev session. Use `scripts/dev.sh blitz` only for
 the secondary native renderer.
 
-`scripts/check.sh` is the commit gate: Tailwind build, `cargo fmt -- --check`,
-`cargo clippy --all-targets`, `cargo test`, native smoke, web smoke, and layout
-smoke. The current browser smoke scripts are JS/Playwright-based; replace them
-with Rust-owned smoke tests per `.agents/todos/0052-rust-smoke-tests.md`.
+`scripts/check.sh` is the commit gate: Tailwind build, dev-launcher lock
+regression, `cargo fmt -- --check`, `cargo clippy --all-targets`, `cargo test`,
+and native smoke. Browser layout regressions should be reproduced as Rust-owned
+tests per `.agents/todos/0052-rust-smoke-tests.md`; the old Playwright smoke
+scripts are manual investigation tools only.
 
 Use thread comparison only when changing renderer parity:
 
