@@ -27,6 +27,23 @@ struct LiveThreadSnapshot {
     cwd: Option<String>,
 }
 
+type ThreadResourcePayload = (
+    Option<String>,
+    Option<String>,
+    Vec<Turn>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+);
+
+type LoadedThreadPayload = (
+    Option<String>,
+    Vec<Turn>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+);
+
 fn main() {
     #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
     dioxus_native::launch_cfg(
@@ -63,20 +80,24 @@ fn AppContent() -> Element {
     let cached_threads = use_signal(Vec::<ConversationSummary>::new);
     let initial_thread_id = initial_thread_id_from_url();
     let mut selected_thread_id = use_signal(|| initial_thread_id.clone());
+    let mut new_chat_active = use_signal(|| false);
     let mut selected_model = use_signal(load_selected_model);
     let mut selected_effort = use_signal(String::new);
     let mut composer_status = use_signal(|| None::<String>);
     let mut composer_error = use_signal(|| None::<String>);
     let mut live_thread_snapshot = use_signal(|| None::<LiveThreadSnapshot>);
+    let mut protected_thread_id = use_signal(|| None::<String>);
     let sending_prompt = use_signal(|| false);
     let refresh_nonce = use_signal(|| 0_u64);
     let selected_id_for_resource = selected_thread_id;
+    let new_chat_for_resource = new_chat_active;
     let thread = use_resource(move || async move {
         let _refresh = refresh_nonce();
         let selected_id = selected_id_for_resource();
         match selected_id {
-            Some(id) => app_server::read_thread(id).await.map(|thread| {
+            Some(id) => app_server::read_thread(id.clone()).await.map(|thread| {
                 (
+                    Some(id),
                     thread.title,
                     thread.turns,
                     thread.error,
@@ -84,9 +105,26 @@ fn AppContent() -> Element {
                     thread.cwd,
                 )
             }),
+            None if new_chat_for_resource() => Ok((
+                None,
+                Some("New chat".to_string()),
+                Vec::new(),
+                None,
+                Some("idle".to_string()),
+                None,
+            )),
             None => state::load_session_file()
                 .await
-                .map(|turns| (Some("Local fixture".to_string()), turns, None, None, None))
+                .map(|turns| {
+                    (
+                        None,
+                        Some("Local fixture".to_string()),
+                        turns,
+                        None,
+                        None,
+                        None,
+                    )
+                })
                 .map_err(ServerFnError::new),
         }
     });
@@ -98,30 +136,45 @@ fn AppContent() -> Element {
     use_effect({
         let mut cached_threads = cached_threads;
         let mut selected_thread_id = selected_thread_id;
-        let thread_list = thread_list.clone();
         move || {
+            let thread_list = threads.read().clone();
             if cached_threads.peek().is_empty() {
                 cached_threads.set(load_thread_cache());
             }
 
-            let current_selection_is_none = { selected_thread_id.peek().is_none() };
-            if current_selection_is_none {
-                let cached_threads_snapshot = { cached_threads.peek().clone() };
-                let thread_list_snapshot = thread_list
-                    .as_ref()
-                    .and_then(|result| result.as_ref().ok())
-                    .map(|response| response.conversations.as_slice());
+            let current_selection = { selected_thread_id.peek().clone() };
+            let protected_selection = protected_thread_id
+                .peek()
+                .as_deref()
+                .is_some_and(|thread_id| Some(thread_id) == current_selection.as_deref());
+            let cached_threads_snapshot = { cached_threads.peek().clone() };
+            let thread_list_snapshot = thread_list
+                .as_ref()
+                .and_then(|result| result.as_ref().ok())
+                .map(|response| response.conversations.as_slice());
+            let should_select = should_auto_select_thread(
+                current_selection.as_deref(),
+                new_chat_active(),
+                protected_selection,
+                thread_list_snapshot,
+            );
+            if should_select {
                 if let Some(thread_id) = choose_selected_thread_id(
-                    initial_thread_id.clone(),
+                    current_selection.or_else(|| initial_thread_id.clone()),
                     &cached_threads_snapshot,
                     thread_list_snapshot,
                 ) {
                     selected_thread_id.set(Some(thread_id));
+                    new_chat_active.set(false);
                 }
             }
 
             if let Some(Ok(list)) = &thread_list {
                 let conversations = list.conversations.clone();
+                if protected_thread_is_listed(protected_thread_id.peek().as_deref(), &conversations)
+                {
+                    protected_thread_id.set(None);
+                }
                 let cache_differs =
                     { cached_threads.peek().as_slice() != conversations.as_slice() };
                 if cache_differs {
@@ -166,10 +219,22 @@ fn AppContent() -> Element {
         _ => cached_threads.read().clone(),
     };
     let selected_id = selected_thread_id.read().clone();
-    let loaded_thread =
+    let loaded_thread = if new_chat_active() && selected_id.is_none() {
+        (
+            Some("New chat".to_string()),
+            Vec::new(),
+            None,
+            Some("idle".to_string()),
+            None,
+        )
+    } else {
         live_snapshot_for_selected(live_thread_snapshot.read().as_ref(), selected_id.as_deref())
             .unwrap_or_else(|| match thread_result {
-                Some(Ok((title, turns, error, status, cwd))) => (title, turns, error, status, cwd),
+                Some(Ok(payload)) if thread_resource_matches(&payload, selected_id.as_deref()) => {
+                    let (_, title, turns, error, status, cwd) = payload;
+                    (title, turns, error, status, cwd)
+                }
+                Some(Ok(_)) => (None, Vec::new(), None, None, None),
                 Some(Err(err)) => (
                     None,
                     Vec::new(),
@@ -178,7 +243,8 @@ fn AppContent() -> Element {
                     None,
                 ),
                 None => (None, Vec::new(), None, None, None),
-            });
+            })
+    };
     let (title, turns, error, thread_status, thread_cwd) = loaded_thread;
     let list_error = match threads.read().as_ref() {
         Some(Ok(list)) => list.error.clone(),
@@ -232,10 +298,22 @@ fn AppContent() -> Element {
             notice,
             pending_requests: Vec::new(),
             sending: sending_prompt(),
+            new_chat_active: new_chat_active(),
+            on_new_chat: move |_| {
+                composer_error.set(None);
+                composer_status.set(None);
+                live_thread_snapshot.set(None);
+                protected_thread_id.set(None);
+                selected_thread_id.set(None);
+                new_chat_active.set(true);
+                bump_refresh(refresh_nonce);
+            },
             on_select_thread: move |thread_id: String| {
                 composer_error.set(None);
                 composer_status.set(None);
                 live_thread_snapshot.set(None);
+                protected_thread_id.set(None);
+                new_chat_active.set(false);
                 selected_thread_id.set(Some(thread_id));
             },
             on_select_model: move |model: String| {
@@ -246,15 +324,21 @@ fn AppContent() -> Element {
             },
             on_submit_prompt: move |prompt: String| {
                 let request = app_server::PromptSubmitRequest {
-                    thread_id: selected_thread_id.read().clone(),
+                    thread_id: thread_id_for_submit(
+                        selected_thread_id.read().clone(),
+                        new_chat_active(),
+                    ),
                     prompt,
                     model: optional_string(selected_model.read().clone()),
                     effort: optional_string(selected_effort.read().clone()),
                     cwd: current_cwd.clone(),
                 };
+                let submitting_new_thread = request.thread_id.is_none();
                 let mut selected_thread_id = selected_thread_id;
                 let mut thread_resource = thread;
                 let mut live_thread_snapshot = live_thread_snapshot;
+                let mut new_chat_active = new_chat_active;
+                let mut protected_thread_id = protected_thread_id;
                 let refresh_nonce = refresh_nonce;
                 let mut composer_status = composer_status;
                 let mut composer_error = composer_error;
@@ -274,7 +358,11 @@ fn AppContent() -> Element {
                             }
                             let active_thread_id = response.thread_id.clone();
                             if let Some(thread_id) = &active_thread_id {
+                                if submitting_new_thread {
+                                    protected_thread_id.set(Some(thread_id.clone()));
+                                }
                                 selected_thread_id.set(Some(thread_id.clone()));
+                                new_chat_active.set(false);
                             }
                             let auto_actions = app_server::auto_response_actions_from_frames(
                                 &response.pushed_frames,
@@ -313,6 +401,7 @@ fn AppContent() -> Element {
                                 &mut live_thread_snapshot,
                                 &mut thread_resource,
                                 refresh_nonce,
+                                selected_thread_id,
                             )
                             .await;
                             composer_status.set(None);
@@ -348,6 +437,7 @@ fn AppContent() -> Element {
                                 &mut live_thread_snapshot,
                                 &mut thread_resource,
                                 refresh_nonce,
+                                selected_thread_id,
                             )
                             .await;
                             composer_status.set(None);
@@ -369,6 +459,17 @@ fn optional_string(value: String) -> Option<String> {
         None
     } else {
         Some(value.to_string())
+    }
+}
+
+fn thread_id_for_submit(
+    selected_thread_id: Option<String>,
+    new_chat_active: bool,
+) -> Option<String> {
+    if new_chat_active {
+        None
+    } else {
+        selected_thread_id
     }
 }
 
@@ -411,13 +512,7 @@ fn stale_streaming_status(status: &str, thread_status: Option<&str>) -> bool {
 fn live_snapshot_for_selected(
     snapshot: Option<&LiveThreadSnapshot>,
     selected_thread_id: Option<&str>,
-) -> Option<(
-    Option<String>,
-    Vec<Turn>,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-)> {
+) -> Option<LoadedThreadPayload> {
     let snapshot = snapshot?;
     if Some(snapshot.thread_id.as_str()) != selected_thread_id {
         return None;
@@ -513,15 +608,31 @@ async fn refresh_for_live_turn<T: 'static>(
     live_thread_snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
     thread_resource: &mut Resource<T>,
     refresh_nonce: Signal<u64>,
+    selected_thread_id: Signal<Option<String>>,
 ) {
-    let thread_id = thread_id.map(str::to_string);
+    let Some(thread_id) = thread_id.map(str::to_string) else {
+        return;
+    };
     for tick in 0..90 {
-        sleep_ms(if tick < 20 { 500 } else { 1_000 }).await;
-        if let Some(thread_id) = thread_id.as_deref() {
-            refresh_live_thread_snapshot(thread_id, live_thread_snapshot).await;
+        sleep_ms(live_poll_delay_ms(tick)).await;
+        if !live_refresh_should_continue(&thread_id, selected_thread_id.peek().as_deref()) {
+            break;
         }
+        refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
         refresh_thread_resource(thread_resource, refresh_nonce);
     }
+}
+
+fn live_poll_delay_ms(tick: usize) -> u64 {
+    match tick {
+        0..=24 => 150,
+        25..=59 => 300,
+        _ => 750,
+    }
+}
+
+fn live_refresh_should_continue(active_thread_id: &str, selected_thread_id: Option<&str>) -> bool {
+    selected_thread_id == Some(active_thread_id)
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -634,6 +745,7 @@ fn push_thread_id_to_url(thread_id: Option<&str>) {
         url.push_str(thread_id);
     }
     let _ = history.push_state_with_url(&JsValue::NULL, "", Some(&url));
+    crate::platform::scroll_conversation_to_bottom();
     crate::platform::focus_prompt();
 }
 
@@ -657,6 +769,50 @@ fn choose_selected_thread_id(
         return thread_list.first().map(|thread| thread.id.clone());
     }
     initial_thread_id.or_else(|| cached_threads.first().map(|thread| thread.id.clone()))
+}
+
+fn should_auto_select_thread(
+    selected_thread_id: Option<&str>,
+    new_chat_active: bool,
+    protected_selection: bool,
+    thread_list: Option<&[ConversationSummary]>,
+) -> bool {
+    if new_chat_active {
+        return false;
+    }
+    if protected_selection {
+        return false;
+    }
+    let Some(selected_thread_id) = selected_thread_id else {
+        return true;
+    };
+    thread_list
+        .map(|threads| {
+            !threads
+                .iter()
+                .any(|thread| thread.id.as_str() == selected_thread_id)
+        })
+        .unwrap_or(false)
+}
+
+fn protected_thread_is_listed(
+    protected_thread_id: Option<&str>,
+    thread_list: &[ConversationSummary],
+) -> bool {
+    protected_thread_id
+        .map(|protected_id| {
+            thread_list
+                .iter()
+                .any(|thread| thread.id.as_str() == protected_id)
+        })
+        .unwrap_or(false)
+}
+
+fn thread_resource_matches(
+    payload: &ThreadResourcePayload,
+    selected_thread_id: Option<&str>,
+) -> bool {
+    payload.0.as_deref() == selected_thread_id
 }
 
 #[cfg(test)]

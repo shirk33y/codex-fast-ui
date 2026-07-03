@@ -8,6 +8,7 @@
   window.__cfuUserScrolled = false;
   let pendingUserAnchor = false;
   let lastUserSignature = '';
+  let lastThreadId = '';
 
   const getEl = () => document.getElementById('thread-scroll');
   const getBtn = () => document.getElementById('scroll-to-bottom');
@@ -73,6 +74,23 @@
     bindMarkdownCode(root);
   }
 
+  function hardScrollBottom(el = getEl()) {
+    if (!el) return;
+    const apply = () => {
+      el.scrollTop = el.scrollHeight;
+      window.__cfuUserScrolled = false;
+      const btn = getBtn();
+      if (btn) btn.style.display = 'none';
+    };
+    apply();
+    requestAnimationFrame(() => {
+      apply();
+      requestAnimationFrame(apply);
+    });
+    setTimeout(apply, 80);
+    setTimeout(apply, 220);
+  }
+
   function anchorSubmittedUser() {
     if (document.querySelector('[data-testid="composer"][data-cfu-sending="true"]')) {
       pendingUserAnchor = true;
@@ -97,6 +115,13 @@
     const el = getEl();
     const btn = getBtn();
     if (!el) return;
+    const threadId = el.dataset.threadId || '';
+    if (threadId !== lastThreadId) {
+      lastThreadId = threadId;
+      pendingUserAnchor = false;
+      hardScrollBottom(el);
+      return;
+    }
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < THRESHOLD;
     window.__cfuUserScrolled = !atBottom;
     if (btn) btn.style.display = atBottom ? 'none' : 'flex';
@@ -111,20 +136,18 @@
     // Stick to bottom on content changes unless user scrolled up.
     const mo = new MutationObserver(() => {
       anchorSubmittedUser();
-      if (!window.__cfuUserScrolled) el.scrollTop = el.scrollHeight;
+      if (!window.__cfuUserScrolled) hardScrollBottom(el);
       bindDynamicBlocks(el);
     });
-    mo.observe(el, { childList: true, subtree: true });
+    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-thread-id'] });
 
     const btn = getBtn();
     if (btn) {
       btn.addEventListener('click', () => {
-        el.scrollTop = el.scrollHeight;
-        window.__cfuUserScrolled = false;
-        btn.style.display = 'none';
+        hardScrollBottom(el);
       });
     }
-    if (!window.__cfuUserScrolled) el.scrollTop = el.scrollHeight;
+    if (!window.__cfuUserScrolled) hardScrollBottom(el);
     update();
     anchorSubmittedUser();
     bindDynamicBlocks(el);
@@ -146,8 +169,23 @@
 // Public API callable from anywhere (e.g. after prompt send).
 window.cfuScrollToBottom = () => {
   const el = document.getElementById('thread-scroll');
-  if (el) el.scrollTop = el.scrollHeight;
-  window.__cfuUserScrolled = false;
+  if (!el) {
+    window.__cfuUserScrolled = false;
+    return;
+  }
+  const apply = () => {
+    el.scrollTop = el.scrollHeight;
+    window.__cfuUserScrolled = false;
+    const btn = document.getElementById('scroll-to-bottom');
+    if (btn) btn.style.display = 'none';
+  };
+  apply();
+  requestAnimationFrame(() => {
+    apply();
+    requestAnimationFrame(apply);
+  });
+  setTimeout(apply, 80);
+  setTimeout(apply, 220);
 };
 
 window.cfuScrollUserToTop = () => {

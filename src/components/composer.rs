@@ -24,11 +24,7 @@ pub fn Composer(
     let mut prompt_text = use_signal(String::new);
     let current_text = prompt_text.read().clone();
     let can_submit = !current_text.trim().is_empty() && !sending;
-    let percent = context_percent(&context_usage);
-    let degrees = f32::from(percent) * 3.6;
-    let chart_style = format!(
-        "background: conic-gradient(var(--color-good) {degrees}deg, var(--color-line-soft) 0deg);"
-    );
+    let chart_style = context_chart_style(&context_usage);
     let context_title = context_title(&context_usage);
     let model_options = model_select_options(&models);
     let effort_options = effort_select_options(&models, &selected_model);
@@ -113,22 +109,15 @@ pub fn Composer(
                         }
                     }
                 }
-                div { class: "flex items-center justify-between gap-2 border-t border-line-soft px-2 py-1.5",
-                    div { class: "flex min-w-0 items-center gap-2",
-                        div {
-                            class: "relative size-4 shrink-0 rounded-full",
-                            style: "{chart_style}",
-                            title: "{context_title}",
-                            aria_label: "{context_title}",
-                            div { class: "absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-input-surface" }
-                        }
+                div { class: "flex items-center justify-end gap-2 border-t border-line-soft px-2 py-1.5",
+                    div { class: "ml-auto flex min-w-0 items-center justify-end gap-2",
                         ComposerPopupSelect {
                             label: "Model",
                             selected_value: selected_model.clone(),
                             selected_label: selected_model_placeholder(&models, &selected_model),
                             options: model_options,
                             searchable: true,
-                            min_width_class: "min-w-48",
+                            width_class: "w-52",
                             on_select: on_select_model,
                         }
                         ComposerPopupSelect {
@@ -137,11 +126,18 @@ pub fn Composer(
                             selected_label: selected_effort_label(&selected_effort),
                             options: effort_options,
                             searchable: false,
-                            min_width_class: "min-w-28",
+                            width_class: "w-28",
                             on_select: on_select_effort,
                         }
+                        div {
+                            class: "relative size-4 shrink-0 rounded-full",
+                            style: "{chart_style}",
+                            title: "{context_title}",
+                            aria_label: "{context_title}",
+                            "data-testid": "context-usage-chart",
+                            div { class: "absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-input-surface" }
+                        }
                     }
-                    div { class: "shrink-0 text-[11px] tabular-nums text-muted", "{percent}%" }
                 }
             }
         }
@@ -161,7 +157,7 @@ fn ComposerPopupSelect(
     selected_label: String,
     options: Vec<SelectChoice>,
     searchable: bool,
-    min_width_class: &'static str,
+    width_class: &'static str,
     on_select: EventHandler<String>,
 ) -> Element {
     let mut open = use_signal(|| false);
@@ -174,43 +170,60 @@ fn ComposerPopupSelect(
     } else {
         selected_label
     };
+    let search_id = format!("composer-{}-search", label.to_ascii_lowercase());
 
     rsx! {
-        div { class: "relative",
-            button {
-                class: "{min_width_class} inline-flex h-7 items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
-                type: "button",
-                aria_label: "{label}",
-                onclick: move |_| {
-                    query.set(String::new());
-                    open.set(true);
-                },
-                span { class: "min-w-0 flex-1 truncate", "{button_label}" }
-                svg {
-                    class: "size-3 shrink-0",
-                    view_box: "0 0 20 20",
-                    fill: "currentColor",
-                    path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
+        div { class: "relative {width_class}", "data-testid": "composer-select",
+            if is_open {
+                button {
+                    class: "fixed inset-0 z-40 cursor-default bg-transparent",
+                    type: "button",
+                    tabindex: "-1",
+                    aria_label: "Close {label} menu",
+                    onclick: move |_| {
+                        query.set(String::new());
+                        open.set(false);
+                    },
+                }
+            }
+            if is_open && searchable {
+                div { class: "relative z-50 flex h-7 items-center gap-1 rounded-md bg-panel-soft px-1.5 text-xs text-ink",
+                    input {
+                        id: "{search_id}",
+                        class: "min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-muted",
+                        value: "{query_value}",
+                        placeholder: "{button_label}",
+                        autofocus: true,
+                        aria_label: "Search {label}",
+                        "data-testid": "composer-select-search",
+                        oninput: move |event| query.set(event.value()),
+                        onkeydown: move |event| {
+                            if event.key() == Key::Escape {
+                                query.set(String::new());
+                                open.set(false);
+                            }
+                        },
+                    }
+                    SelectChevron { open: true }
+                }
+            } else {
+                button {
+                    class: "relative z-30 inline-flex h-7 w-full items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
+                    type: "button",
+                    aria_label: "{label}",
+                    "data-testid": "composer-select-trigger",
+                    onclick: move |_| {
+                        query.set(String::new());
+                        open.set(true);
+                    },
+                    span { class: "min-w-0 flex-1 truncate", "{button_label}" }
+                    SelectChevron { open: false }
                 }
             }
             if is_open {
                 div {
-                    class: "absolute bottom-8 left-0 z-50 w-72 rounded-md border border-line bg-panel p-1 shadow-lg",
+                    class: "absolute bottom-8 right-0 z-50 w-72 rounded-md border border-line bg-panel p-1 shadow-lg",
                     "data-testid": "composer-popup-select",
-                    if searchable {
-                        input {
-                            class: "mb-1 h-8 w-full rounded bg-code px-2 text-xs text-ink outline-none placeholder:text-muted",
-                            value: "{query_value}",
-                            placeholder: "{button_label}",
-                            autofocus: true,
-                            oninput: move |event| query.set(event.value()),
-                            onkeydown: move |event| {
-                                if event.key() == Key::Escape {
-                                    open.set(false);
-                                }
-                            },
-                        }
-                    }
                     div { class: "max-h-72 overflow-y-auto py-0.5",
                         for choice in visible_options {
                             button {
@@ -231,6 +244,18 @@ fn ComposerPopupSelect(
                     }
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn SelectChevron(open: bool) -> Element {
+    rsx! {
+        svg {
+            class: if open { "size-3 shrink-0 rotate-180" } else { "size-3 shrink-0" },
+            view_box: "0 0 20 20",
+            fill: "currentColor",
+            path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
         }
     }
 }
@@ -258,6 +283,18 @@ pub fn context_percent(usage: &ContextUsage) -> u8 {
         .checked_div(max_tokens)
         .unwrap_or(0)
         .min(100) as u8
+}
+
+pub fn context_chart_style(usage: &ContextUsage) -> String {
+    let percent = context_percent(usage);
+    let degrees = if percent == 0 {
+        28.0
+    } else {
+        f32::from(percent) * 3.6
+    };
+    format!(
+        "background: conic-gradient(var(--color-context-used) {degrees}deg, var(--color-context-track) 0deg);"
+    )
 }
 
 fn context_title(usage: &ContextUsage) -> String {

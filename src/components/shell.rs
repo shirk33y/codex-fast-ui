@@ -37,6 +37,8 @@ pub fn AppShell(
     notice: Option<AppNotice>,
     pending_requests: Vec<PendingAppRequest>,
     sending: bool,
+    new_chat_active: bool,
+    on_new_chat: EventHandler<()>,
     on_select_thread: EventHandler<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
@@ -56,10 +58,12 @@ pub fn AppShell(
                 conversations,
                 selected_thread_id: selected_thread_id.clone(),
                 list_error,
+                new_chat_active,
+                on_new_chat,
                 on_select_thread,
             }
 
-            div { class: "relative flex flex-1 flex-col min-w-0",
+            div { class: "relative flex flex-1 flex-col min-w-0 bg-conversation-shell",
                 if let Some(notice) = notice {
                     div {
                         class: "{notice_class(&notice.tone)}",
@@ -69,7 +73,7 @@ pub fn AppShell(
                     }
                 }
                 if let Some(title) = title {
-                    header { class: "border-b border-line-soft bg-page/95 px-4 py-2",
+                    header { class: "border-b border-line-soft bg-conversation-shell/95 px-4 py-2",
                         div { class: "mx-auto flex max-w-5xl items-center gap-3",
                             div { class: "min-w-0 flex-1 truncate text-sm font-medium text-ink", "{title}" }
                             if let Some(thread_status) = thread_status.clone() {
@@ -95,7 +99,13 @@ pub fn AppShell(
                         }
                     }
                 }
-                main { id: "thread-scroll", class: "flex-1 overflow-y-auto scroll-smooth",
+                main {
+                    id: "thread-scroll",
+                    class: "flex-1 overflow-y-auto scroll-smooth bg-conversation-shell",
+                    role: "main",
+                    aria_label: "Conversation",
+                    "data-testid": "conversation-scroll",
+                    "data-thread-id": selected_thread_id.as_deref().unwrap_or("new-chat"),
                     if let Some(err) = error {
                         div { class: "flex items-center justify-center h-full",
                             div { class: "text-sm text-bad bg-panel rounded-lg p-4", "{err}" }
@@ -107,6 +117,7 @@ pub fn AppShell(
                                     turns.is_empty(),
                                     selected_thread_id.as_deref(),
                                     thread_status.as_deref(),
+                                    new_chat_active,
                                 )}
                             }
                         }
@@ -120,8 +131,9 @@ pub fn AppShell(
                 }
                 button {
                     id: "scroll-to-bottom",
-                    class: "absolute bottom-24 right-5 hidden size-8 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-lg hover:text-ink",
+                    class: "absolute bottom-24 left-1/2 hidden size-8 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-lg hover:text-ink",
                     aria_label: "Scroll to bottom",
+                    "data-testid": "scroll-to-bottom",
                     svg {
                         class: "size-4",
                         view_box: "0 0 20 20",
@@ -130,7 +142,7 @@ pub fn AppShell(
                     }
                 }
 
-                div { class: "border-t border-line-soft bg-page",
+                div { class: "border-t border-line-soft bg-conversation-shell",
                     div { class: "mx-auto max-w-5xl px-4 py-1.5",
                         if !pending_requests.is_empty() {
                             PendingRequestsView {
@@ -445,9 +457,13 @@ fn empty_thread_message(
     no_turns_loaded: bool,
     selected_thread_id: Option<&str>,
     thread_status: Option<&str>,
+    new_chat_active: bool,
 ) -> &'static str {
     if !no_turns_loaded {
         return "No visible messages yet.";
+    }
+    if new_chat_active {
+        return "Thread has no messages yet.";
     }
     if selected_thread_id.is_none() {
         return "Select a conversation or start a new prompt.";

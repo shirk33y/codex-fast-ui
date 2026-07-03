@@ -43,6 +43,24 @@
   `.jsonl` extension; Dioxus tries to minify `.json` assets and reports JSONL as
   `Failed to minify json: trailing characters`.
 
+## Live conversation testing
+
+- The current app-server path is WebSocket JSON-RPC plus Dioxus server
+  functions. Conversation UI updates are not browser SSE yet; after `turn/start`
+  the client polls `thread/read` while the turn is active.
+- Treat `.agents/scripts/0063-live-submit-refresh-e2e.sh` as the regression
+  boundary for "prompt submitted but response appears only after refresh". It
+  should cover New chat, switching chats and prompting, autoscroll, and live
+  response visibility.
+- The fake app-server for live E2E must read prompt text from
+  `params.input[0].text` on `turn/start`. `params.prompt` is not the app-server
+  shape used by this UI.
+- Fake or real thread summaries can report `recencyAt`/`updatedAt` in seconds or
+  milliseconds. Normalize before rendering relative sidebar times.
+- When an E2E failure looks like stale UI state, inspect both the selected
+  `?thread=` query string and the fake app-server log before changing the
+  renderer.
+
 ## Debugging with agent-browser (live desktop DOM)
 
 - `agent-browser` is a standalone browser CLI, cached and runnable via `npx`.

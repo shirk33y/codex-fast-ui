@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# DESCRIPTION: Minimal app-server WebSocket fake for live submit refresh e2e.
+# DESCRIPTION: App-server WebSocket fake for conversation UI e2e coverage.
 # USAGE: .agents/scripts/0062-fake-live-submit-app-server.py [host] [port]
 
 import asyncio
@@ -14,47 +14,206 @@ import time
 
 HOST = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 4567
-THREAD_ID = "thread-live-submit-e2e"
-TURN_ID = "turn-live-submit-e2e"
-PROMPT_TEXT = "live submit e2e prompt"
-ASSISTANT_TEXT = "LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE"
 
-state = {"started": False}
+THREAD_ALPHA = "thread-alpha-e2e"
+THREAD_BETA = "thread-beta-e2e"
+THREAD_NEW = "thread-new-e2e"
+
+PROMPT_TEXT = "live submit e2e prompt"
+EXISTING_PROMPT_TEXT = "prompt existing beta"
+NEW_PROMPT_TEXT = "new chat e2e prompt"
+ASSISTANT_FINAL = "LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE"
+EXISTING_ASSISTANT_FINAL = "EXISTING_THREAD_PROMPT_VISIBLE"
+NEW_ASSISTANT_FINAL = "NEW_CHAT_ASSISTANT_VISIBLE"
+
+state = {
+    "turns": {},
+    "read_counts": {},
+    "new_thread_created": False,
+}
 
 
 def now_ms() -> int:
     return int(time.time() * 1000)
 
 
-def thread_payload():
-    items = []
-    if state["started"]:
-        items = [
-            {
-                "type": "userMessage",
-                "id": "user-live-submit-e2e",
-                "content": [{"type": "text", "text": PROMPT_TEXT}],
-            },
-            {
-                "type": "agentMessage",
-                "id": "agent-live-submit-e2e",
-                "text": ASSISTANT_TEXT,
-            },
-        ]
+def user_item(item_id: str, text: str):
     return {
-        "id": THREAD_ID,
-        "name": "Live submit e2e",
-        "preview": PROMPT_TEXT,
-        "cwd": os.getcwd(),
-        "recencyAt": now_ms(),
-        "status": {"type": "active" if state["started"] else "idle", "activeFlags": []},
-        "turns": [{"id": TURN_ID, "durationMs": 100, "items": items}] if items else [],
+        "type": "userMessage",
+        "id": item_id,
+        "content": [{"type": "text", "text": text}],
     }
+
+
+def agent_item(item_id: str, text: str):
+    return {"type": "agentMessage", "id": item_id, "text": text}
+
+
+def command_item(item_id: str, command: str, output: str = ""):
+    return {
+        "type": "commandExecution",
+        "id": item_id,
+        "command": command,
+        "status": "completed",
+        "aggregatedOutput": output,
+        "exitCode": 0,
+        "durationMs": 1200,
+    }
+
+
+def chunked_text(thread_id: str, final_text: str) -> str:
+    reads = state["read_counts"].get(thread_id, 0)
+    if reads <= 1:
+        return final_text[: max(8, len(final_text) // 3)]
+    if reads == 2:
+        return final_text[: max(12, (len(final_text) * 2) // 3)]
+    return final_text
+
+
+def generated_turns(thread_id: str):
+    turns = []
+    active_turn = state["turns"].get(thread_id)
+    if not active_turn:
+        return turns
+
+    final_text = active_turn["final_text"]
+    turns.append(
+        {
+            "id": active_turn["turn_id"],
+            "durationMs": 100,
+            "items": [
+                user_item(f"user-{active_turn['turn_id']}", active_turn["prompt"]),
+                agent_item(
+                    f"agent-{active_turn['turn_id']}",
+                    chunked_text(thread_id, final_text),
+                ),
+            ],
+        }
+    )
+    return turns
+
+
+def alpha_turns():
+    turns = []
+    for index in range(34):
+        turns.append(
+            {
+                "id": f"alpha-history-{index}",
+                "durationMs": 50,
+                "items": [
+                    user_item(f"alpha-user-{index}", f"Alpha history user line {index:02}"),
+                    agent_item(
+                        f"alpha-agent-{index}",
+                        f"Alpha history assistant line {index:02}",
+                    ),
+                ],
+            }
+        )
+    turns.append(
+        {
+            "id": "alpha-command-turn",
+            "durationMs": 1200,
+            "items": [
+                user_item("alpha-command-user", "run a command"),
+                command_item(
+                    "alpha-command",
+                    "printf 'alpha command output'",
+                    "alpha command output",
+                ),
+            ],
+        }
+    )
+    turns.extend(generated_turns(THREAD_ALPHA))
+    return turns
+
+
+def beta_turns():
+    turns = [
+        {
+            "id": "beta-seed",
+            "durationMs": 70,
+            "items": [
+                user_item("beta-user", "open beta thread"),
+                agent_item("beta-agent", "BETA_THREAD_VISIBLE"),
+            ],
+        }
+    ]
+    turns.extend(generated_turns(THREAD_BETA))
+    return turns
+
+
+def new_turns():
+    return generated_turns(THREAD_NEW)
+
+
+def thread_summary(thread_id: str, name: str, preview: str, offset: int = 0):
+    status = "active" if thread_id in state["turns"] else "idle"
+    return {
+        "id": thread_id,
+        "name": name,
+        "preview": preview,
+        "cwd": os.getcwd(),
+        "recencyAt": now_ms() - offset,
+        "status": {"type": status, "activeFlags": []},
+    }
+
+
+def thread_payload(thread_id: str):
+    if thread_id == THREAD_ALPHA:
+        payload = thread_summary(THREAD_ALPHA, "Alpha long scroll", "alpha history", 0)
+        payload["turns"] = alpha_turns()
+        return payload
+    if thread_id == THREAD_BETA:
+        payload = thread_summary(THREAD_BETA, "Beta prompt target", "beta thread", 10_000)
+        payload["turns"] = beta_turns()
+        return payload
+    if thread_id == THREAD_NEW:
+        payload = thread_summary(THREAD_NEW, "New chat e2e", NEW_PROMPT_TEXT, 20_000)
+        payload["turns"] = new_turns()
+        return payload
+    raise KeyError(thread_id)
+
+
+def thread_list_payload():
+    threads = [
+        thread_payload(THREAD_ALPHA),
+        thread_payload(THREAD_BETA),
+    ]
+    if state["new_thread_created"]:
+        threads.insert(0, thread_payload(THREAD_NEW))
+    return threads
+
+
+def start_turn(thread_id: str, prompt: str):
+    if prompt == EXISTING_PROMPT_TEXT:
+        final_text = EXISTING_ASSISTANT_FINAL
+    elif prompt == NEW_PROMPT_TEXT:
+        final_text = NEW_ASSISTANT_FINAL
+    else:
+        final_text = ASSISTANT_FINAL
+    state["turns"][thread_id] = {
+        "turn_id": f"turn-{thread_id}-{len(state['turns'])}",
+        "prompt": prompt,
+        "final_text": final_text,
+    }
+    state["read_counts"][thread_id] = 0
+
+
+def prompt_from_params(params) -> str:
+    direct = params.get("prompt")
+    if isinstance(direct, str) and direct.strip():
+        return direct
+    for item in params.get("input") or []:
+        if item.get("type") == "text" and isinstance(item.get("text"), str):
+            return item["text"]
+    return PROMPT_TEXT
 
 
 def response_for(message):
     method = message.get("method")
     request_id = message.get("id")
+    params = message.get("params") or {}
+    print(f"{method} id={request_id} params={json.dumps(params, sort_keys=True)}", flush=True)
     if request_id is None:
         return None
     if method == "initialize":
@@ -73,14 +232,19 @@ def response_for(message):
             "nextCursor": None,
         }
     elif method == "thread/list":
-        result = {"data": [thread_payload()], "nextCursor": None}
+        result = {"data": thread_list_payload(), "nextCursor": None}
     elif method == "thread/read":
-        result = {"thread": thread_payload()}
+        thread_id = params.get("threadId") or THREAD_ALPHA
+        state["read_counts"][thread_id] = state["read_counts"].get(thread_id, 0) + 1
+        result = {"thread": thread_payload(thread_id)}
     elif method == "thread/start":
-        result = {"thread": thread_payload()}
+        state["new_thread_created"] = True
+        result = {"thread": thread_payload(THREAD_NEW)}
     elif method == "turn/start":
-        state["started"] = True
-        result = {"turn": {"id": TURN_ID}}
+        thread_id = params.get("threadId") or THREAD_NEW
+        prompt = prompt_from_params(params)
+        start_turn(thread_id, prompt)
+        result = {"turn": {"id": state["turns"][thread_id]["turn_id"]}}
     else:
         result = {}
     return {"id": request_id, "result": result}
@@ -161,7 +325,7 @@ async def handle_connection(reader, writer):
             response = response_for(message)
             if response is not None:
                 await write_text_frame(writer, json.dumps(response))
-    except (asyncio.IncompleteReadError, ConnectionError):
+    except (asyncio.IncompleteReadError, ConnectionError, KeyError):
         pass
     finally:
         writer.close()

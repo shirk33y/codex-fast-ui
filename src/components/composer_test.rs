@@ -1,7 +1,7 @@
 use super::{
-    context_percent, effort_label, effort_select_options, estimate_context_usage,
-    filter_select_options, model_request_value, model_select_options, selected_effort_label,
-    selected_model_placeholder, ContextUsage, SelectChoice,
+    context_chart_style, context_percent, effort_label, effort_select_options,
+    estimate_context_usage, filter_select_options, model_request_value, model_select_options,
+    selected_effort_label, selected_model_placeholder, ContextUsage, SelectChoice,
 };
 use crate::types::{ModelSummary, ThreadItem, Turn};
 
@@ -28,6 +28,18 @@ fn context_percent_caps_at_full() {
         }),
         0
     );
+}
+
+#[test]
+fn context_chart_shows_a_visible_sliver_at_zero_percent() {
+    let style = context_chart_style(&ContextUsage {
+        used_tokens: 0,
+        max_tokens: Some(100),
+    });
+
+    assert!(style.contains("28"));
+    assert!(style.contains("--color-context-used"));
+    assert!(style.contains("--color-context-used) 28"));
 }
 
 #[test]

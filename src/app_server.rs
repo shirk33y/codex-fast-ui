@@ -951,11 +951,21 @@ fn summary_from_thread(thread: &Value) -> ConversationSummary {
         .to_string(),
         preview,
         cwd: text(thread, "cwd"),
-        updated_at: thread["recencyAt"]
-            .as_i64()
-            .or_else(|| thread["updatedAt"].as_i64())
-            .unwrap_or_default(),
+        updated_at: normalized_epoch_seconds(
+            thread["recencyAt"]
+                .as_i64()
+                .or_else(|| thread["updatedAt"].as_i64())
+                .unwrap_or_default(),
+        ),
         status: thread_status_label(&thread["status"]),
+    }
+}
+
+fn normalized_epoch_seconds(timestamp: i64) -> i64 {
+    if timestamp.abs() >= 10_000_000_000 {
+        timestamp / 1000
+    } else {
+        timestamp
     }
 }
 

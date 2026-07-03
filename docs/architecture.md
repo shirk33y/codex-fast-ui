@@ -27,12 +27,13 @@ The current web dev path uses the local WebSocket endpoint through Dioxus server
 functions, which keeps browser code simple and centralizes app-server failure
 handling.
 
-Direct push streaming remains the next protocol step. The likely target is a
-browser-side WebSocket owner that can receive `item/agentMessage/delta`,
-`item/commandExecution/outputDelta`, `turn/completed`, and app-server approval
-requests on the same connection that starts the turn. Until that owner has a
-safe cleanup path, prompt submission uses server functions and refreshes
-`thread/read` during the active turn.
+Direct push streaming remains the next protocol step. The app-server bridge
+currently speaks WebSocket JSON-RPC, not browser SSE. The UI-visible live update
+path is polling-based: prompt submission uses server functions, then refreshes
+`thread/read` during the active turn. The likely next target is a WebSocket owner
+that can receive `item/agentMessage/delta`, `item/commandExecution/outputDelta`,
+`turn/completed`, and app-server approval requests on the same connection that
+starts the turn.
 
 ## Runtime targets
 
@@ -74,7 +75,7 @@ user input. The UI treats these as queued approval events:
 - **Browser cache**: IndexedDB, one object store per thread or one store keyed
   by `(thread_id, item_id)`.
 - **Hydrate**: read IndexedDB first and paint immediately.
-- **Invalidate**: SSE/stream events replace cached items by id. No TTL.
+- **Invalidate**: push stream events replace cached items by id. No TTL.
 - **Reconcile**: on reconnect, `thread/read` fetches authoritative state and
   merges into memory + IndexedDB.
 

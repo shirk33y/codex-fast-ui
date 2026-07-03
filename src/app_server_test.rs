@@ -1,8 +1,8 @@
 use super::{
     auto_response_actions_from_frames, classify_app_server_frame, is_thread_not_found,
     item_from_value, model_from_value, pending_request_response_payload,
-    pending_requests_from_frames, thread_start_params, thread_status_label, turn_from_value,
-    turn_start_params, unavailable_list_response, unavailable_thread_response,
+    pending_requests_from_frames, summary_from_thread, thread_start_params, thread_status_label,
+    turn_from_value, turn_start_params, unavailable_list_response, unavailable_thread_response,
     user_facing_error_message, visible_thread_status, AppServerFrame, AppServerPushedFrame,
     PromptSubmitRequest,
 };
@@ -58,6 +58,27 @@ fn thread_not_found_errors_trigger_new_thread_retry() {
         "thread not found: 019f1d65-461d-7663-b8d9-c68df22ba3b9"
     ));
     assert!(!is_thread_not_found("turn/start failed: permission denied"));
+}
+
+#[test]
+fn summary_timestamps_accept_seconds_and_milliseconds() {
+    let seconds = summary_from_thread(&json!({
+        "id": "seconds",
+        "name": "Seconds",
+        "preview": "preview",
+        "cwd": "/repo",
+        "recencyAt": 1_783_000_000
+    }));
+    let milliseconds = summary_from_thread(&json!({
+        "id": "milliseconds",
+        "name": "Milliseconds",
+        "preview": "preview",
+        "cwd": "/repo",
+        "recencyAt": 1_783_000_000_123i64
+    }));
+
+    assert_eq!(seconds.updated_at, 1_783_000_000);
+    assert_eq!(milliseconds.updated_at, 1_783_000_000);
 }
 
 #[test]

@@ -79,6 +79,7 @@ pub fn CommandExecView(
     let dur = duration_ms.map(fmt_duration);
     let label = command_status_label(&command, &status, exit_code);
     let dot_class = tool_dot_class(&status, exit_code);
+    let default_open = matches!(status.as_str(), "running" | "in_progress");
     let output_class = if output_is_full {
         "overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
     } else {
@@ -87,7 +88,7 @@ pub fn CommandExecView(
 
     rsx! {
         article { class: "cfu-live-chunk px-2 py-1",
-            details { class: "group rounded-md border border-line-soft bg-panel/55", open: true,
+            details { class: "group rounded-md border border-line-soft bg-panel/55", open: default_open,
                 summary { class: "flex cursor-pointer items-center gap-2 border-b border-line-soft px-2 py-1.5 text-xs text-muted transition-colors list-none hover:text-ink [-webkit-details-marker]:hidden",
                     span { class: "{dot_class}" }
                     span { class: "min-w-0 flex-1 truncate", "{label}" }

@@ -6,11 +6,15 @@ use std::collections::BTreeMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
+const MAX_VISIBLE_THREADS_PER_PROJECT: usize = 5;
+
 #[component]
 pub fn Sidebar(
     conversations: Vec<ConversationSummary>,
     selected_thread_id: Option<String>,
     list_error: Option<String>,
+    new_chat_active: bool,
+    on_new_chat: EventHandler<()>,
     on_select_thread: EventHandler<String>,
 ) -> Element {
     let projects = group_projects(&conversations);
@@ -28,21 +32,36 @@ pub fn Sidebar(
         .collect();
 
     rsx! {
-        aside { class: "hidden lg:flex lg:flex-col w-[300px] border-r border-line-soft bg-code h-screen sticky top-0 overflow-y-auto",
-            div { class: "px-4 py-3",
-                div { class: "text-base font-semibold text-ink", "Codex Fast UI" }
-                div { class: "mt-1 text-sm text-muted", "Conversations" }
-            }
-
-            if let Some(err) = list_error {
-                div { class: "mx-4 mb-3 rounded border border-line-soft bg-panel px-3 py-2 text-xs text-muted",
-                    div { class: "line-clamp-4 text-faint", "{err}" }
+        aside {
+            class: "hidden h-screen w-[294px] shrink-0 flex-col overflow-y-auto border-r border-sidebar-line bg-sidebar text-sidebar-ink lg:flex",
+            role: "navigation",
+            aria_label: "Conversations",
+            "data-testid": "sidebar",
+            div { class: "px-2.5 pt-2 pb-6",
+                button {
+                    class: if new_chat_active {
+                        "flex h-8 w-full items-center gap-2 rounded-lg bg-sidebar-active px-2 text-left text-sm text-sidebar-ink"
+                    } else {
+                        "flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-sm text-sidebar-ink hover:bg-sidebar-hover"
+                    },
+                    type: "button",
+                    aria_label: "New chat",
+                    "data-testid": "new-chat-button",
+                    onclick: move |_| on_new_chat.call(()),
+                    SidebarIcon { kind: SidebarIconKind::NewChat }
+                    span { "New chat" }
                 }
             }
 
-            nav { class: "px-2 pb-4",
+            if let Some(err) = list_error {
+                div { class: "mx-2.5 mb-3 rounded border border-sidebar-line bg-sidebar-active px-3 py-2 text-xs text-sidebar-muted",
+                    div { class: "line-clamp-4", "{err}" }
+                }
+            }
+
+            nav { class: "px-2.5 pb-4",
                 if project_rows.is_empty() {
-                    div { class: "px-2 py-3 text-xs text-muted",
+                    div { class: "px-2 py-3 text-xs text-sidebar-muted",
                         "No conversations loaded."
                     }
                 }
@@ -72,30 +91,45 @@ fn ProjectGroup(
     on_toggle_project: EventHandler<String>,
     on_select_thread: EventHandler<String>,
 ) -> Element {
+    let hidden_count = project
+        .threads
+        .len()
+        .saturating_sub(MAX_VISIBLE_THREADS_PER_PROJECT);
+    let visible_threads = project
+        .threads
+        .iter()
+        .take(MAX_VISIBLE_THREADS_PER_PROJECT)
+        .cloned()
+        .collect::<Vec<_>>();
+
     rsx! {
-            section { class: "mb-2",
-                button {
-                class: "flex w-full items-center gap-2 px-2 pb-1 text-left",
+        section { class: "mb-5",
+            button {
+                class: "mb-1 flex h-7 w-full items-center gap-2 px-2 text-left text-sm text-sidebar-ink hover:text-ink",
+                type: "button",
+                aria_label: "Toggle project",
                 onclick: move |_| on_toggle_project.call(project.cwd.clone()),
-                svg {
-                    class: "size-3 shrink-0 text-faint transition-transform",
-                    style: if collapsed { "transform: rotate(-90deg);" } else { "" },
-                    view_box: "0 0 20 20",
-                    fill: "currentColor",
-                    path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
-                }
+                SidebarIcon { kind: SidebarIconKind::Project }
                 div { class: "min-w-0 flex-1",
-                    div { class: "truncate text-[11px] font-medium uppercase tracking-wide text-muted", "{project.label}" }
+                    div { class: "truncate", "{project.label}" }
                 }
             }
             if !collapsed {
                 div { class: "space-y-0.5",
-                    for thread in project.threads {
+                    for thread in visible_threads {
                         ThreadRow {
                             selected: selected_thread_id.as_ref() == Some(&thread.id),
                             thread,
                             on_select_thread,
                         }
+                    }
+                }
+                if hidden_count > 0 {
+                    button {
+                        class: "mt-1 h-7 px-8 text-left text-sm text-sidebar-muted hover:text-sidebar-ink",
+                        type: "button",
+                        aria_label: "Show more conversations",
+                        "Show more"
                     }
                 }
             }
@@ -110,24 +144,106 @@ fn ThreadRow(
     on_select_thread: EventHandler<String>,
 ) -> Element {
     let row_class = if selected {
-        "w-full rounded text-left bg-panel-soft px-2 py-1 text-xs text-ink"
+        "group relative h-8 rounded-lg bg-sidebar-active text-sm text-sidebar-ink"
     } else {
-        "w-full rounded text-left px-2 py-1 text-xs text-muted hover:bg-panel-soft hover:text-ink"
+        "group relative h-8 rounded-lg text-sm text-sidebar-ink hover:bg-sidebar-hover"
     };
 
     let age = relative_time(thread.updated_at);
+    let active = selected && matches!(thread.status.as_str(), "active" | "running" | "in_progress");
 
     rsx! {
-        button {
+        div {
             class: "{row_class}",
-            onclick: move |_| on_select_thread.call(thread.id.clone()),
-            div { class: "flex min-w-0 items-center gap-2",
-                div { class: "min-w-0 flex-1 truncate leading-5", "{thread.title}" }
-                if !age.is_empty() {
-                    div { class: "shrink-0 text-[11px] tabular-nums text-faint", "{age}" }
+            "data-testid": "sidebar-thread-row",
+            "data-thread-id": "{thread.id}",
+            button {
+                class: "flex h-8 w-full items-center gap-2 rounded-lg pl-8 pr-2 text-left",
+                type: "button",
+                "data-testid": "sidebar-thread-select",
+                onclick: move |_| on_select_thread.call(thread.id.clone()),
+                div { class: "min-w-0 flex-1 truncate pr-1", "{thread.title}" }
+                if active {
+                    span { class: "size-3 shrink-0 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin" }
+                } else if !age.is_empty() {
+                    div { class: "shrink-0 text-xs tabular-nums text-sidebar-muted group-hover:hidden group-focus-within:hidden", "{age}" }
+                }
+            }
+            div {
+                class: "absolute right-1 top-1 hidden shrink-0 group-hover:block group-focus-within:block",
+                button {
+                    class: "flex size-6 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink",
+                    type: "button",
+                    aria_label: "Conversation actions",
+                    "data-testid": "sidebar-thread-menu-trigger",
+                    onclick: move |event| event.stop_propagation(),
+                    svg {
+                        class: "size-4",
+                        view_box: "0 0 24 24",
+                        fill: "currentColor",
+                        circle { cx: "5", cy: "12", r: "1.7" }
+                        circle { cx: "12", cy: "12", r: "1.7" }
+                        circle { cx: "19", cy: "12", r: "1.7" }
+                    }
+                }
+                div {
+                    class: "pointer-events-none absolute right-0 top-7 z-50 hidden w-36 rounded-md border border-sidebar-line bg-panel p-1 text-xs shadow-xl group-focus-within:pointer-events-auto group-focus-within:block",
+                    "data-testid": "sidebar-thread-menu",
+                    button {
+                        class: "flex h-7 w-full items-center rounded px-2 text-left text-sidebar-ink hover:bg-sidebar-hover",
+                        type: "button",
+                        onclick: move |event| event.stop_propagation(),
+                        "Pin chat"
+                    }
+                    button {
+                        class: "flex h-7 w-full items-center rounded px-2 text-left text-sidebar-ink hover:bg-sidebar-hover",
+                        type: "button",
+                        onclick: move |event| event.stop_propagation(),
+                        "Archive chat"
+                    }
                 }
             }
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SidebarIconKind {
+    NewChat,
+    Project,
+}
+
+#[component]
+fn SidebarIcon(kind: SidebarIconKind) -> Element {
+    match kind {
+        SidebarIconKind::NewChat => rsx! {
+            svg {
+                class: "size-4 shrink-0 text-sidebar-icon",
+                view_box: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                stroke_width: "1.8",
+                stroke_linecap: "round",
+                stroke_linejoin: "round",
+                path { d: "M12 20h9" }
+                path { d: "M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" }
+            }
+        },
+        SidebarIconKind::Project => rsx! {
+            svg {
+                class: "size-4 shrink-0 text-sidebar-icon",
+                view_box: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                stroke_width: "1.8",
+                stroke_linecap: "round",
+                stroke_linejoin: "round",
+                path { d: "M6 3h7l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" }
+                path { d: "M13 3v6h6" }
+                path { d: "M8 13h8" }
+                path { d: "M8 17h6" }
+            }
+        },
     }
 }
 
@@ -142,7 +258,7 @@ fn group_projects(conversations: &[ConversationSummary]) -> Vec<ConversationProj
     let mut projects: Vec<ConversationProject> = groups
         .into_iter()
         .map(|(cwd, mut threads)| {
-            threads.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+            threads.sort_by_key(|thread| std::cmp::Reverse(thread.updated_at));
             ConversationProject {
                 label: project_label(&cwd),
                 cwd,
@@ -150,10 +266,14 @@ fn group_projects(conversations: &[ConversationSummary]) -> Vec<ConversationProj
             }
         })
         .collect();
-    projects.sort_by(|a, b| {
-        let a_time = a.threads.first().map(|t| t.updated_at).unwrap_or_default();
-        let b_time = b.threads.first().map(|t| t.updated_at).unwrap_or_default();
-        b_time.cmp(&a_time)
+    projects.sort_by_key(|project| {
+        std::cmp::Reverse(
+            project
+                .threads
+                .first()
+                .map(|thread| thread.updated_at)
+                .unwrap_or_default(),
+        )
     });
     projects
 }

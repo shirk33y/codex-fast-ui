@@ -36,21 +36,28 @@ fn notice_class_distinguishes_info_and_error() {
 
 #[test]
 fn empty_selected_thread_shows_loading_instead_of_missing_data() {
-    let message = empty_thread_message(true, Some("thread-123"), None);
+    let message = empty_thread_message(true, Some("thread-123"), None, false);
 
     assert_eq!(message, "Thread is loading.");
 }
 
 #[test]
 fn empty_idle_thread_is_distinct_from_loading() {
-    let message = empty_thread_message(true, Some("thread-123"), Some("idle"));
+    let message = empty_thread_message(true, Some("thread-123"), Some("idle"), false);
 
     assert_eq!(message, "Thread has no messages yet.");
 }
 
 #[test]
 fn empty_visible_turns_are_labeled_without_claiming_load_failure() {
-    let message = empty_thread_message(false, Some("thread-123"), Some("idle"));
+    let message = empty_thread_message(false, Some("thread-123"), Some("idle"), false);
 
     assert_eq!(message, "No visible messages yet.");
+}
+
+#[test]
+fn empty_new_chat_is_not_treated_as_missing_selection() {
+    let message = empty_thread_message(true, None, Some("idle"), true);
+
+    assert_eq!(message, "Thread has no messages yet.");
 }

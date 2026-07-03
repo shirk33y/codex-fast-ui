@@ -53,3 +53,25 @@ pub fn focus_prompt() {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn focus_prompt() {}
+
+#[cfg(target_arch = "wasm32")]
+pub fn scroll_conversation_to_bottom() {
+    use wasm_bindgen::JsCast;
+
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Ok(value) = js_sys::Reflect::get(
+        window.as_ref(),
+        &wasm_bindgen::JsValue::from_str("cfuScrollToBottom"),
+    ) else {
+        return;
+    };
+    let Some(function) = value.dyn_ref::<js_sys::Function>() else {
+        return;
+    };
+    let _ = function.call0(&wasm_bindgen::JsValue::NULL);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn scroll_conversation_to_bottom() {}

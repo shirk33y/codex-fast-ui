@@ -1,6 +1,8 @@
 use super::{
-    app_notice, choose_default_model, choose_selected_thread_id, optional_string,
-    restart_thread_resource, stale_streaming_status, ThreadResourceRefresh,
+    app_notice, choose_default_model, choose_selected_thread_id, live_poll_delay_ms,
+    live_refresh_should_continue, optional_string, protected_thread_is_listed,
+    restart_thread_resource, should_auto_select_thread, stale_streaming_status,
+    thread_id_for_submit, thread_resource_matches, ThreadResourcePayload, ThreadResourceRefresh,
 };
 use crate::components::shell::AppNoticeTone;
 use crate::types::{ConversationSummary, ModelSummary};
@@ -55,6 +57,102 @@ fn returns_none_when_no_sources_are_available() {
     assert!(selected.is_none());
 }
 
+#[test]
+fn new_chat_mode_prevents_auto_selecting_first_thread() {
+    let threads = [summary("thread-1")];
+
+    assert!(should_auto_select_thread(
+        None,
+        false,
+        false,
+        Some(&threads)
+    ));
+    assert!(!should_auto_select_thread(
+        None,
+        true,
+        false,
+        Some(&threads)
+    ));
+    assert!(!should_auto_select_thread(
+        Some("thread-1"),
+        false,
+        false,
+        Some(&threads)
+    ));
+    assert!(should_auto_select_thread(
+        Some("stale-thread"),
+        false,
+        false,
+        Some(&threads)
+    ));
+    assert!(!should_auto_select_thread(
+        Some("stale-thread"),
+        false,
+        false,
+        None
+    ));
+}
+
+#[test]
+fn protected_new_thread_is_not_replaced_by_stale_thread_list() {
+    let stale_threads = [summary("thread-alpha")];
+
+    assert!(!should_auto_select_thread(
+        Some("thread-new"),
+        false,
+        true,
+        Some(&stale_threads)
+    ));
+    assert!(should_auto_select_thread(
+        Some("thread-new"),
+        false,
+        false,
+        Some(&stale_threads)
+    ));
+}
+
+#[test]
+fn protected_thread_is_released_once_list_catches_up() {
+    let stale_threads = [summary("thread-alpha")];
+    let updated_threads = [summary("thread-new"), summary("thread-alpha")];
+
+    assert!(!protected_thread_is_listed(
+        Some("thread-new"),
+        &stale_threads
+    ));
+    assert!(protected_thread_is_listed(
+        Some("thread-new"),
+        &updated_threads
+    ));
+    assert!(!protected_thread_is_listed(None, &updated_threads));
+}
+
+#[test]
+fn stale_thread_resource_result_does_not_match_new_selection() {
+    let new_thread_payload: ThreadResourcePayload = (
+        Some("thread-new".to_string()),
+        Some("New".to_string()),
+        Vec::new(),
+        None,
+        Some("running".to_string()),
+        None,
+    );
+    let beta_payload: ThreadResourcePayload = (
+        Some("thread-beta".to_string()),
+        Some("Beta".to_string()),
+        Vec::new(),
+        None,
+        Some("idle".to_string()),
+        None,
+    );
+
+    assert!(!thread_resource_matches(
+        &new_thread_payload,
+        Some("thread-beta")
+    ));
+    assert!(thread_resource_matches(&beta_payload, Some("thread-beta")));
+}
+
 fn model(id: &str, wire_model: &str, is_default: bool) -> ModelSummary {
     ModelSummary {
         id: id.to_string(),
@@ -104,6 +202,31 @@ fn optional_string_discards_blank_values() {
         optional_string(" high ".to_string()).as_deref(),
         Some("high")
     );
+}
+
+#[test]
+fn new_chat_submit_ignores_stale_selected_thread() {
+    assert_eq!(
+        thread_id_for_submit(Some("stale-thread".to_string()), true),
+        None
+    );
+    assert_eq!(
+        thread_id_for_submit(Some("active-thread".to_string()), false).as_deref(),
+        Some("active-thread")
+    );
+}
+
+#[test]
+fn live_refresh_stops_when_user_switches_threads() {
+    assert!(live_refresh_should_continue(
+        "thread-new",
+        Some("thread-new")
+    ));
+    assert!(!live_refresh_should_continue(
+        "thread-new",
+        Some("thread-beta")
+    ));
+    assert!(!live_refresh_should_continue("thread-new", None));
 }
 
 #[test]
@@ -164,4 +287,13 @@ fn live_refresh_tick_restarts_thread_resource() {
     restart_thread_resource(&mut resource);
 
     assert_eq!(resource.restarts, 1);
+}
+
+#[test]
+fn live_polling_is_fast_while_stream_is_fresh() {
+    assert_eq!(live_poll_delay_ms(0), 150);
+    assert_eq!(live_poll_delay_ms(24), 150);
+    assert_eq!(live_poll_delay_ms(25), 300);
+    assert_eq!(live_poll_delay_ms(59), 300);
+    assert_eq!(live_poll_delay_ms(60), 750);
 }

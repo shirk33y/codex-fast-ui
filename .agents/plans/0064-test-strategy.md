@@ -29,6 +29,14 @@ The live-submit E2E uses a fake app-server and `agent-browser` to verify that a
 submitted prompt updates the visible conversation without a manual page refresh.
 This is the right class of test for the recent streaming/refresh regression.
 
+Current protocol reality: this app does not use browser SSE for conversation UI
+updates. The app-server transport is WebSocket JSON-RPC, and the visible live
+conversation update path is a bounded `thread/read` polling loop after
+`turn/start`. Any test that claims to cover streaming must therefore assert
+incremental DOM updates from repeated `thread/read` responses today, then move
+to push-event reducer tests when WebSocket notification handling replaces the
+polling hot path.
+
 ## Test Layers
 
 ### Rust Core and State Machine
@@ -103,6 +111,28 @@ Current mandatory smoke:
 - fake app-server records active turn
 - UI updates without page refresh
 - expected assistant text appears in the DOM
+
+Expanded conversation smoke should stay in `.agents/scripts/0063-live-submit-refresh-e2e.sh`
+until it is replaced by Playwright:
+
+- New chat starts with no selected thread and sends `thread/start` followed by
+  `turn/start`
+- switching between existing chats preserves selection and accepts a prompt in
+  the newly selected thread
+- long conversation selection lands at the bottom and the scroll button reaches
+  the bottom in one click
+- streaming/polling displays intermediate and final assistant text without a
+  manual browser refresh
+
+Fake app-server notes:
+
+- `turn/start` prompt text comes from `params.input[0].text`, not
+  `params.prompt`
+- app-server thread timestamps may arrive as seconds or milliseconds; normalize
+  before rendering sidebar relative times
+- the fake server should return different bodies across repeated `thread/read`
+  calls for the active turn, otherwise the E2E cannot detect live update
+  regressions
 
 Add E2E only for paths that require the browser boundary:
 
