@@ -10,6 +10,9 @@ app_server_watch_pid=0
 app_server_started=0
 mode="${1:-web}"
 owned_app_server_flag=".tmp/dev-owned-app-server"
+lock_file=".tmp/dev.lock"
+pid_file=".tmp/dev.pid"
+lock_fd=9
 
 cleanup() {
   if [[ "$app_server_watch_pid" -ne 0 ]] && kill -0 "$app_server_watch_pid" 2>/dev/null; then
@@ -24,6 +27,7 @@ cleanup() {
     scripts/app-server.sh stop >/dev/null 2>&1 || true
     rm -f "$owned_app_server_flag"
   fi
+  rm -f "$pid_file"
 }
 
 trap cleanup EXIT INT TERM
@@ -49,6 +53,17 @@ watch_app_server() {
 }
 
 mkdir -p .tmp
+eval "exec ${lock_fd}>\"$lock_file\""
+if ! flock -n "$lock_fd"; then
+  printf 'codex-fast-ui dev server is already running'
+  if [[ -f "$pid_file" ]]; then
+    printf ' pid=%s' "$(cat "$pid_file" 2>/dev/null || true)"
+  fi
+  printf '\n'
+  printf 'stop the existing server before starting another one: scripts/stop-stale-dioxus.sh\n' >&2
+  exit 75
+fi
+printf '%s\n' "$$" >"$pid_file"
 rm -f "$owned_app_server_flag"
 scripts/build-tailwind.sh
 ensure_app_server
