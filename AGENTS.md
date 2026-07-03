@@ -52,6 +52,10 @@
   boundary for "prompt submitted but response appears only after refresh". It
   should cover New chat, switching chats and prompting, autoscroll, and live
   response visibility.
+- Prefer running that E2E script over ad hoc `agent-browser` commands for
+  repeatable conversation checks. Keep it quiet: full fake-server, UI, and
+  browser logs belong in `.agents/artifacts/0063-live-submit-refresh-e2e/`;
+  stdout should stay to pass/fail status and failure artifact paths.
 - The fake app-server for live E2E must read prompt text from
   `params.input[0].text` on `turn/start`. `params.prompt` is not the app-server
   shape used by this UI.

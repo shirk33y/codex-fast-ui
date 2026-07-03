@@ -7,7 +7,7 @@ user-visible live behavior that unit tests cannot prove.
 
 ## Current State
 
-`cargo test -- --list` currently reports 89 tests across:
+`cargo test -- --list` currently reports 101 tests across:
 
 - app-server protocol mapping and JSON-RPC frame classification
 - auto-response policy for no-prompt approval mode
@@ -25,9 +25,13 @@ user-visible live behavior that unit tests cannot prove.
 6. `.agents/scripts/0063-live-submit-refresh-e2e.sh`
 7. native smoke test
 
-The live-submit E2E uses a fake app-server and `agent-browser` to verify that a
-submitted prompt updates the visible conversation without a manual page refresh.
-This is the right class of test for the recent streaming/refresh regression.
+The live-submit E2E uses a fake app-server and `agent-browser` behind
+`.agents/scripts/0063-live-submit-refresh-e2e.sh` to verify that submitted
+prompts update the visible conversation without a manual page refresh. It also
+covers New chat, rapid thread switching, switching plus prompting, long-thread
+autoscroll, streaming/polling visibility, many sidebar rows, and Show more.
+The script keeps detailed browser/server output in artifacts and prints only a
+short pass/fail result.
 
 Current protocol reality: this app does not use browser SSE for conversation UI
 updates. The app-server transport is WebSocket JSON-RPC, and the visible live
