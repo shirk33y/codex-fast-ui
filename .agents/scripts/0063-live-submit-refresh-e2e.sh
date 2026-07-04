@@ -204,7 +204,7 @@ agent-browser press Enter >>"$browser_log" 2>&1
 wait_for_body_text 'EXISTING_THREAD_PROMPT_VISIBLE'
 
 agent-browser click '[data-testid="new-chat-button"]' >>"$browser_log" 2>&1
-wait_for_body_text 'Thread has no messages yet.'
+assert_js_true "new chat composer remains active" "document.querySelector('[data-testid=\"conversation-scroll\"]')?.getAttribute('data-thread-id') === 'new-chat' && document.querySelector('#composer-prompt')"
 agent-browser fill '#composer-prompt' 'new chat e2e prompt' >>"$browser_log" 2>&1
 agent-browser press Enter >>"$browser_log" 2>&1
 wait_for_body_text 'NEW_CHAT_ASSISTANT_VISIBLE'

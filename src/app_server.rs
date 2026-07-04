@@ -12,8 +12,6 @@ use serde_json::Value;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use std::collections::HashMap;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-use std::sync::atomic::{AtomicU64, Ordering};
-#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use std::sync::{Mutex, OnceLock};
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use std::time::Instant;
@@ -65,6 +63,13 @@ pub struct PromptSubmitResponse {
     pub thread_id: Option<String>,
     pub turn_id: Option<String>,
     pub pushed_frames: Vec<AppServerPushedFrame>,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AppServerStreamResponse {
+    pub frames: Vec<AppServerPushedFrame>,
+    pub closed: bool,
     pub error: Option<String>,
 }
 
@@ -210,6 +215,22 @@ pub async fn respond_to_pending_request(
         Err(err) => {
             tracing::warn!(error = %err, "respond to pending request failed");
             Ok(PendingRequestResponseResult {
+                error: Some(user_facing_error_message(err)),
+            })
+        }
+    }
+}
+
+#[server]
+pub async fn stream_turn_updates(thread_id: String) -> ServerFnResult<AppServerStreamResponse> {
+    tracing::debug!(thread_id = %thread_id, "stream turn updates");
+    match stream_turn_updates_via_app_server(&thread_id).await {
+        Ok(response) => Ok(response),
+        Err(err) => {
+            tracing::warn!(thread_id = %thread_id, error = %err, "stream turn updates failed");
+            Ok(AppServerStreamResponse {
+                frames: Vec::new(),
+                closed: true,
                 error: Some(user_facing_error_message(err)),
             })
         }
@@ -536,7 +557,7 @@ async fn submit_prompt_via_app_server(
                 .request("turn/start", turn_start_params(&thread_id, &request))
                 .await?;
             let pushed_frames = client.take_pending_frames();
-            store_client_for_pending_requests(client, &pushed_frames);
+            store_client_for_live_turn(&thread_id, client, &pushed_frames);
             tracing::debug!(thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete after retry");
             return Ok(PromptSubmitResponse {
                 thread_id: Some(thread_id),
@@ -551,7 +572,7 @@ async fn submit_prompt_via_app_server(
         }
     };
     let pushed_frames = client.take_pending_frames();
-    store_client_for_pending_requests(client, &pushed_frames);
+    store_client_for_live_turn(&thread_id, client, &pushed_frames);
     tracing::debug!(thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete");
     Ok(PromptSubmitResponse {
         thread_id: Some(thread_id),
@@ -562,14 +583,55 @@ async fn submit_prompt_via_app_server(
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn stream_turn_updates_via_app_server(
+    thread_id: &str,
+) -> Result<AppServerStreamResponse, String> {
+    let Some(mut client) = take_client_for_live_turn(thread_id) else {
+        return Ok(AppServerStreamResponse {
+            frames: Vec::new(),
+            closed: true,
+            error: None,
+        });
+    };
+
+    let frames_result = client.drain_pushed_frames(20, 1_000).await;
+    match frames_result {
+        Ok((frames, closed)) => {
+            register_pending_requests_for_thread(thread_id, &frames);
+            if !closed {
+                store_live_turn_client(thread_id, client);
+            }
+            Ok(AppServerStreamResponse {
+                frames,
+                closed,
+                error: None,
+            })
+        }
+        Err(err) => Ok(AppServerStreamResponse {
+            frames: Vec::new(),
+            closed: true,
+            error: Some(err),
+        }),
+    }
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+async fn stream_turn_updates_via_app_server(
+    _thread_id: &str,
+) -> Result<AppServerStreamResponse, String> {
+    tracing::warn!("app-server streaming requires the server runtime");
+    Err("app-server streaming requires the server runtime".to_string())
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn respond_to_pending_request_via_app_server(
     action: PendingRequestAction,
 ) -> Result<(), String> {
     tracing::debug!(request_id = action.request_id, method = %action.method, "responding to pending request");
     let result = pending_request_response_payload(&action.response);
-    let (client_id, mut client) = take_client_for_pending_request(action.request_id)?;
+    let (thread_id, mut client) = take_client_for_pending_request(action.request_id)?;
     client.send_response(action.request_id, result).await?;
-    store_client_if_requests_remain(client_id, client);
+    store_live_turn_client(&thread_id, client);
     Ok(())
 }
 
@@ -675,27 +737,70 @@ impl AppServerClient {
     async fn send_response(&mut self, id: i64, result: Value) -> Result<(), String> {
         app_server_response(&mut self.ws, id, result).await
     }
+
+    async fn drain_pushed_frames(
+        &mut self,
+        max_frames: usize,
+        timeout_ms: u64,
+    ) -> Result<(Vec<AppServerPushedFrame>, bool), String> {
+        let mut frames = Vec::new();
+        while frames.len() < max_frames {
+            let (frame, closed) = app_server_next_pushed_frame(&mut self.ws, timeout_ms).await?;
+            if closed {
+                return Ok((frames, true));
+            }
+            match frame {
+                Some(frame) => frames.push(frame),
+                None => break,
+            }
+        }
+        Ok((frames, false))
+    }
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-static PENDING_CLIENT_ID: AtomicU64 = AtomicU64::new(1);
+static LIVE_TURN_CLIENTS: OnceLock<Mutex<HashMap<String, AppServerClient>>> = OnceLock::new();
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-static PENDING_CLIENTS: OnceLock<Mutex<HashMap<u64, AppServerClient>>> = OnceLock::new();
-#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-static PENDING_REQUEST_CLIENTS: OnceLock<Mutex<HashMap<i64, u64>>> = OnceLock::new();
+static PENDING_REQUEST_THREADS: OnceLock<Mutex<HashMap<i64, String>>> = OnceLock::new();
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-fn pending_clients() -> &'static Mutex<HashMap<u64, AppServerClient>> {
-    PENDING_CLIENTS.get_or_init(|| Mutex::new(HashMap::new()))
+fn live_turn_clients() -> &'static Mutex<HashMap<String, AppServerClient>> {
+    LIVE_TURN_CLIENTS.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-fn pending_request_clients() -> &'static Mutex<HashMap<i64, u64>> {
-    PENDING_REQUEST_CLIENTS.get_or_init(|| Mutex::new(HashMap::new()))
+fn pending_request_threads() -> &'static Mutex<HashMap<i64, String>> {
+    PENDING_REQUEST_THREADS.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-fn store_client_for_pending_requests(client: AppServerClient, frames: &[AppServerPushedFrame]) {
+fn store_client_for_live_turn(
+    thread_id: &str,
+    client: AppServerClient,
+    frames: &[AppServerPushedFrame],
+) {
+    register_pending_requests_for_thread(thread_id, frames);
+    store_live_turn_client(thread_id, client);
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn store_live_turn_client(thread_id: &str, client: AppServerClient) {
+    live_turn_clients()
+        .lock()
+        .expect("live turn clients lock")
+        .insert(thread_id.to_string(), client);
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn take_client_for_live_turn(thread_id: &str) -> Option<AppServerClient> {
+    live_turn_clients()
+        .lock()
+        .expect("live turn clients lock")
+        .remove(thread_id)
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn register_pending_requests_for_thread(thread_id: &str, frames: &[AppServerPushedFrame]) {
     let request_ids = frames
         .iter()
         .filter_map(|frame| frame.id)
@@ -707,50 +812,27 @@ fn store_client_for_pending_requests(client: AppServerClient, frames: &[AppServe
     tracing::debug!(
         frame_count = frames.len(),
         request_count = request_ids.len(),
-        "storing app-server client for pending requests"
+        "registering app-server pending requests"
     );
-    let client_id = PENDING_CLIENT_ID.fetch_add(1, Ordering::Relaxed);
-    pending_clients()
+    let mut requests = pending_request_threads()
         .lock()
-        .expect("pending clients lock")
-        .insert(client_id, client);
-    let mut requests = pending_request_clients()
-        .lock()
-        .expect("pending request map lock");
+        .expect("pending request thread map lock");
     for request_id in request_ids {
-        requests.insert(request_id, client_id);
+        requests.insert(request_id, thread_id.to_string());
     }
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-fn take_client_for_pending_request(request_id: i64) -> Result<(u64, AppServerClient), String> {
+fn take_client_for_pending_request(request_id: i64) -> Result<(String, AppServerClient), String> {
     tracing::trace!(request_id, "taking app-server client for pending request");
-    let client_id = pending_request_clients()
+    let thread_id = pending_request_threads()
         .lock()
-        .expect("pending request map lock")
+        .expect("pending request thread map lock")
         .remove(&request_id)
         .ok_or_else(|| "pending app-server request is no longer available".to_string())?;
-    let client = pending_clients()
-        .lock()
-        .expect("pending clients lock")
-        .remove(&client_id)
+    let client = take_client_for_live_turn(&thread_id)
         .ok_or_else(|| "pending app-server connection is no longer available".to_string())?;
-    Ok((client_id, client))
-}
-
-#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-fn store_client_if_requests_remain(client_id: u64, client: AppServerClient) {
-    let has_remaining_request = pending_request_clients()
-        .lock()
-        .expect("pending request map lock")
-        .values()
-        .any(|mapped_client_id| *mapped_client_id == client_id);
-    if has_remaining_request {
-        pending_clients()
-            .lock()
-            .expect("pending clients lock")
-            .insert(client_id, client);
-    }
+    Ok((thread_id, client))
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -837,6 +919,40 @@ where
             AppServerFrame::Request(request) | AppServerFrame::Notification(request) => {
                 tracing::trace!(method = %method, id, pushed_method = %request.method, "queued pushed frame");
                 pending_frames.push(request);
+            }
+            AppServerFrame::Response { .. } | AppServerFrame::Unknown(_) => {}
+        }
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn app_server_next_pushed_frame<S>(
+    ws: &mut S,
+    timeout_ms: u64,
+) -> Result<(Option<AppServerPushedFrame>, bool), String>
+where
+    S: futures_util::Stream<
+            Item = Result<
+                tokio_tungstenite::tungstenite::Message,
+                tokio_tungstenite::tungstenite::Error,
+            >,
+        > + Unpin,
+{
+    let deadline = std::time::Duration::from_millis(timeout_ms);
+    loop {
+        let frame = match tokio::time::timeout(deadline, ws.next()).await {
+            Ok(Some(frame)) => frame.map_err(|err| format!("stream receive failed: {err}"))?,
+            Ok(None) => return Ok((None, true)),
+            Err(_) => return Ok((None, false)),
+        };
+        let tokio_tungstenite::tungstenite::Message::Text(raw) = frame else {
+            continue;
+        };
+        let frame: Value = serde_json::from_str(&raw)
+            .map_err(|err| format!("stream returned invalid JSON: {err}"))?;
+        match classify_app_server_frame(frame) {
+            AppServerFrame::Request(request) | AppServerFrame::Notification(request) => {
+                return Ok((Some(request), false));
             }
             AppServerFrame::Response { .. } | AppServerFrame::Unknown(_) => {}
         }

@@ -668,6 +668,17 @@ async fn refresh_for_live_turn<T: 'static>(
         return;
     };
     for tick in 0..90 {
+        let stream_response = app_server::stream_turn_updates(thread_id.clone())
+            .await
+            .ok();
+        if stream_frames_imply_refresh(stream_response.as_ref()) {
+            if let Some(response) = stream_response.as_ref() {
+                respond_to_stream_requests(&response.frames).await;
+            }
+            refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
+            refresh_thread_resource(thread_resource, refresh_nonce);
+            continue;
+        }
         sleep_ms(live_poll_delay_ms(tick)).await;
         if !live_refresh_should_continue(&thread_id, selected_thread_id.peek().as_deref()) {
             break;
@@ -675,6 +686,18 @@ async fn refresh_for_live_turn<T: 'static>(
         refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
         refresh_thread_resource(thread_resource, refresh_nonce);
     }
+}
+
+async fn respond_to_stream_requests(frames: &[app_server::AppServerPushedFrame]) {
+    for action in app_server::auto_response_actions_from_frames(frames) {
+        let _ = app_server::respond_to_pending_request(action).await;
+    }
+}
+
+fn stream_frames_imply_refresh(response: Option<&app_server::AppServerStreamResponse>) -> bool {
+    response
+        .map(|response| !response.frames.is_empty())
+        .unwrap_or(false)
 }
 
 fn live_poll_delay_ms(tick: usize) -> u64 {
