@@ -6,6 +6,8 @@ cd "$repo_root"
 
 scripts/build-tailwind.sh
 scripts/dev-launcher-test.sh
+bash -n scripts/logs.sh
+bash -n scripts/health.sh
 cargo fmt -- --check
 cargo clippy --all-targets
 cargo test

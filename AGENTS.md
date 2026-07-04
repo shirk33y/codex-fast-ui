@@ -65,6 +65,18 @@
   `?thread=` query string and the fake app-server log before changing the
   renderer.
 
+## Cloudlab triage
+
+- Start with `scripts/health.sh` for the current remote state. It checks the
+  `codex-fast-ui.service` unit, the deployed `codex` binary, the web server
+  bundle, and localhost `readyz` / `healthz`.
+- Use `scripts/logs.sh --since '2026-07-03 20:10:20' --tail 20` for a narrow
+  journal window, or `--priority warning` to collapse noise. It is the fastest
+  way to confirm restart loops, missing binaries, auth failures, and model
+  errors on `cloudlab1`.
+- If health fails, inspect `systemctl status codex-fast-ui.service` and the two
+  deployed paths under `/opt/codex-fast-ui/` before touching the app code.
+
 ## Debugging with agent-browser (live desktop DOM)
 
 - `agent-browser` is a standalone browser CLI, cached and runnable via `npx`.
