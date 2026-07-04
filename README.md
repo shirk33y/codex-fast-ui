@@ -66,7 +66,9 @@ scripts/dev.sh
 
 `scripts/dev.sh` starts the web Dioxus dev server on
 `http://127.0.0.1:10000/`, ensures a local Codex app-server is healthy on
-`ws://127.0.0.1:4500`, and keeps that app-server alive for the dev session.
+`ws://127.0.0.1:4500`, and keeps the app-server and UI process alive for the dev
+session. If the UI process crashes, the launcher logs the crash on stdout,
+restarts it with backoff, and stops after repeated fast crashes.
 The launcher is singleton-guarded with `.tmp/dev.lock`; starting it twice exits
 quickly instead of letting two Dioxus launchers fight over `dx serve` and the
 local app-server.

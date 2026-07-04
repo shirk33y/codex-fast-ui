@@ -12,6 +12,10 @@ mode="${1:-web}"
 web_addr="${CODEX_FAST_UI_ADDR:-127.0.0.1}"
 web_port="${CODEX_FAST_UI_PORT:-10000}"
 web_url="http://${web_addr}:${web_port}/"
+watchdog_initial_delay="${CODEX_FAST_UI_WATCHDOG_DELAY:-2}"
+watchdog_max_delay="${CODEX_FAST_UI_WATCHDOG_MAX_DELAY:-30}"
+watchdog_fast_window="${CODEX_FAST_UI_WATCHDOG_FAST_WINDOW:-10}"
+watchdog_max_fast_restarts="${CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS:-3}"
 owned_app_server_flag=".tmp/dev-owned-app-server"
 lock_file=".tmp/dev.lock"
 pid_file=".tmp/dev.pid"
@@ -55,6 +59,59 @@ watch_app_server() {
   done
 }
 
+watch_ui() {
+  local label="$1"
+  shift
+  local status=0
+  local started_at=0
+  local runtime=0
+  local fast_restarts=0
+  local restart_delay="$watchdog_initial_delay"
+
+  while true; do
+    started_at="$(date +%s)"
+    printf '%s watchdog: starting\n' "$label"
+    "$@" > >(tee -a "$log_file") 2>&1 &
+    app_pid="$!"
+
+    if wait "$app_pid"; then
+      status=0
+    else
+      status="$?"
+    fi
+    app_pid=0
+
+    if [[ "$status" -eq 0 ]]; then
+      printf '%s watchdog: exited cleanly\n' "$label"
+      return 0
+    fi
+    if [[ "$status" -eq 130 || "$status" -eq 143 ]]; then
+      return "$status"
+    fi
+
+    runtime="$(($(date +%s) - started_at))"
+    if [[ "$runtime" -lt "$watchdog_fast_window" ]]; then
+      fast_restarts="$((fast_restarts + 1))"
+    else
+      fast_restarts=0
+      restart_delay="$watchdog_initial_delay"
+    fi
+    if [[ "$fast_restarts" -ge "$watchdog_max_fast_restarts" ]]; then
+      printf '%s watchdog: circuit breaker open after %s fast crashes; last status=%s\n' "$label" "$fast_restarts" "$status"
+      return "$status"
+    fi
+
+    printf '%s watchdog: process crashed status=%s after %ss; restarting in %ss\n' "$label" "$status" "$runtime" "$restart_delay"
+    sleep "$restart_delay"
+    if [[ "$restart_delay" -lt "$watchdog_max_delay" ]]; then
+      restart_delay="$((restart_delay * 2))"
+      if [[ "$restart_delay" -gt "$watchdog_max_delay" ]]; then
+        restart_delay="$watchdog_max_delay"
+      fi
+    fi
+  done
+}
+
 mkdir -p .tmp
 eval "exec ${lock_fd}>\"$lock_file\""
 if ! flock -n "$lock_fd"; then
@@ -79,7 +136,7 @@ case "$mode" in
     : >"$log_file"
     scripts/stop-stale-dioxus.sh
     printf 'codex-fast-ui web UI: %s\n' "$web_url"
-    dx serve \
+    watch_ui "web UI" dx serve \
       --web \
       --port "$web_port" \
       --addr "$web_addr" \
@@ -89,19 +146,11 @@ case "$mode" in
       --interactive false \
       --fullstack true \
       --force-sequential true \
-      --no-default-features > >(tee -a "$log_file") 2>&1 &
-
-    app_pid="$!"
-
-    wait "$app_pid"
+      --no-default-features
     ;;
   blitz | native | desktop)
     : >"$log_file"
-    RUST_BACKTRACE="${RUST_BACKTRACE:-1}" cargo run --no-default-features --features native > >(tee -a "$log_file") 2>&1 &
-
-    app_pid="$!"
-
-    wait "$app_pid"
+    watch_ui "native UI" env "RUST_BACKTRACE=${RUST_BACKTRACE:-1}" cargo run --no-default-features --features native
     ;;
   *)
     printf 'usage: %s [web|blitz]\n' "$0" >&2
