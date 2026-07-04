@@ -52,7 +52,16 @@ pub fn AppShell(
         .iter()
         .filter(|t| t.user_message.is_some() || !t.items.is_empty())
         .collect();
+    let conversations_empty = conversations.is_empty();
+    let list_error_for_empty = list_error.clone();
     let header_copy_text = header_copy_text(title.as_deref(), selected_thread_id.as_deref());
+    let show_centered_composer = visible_turns.is_empty()
+        && error.is_none()
+        && list_error.is_none()
+        && (new_chat_active || conversations_empty);
+    let composer_disabled = error.is_some()
+        || list_error.is_some()
+        || matches!(thread_status.as_deref(), Some("system error"));
 
     rsx! {
         div { class: "flex h-screen bg-page text-ink",
@@ -114,6 +123,24 @@ pub fn AppShell(
                         div { class: "flex items-center justify-center h-full",
                             div { class: "text-sm text-bad bg-panel rounded-lg p-4", "{err}" }
                         }
+                    } else if show_centered_composer {
+                        div { class: "flex h-full items-center justify-center px-4 py-12",
+                            div { class: "w-full max-w-5xl",
+                                Composer {
+                                    models: models.clone(),
+                                    selected_model: selected_model.clone(),
+                                    selected_effort: selected_effort.clone(),
+                                    context_usage: estimate_context_usage(&turns, Some(200_000)),
+                                    sending,
+                                    disabled: composer_disabled,
+                                    status: composer_status.clone(),
+                                    error: composer_error.clone(),
+                                    on_select_model,
+                                    on_select_effort,
+                                    on_submit_prompt,
+                                }
+                            }
+                        }
                     } else if visible_turns.is_empty() {
                         div { class: "flex items-center justify-center h-full",
                             div { class: "text-sm text-muted",
@@ -121,7 +148,8 @@ pub fn AppShell(
                                     turns.is_empty(),
                                     selected_thread_id.as_deref(),
                                     thread_status.as_deref(),
-                                    new_chat_active,
+                                    list_error_for_empty.as_deref(),
+                                    conversations_empty,
                                 )}
                             }
                         }
@@ -148,23 +176,26 @@ pub fn AppShell(
 
                 div { class: "border-t border-line-soft bg-conversation-shell",
                     div { class: "mx-auto max-w-5xl px-4 py-1.5",
-                        if !pending_requests.is_empty() {
-                            PendingRequestsView {
-                                requests: pending_requests,
-                                on_respond: on_respond_pending_request,
+                        if !show_centered_composer {
+                            if !pending_requests.is_empty() {
+                                PendingRequestsView {
+                                    requests: pending_requests,
+                                    on_respond: on_respond_pending_request,
+                                }
                             }
-                        }
-                        Composer {
-                            models,
-                            selected_model,
-                            selected_effort,
-                            context_usage: estimate_context_usage(&turns, Some(200_000)),
-                            sending,
-                            status: composer_status,
-                            error: composer_error,
-                            on_select_model,
-                            on_select_effort,
-                            on_submit_prompt,
+                            Composer {
+                                models,
+                                selected_model,
+                                selected_effort,
+                                context_usage: estimate_context_usage(&turns, Some(200_000)),
+                                sending,
+                                disabled: composer_disabled,
+                                status: composer_status,
+                                error: composer_error,
+                                on_select_model,
+                                on_select_effort,
+                                on_submit_prompt,
+                            }
                         }
                     }
                 }
@@ -461,19 +492,24 @@ fn empty_thread_message(
     no_turns_loaded: bool,
     selected_thread_id: Option<&str>,
     thread_status: Option<&str>,
-    new_chat_active: bool,
+    list_error: Option<&str>,
+    conversations_empty: bool,
 ) -> &'static str {
     if !no_turns_loaded {
         return "No visible messages yet.";
     }
-    if new_chat_active {
-        return "Thread has no messages yet.";
+    if list_error.is_some() {
+        return "Error loading conversations.";
+    }
+    if conversations_empty {
+        return "No conversations yet.";
     }
     if selected_thread_id.is_none() {
-        return "Select a conversation or start a new prompt.";
+        return "Open a conversation.";
     }
     match thread_status {
         Some("idle") => "Thread has no messages yet.",
+        Some("system error") => "Conversation failed to load.",
         _ => "Thread is loading.",
     }
 }

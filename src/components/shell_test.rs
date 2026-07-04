@@ -36,28 +36,35 @@ fn notice_class_distinguishes_info_and_error() {
 
 #[test]
 fn empty_selected_thread_shows_loading_instead_of_missing_data() {
-    let message = empty_thread_message(true, Some("thread-123"), None, false);
+    let message = empty_thread_message(true, Some("thread-123"), None, None, false);
 
     assert_eq!(message, "Thread is loading.");
 }
 
 #[test]
 fn empty_idle_thread_is_distinct_from_loading() {
-    let message = empty_thread_message(true, Some("thread-123"), Some("idle"), false);
+    let message = empty_thread_message(true, Some("thread-123"), Some("idle"), None, false);
 
     assert_eq!(message, "Thread has no messages yet.");
 }
 
 #[test]
 fn empty_visible_turns_are_labeled_without_claiming_load_failure() {
-    let message = empty_thread_message(false, Some("thread-123"), Some("idle"), false);
+    let message = empty_thread_message(false, Some("thread-123"), Some("idle"), None, false);
 
     assert_eq!(message, "No visible messages yet.");
 }
 
 #[test]
-fn empty_new_chat_is_not_treated_as_missing_selection() {
-    let message = empty_thread_message(true, None, Some("idle"), true);
+fn empty_conversation_list_reports_no_conversations_yet() {
+    let message = empty_thread_message(true, None, Some("idle"), None, true);
 
-    assert_eq!(message, "Thread has no messages yet.");
+    assert_eq!(message, "No conversations yet.");
+}
+
+#[test]
+fn empty_conversation_list_with_error_reports_error_loading_conversations() {
+    let message = empty_thread_message(true, None, Some("idle"), Some("boom"), true);
+
+    assert_eq!(message, "Error loading conversations.");
 }

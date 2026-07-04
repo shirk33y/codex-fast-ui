@@ -10,6 +10,8 @@ use components::shell::{AppNotice, AppNoticeTone};
 use dioxus::prelude::*;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+use tracing_subscriber::EnvFilter;
 use types::{ConversationSummary, ModelSummary, PendingRequestAction, Turn};
 
 const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
@@ -45,6 +47,13 @@ type LoadedThreadPayload = (
 );
 
 fn main() {
+    init_logging();
+    tracing::info!(
+        native = cfg!(all(feature = "native", not(target_arch = "wasm32"))),
+        server = cfg!(feature = "server"),
+        "starting codex-fast-ui"
+    );
+
     #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
     dioxus_native::launch_cfg(
         app,
@@ -56,6 +65,37 @@ fn main() {
 
     #[cfg(not(feature = "native"))]
     dioxus::launch(app);
+}
+
+fn init_logging() {
+    #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+    {
+        let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("debug"));
+        let _ = tracing_subscriber::fmt()
+            .with_env_filter(filter)
+            .with_target(false)
+            .with_thread_ids(true)
+            .with_thread_names(true)
+            .with_file(true)
+            .with_line_number(true)
+            .compact()
+            .try_init();
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    {
+        std::panic::set_hook(Box::new(|panic_info| {
+            web_sys::console::error_1(&wasm_bindgen::JsValue::from_str(&format!(
+                "panic: {panic_info}"
+            )));
+        }));
+        let config = tracing_wasm::WASMLayerConfigBuilder::new()
+            .set_console_config(tracing_wasm::ConsoleConfig::ReportWithoutConsoleColor)
+            .set_max_level(tracing::Level::DEBUG)
+            .set_report_logs_in_timings(true)
+            .build();
+        tracing_wasm::set_as_global_default_with_config(config);
+    }
 }
 
 fn app() -> Element {

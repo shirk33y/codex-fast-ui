@@ -1,7 +1,8 @@
 use super::{
     context_chart_style, context_percent, effort_label, effort_select_options,
     estimate_context_usage, filter_select_options, model_request_value, model_select_options,
-    selected_effort_label, selected_model_placeholder, ContextUsage, SelectChoice,
+    normalize_prompt_text, selected_effort_label, selected_model_placeholder, ContextUsage,
+    SelectChoice,
 };
 use crate::types::{ModelSummary, ThreadItem, Turn};
 
@@ -204,4 +205,10 @@ fn effort_select_options_drop_auto_and_sort_values() {
 fn selected_effort_label_has_no_auto_fallback() {
     assert_eq!(selected_effort_label(""), "Effort");
     assert_eq!(selected_effort_label("extra_high"), "Extra High");
+}
+
+#[test]
+fn normalize_prompt_text_removes_line_breaks() {
+    assert_eq!(normalize_prompt_text("hello\nworld"), "hello world");
+    assert_eq!(normalize_prompt_text("hello\r\nworld"), "hello world");
 }

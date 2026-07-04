@@ -15,6 +15,7 @@ pub fn Composer(
     selected_effort: String,
     context_usage: ContextUsage,
     sending: bool,
+    disabled: bool,
     status: Option<String>,
     error: Option<String>,
     on_select_model: EventHandler<String>,
@@ -23,7 +24,7 @@ pub fn Composer(
 ) -> Element {
     let mut prompt_text = use_signal(String::new);
     let current_text = prompt_text.read().clone();
-    let can_submit = !current_text.trim().is_empty() && !sending;
+    let can_submit = !current_text.trim().is_empty() && !sending && !disabled;
     let chart_style = context_chart_style(&context_usage);
     let context_title = context_title(&context_usage);
     let model_options = model_select_options(&models);
@@ -65,9 +66,14 @@ pub fn Composer(
                         rows: "1",
                         value: "{current_text}",
                         placeholder: "Ask Codex",
+                        disabled,
                         autofocus: true,
-                        oninput: move |event| prompt_text.set(event.value()),
+                        oninput: move |event| prompt_text.set(normalize_prompt_text(&event.value())),
                         onkeydown: move |event| {
+                            if disabled {
+                                event.prevent_default();
+                                return;
+                            }
                             if event.key() == Key::Enter
                                 && !event.modifiers().contains(Modifiers::SHIFT)
                             {
@@ -258,6 +264,10 @@ fn SelectChevron(open: bool) -> Element {
             path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
         }
     }
+}
+
+fn normalize_prompt_text(value: &str) -> String {
+    value.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 pub fn estimate_context_usage(turns: &[Turn], max_tokens: Option<u64>) -> ContextUsage {

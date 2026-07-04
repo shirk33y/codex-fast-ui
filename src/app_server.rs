@@ -15,6 +15,8 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use std::sync::{Mutex, OnceLock};
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+use std::time::Instant;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThread {
@@ -109,18 +111,23 @@ pub struct AppServerPushedFrame {
 
 #[server]
 pub async fn list_threads(search_term: Option<String>) -> ServerFnResult<AppServerListResponse> {
+    tracing::debug!(search_term = ?search_term.as_deref(), "list threads");
     match list_threads_via_app_server(search_term.as_deref()).await {
         Ok(conversations) => Ok(AppServerListResponse {
             conversations,
             error: None,
         }),
-        Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_list_response(err)),
+        Err(err) if is_app_server_unavailable(&err) => {
+            tracing::warn!(error = %err, "app-server unavailable while listing threads");
+            Ok(unavailable_list_response(err))
+        }
         Err(err) => Err(ServerFnError::new(err)),
     }
 }
 
 #[server]
 pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThreadResponse> {
+    tracing::debug!(thread_id = %thread_id, "read thread");
     match read_thread_via_app_server(&thread_id).await {
         Ok(thread) => Ok(AppServerThreadResponse {
             title: Some(thread.summary.title.clone()),
@@ -129,22 +136,29 @@ pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThreadRes
             status: visible_thread_status(&thread.summary.status),
             cwd: Some(thread.summary.cwd),
         }),
-        Err(err) if is_app_server_unavailable(&err) => Ok(unavailable_thread_response(err)),
+        Err(err) if is_app_server_unavailable(&err) => {
+            tracing::warn!(thread_id = %thread_id, error = %err, "app-server unavailable while reading thread");
+            Ok(unavailable_thread_response(err))
+        }
         Err(err) => Err(ServerFnError::new(err)),
     }
 }
 
 #[server]
 pub async fn list_models() -> ServerFnResult<AppServerModelListResponse> {
+    tracing::debug!("list models");
     match list_models_via_app_server().await {
         Ok(models) => Ok(AppServerModelListResponse {
             models,
             error: None,
         }),
-        Err(err) if is_app_server_unavailable(&err) => Ok(AppServerModelListResponse {
-            models: fallback_models(),
-            error: Some(user_facing_error_message(err)),
-        }),
+        Err(err) if is_app_server_unavailable(&err) => {
+            tracing::warn!(error = %err, "app-server unavailable while listing models");
+            Ok(AppServerModelListResponse {
+                models: fallback_models(),
+                error: Some(user_facing_error_message(err)),
+            })
+        }
         Err(err) => Ok(AppServerModelListResponse {
             models: fallback_models(),
             error: Some(err),
@@ -155,6 +169,14 @@ pub async fn list_models() -> ServerFnResult<AppServerModelListResponse> {
 #[server]
 pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<PromptSubmitResponse> {
     let prompt = request.prompt.trim();
+    tracing::debug!(
+        thread_id = ?request.thread_id.as_deref(),
+        model = ?request.model.as_deref(),
+        effort = ?request.effort.as_deref(),
+        cwd = ?request.cwd.as_deref(),
+        prompt_len = prompt.len(),
+        "submit prompt"
+    );
     if prompt.is_empty() {
         return Ok(PromptSubmitResponse {
             thread_id: request.thread_id,
@@ -166,12 +188,15 @@ pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<Promp
 
     match submit_prompt_via_app_server(request).await {
         Ok(response) => Ok(response),
-        Err(err) => Ok(PromptSubmitResponse {
-            thread_id: None,
-            turn_id: None,
-            pushed_frames: Vec::new(),
-            error: Some(user_facing_error_message(err)),
-        }),
+        Err(err) => {
+            tracing::warn!(error = %err, "submit prompt failed");
+            Ok(PromptSubmitResponse {
+                thread_id: None,
+                turn_id: None,
+                pushed_frames: Vec::new(),
+                error: Some(user_facing_error_message(err)),
+            })
+        }
     }
 }
 
@@ -179,21 +204,29 @@ pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<Promp
 pub async fn respond_to_pending_request(
     action: PendingRequestAction,
 ) -> ServerFnResult<PendingRequestResponseResult> {
+    tracing::debug!(?action, "respond to pending request");
     match respond_to_pending_request_via_app_server(action).await {
         Ok(()) => Ok(PendingRequestResponseResult { error: None }),
-        Err(err) => Ok(PendingRequestResponseResult {
-            error: Some(user_facing_error_message(err)),
-        }),
+        Err(err) => {
+            tracing::warn!(error = %err, "respond to pending request failed");
+            Ok(PendingRequestResponseResult {
+                error: Some(user_facing_error_message(err)),
+            })
+        }
     }
 }
 
 #[server]
 pub async fn archive_thread(thread_id: String) -> ServerFnResult<AppServerActionResponse> {
+    tracing::debug!(thread_id = %thread_id, "archive thread");
     match archive_thread_via_app_server(&thread_id).await {
         Ok(()) => Ok(AppServerActionResponse { error: None }),
-        Err(err) => Ok(AppServerActionResponse {
-            error: Some(user_facing_error_message(err)),
-        }),
+        Err(err) => {
+            tracing::warn!(thread_id = %thread_id, error = %err, "archive thread failed");
+            Ok(AppServerActionResponse {
+                error: Some(user_facing_error_message(err)),
+            })
+        }
     }
 }
 
@@ -202,17 +235,27 @@ pub async fn interrupt_turn(
     thread_id: String,
     turn_id: String,
 ) -> ServerFnResult<AppServerActionResponse> {
+    tracing::debug!(thread_id = %thread_id, turn_id = %turn_id, "interrupt turn");
     match interrupt_turn_via_app_server(&thread_id, &turn_id).await {
         Ok(()) => Ok(AppServerActionResponse { error: None }),
-        Err(err) => Ok(AppServerActionResponse {
-            error: Some(user_facing_error_message(err)),
-        }),
+        Err(err) => {
+            tracing::warn!(thread_id = %thread_id, turn_id = %turn_id, error = %err, "interrupt turn failed");
+            Ok(AppServerActionResponse {
+                error: Some(user_facing_error_message(err)),
+            })
+        }
     }
 }
 
 #[server]
 pub async fn steer_turn(request: TurnSteerRequest) -> ServerFnResult<TurnSteerResponse> {
     let prompt = request.prompt.trim();
+    tracing::debug!(
+        thread_id = %request.thread_id,
+        expected_turn_id = %request.expected_turn_id,
+        prompt_len = prompt.len(),
+        "steer turn"
+    );
     if prompt.is_empty() {
         return Ok(TurnSteerResponse {
             turn_id: None,
@@ -225,16 +268,20 @@ pub async fn steer_turn(request: TurnSteerRequest) -> ServerFnResult<TurnSteerRe
             turn_id,
             error: None,
         }),
-        Err(err) => Ok(TurnSteerResponse {
-            turn_id: None,
-            error: Some(user_facing_error_message(err)),
-        }),
+        Err(err) => {
+            tracing::warn!(thread_id = %request.thread_id, expected_turn_id = %request.expected_turn_id, error = %err, "steer turn failed");
+            Ok(TurnSteerResponse {
+                turn_id: None,
+                error: Some(user_facing_error_message(err)),
+            })
+        }
     }
 }
 
 #[server]
 pub async fn search_threads(search_term: String) -> ServerFnResult<ThreadSearchResponse> {
     let search_term = search_term.trim();
+    tracing::debug!(search_term_len = search_term.len(), "search threads");
     if search_term.is_empty() {
         return Ok(ThreadSearchResponse {
             matches: Vec::new(),
@@ -247,10 +294,13 @@ pub async fn search_threads(search_term: String) -> ServerFnResult<ThreadSearchR
             matches,
             error: None,
         }),
-        Err(err) if is_app_server_unavailable(&err) => Ok(ThreadSearchResponse {
-            matches: Vec::new(),
-            error: Some(user_facing_error_message(err)),
-        }),
+        Err(err) if is_app_server_unavailable(&err) => {
+            tracing::warn!(error = %err, "app-server unavailable while searching threads");
+            Ok(ThreadSearchResponse {
+                matches: Vec::new(),
+                error: Some(user_facing_error_message(err)),
+            })
+        }
         Err(err) => Err(ServerFnError::new(err)),
     }
 }
@@ -259,6 +309,7 @@ pub async fn search_threads(search_term: String) -> ServerFnResult<ThreadSearchR
 async fn list_threads_via_app_server(
     search_term: Option<&str>,
 ) -> Result<Vec<ConversationSummary>, String> {
+    tracing::debug!(search_term = ?search_term, "app-server thread/list");
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     let mut conversations = Vec::new();
     let mut cursor = None::<String>;
@@ -285,11 +336,16 @@ async fn list_threads_via_app_server(
             break;
         }
     }
+    tracing::debug!(
+        count = conversations.len(),
+        "app-server thread/list complete"
+    );
     Ok(conversations)
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn archive_thread_via_app_server(thread_id: &str) -> Result<(), String> {
+    tracing::debug!(thread_id = %thread_id, "thread/archive via app-server");
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     client
         .request("thread/archive", thread_archive_params(thread_id))
@@ -300,11 +356,13 @@ async fn archive_thread_via_app_server(thread_id: &str) -> Result<(), String> {
 #[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
 #[allow(dead_code)]
 async fn archive_thread_via_app_server(_thread_id: &str) -> Result<(), String> {
+    tracing::warn!("thread/archive requires the server runtime");
     Err("thread/archive requires the server runtime".to_string())
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn interrupt_turn_via_app_server(thread_id: &str, turn_id: &str) -> Result<(), String> {
+    tracing::debug!(thread_id = %thread_id, turn_id = %turn_id, "turn/interrupt via app-server");
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     client
         .request("turn/interrupt", turn_interrupt_params(thread_id, turn_id))
@@ -315,11 +373,18 @@ async fn interrupt_turn_via_app_server(thread_id: &str, turn_id: &str) -> Result
 #[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
 #[allow(dead_code)]
 async fn interrupt_turn_via_app_server(_thread_id: &str, _turn_id: &str) -> Result<(), String> {
+    tracing::warn!("turn/interrupt requires the server runtime");
     Err("turn/interrupt requires the server runtime".to_string())
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn steer_turn_via_app_server(request: &TurnSteerRequest) -> Result<Option<String>, String> {
+    tracing::debug!(
+        thread_id = %request.thread_id,
+        expected_turn_id = %request.expected_turn_id,
+        prompt_len = request.prompt.trim().len(),
+        "app-server turn/steer"
+    );
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     let result = client
         .request("turn/steer", turn_steer_params(request))
@@ -330,6 +395,7 @@ async fn steer_turn_via_app_server(request: &TurnSteerRequest) -> Result<Option<
 #[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
 #[allow(dead_code)]
 async fn steer_turn_via_app_server(_request: &TurnSteerRequest) -> Result<Option<String>, String> {
+    tracing::warn!("turn/steer requires the server runtime");
     Err("turn/steer requires the server runtime".to_string())
 }
 
@@ -337,11 +403,15 @@ async fn steer_turn_via_app_server(_request: &TurnSteerRequest) -> Result<Option
 async fn search_threads_via_app_server(
     search_term: &str,
 ) -> Result<Vec<ThreadSearchMatch>, String> {
+    tracing::debug!(
+        search_term_len = search_term.len(),
+        "app-server thread/search"
+    );
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     let result = client
         .request("thread/search", thread_search_params(search_term, 50))
         .await?;
-    let matches = result["data"]
+    let matches: Vec<ThreadSearchMatch> = result["data"]
         .as_array()
         .map(|items| {
             items
@@ -353,6 +423,7 @@ async fn search_threads_via_app_server(
                 .collect()
         })
         .unwrap_or_default();
+    tracing::debug!(count = matches.len(), "app-server thread/search complete");
     Ok(matches)
 }
 
@@ -361,11 +432,13 @@ async fn search_threads_via_app_server(
 async fn search_threads_via_app_server(
     _search_term: &str,
 ) -> Result<Vec<ThreadSearchMatch>, String> {
+    tracing::warn!("thread/search requires the server runtime");
     Err("thread/search requires the server runtime".to_string())
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn read_thread_via_app_server(thread_id: &str) -> Result<AppServerThread, String> {
+    tracing::debug!(thread_id = %thread_id, "app-server thread/read");
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     let result = client
         .request(
@@ -379,14 +452,17 @@ async fn read_thread_via_app_server(thread_id: &str) -> Result<AppServerThread, 
     let thread = result
         .get("thread")
         .ok_or_else(|| "thread/read returned no thread".to_string())?;
-    Ok(AppServerThread {
+    let thread = AppServerThread {
         summary: summary_from_thread(thread),
         turns: turns_from_thread(thread),
-    })
+    };
+    tracing::debug!(thread_id = %thread_id, turns = thread.turns.len(), "app-server thread/read complete");
+    Ok(thread)
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 async fn list_models_via_app_server() -> Result<Vec<ModelSummary>, String> {
+    tracing::debug!("app-server model/list");
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     let mut models = Vec::new();
     let mut cursor = None::<String>;
@@ -418,8 +494,10 @@ async fn list_models_via_app_server() -> Result<Vec<ModelSummary>, String> {
         }
     }
     if models.is_empty() {
+        tracing::debug!("app-server model/list empty; using fallback models");
         Ok(fallback_models())
     } else {
+        tracing::debug!(count = models.len(), "app-server model/list complete");
         Ok(models)
     }
 }
@@ -428,6 +506,14 @@ async fn list_models_via_app_server() -> Result<Vec<ModelSummary>, String> {
 async fn submit_prompt_via_app_server(
     request: PromptSubmitRequest,
 ) -> Result<PromptSubmitResponse, String> {
+    tracing::debug!(
+        thread_id = ?request.thread_id.as_deref(),
+        model = ?request.model.as_deref(),
+        effort = ?request.effort.as_deref(),
+        cwd = ?request.cwd.as_deref(),
+        prompt_len = request.prompt.trim().len(),
+        "app-server turn/start"
+    );
     let mut client = AppServerClient::connect(&app_server_url()).await?;
     let thread_id = match request
         .thread_id
@@ -444,12 +530,14 @@ async fn submit_prompt_via_app_server(
     {
         Ok(result) => result,
         Err(err) if is_thread_not_found(&err) => {
+            tracing::warn!(error = %err, "thread/start target missing; retrying with a fresh thread");
             let thread_id = start_thread(&mut client, &request).await?;
             let result = client
                 .request("turn/start", turn_start_params(&thread_id, &request))
                 .await?;
             let pushed_frames = client.take_pending_frames();
             store_client_for_pending_requests(client, &pushed_frames);
+            tracing::debug!(thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete after retry");
             return Ok(PromptSubmitResponse {
                 thread_id: Some(thread_id),
                 turn_id: result["turn"]["id"].as_str().map(String::from),
@@ -457,10 +545,14 @@ async fn submit_prompt_via_app_server(
                 error: None,
             });
         }
-        Err(err) => return Err(err),
+        Err(err) => {
+            tracing::warn!(error = %err, "app-server turn/start failed");
+            return Err(err);
+        }
     };
     let pushed_frames = client.take_pending_frames();
     store_client_for_pending_requests(client, &pushed_frames);
+    tracing::debug!(thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete");
     Ok(PromptSubmitResponse {
         thread_id: Some(thread_id),
         turn_id: result["turn"]["id"].as_str().map(String::from),
@@ -473,6 +565,7 @@ async fn submit_prompt_via_app_server(
 async fn respond_to_pending_request_via_app_server(
     action: PendingRequestAction,
 ) -> Result<(), String> {
+    tracing::debug!(request_id = action.request_id, method = %action.method, "responding to pending request");
     let result = pending_request_response_payload(&action.response);
     let (client_id, mut client) = take_client_for_pending_request(action.request_id)?;
     client.send_response(action.request_id, result).await?;
@@ -484,6 +577,7 @@ async fn respond_to_pending_request_via_app_server(
 async fn respond_to_pending_request_via_app_server(
     _action: PendingRequestAction,
 ) -> Result<(), String> {
+    tracing::warn!("app-server responses require the server runtime");
     Err("app-server responses require the server runtime".to_string())
 }
 
@@ -492,6 +586,11 @@ async fn start_thread(
     client: &mut AppServerClient,
     request: &PromptSubmitRequest,
 ) -> Result<String, String> {
+    tracing::debug!(
+        model = ?request.model.as_deref(),
+        cwd = ?request.cwd.as_deref(),
+        "app-server thread/start"
+    );
     let result = client
         .request("thread/start", thread_start_params(request))
         .await?;
@@ -515,19 +614,26 @@ struct AppServerClient {
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 impl AppServerClient {
     async fn connect(url: &str) -> Result<Self, String> {
-        let (ws, _) = tokio_tungstenite::connect_async(url)
-            .await
-            .map_err(|err| format!("WebSocket open failed: {err}"))?;
+        tracing::debug!(url = %url, "opening app-server websocket");
+        let (ws, _) = tokio_tungstenite::connect_async(url).await.map_err(|err| {
+            tracing::warn!(url = %url, error = %err, "app-server websocket open failed");
+            format!("WebSocket open failed: {err}")
+        })?;
         let mut client = Self {
             ws,
             next_id: 1,
             pending_frames: Vec::new(),
         };
-        client.initialize().await?;
+        client.initialize().await.map_err(|err| {
+            tracing::warn!(url = %url, error = %err, "app-server client initialize failed");
+            err
+        })?;
+        tracing::debug!(url = %url, "app-server websocket ready");
         Ok(client)
     }
 
     async fn initialize(&mut self) -> Result<(), String> {
+        tracing::trace!("initializing app-server client");
         self.request_raw(
             "initialize",
             serde_json::json!({
@@ -546,10 +652,12 @@ impl AppServerClient {
     }
 
     async fn request(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        tracing::trace!(method = %method, "app-server request");
         self.request_raw(method, params).await
     }
 
     async fn request_raw(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        tracing::trace!(method = %method, "app-server request raw");
         app_server_round_trip(
             &mut self.ws,
             &mut self.next_id,
@@ -596,6 +704,11 @@ fn store_client_for_pending_requests(client: AppServerClient, frames: &[AppServe
         return;
     }
 
+    tracing::debug!(
+        frame_count = frames.len(),
+        request_count = request_ids.len(),
+        "storing app-server client for pending requests"
+    );
     let client_id = PENDING_CLIENT_ID.fetch_add(1, Ordering::Relaxed);
     pending_clients()
         .lock()
@@ -611,6 +724,7 @@ fn store_client_for_pending_requests(client: AppServerClient, frames: &[AppServe
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 fn take_client_for_pending_request(request_id: i64) -> Result<(u64, AppServerClient), String> {
+    tracing::trace!(request_id, "taking app-server client for pending request");
     let client_id = pending_request_clients()
         .lock()
         .expect("pending request map lock")
@@ -672,6 +786,8 @@ where
 {
     let id = *next_id;
     *next_id += 1;
+    let started_at = Instant::now();
+    tracing::debug!(method = %method, id, "app-server round trip start");
     let message = serde_json::json!({
         "id": id,
         "method": method,
@@ -682,17 +798,26 @@ where
         message.into(),
     ))
     .await
-    .map_err(|err| format!("{method} send failed: {err}"))?;
+    .map_err(|err| {
+        tracing::warn!(method = %method, error = %err, "app-server send failed");
+        format!("{method} send failed: {err}")
+    })?;
     loop {
         let Some(frame) = ws.next().await else {
+            tracing::warn!(method = %method, id, "app-server response stream closed");
             return Err(format!("{method} response stream closed"));
         };
-        let frame = frame.map_err(|err| format!("{method} receive failed: {err}"))?;
+        let frame = frame.map_err(|err| {
+            tracing::warn!(method = %method, id, error = %err, "app-server receive failed");
+            format!("{method} receive failed: {err}")
+        })?;
         let tokio_tungstenite::tungstenite::Message::Text(raw) = frame else {
             continue;
         };
-        let frame: Value = serde_json::from_str(&raw)
-            .map_err(|err| format!("{method} returned invalid JSON: {err}"))?;
+        let frame: Value = serde_json::from_str(&raw).map_err(|err| {
+            tracing::warn!(method = %method, id, error = %err, "app-server returned invalid JSON");
+            format!("{method} returned invalid JSON: {err}")
+        })?;
         match classify_app_server_frame(frame) {
             AppServerFrame::Response {
                 id: response_id,
@@ -700,14 +825,17 @@ where
                 error,
             } if response_id == id => {
                 if let Some(error) = error {
+                    tracing::warn!(method = %method, id, error = %error, "app-server round trip failed");
                     return Err(error["message"]
                         .as_str()
                         .map(String::from)
                         .unwrap_or_else(|| format!("{method} failed: {error}")));
                 }
+                tracing::debug!(method = %method, id, elapsed_ms = started_at.elapsed().as_millis() as u64, "app-server round trip complete");
                 return Ok(result.unwrap_or(Value::Null));
             }
             AppServerFrame::Request(request) | AppServerFrame::Notification(request) => {
+                tracing::trace!(method = %method, id, pushed_method = %request.method, "queued pushed frame");
                 pending_frames.push(request);
             }
             AppServerFrame::Response { .. } | AppServerFrame::Unknown(_) => {}
@@ -1038,7 +1166,10 @@ where
         message.into(),
     ))
     .await
-    .map_err(|err| format!("{method} notify failed: {err}"))
+    .map_err(|err| {
+        tracing::warn!(method = %method, error = %err, "app-server notify failed");
+        format!("{method} notify failed: {err}")
+    })
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -1054,7 +1185,10 @@ where
         message.into(),
     ))
     .await
-    .map_err(|err| format!("app-server response send failed: {err}"))
+    .map_err(|err| {
+        tracing::warn!(request_id = id, error = %err, "app-server response send failed");
+        format!("app-server response send failed: {err}")
+    })
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
