@@ -1,3 +1,10 @@
+---
+priority: high
+effort: l
+status: active
+next_candidate: true
+---
+
 # Rust smoke tests
 
 Replace the current JavaScript smoke checks with Rust-owned verification.

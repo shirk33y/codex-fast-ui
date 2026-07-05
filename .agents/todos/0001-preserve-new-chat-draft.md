@@ -1,3 +1,10 @@
+---
+priority: high
+effort: m
+status: active
+next_candidate: true
+---
+
 # Preserve new chat draft
 
 ## Problem

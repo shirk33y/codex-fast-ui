@@ -1,3 +1,10 @@
+---
+priority: normal
+effort: m
+status: active
+next_candidate: false
+---
+
 # Dynamic effort level
 
 ## Problem

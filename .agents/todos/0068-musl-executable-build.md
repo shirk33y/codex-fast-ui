@@ -1,3 +1,10 @@
+---
+priority: high
+effort: m
+status: blocked
+next_candidate: true
+---
+
 # Musl linux64 executable build
 
 ## Context

@@ -1,3 +1,10 @@
+---
+priority: normal
+effort: m
+status: active
+next_candidate: false
+---
+
 # TODO: A2A interop research
 
 Investigate A2A task handling:

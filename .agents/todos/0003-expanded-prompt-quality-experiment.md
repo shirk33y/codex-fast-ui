@@ -1,3 +1,10 @@
+---
+priority: low
+effort: m
+status: experiment
+next_candidate: false
+---
+
 # Expanded prompt quality experiment
 
 ## Question
