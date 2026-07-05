@@ -5,25 +5,49 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$repo_root"
 
 default_addr="${CODEX_FAST_UI_ADDR:-127.0.0.1}"
-default_port="${CODEX_FAST_UI_PORT:-10000}"
+default_port="${CODEX_FAST_UI_TEST_PORT:-10110}"
 url="${CODEX_FAST_UI_URL:-http://${default_addr}:${default_port}/}"
 log_file=".tmp/web-smoke.log"
+dx_session_cache=".tmp/web-smoke-dx-session-cache"
 started_server=0
 server_pid=""
+started_app_server=0
 
 cleanup() {
   if [[ "$started_server" -eq 1 && -n "$server_pid" ]] && kill -0 "$server_pid" 2>/dev/null; then
-    kill "$server_pid" 2>/dev/null || true
+    kill -- "-$server_pid" 2>/dev/null || kill "$server_pid" 2>/dev/null || true
     wait "$server_pid" 2>/dev/null || true
+  fi
+  if [[ "$started_app_server" -eq 1 ]]; then
+    scripts/app-server.sh stop >/dev/null 2>&1 || true
   fi
 }
 
 trap cleanup EXIT INT TERM
 
 mkdir -p .tmp
+export CODEX_FAST_UI_TEST_PORT="$default_port"
 
 if ! curl -fsS "$url" >/dev/null 2>&1; then
-  scripts/dev.sh web >"$log_file" 2>&1 &
+  if ! scripts/app-server.sh health >/dev/null 2>&1; then
+    scripts/app-server.sh start
+    started_app_server=1
+  fi
+  rm -rf "$dx_session_cache"
+  CODEX_FAST_UI_PORT="$default_port" \
+    setsid dx serve \
+      --web \
+      --port "$default_port" \
+      --addr "$default_addr" \
+      --open false \
+      --hot-reload false \
+      --hot-patch false \
+      --interactive false \
+      --fullstack true \
+      --force-sequential true \
+      --watch true \
+      --session-cache-dir "$dx_session_cache" \
+      --no-default-features >"$log_file" 2>&1 &
   server_pid="$!"
   started_server=1
 fi

@@ -6,8 +6,8 @@ set -euo pipefail
 THREAD_ID=""
 WAIT_SECONDS="5"
 OUTDIR=".agents/artifacts/compare"
-CODEX_WEB="http://127.0.0.1:8214"
-FAST_UI="http://127.0.0.1:10000"
+CODEX_WEB="${CODEX_WEB_URL:-http://127.0.0.1:8214}"
+FAST_UI="${CODEX_FAST_UI_URL:-http://127.0.0.1:${CODEX_FAST_UI_TEST_PORT:-10110}}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

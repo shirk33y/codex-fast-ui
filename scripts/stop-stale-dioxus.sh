@@ -1,16 +1,25 @@
 #!/usr/bin/env bash
+# DESCRIPTION: Stop stale codex-fast-ui Dioxus dev processes and leaked dev locks.
+# USAGE: scripts/stop-stale-dioxus.sh
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+lock_file="$repo_root/.tmp/dev.lock"
+pid_file="$repo_root/.tmp/dev.pid"
 found=0
 
-is_self_or_parent() {
-  local pid="$1"
+is_self_or_ancestor() {
+  local candidate="$1"
+  local pid="$$"
   while [[ -n "${pid:-}" && "$pid" != "0" ]]; do
-    [[ "$pid" == "$$" ]] && return 0
+    [[ "$pid" == "$candidate" ]] && return 0
     pid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ' || true)"
   done
   return 1
+}
+
+process_command() {
+  ps -o args= -p "$1" 2>/dev/null | sed 's/^[[:space:]]*//' || true
 }
 
 find_dx_serve() {
@@ -18,16 +27,44 @@ find_dx_serve() {
     awk '($2 == "dx" || $2 == "dioxus") && $0 ~ /(^| )serve( |$)/ {print $1, substr($0, index($0,$3))}'
 }
 
+find_dev_lock_holders() {
+  [[ -e "$lock_file" ]] || return 0
+
+  local fd pid target
+  for fd in /proc/[0-9]*/fd/*; do
+    target="$(readlink -f "$fd" 2>/dev/null || true)"
+    [[ "$target" == "$lock_file" ]] || continue
+    pid="${fd#/proc/}"
+    printf '%s\n' "${pid%%/*}"
+  done | sort -u
+}
+
+stop_pid() {
+  local pid="$1"
+  local label="$2"
+  local command="$3"
+
+  [[ -n "${pid:-}" ]] || return 0
+  is_self_or_ancestor "$pid" && return 0
+  kill -0 "$pid" 2>/dev/null || return 0
+  printf 'stopping stale %s pid=%s cmd=%s\n' "$label" "$pid" "$command"
+  kill "$pid" 2>/dev/null || true
+  found=1
+}
+
 while read -r pid command; do
   [[ -n "${pid:-}" ]] || continue
-  is_self_or_parent "$pid" && continue
+  is_self_or_ancestor "$pid" && continue
   cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
   if [[ "$cwd" == "$repo_root" ]]; then
-    printf 'stopping stale dioxus server pid=%s cmd=%s\n' "$pid" "$command"
-    kill "$pid" 2>/dev/null || true
-    found=1
+    stop_pid "$pid" "dioxus server" "$command"
   fi
 done < <(find_dx_serve)
+
+while read -r pid; do
+  [[ -n "${pid:-}" ]] || continue
+  stop_pid "$pid" "dev lock holder" "$(process_command "$pid")"
+done < <(find_dev_lock_holders)
 
 if [[ "$found" -eq 1 ]]; then
   sleep 1
@@ -35,10 +72,25 @@ fi
 
 while read -r pid command; do
   [[ -n "${pid:-}" ]] || continue
-  is_self_or_parent "$pid" && continue
+  is_self_or_ancestor "$pid" && continue
   cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
   if [[ "$cwd" == "$repo_root" ]]; then
     printf 'force-stopping stale dioxus server pid=%s cmd=%s\n' "$pid" "$command"
     kill -9 "$pid" 2>/dev/null || true
   fi
 done < <(find_dx_serve)
+
+while read -r pid; do
+  [[ -n "${pid:-}" ]] || continue
+  is_self_or_ancestor "$pid" && continue
+  kill -0 "$pid" 2>/dev/null || continue
+  printf 'force-stopping stale dev lock holder pid=%s cmd=%s\n' "$pid" "$(process_command "$pid")"
+  kill -9 "$pid" 2>/dev/null || true
+done < <(find_dev_lock_holders)
+
+if [[ -f "$pid_file" ]]; then
+  pid="$(cat "$pid_file" 2>/dev/null || true)"
+  if [[ -z "${pid:-}" ]] || ! kill -0 "$pid" 2>/dev/null; then
+    rm -f "$pid_file"
+  fi
+fi

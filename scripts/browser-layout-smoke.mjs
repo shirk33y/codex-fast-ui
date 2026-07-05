@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { access, readFile } from "node:fs/promises";
 
 const defaultAddr = process.env.CODEX_FAST_UI_ADDR ?? "127.0.0.1";
-const defaultPort = process.env.CODEX_FAST_UI_PORT ?? "10000";
+const defaultPort = process.env.CODEX_FAST_UI_TEST_PORT ?? "10110";
 const url =
   process.env.CODEX_FAST_UI_URL ?? `http://${defaultAddr}:${defaultPort}/`;
 const referencePath = process.env.CODEX_FAST_UI_LAYOUT_REFERENCE;

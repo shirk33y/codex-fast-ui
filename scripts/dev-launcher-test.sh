@@ -10,15 +10,65 @@ bash -n scripts/dev.sh
 bash -n scripts/stop-stale-dioxus.sh
 bash -n .agents/scripts/0042-stop-stale-dioxus.sh
 
-exec 9>".tmp/dev.lock"
-if ! flock -n 9; then
-  printf 'dev lock already held; checking duplicate launch path\n'
-else
-  printf 'dev lock held by test; checking duplicate launch path\n'
+lock_test_dir=".tmp/dev-launcher-lock"
+rm -rf "$lock_test_dir"
+mkdir -p "$lock_test_dir/scripts" "$lock_test_dir/.tmp"
+cp scripts/dev.sh "$lock_test_dir/scripts/dev.sh"
+cp scripts/stop-stale-dioxus.sh "$lock_test_dir/scripts/stop-stale-dioxus.sh"
+chmod +x "$lock_test_dir/scripts/dev.sh" "$lock_test_dir/scripts/stop-stale-dioxus.sh"
+
+cat >"$lock_test_dir/scripts/build-tailwind.sh" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+EOF
+chmod +x "$lock_test_dir/scripts/build-tailwind.sh"
+
+cat >"$lock_test_dir/scripts/app-server.sh" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+case "${1:-}" in
+  health | status | start | stop)
+    exit 0
+    ;;
+  *)
+    exit 2
+    ;;
+esac
+EOF
+chmod +x "$lock_test_dir/scripts/app-server.sh"
+
+rm -f "$lock_test_dir/.tmp/dev-lock-holder-ready"
+bash -c '
+  set -euo pipefail
+  cd "$1"
+  exec 8>.tmp/dev.lock
+  flock -n 8
+  printf ready >.tmp/dev-lock-holder-ready
+  sleep 60
+' bash "$repo_root/$lock_test_dir" &
+lock_holder_pid="$!"
+
+cleanup_lock_holder() {
+  kill "$lock_holder_pid" 2>/dev/null || true
+  wait "$lock_holder_pid" 2>/dev/null || true
+  rm -rf "$lock_test_dir"
+}
+trap cleanup_lock_holder EXIT
+
+for _ in {1..50}; do
+  [[ -f "$lock_test_dir/.tmp/dev-lock-holder-ready" ]] && break
+  sleep 0.1
+done
+
+if [[ ! -f "$lock_test_dir/.tmp/dev-lock-holder-ready" ]]; then
+  printf 'expected test lock holder to start\n' >&2
+  exit 1
 fi
 
+printf 'dev lock held by test process; checking duplicate launch path\n'
+
 set +e
-output="$(scripts/dev.sh 2>&1)"
+output="$(cd "$lock_test_dir" && CODEX_FAST_UI_PORT=10110 timeout 5 scripts/dev.sh web 2>&1)"
 status="$?"
 set -e
 
@@ -31,6 +81,29 @@ if [[ "$output" != *"already running"* ]]; then
   printf 'expected duplicate launcher message, got:\n%s\n' "$output" >&2
   exit 1
 fi
+
+if [[ "$output" != *"scripts/stop-stale-dioxus.sh"* ]]; then
+  printf 'expected promoted stop script path, got:\n%s\n' "$output" >&2
+  exit 1
+fi
+
+(cd "$lock_test_dir" && scripts/stop-stale-dioxus.sh)
+for _ in {1..50}; do
+  if ! kill -0 "$lock_holder_pid" 2>/dev/null; then
+    break
+  fi
+  sleep 0.1
+done
+
+if kill -0 "$lock_holder_pid" 2>/dev/null; then
+  kill "$lock_holder_pid" 2>/dev/null || true
+  wait "$lock_holder_pid" 2>/dev/null || true
+  printf 'expected stop-stale-dioxus to stop dev lock holder\n' >&2
+  exit 1
+fi
+wait "$lock_holder_pid" 2>/dev/null || true
+rm -rf "$lock_test_dir"
+trap - EXIT
 
 watchdog_dir=".tmp/dev-launcher-watchdog"
 rm -rf "$watchdog_dir"
@@ -96,6 +169,7 @@ watchdog_output="$(
     CODEX_FAST_UI_WATCHDOG_MAX_DELAY=2 \
     CODEX_FAST_UI_WATCHDOG_FAST_WINDOW=60 \
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=3 \
+    CODEX_FAST_UI_PORT=10110 \
     scripts/dev.sh web
 )"
 watchdog_status="$?"
@@ -113,6 +187,32 @@ fi
 
 rm -f "$watchdog_dir/.tmp/dx-count"
 set +e
+persistent_output="$(
+  cd "$watchdog_dir" &&
+    PATH="$PWD/bin:$PATH" \
+    FAKE_DX_MODE=fail \
+    CODEX_FAST_UI_WATCHDOG_DELAY=0 \
+    CODEX_FAST_UI_WATCHDOG_MAX_DELAY=1 \
+    CODEX_FAST_UI_WATCHDOG_FAST_WINDOW=60 \
+    CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=0 \
+    CODEX_FAST_UI_PORT=10110 \
+    timeout 2 scripts/dev.sh web
+)"
+persistent_status="$?"
+set -e
+
+if [[ "$persistent_status" -ne 124 ]]; then
+  printf 'expected default watchdog to keep retrying until timeout, got %s\n%s\n' "$persistent_status" "$persistent_output" >&2
+  exit 1
+fi
+
+if [[ "$persistent_output" == *"circuit breaker open"* ]]; then
+  printf 'default watchdog should not trip circuit breaker:\n%s\n' "$persistent_output" >&2
+  exit 1
+fi
+
+rm -f "$watchdog_dir/.tmp/dx-count"
+set +e
 circuit_output="$(
   cd "$watchdog_dir" &&
     PATH="$PWD/bin:$PATH" \
@@ -121,6 +221,7 @@ circuit_output="$(
     CODEX_FAST_UI_WATCHDOG_MAX_DELAY=1 \
     CODEX_FAST_UI_WATCHDOG_FAST_WINDOW=60 \
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=2 \
+    CODEX_FAST_UI_PORT=10110 \
     scripts/dev.sh web
 )"
 circuit_status="$?"
@@ -139,4 +240,5 @@ fi
 rm -rf "$watchdog_dir"
 
 printf 'dev launcher lock ok\n'
+printf 'stale dioxus stopper ok\n'
 printf 'dev launcher watchdog ok\n'

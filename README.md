@@ -68,7 +68,9 @@ scripts/dev.sh
 `http://127.0.0.1:10000/`, ensures a local Codex app-server is healthy on
 `ws://127.0.0.1:4500`, and keeps the app-server and UI process alive for the dev
 session. If the UI process crashes, the launcher logs the crash on stdout,
-restarts it with backoff, and stops after repeated fast crashes.
+restarts it with backoff, and keeps retrying by default so a failed Rust build
+does not end the dev session. Set `CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS` to
+a positive number to restore a circuit breaker.
 The launcher is singleton-guarded with `.tmp/dev.lock`; starting it twice exits
 quickly instead of letting two Dioxus launchers fight over `dx serve` and the
 local app-server.
@@ -96,6 +98,13 @@ regressions should be reproduced as Rust unit tests around renderer state and
 protocol mapping first; the older Playwright smoke scripts are kept only for
 manual investigation. The pre-commit hook installed by `scripts/install-hooks.sh`
 runs the same command.
+
+Browser and conversation E2E tests must not use the interactive dev port
+`10000` by default. They start at `10110` for the UI and `10111` for the fake
+app-server unless `CODEX_FAST_UI_TEST_PORT`, `CODEX_FAST_UI_E2E_UI_PORT`,
+`CODEX_FAST_UI_E2E_APP_SERVER_PORT`, or `CODEX_FAST_UI_URL` is set. These tests
+fail fast when their test port is occupied instead of killing an unrelated
+listener.
 
 `cargo test perf_report_many_metrics -- --nocapture` prints the render
 baseline, including scroll-window and resize-reflow timings.

@@ -26,7 +26,7 @@
 ## Dioxus dev server
 
 - Before trusting any browser-visible build error, stop stale project dev
-  servers with `.agents/scripts/0042-stop-stale-dioxus.sh`. Old `dx serve`
+  servers with `scripts/stop-stale-dioxus.sh`. Old `dx serve`
   processes keep serving stale WASM/build overlays and have repeatedly made
   fixed code look broken.
 - Preferred local restart:
@@ -34,6 +34,13 @@
   (starts web by default, manages app-server, and uses `--hot-reload false`
   to avoid stale interpreter bundles). Use `scripts/dev.sh blitz` only for the
   secondary native renderer.
+- Browser/E2E tests must not use the interactive dev port `10000` by default.
+  Start at `10110` for test UI and `10111` for fake app-server unless a script
+  has an explicit override. Tests should fail if an explicit test port is
+  occupied; do not kill listeners on `10000`.
+- `dx serve` already owns filesystem watching. Keep test launches on `--watch
+  true`, `--force-sequential true`, and a per-test `--session-cache-dir`; do not
+  wrap it in an extra cargo-watch loop.
 - `scripts/dev.sh` is guarded by `.tmp/dev.lock`. A second launcher must exit
   instead of starting another `dx serve`; this prevents the old launcher cleanup
   from killing the app-server underneath the new one.
@@ -46,8 +53,12 @@
 ## Live conversation testing
 
 - The current app-server path is WebSocket JSON-RPC plus Dioxus server
-  functions. Conversation UI updates are not browser SSE yet; after `turn/start`
-  the client polls `thread/read` while the turn is active.
+  functions. For live turn updates, always compare behavior against the TUI in
+  `~/stuff/codex` before changing protocol flow; TUI is the source of truth for
+  app-server event handling. `turn/started`, item notifications, pending-request
+  requests, and `turn/completed` should drive local state from app-server WS
+  events. Repeated `thread/read` polling is a fallback/debug smell, not an
+  acceptable substitute for streaming.
 - Treat `.agents/scripts/0063-live-submit-refresh-e2e.sh` as the regression
   boundary for "prompt submitted but response appears only after refresh". It
   should cover New chat, switching chats and prompting, autoscroll, and live
@@ -111,7 +122,7 @@
   `curl -s http://127.0.0.1:10000/codex-dioxus-ui-session.jsonl | wc -c`.
   Keep the active fixture in `public/codex-dioxus-ui-session.jsonl`; Dioxus copies
   that into its generated public output. If the served byte count is stale, run
-  `.agents/scripts/0042-stop-stale-dioxus.sh` and restart `dx serve` before
+  `scripts/stop-stale-dioxus.sh` and restart `dx serve` before
   trusting a DOM capture.
 - The conversation list is cached in browser `localStorage` under
   `codex-fast-ui.conversations`. If the sidebar looks stale during debugging,

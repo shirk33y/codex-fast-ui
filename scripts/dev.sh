@@ -15,11 +15,15 @@ web_url="http://${web_addr}:${web_port}/"
 watchdog_initial_delay="${CODEX_FAST_UI_WATCHDOG_DELAY:-2}"
 watchdog_max_delay="${CODEX_FAST_UI_WATCHDOG_MAX_DELAY:-30}"
 watchdog_fast_window="${CODEX_FAST_UI_WATCHDOG_FAST_WINDOW:-10}"
-watchdog_max_fast_restarts="${CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS:-3}"
+watchdog_max_fast_restarts="${CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS:-0}"
 owned_app_server_flag=".tmp/dev-owned-app-server"
 lock_file=".tmp/dev.lock"
 pid_file=".tmp/dev.pid"
 lock_fd=9
+
+run_without_dev_lock() {
+  "$@" 9>&-
+}
 
 cleanup() {
   if [[ "$app_server_watch_pid" -ne 0 ]] && kill -0 "$app_server_watch_pid" 2>/dev/null; then
@@ -31,7 +35,7 @@ cleanup() {
     wait "$app_pid" 2>/dev/null || true
   fi
   if [[ "$app_server_started" -eq 1 || -f "$owned_app_server_flag" ]]; then
-    scripts/app-server.sh stop >/dev/null 2>&1 || true
+    run_without_dev_lock scripts/app-server.sh stop >/dev/null 2>&1 || true
     rm -f "$owned_app_server_flag"
   fi
   rm -f "$pid_file"
@@ -40,10 +44,10 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 ensure_app_server() {
-  if scripts/app-server.sh health >/dev/null 2>&1; then
-    scripts/app-server.sh status
+  if run_without_dev_lock scripts/app-server.sh health >/dev/null 2>&1; then
+    run_without_dev_lock scripts/app-server.sh status
   else
-    scripts/app-server.sh start
+    run_without_dev_lock scripts/app-server.sh start
     app_server_started=1
     touch "$owned_app_server_flag"
   fi
@@ -52,9 +56,9 @@ ensure_app_server() {
 watch_app_server() {
   while true; do
     sleep 2
-    if ! scripts/app-server.sh health >/dev/null 2>&1; then
+    if ! run_without_dev_lock scripts/app-server.sh health >/dev/null 2>&1; then
       printf 'app-server health lost; restarting\n' >&2
-      scripts/app-server.sh start && touch "$owned_app_server_flag"
+      run_without_dev_lock scripts/app-server.sh start && touch "$owned_app_server_flag"
     fi
   done
 }
@@ -71,7 +75,7 @@ watch_ui() {
   while true; do
     started_at="$(date +%s)"
     printf '%s watchdog: starting\n' "$label"
-    "$@" > >(tee -a "$log_file") 2>&1 &
+    "$@" > >(exec 9>&-; tee -a "$log_file") 2>&1 9>&- &
     app_pid="$!"
 
     if wait "$app_pid"; then
@@ -96,7 +100,7 @@ watch_ui() {
       fast_restarts=0
       restart_delay="$watchdog_initial_delay"
     fi
-    if [[ "$fast_restarts" -ge "$watchdog_max_fast_restarts" ]]; then
+    if [[ "$watchdog_max_fast_restarts" -gt 0 && "$fast_restarts" -ge "$watchdog_max_fast_restarts" ]]; then
       printf '%s watchdog: circuit breaker open after %s fast crashes; last status=%s\n' "$label" "$fast_restarts" "$status"
       return "$status"
     fi
@@ -125,16 +129,16 @@ if ! flock -n "$lock_fd"; then
 fi
 printf '%s\n' "$$" >"$pid_file"
 rm -f "$owned_app_server_flag"
-scripts/build-tailwind.sh
+run_without_dev_lock scripts/build-tailwind.sh
 ensure_app_server
-watch_app_server &
+watch_app_server 9>&- &
 app_server_watch_pid="$!"
 
 case "$mode" in
   web)
     log_file=".tmp/dev-web.log"
     : >"$log_file"
-    scripts/stop-stale-dioxus.sh
+    run_without_dev_lock scripts/stop-stale-dioxus.sh
     printf 'codex-fast-ui web UI: %s\n' "$web_url"
     watch_ui "web UI" dx serve \
       --web \

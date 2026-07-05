@@ -1,0 +1,19 @@
+# Codebase Memory index excludes for this repo.
+# Syntax: gitignore-style; read only from the indexed repo root.
+
+# Desktop oracle bundle is indexed separately as
+# var-home-shirk3y-work-codex-fast-ui-extracted.
+/extracted/
+
+# Generated/runtime output. Most of this is also ignored by git, but keeping it
+# here makes CMM intent explicit and protects non-git indexing.
+/target/
+/dist/
+/.tmp/
+/node_modules/
+/.agents/artifacts/
+/.agents/scripts/__pycache__/
+
+# Generated public assets and large session fixture data.
+/public/tailwind.generated.css
+/public/codex-dioxus-ui-session.jsonl
