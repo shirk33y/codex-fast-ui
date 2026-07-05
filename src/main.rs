@@ -16,6 +16,7 @@ use types::{ConversationSummary, ModelSummary, PendingRequestAction, Turn};
 
 const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
 const DEFAULT_MODEL: &str = "opencode-zen/big-pickle";
+const NEW_CHAT_THREAD_ID: &str = "new-chat";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const SELECTED_MODEL_STORAGE_KEY: &str = "codex-fast-ui.selected-model";
 
@@ -140,6 +141,14 @@ fn AppContent() -> Element {
         let _refresh = refresh_nonce();
         let selected_id = selected_id_for_resource();
         match selected_id {
+            Some(id) if id == NEW_CHAT_THREAD_ID || new_chat_for_resource() => Ok((
+                Some(NEW_CHAT_THREAD_ID.to_string()),
+                Some("New chat".to_string()),
+                Vec::new(),
+                None,
+                Some("idle".to_string()),
+                None,
+            )),
             Some(id) => app_server::read_thread(id.clone()).await.map(|thread| {
                 (
                     Some(id),
@@ -282,7 +291,9 @@ fn AppContent() -> Element {
         ),
     };
     let selected_id = selected_thread_id.read().clone();
-    let loaded_thread = if new_chat_active() && selected_id.is_none() {
+    let loaded_thread = if new_chat_active()
+        && (selected_id.is_none() || selected_id.as_deref() == Some(NEW_CHAT_THREAD_ID))
+    {
         (
             Some("New chat".to_string()),
             Vec::new(),
@@ -364,12 +375,13 @@ fn AppContent() -> Element {
             sending: sending_prompt(),
             new_chat_active: new_chat_active(),
             on_new_chat: move |_| {
+                tracing::debug!(url = ?current_browser_url(), "ui new chat selected");
                 composer_error.set(None);
                 composer_status.set(None);
                 live_thread_snapshot.set(None);
                 protected_thread_id.set(None);
                 new_chat_active.set(true);
-                selected_thread_id.set(None);
+                selected_thread_id.set(Some(NEW_CHAT_THREAD_ID.to_string()));
                 bump_refresh(refresh_nonce);
             },
             on_select_thread: move |thread_id: String| {
@@ -481,6 +493,22 @@ fn AppContent() -> Element {
                                 )
                                 .await;
                             }
+                            if let Some(error) =
+                                app_server::error_message_from_frames(&response.pushed_frames)
+                            {
+                                if let Some(thread_id) = active_thread_id.as_deref() {
+                                    refresh_live_thread_snapshot(
+                                        thread_id,
+                                        &mut live_thread_snapshot,
+                                    )
+                                    .await;
+                                }
+                                refresh_thread_resource(&mut thread_resource, refresh_nonce);
+                                threads_resource.restart();
+                                composer_error.set(Some(error));
+                                composer_status.set(None);
+                                return;
+                            }
                             if stream_frames_end_turn(&response.pushed_frames) {
                                 refresh_thread_resource(&mut thread_resource, refresh_nonce);
                                 threads_resource.restart();
@@ -488,14 +516,17 @@ fn AppContent() -> Element {
                                 return;
                             }
                             composer_status.set(Some("Streaming response...".to_string()));
-                            refresh_for_live_turn(
+                            if let Some(error) = refresh_for_live_turn(
                                 active_thread_id.as_deref(),
                                 &mut live_thread_snapshot,
                                 &mut thread_resource,
                                 refresh_nonce,
                                 selected_thread_id,
                             )
-                            .await;
+                            .await
+                            {
+                                composer_error.set(Some(error));
+                            }
                             threads_resource.restart();
                             composer_status.set(None);
                         }
@@ -525,14 +556,17 @@ fn AppContent() -> Element {
                                 return;
                             }
                             composer_status.set(Some("Streaming response...".to_string()));
-                            refresh_for_live_turn(
+                            if let Some(error) = refresh_for_live_turn(
                                 active_thread_id.as_deref(),
                                 &mut live_thread_snapshot,
                                 &mut thread_resource,
                                 refresh_nonce,
                                 selected_thread_id,
                             )
-                            .await;
+                            .await
+                            {
+                                composer_error.set(Some(error));
+                            }
                             composer_status.set(None);
                         }
                         Err(err) => {
@@ -559,7 +593,7 @@ fn thread_id_for_submit(
     selected_thread_id: Option<String>,
     new_chat_active: bool,
 ) -> Option<String> {
-    if new_chat_active {
+    if new_chat_active || selected_thread_id.as_deref() == Some(NEW_CHAT_THREAD_ID) {
         None
     } else {
         selected_thread_id
@@ -719,25 +753,37 @@ async fn refresh_for_live_turn<T: 'static>(
     thread_resource: &mut Resource<T>,
     refresh_nonce: Signal<u64>,
     selected_thread_id: Signal<Option<String>>,
-) {
+) -> Option<String> {
     let Some(thread_id) = thread_id.map(str::to_string) else {
-        return;
+        return None;
     };
     let Ok(mut events) = app_server::stream_turn_events(thread_id.clone()).await else {
         refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
         refresh_thread_resource(thread_resource, refresh_nonce);
-        return;
+        return Some("Failed to open app-server stream.".to_string());
     };
     while let Some(event) = events.recv().await {
-        let Ok(stream_response) = event else {
+        let stream_response = match event {
+            Ok(stream_response) => stream_response,
+            Err(err) => {
+                refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
+                refresh_thread_resource(thread_resource, refresh_nonce);
+                return Some(app_server::user_facing_error_message(err));
+            }
+        };
+        if let Some(error) = stream_response.error.clone() {
             refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
             refresh_thread_resource(thread_resource, refresh_nonce);
-            break;
-        };
+            return Some(error);
+        }
+        let frame_error = app_server::error_message_from_frames(&stream_response.frames);
         if stream_frames_imply_refresh(Some(&stream_response)) {
             respond_to_stream_requests(&stream_response.frames).await;
             refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
             refresh_thread_resource(thread_resource, refresh_nonce);
+        }
+        if let Some(error) = frame_error {
+            return Some(error);
         }
         if stream_response.closed {
             refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
@@ -748,6 +794,7 @@ async fn refresh_for_live_turn<T: 'static>(
             break;
         }
     }
+    None
 }
 
 async fn respond_to_stream_requests(frames: &[app_server::AppServerPushedFrame]) {
@@ -884,7 +931,11 @@ fn sync_current_url_thread_id_once(
     synced.set(true);
     let url_thread_id = initial_thread_id_from_url();
     let selected = selected_thread_id.read().clone();
-    if should_apply_initial_url_thread_id(selected.as_deref(), url_thread_id.as_deref()) {
+    if should_apply_initial_url_thread_id(
+        selected.as_deref(),
+        url_thread_id.as_deref(),
+        new_chat_active(),
+    ) {
         selected_thread_id.set(url_thread_id);
         new_chat_active.set(false);
     }
@@ -901,7 +952,11 @@ fn sync_current_url_thread_id_once(
 fn should_apply_initial_url_thread_id(
     selected_thread_id: Option<&str>,
     url_thread_id: Option<&str>,
+    new_chat_active: bool,
 ) -> bool {
+    if new_chat_active || selected_thread_id == Some(NEW_CHAT_THREAD_ID) {
+        return false;
+    }
     let Some(url_thread_id) = url_thread_id else {
         return false;
     };
@@ -920,7 +975,7 @@ fn push_thread_id_to_url(thread_id: Option<&str>) {
         return;
     };
     let mut url = window.location().pathname().unwrap_or_default();
-    if let Some(thread_id) = thread_id {
+    if let Some(thread_id) = thread_id.filter(|thread_id| *thread_id != NEW_CHAT_THREAD_ID) {
         url.push_str("?thread=");
         url.push_str(thread_id);
     }

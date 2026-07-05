@@ -72,26 +72,47 @@ class Handler(BaseHTTPRequestHandler):
 
         events = [
             sse_event("response.created", {"type": "response.created", "response": {"id": response_id}}),
-            sse_event(
-                "response.output_item.done",
-                {
-                    "type": "response.output_item.done",
-                    "item": {
-                        "type": "message",
-                        "role": "assistant",
-                        "id": message_id,
-                        "content": [{"type": "output_text", "text": marker}],
-                    },
-                },
-            ),
-            sse_event(
-                "response.completed",
-                {
-                    "type": "response.completed",
-                    "response": {"id": response_id, "usage": usage()},
-                },
-            ),
         ]
+        if "_FAIL_" in marker:
+            events.append(
+                sse_event(
+                    "response.failed",
+                    {
+                        "type": "response.failed",
+                        "response": {
+                            "id": response_id,
+                            "error": {
+                                "code": "server_error",
+                                "message": "simulated failure",
+                            },
+                        },
+                    },
+                )
+            )
+        else:
+            events.extend(
+                [
+                    sse_event(
+                        "response.output_item.done",
+                        {
+                            "type": "response.output_item.done",
+                            "item": {
+                                "type": "message",
+                                "role": "assistant",
+                                "id": message_id,
+                                "content": [{"type": "output_text", "text": marker}],
+                            },
+                        },
+                    ),
+                    sse_event(
+                        "response.completed",
+                        {
+                            "type": "response.completed",
+                            "response": {"id": response_id, "usage": usage()},
+                        },
+                    ),
+                ]
+            )
         body = b"".join(events)
         self.send_response(200)
         self.send_header("content-type", "text/event-stream")

@@ -196,6 +196,7 @@ start_app_server
 
 scripts/build-tailwind.sh >>"$ui_log" 2>&1
 CODEX_APP_SERVER_WS="ws://127.0.0.1:${app_port}" \
+  RUST_LOG="${RUST_LOG:-codex_fast_ui=debug,warn}" \
   setsid dx serve \
     --web \
     --port "$ui_port" \
@@ -223,7 +224,8 @@ stop_app_server
 start_app_server
 
 append_json="$(node .agents/scripts/0080-real-app-server-fake-llm-e2e.mjs append "http://127.0.0.1:${ui_port}/" "$thread_id")"
+fail_json="$(node .agents/scripts/0080-real-app-server-fake-llm-e2e.mjs fail "http://127.0.0.1:${ui_port}/")"
 
-printf '%s\n%s\n' "$create_json" "$append_json" >"$artifact_dir/result.jsonl"
+printf '%s\n%s\n%s\n' "$create_json" "$append_json" "$fail_json" >"$artifact_dir/result.jsonl"
 printf 'real app-server fake llm e2e passed thread=%s ui_port=%s app_server_port=%s llm_port=%s\n' \
   "$thread_id" "$ui_port" "$app_port" "$llm_port"

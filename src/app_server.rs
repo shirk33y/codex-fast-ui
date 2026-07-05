@@ -21,6 +21,7 @@ use std::time::Instant;
 pub struct AppServerThread {
     pub summary: ConversationSummary,
     pub turns: Vec<Turn>,
+    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -137,13 +138,7 @@ pub async fn list_threads(search_term: Option<String>) -> ServerFnResult<AppServ
 pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThreadResponse> {
     tracing::debug!(thread_id = %thread_id, "read thread");
     match read_thread_via_app_server(&thread_id).await {
-        Ok(thread) => Ok(AppServerThreadResponse {
-            title: Some(thread.summary.title.clone()),
-            turns: thread.turns,
-            error: None,
-            status: visible_thread_status(&thread.summary.status),
-            cwd: Some(thread.summary.cwd),
-        }),
+        Ok(thread) => Ok(thread_response_from_app_server_thread(thread)),
         Err(err) if is_app_server_unavailable(&err) => {
             tracing::warn!(thread_id = %thread_id, error = %err, "app-server unavailable while reading thread");
             Ok(unavailable_thread_response(err))
@@ -515,6 +510,7 @@ async fn read_thread_via_app_server(thread_id: &str) -> Result<AppServerThread, 
     let thread = AppServerThread {
         summary: summary_from_thread(thread),
         turns: turns_from_thread(thread),
+        error: thread_error_message(thread),
     };
     tracing::debug!(thread_id = %thread_id, turns = thread.turns.len(), "app-server thread/read complete");
     Ok(thread)
@@ -675,6 +671,13 @@ async fn stream_turn_updates_via_app_server(
     let frames_result = client.drain_pushed_frames(20, 1_000).await;
     match frames_result {
         Ok((frames, closed)) => {
+            tracing::debug!(
+                thread_id,
+                closed,
+                frame_count = frames.len(),
+                frame_methods = ?frames.iter().map(|frame| frame.method.as_str()).collect::<Vec<_>>(),
+                "app-server stream drained frames"
+            );
             register_pending_requests_for_thread(thread_id, &frames);
             let closed = closed || app_server_frames_end_turn(&frames);
             if !closed {
@@ -1285,6 +1288,21 @@ pub(crate) fn auto_response_actions_from_frames(
         .collect()
 }
 
+pub(crate) fn error_message_from_frames(frames: &[AppServerPushedFrame]) -> Option<String> {
+    frames
+        .iter()
+        .filter(|frame| frame.method == "error")
+        .find_map(|frame| turn_error_message(&frame.params["error"]))
+}
+
+fn turn_error_message(error: &Value) -> Option<String> {
+    error["message"]
+        .as_str()
+        .map(str::trim)
+        .filter(|message| !message.is_empty())
+        .map(String::from)
+}
+
 fn pending_request_questions(value: &Value) -> Vec<PendingRequestQuestion> {
     value
         .as_array()
@@ -1478,6 +1496,18 @@ pub(crate) fn unavailable_thread_response(
     }
 }
 
+pub(crate) fn thread_response_from_app_server_thread(
+    thread: AppServerThread,
+) -> AppServerThreadResponse {
+    AppServerThreadResponse {
+        title: Some(thread.summary.title.clone()),
+        turns: thread.turns,
+        error: thread.error,
+        status: visible_thread_status(&thread.summary.status),
+        cwd: Some(thread.summary.cwd),
+    }
+}
+
 fn summary_from_thread(thread: &Value) -> ConversationSummary {
     let id = text(thread, "id");
     let preview = text(thread, "preview");
@@ -1524,6 +1554,15 @@ fn turns_from_thread(thread: &Value) -> Vec<Turn> {
         .as_array()
         .map(|turns| turns.iter().filter_map(turn_from_value).collect())
         .unwrap_or_default()
+}
+
+pub(crate) fn thread_error_message(thread: &Value) -> Option<String> {
+    thread["turns"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .rev()
+        .find_map(|turn| turn_error_message(&turn["error"]))
 }
 
 fn turn_from_value(turn: &Value) -> Option<Turn> {

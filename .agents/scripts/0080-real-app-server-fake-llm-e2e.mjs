@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // DESCRIPTION: Browser phases for real app-server plus fake Responses API smoke.
-// USAGE: node .agents/scripts/0080-real-app-server-fake-llm-e2e.mjs <create|append> <ui-url> [thread-id]
+// USAGE: node .agents/scripts/0080-real-app-server-fake-llm-e2e.mjs <create|append|fail> <ui-url> [thread-id]
 
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
@@ -11,8 +11,8 @@ const phase = process.argv[2];
 const uiUrl = process.argv[3];
 const threadId = process.argv[4] ?? "";
 
-if (!["create", "append"].includes(phase) || !uiUrl) {
-  console.error("usage: real-app-server-fake-llm-e2e.mjs <create|append> <ui-url> [thread-id]");
+if (!["create", "append", "fail"].includes(phase) || !uiUrl) {
+  console.error("usage: real-app-server-fake-llm-e2e.mjs <create|append|fail> <ui-url> [thread-id]");
   process.exit(2);
 }
 if (phase === "append" && !threadId) {
@@ -26,6 +26,7 @@ const marker = `REAL_APP_SERVER_FAKE_LLM_${phase.toUpperCase()}_${new Date()
   .replaceAll(/[-:.TZ]/g, "")
   .slice(0, 14)}`;
 const prompt = `Odpowiedz dokladnie tym tekstem i niczym wiecej: ${marker}`;
+const expectedFailure = "simulated failure";
 
 await mkdir(artifactDir, { recursive: true });
 
@@ -133,7 +134,14 @@ try {
     45_000,
   );
 
-  if (phase === "create") {
+  if (phase === "create" || phase === "fail") {
+    if (phase === "fail") {
+      await waitFor(
+        "existing sidebar thread before new chat",
+        () => document.querySelectorAll('[data-testid="sidebar-thread-row"]').length > 0,
+        45_000,
+      );
+    }
     await page.locator('[data-testid="new-chat-button"]').click();
     await waitFor(
       "new chat selected before submit",
@@ -143,6 +151,17 @@ try {
           ?.getAttribute("data-thread-id") === "new-chat",
       45_000,
     );
+    await page.waitForTimeout(1000);
+    const newChatStillSelected = await page.evaluate(
+      () =>
+        document
+          .querySelector('[data-testid="conversation-scroll"]')
+          ?.getAttribute("data-thread-id") === "new-chat" &&
+        !location.search.includes("thread="),
+    );
+    if (!newChatStillSelected) {
+      await fail("new chat selection did not persist before submit");
+    }
   } else {
     await waitFor(
       "selected existing thread",
@@ -191,51 +210,81 @@ try {
   if (await sendButton.isDisabled()) {
     await fail("timed out waiting for send button enabled");
   }
+  if (phase === "create" || phase === "fail") {
+    const selectedBeforeSubmit = await page.evaluate(
+      () =>
+        document
+          .querySelector('[data-testid="conversation-scroll"]')
+          ?.getAttribute("data-thread-id") ?? null,
+    );
+    if (selectedBeforeSubmit !== "new-chat") {
+      await fail(`new chat selection changed before submit: ${selectedBeforeSubmit}`);
+    }
+  }
   await sendButton.click();
 
-  await waitFor(
-    "assistant marker rendered",
-    (markerText) =>
-      ((document.body?.innerText ?? "").match(new RegExp(markerText, "g")) ?? []).length >= 2,
-    120_000,
-    marker,
-  );
-  await waitFor(
-    "streaming status cleared",
-    () => !(document.body?.innerText ?? "").includes("Streaming response..."),
-    45_000,
-  );
-  await waitFor(
-    "no thread-not-found banner",
-    () =>
-      !(document.querySelector('[data-testid="app-notice"]')?.innerText ?? "")
-        .toLowerCase()
-        .includes("thread not found"),
-  );
-  await waitFor(
-    "no system error banner",
-    () =>
-      !(document.querySelector('[data-testid="app-notice"]')?.innerText ?? "")
-        .toLowerCase()
-        .includes("system error"),
-  );
-
-  const finalState = await writeArtifacts("final");
-  if (!finalState.selectedThread || finalState.selectedThread === "new-chat") {
-    await fail("selected thread did not resolve to a persisted thread");
-  }
-  await waitFor(
-    "selected thread visible in sidebar",
-    (selectedThread) =>
-      Boolean(
-        document.querySelector(
-          `[data-testid="sidebar-thread-row"][data-thread-id="${selectedThread}"]`,
+  if (phase === "fail") {
+    await waitFor(
+      "stream error detail",
+      (expected) =>
+        (document.querySelector('[data-testid="app-notice"]')?.innerText ?? "").includes(
+          expected,
         ),
-      ),
-    45_000,
-    finalState.selectedThread,
-  );
-  console.log(JSON.stringify({ phase, marker, threadId: finalState.selectedThread }));
+      120_000,
+      expectedFailure,
+    );
+    await waitFor(
+      "streaming status cleared after error",
+      () => !(document.body?.innerText ?? "").includes("Streaming response..."),
+      45_000,
+    );
+    const finalState = await writeArtifacts("final");
+    console.log(JSON.stringify({ phase, marker, notice: finalState.notice }));
+  } else {
+    await waitFor(
+      "assistant marker rendered",
+      (markerText) =>
+        ((document.body?.innerText ?? "").match(new RegExp(markerText, "g")) ?? []).length >= 2,
+      120_000,
+      marker,
+    );
+    await waitFor(
+      "streaming status cleared",
+      () => !(document.body?.innerText ?? "").includes("Streaming response..."),
+      45_000,
+    );
+    await waitFor(
+      "no thread-not-found banner",
+      () =>
+        !(document.querySelector('[data-testid="app-notice"]')?.innerText ?? "")
+          .toLowerCase()
+          .includes("thread not found"),
+    );
+    await waitFor(
+      "no system error banner",
+      () =>
+        !(document.querySelector('[data-testid="app-notice"]')?.innerText ?? "")
+          .toLowerCase()
+          .includes("system error"),
+    );
+
+    const finalState = await writeArtifacts("final");
+    if (!finalState.selectedThread || finalState.selectedThread === "new-chat") {
+      await fail("selected thread did not resolve to a persisted thread");
+    }
+    await waitFor(
+      "selected thread visible in sidebar",
+      (selectedThread) =>
+        Boolean(
+          document.querySelector(
+            `[data-testid="sidebar-thread-row"][data-thread-id="${selectedThread}"]`,
+          ),
+        ),
+      45_000,
+      finalState.selectedThread,
+    );
+    console.log(JSON.stringify({ phase, marker, threadId: finalState.selectedThread }));
+  }
 } finally {
   await browser?.close();
 }

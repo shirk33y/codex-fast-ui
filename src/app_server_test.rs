@@ -1,17 +1,18 @@
 use super::{
     app_server_frames_end_turn, app_server_params_summary, auto_response_actions_from_frames,
-    classify_app_server_frame, is_thread_not_found, item_from_value, model_from_value,
-    pending_request_response_payload, pending_requests_from_frames,
+    classify_app_server_frame, error_message_from_frames, is_thread_not_found, item_from_value,
+    model_from_value, pending_request_response_payload, pending_requests_from_frames,
     should_retry_missing_thread_with_fresh_thread, summary_from_thread, thread_archive_params,
-    thread_list_params, thread_resume_params, thread_search_params, thread_start_params,
-    thread_status_label, turn_from_value, turn_interrupt_params, turn_start_params,
-    turn_steer_params, unavailable_list_response, unavailable_thread_response,
-    user_facing_error_message, visible_thread_status, AppServerFrame, AppServerPushedFrame,
+    thread_error_message, thread_list_params, thread_response_from_app_server_thread,
+    thread_resume_params, thread_search_params, thread_start_params, thread_status_label,
+    turn_from_value, turn_interrupt_params, turn_start_params, turn_steer_params,
+    unavailable_list_response, unavailable_thread_response, user_facing_error_message,
+    visible_thread_status, AppServerFrame, AppServerPushedFrame, AppServerThread,
     PromptSubmitRequest, TurnSteerRequest,
 };
 use crate::types::{
-    HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind, PendingRequestResponse,
-    PendingUserInputAnswer, ThreadItem, UserInput,
+    ConversationSummary, HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind,
+    PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn, UserInput,
 };
 use serde_json::{json, Value};
 
@@ -380,6 +381,98 @@ fn app_server_frame_classifier_keeps_error_and_unknown_frames() {
         classify_app_server_frame(json!({"unexpected": true})),
         AppServerFrame::Unknown(json!({"unexpected": true}))
     );
+}
+
+#[test]
+fn app_server_error_notification_exposes_message() {
+    let frames = vec![AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "willRetry": false,
+            "error": {
+                "message": "simulated provider failure",
+                "codexErrorInfo": "internalServerError"
+            }
+        }),
+    }];
+
+    assert_eq!(
+        error_message_from_frames(&frames).as_deref(),
+        Some("simulated provider failure")
+    );
+}
+
+#[test]
+fn thread_read_history_exposes_latest_turn_error_message() {
+    let thread = json!({
+        "status": {"type": "systemError"},
+        "turns": [
+            {
+                "id": "turn-1",
+                "error": {"message": "older failure"},
+                "items": [{
+                    "type": "userMessage",
+                    "id": "user-1",
+                    "content": [{"type": "text", "text": "first"}]
+                }]
+            },
+            {
+                "id": "turn-2",
+                "error": {"message": "simulated failure"},
+                "items": [{
+                    "type": "userMessage",
+                    "id": "user-2",
+                    "content": [{"type": "text", "text": "second"}]
+                }]
+            }
+        ]
+    });
+
+    assert_eq!(
+        thread_error_message(&thread).as_deref(),
+        Some("simulated failure")
+    );
+}
+
+#[test]
+fn thread_read_history_ignores_blank_turn_error_messages() {
+    let thread = json!({
+        "turns": [
+            {"id": "turn-1", "error": {"message": "  "}},
+            {"id": "turn-2", "error": {}}
+        ]
+    });
+
+    assert!(thread_error_message(&thread).is_none());
+}
+
+#[test]
+fn thread_response_keeps_persisted_system_error_detail() {
+    let response = thread_response_from_app_server_thread(AppServerThread {
+        summary: ConversationSummary {
+            id: "thread-1".to_string(),
+            title: "Broken thread".to_string(),
+            preview: String::new(),
+            cwd: "/workspace".to_string(),
+            updated_at: 1,
+            status: "system error".to_string(),
+        },
+        turns: vec![Turn {
+            user_message: Some("fail".to_string()),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            work_duration_ms: None,
+        }],
+        error: Some("simulated failure".to_string()),
+    });
+
+    assert_eq!(response.title.as_deref(), Some("Broken thread"));
+    assert_eq!(response.error.as_deref(), Some("simulated failure"));
+    assert_eq!(response.status.as_deref(), Some("system error"));
+    assert_eq!(response.turns.len(), 1);
 }
 
 #[test]

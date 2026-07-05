@@ -356,6 +356,10 @@ fn new_chat_submit_ignores_stale_selected_thread() {
         None
     );
     assert_eq!(
+        thread_id_for_submit(Some("new-chat".to_string()), false),
+        None
+    );
+    assert_eq!(
         thread_id_for_submit(Some("active-thread".to_string()), false).as_deref(),
         Some("active-thread")
     );
@@ -391,11 +395,27 @@ fn empty_selection_auto_selects_from_loaded_sidebar() {
 fn initial_url_thread_overrides_empty_hydrated_selection() {
     assert!(should_apply_initial_url_thread_id(
         None,
-        Some("thread-from-url")
+        Some("thread-from-url"),
+        false
     ));
     assert!(should_apply_initial_url_thread_id(
+        Some("other-thread"),
+        Some("thread-from-url"),
+        false
+    ));
+}
+
+#[test]
+fn active_new_chat_ignores_late_initial_url_thread_sync() {
+    assert!(!should_apply_initial_url_thread_id(
+        None,
+        Some("thread-from-url"),
+        true
+    ));
+    assert!(!should_apply_initial_url_thread_id(
         Some("new-chat"),
-        Some("thread-from-url")
+        Some("thread-from-url"),
+        false
     ));
 }
 
@@ -413,11 +433,12 @@ fn initial_url_thread_parses_location_search_with_question_mark() {
 
 #[test]
 fn initial_url_thread_ignores_empty_or_current_selection() {
-    assert!(!should_apply_initial_url_thread_id(None, None));
-    assert!(!should_apply_initial_url_thread_id(None, Some("  ")));
+    assert!(!should_apply_initial_url_thread_id(None, None, false));
+    assert!(!should_apply_initial_url_thread_id(None, Some("  "), false));
     assert!(!should_apply_initial_url_thread_id(
         Some("thread-from-url"),
-        Some("thread-from-url")
+        Some("thread-from-url"),
+        false
     ));
 }
 
@@ -446,6 +467,21 @@ fn app_notice_prefers_errors_over_progress() {
     .expect("notice");
 
     assert_eq!(notice.message, "Prompt failed");
+    assert_eq!(notice.tone, AppNoticeTone::Error);
+}
+
+#[test]
+fn app_notice_shows_stream_error_detail() {
+    let notice = app_notice(
+        Some("simulated provider failure"),
+        None,
+        None,
+        Some("Streaming response..."),
+        Some("system error"),
+    )
+    .expect("notice");
+
+    assert_eq!(notice.message, "simulated provider failure");
     assert_eq!(notice.tone, AppNoticeTone::Error);
 }
 
