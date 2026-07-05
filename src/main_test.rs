@@ -1,9 +1,9 @@
 use super::{
     app_notice, choose_default_model, choose_selected_thread_id, filter_conversations_for_search,
-    live_poll_delay_ms, live_refresh_should_continue, optional_string, protected_thread_is_listed,
+    live_refresh_should_continue, optional_string, protected_thread_is_listed,
     restart_thread_resource, should_apply_initial_url_thread_id, should_auto_select_thread,
     stale_streaming_status, stream_frames_imply_refresh, thread_id_for_submit,
-    thread_resource_matches, ThreadResourcePayload, ThreadResourceRefresh,
+    thread_id_from_search, thread_resource_matches, ThreadResourcePayload, ThreadResourceRefresh,
 };
 use crate::app_server::{AppServerPushedFrame, AppServerStreamResponse};
 use crate::components::shell::AppNoticeTone;
@@ -399,6 +399,18 @@ fn initial_url_thread_overrides_empty_hydrated_selection() {
 }
 
 #[test]
+fn initial_url_thread_parses_location_search_with_question_mark() {
+    assert_eq!(
+        thread_id_from_search("?thread=019f2fac-a0b6-7193-bfc8-0b24225cdfa8&x=1").as_deref(),
+        Some("019f2fac-a0b6-7193-bfc8-0b24225cdfa8")
+    );
+    assert_eq!(
+        thread_id_from_search("thread=019f2fac-a0b6-7193-bfc8-0b24225cdfa8").as_deref(),
+        Some("019f2fac-a0b6-7193-bfc8-0b24225cdfa8")
+    );
+}
+
+#[test]
 fn initial_url_thread_ignores_empty_or_current_selection() {
     assert!(!should_apply_initial_url_thread_id(None, None));
     assert!(!should_apply_initial_url_thread_id(None, Some("  ")));
@@ -506,13 +518,4 @@ fn stream_frames_trigger_immediate_refresh() {
     assert!(!stream_frames_imply_refresh(None));
     assert!(!stream_frames_imply_refresh(Some(&empty)));
     assert!(stream_frames_imply_refresh(Some(&pushed)));
-}
-
-#[test]
-fn live_polling_is_fast_while_stream_is_fresh() {
-    assert_eq!(live_poll_delay_ms(0), 150);
-    assert_eq!(live_poll_delay_ms(24), 150);
-    assert_eq!(live_poll_delay_ms(25), 300);
-    assert_eq!(live_poll_delay_ms(59), 300);
-    assert_eq!(live_poll_delay_ms(60), 750);
 }

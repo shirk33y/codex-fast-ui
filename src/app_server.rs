@@ -4,6 +4,7 @@ use crate::types::{
     PendingRequestAction, PendingRequestOption, PendingRequestQuestion, PendingRequestResponse,
     ThreadItem, Turn, UserInput,
 };
+use dioxus::fullstack::ServerEvents;
 use dioxus::prelude::*;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use futures_util::{SinkExt, StreamExt};
@@ -52,6 +53,8 @@ pub struct AppServerModelListResponse {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PromptSubmitRequest {
     pub thread_id: Option<String>,
+    #[serde(default)]
+    pub client_request_id: Option<String>,
     pub prompt: String,
     pub model: Option<String>,
     pub effort: Option<String>,
@@ -174,7 +177,10 @@ pub async fn list_models() -> ServerFnResult<AppServerModelListResponse> {
 #[server]
 pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<PromptSubmitResponse> {
     let prompt = request.prompt.trim();
+    let client_request_id = request.client_request_id.clone();
+    let request_thread_id = request.thread_id.clone();
     tracing::debug!(
+        client_request_id = ?request.client_request_id.as_deref(),
         thread_id = ?request.thread_id.as_deref(),
         model = ?request.model.as_deref(),
         effort = ?request.effort.as_deref(),
@@ -194,7 +200,12 @@ pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<Promp
     match submit_prompt_via_app_server(request).await {
         Ok(response) => Ok(response),
         Err(err) => {
-            tracing::warn!(error = %err, "submit prompt failed");
+            tracing::warn!(
+                client_request_id = ?client_request_id.as_deref(),
+                thread_id = ?request_thread_id.as_deref(),
+                error = %err,
+                "submit prompt failed"
+            );
             Ok(PromptSubmitResponse {
                 thread_id: None,
                 turn_id: None,
@@ -235,6 +246,34 @@ pub async fn stream_turn_updates(thread_id: String) -> ServerFnResult<AppServerS
             })
         }
     }
+}
+
+#[server]
+pub async fn stream_turn_events(
+    thread_id: String,
+) -> ServerFnResult<ServerEvents<AppServerStreamResponse>> {
+    tracing::debug!(thread_id = %thread_id, "stream turn events");
+    Ok(ServerEvents::new(move |mut tx| async move {
+        loop {
+            let response = match stream_turn_updates_via_app_server(&thread_id).await {
+                Ok(response) => response,
+                Err(err) => AppServerStreamResponse {
+                    frames: Vec::new(),
+                    closed: true,
+                    error: Some(user_facing_error_message(err)),
+                },
+            };
+            let should_close = response.closed;
+            if should_close || response.error.is_some() || !response.frames.is_empty() {
+                if tx.send(response).await.is_err() {
+                    break;
+                }
+            }
+            if should_close {
+                break;
+            }
+        }
+    }))
 }
 
 #[server]
@@ -528,6 +567,7 @@ async fn submit_prompt_via_app_server(
     request: PromptSubmitRequest,
 ) -> Result<PromptSubmitResponse, String> {
     tracing::debug!(
+        client_request_id = ?request.client_request_id.as_deref(),
         thread_id = ?request.thread_id.as_deref(),
         model = ?request.model.as_deref(),
         effort = ?request.effort.as_deref(),
@@ -554,17 +594,43 @@ async fn submit_prompt_via_app_server(
         .await
     {
         Ok(result) => result,
+        Err(err) if requested_existing_thread && is_thread_not_found(&err) => {
+            tracing::warn!(
+                client_request_id = ?request.client_request_id.as_deref(),
+                thread_id = %thread_id,
+                error = %err,
+                "turn/start target not loaded; resuming thread"
+            );
+            resume_thread(&mut client, &thread_id, &request).await?;
+            let result = client
+                .request("turn/start", turn_start_params(&thread_id, &request))
+                .await?;
+            let pushed_frames = client.take_pending_frames();
+            store_client_for_live_turn(&thread_id, client, &pushed_frames);
+            tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete after resume");
+            return Ok(PromptSubmitResponse {
+                thread_id: Some(thread_id),
+                turn_id: result["turn"]["id"].as_str().map(String::from),
+                pushed_frames,
+                error: None,
+            });
+        }
         Err(err)
             if should_retry_missing_thread_with_fresh_thread(requested_existing_thread, &err) =>
         {
-            tracing::warn!(error = %err, "thread/start target missing; retrying with a fresh thread");
+            tracing::warn!(
+                client_request_id = ?request.client_request_id.as_deref(),
+                thread_id = %thread_id,
+                error = %err,
+                "thread/start target missing; retrying with a fresh thread"
+            );
             let thread_id = start_thread(&mut client, &request).await?;
             let result = client
                 .request("turn/start", turn_start_params(&thread_id, &request))
                 .await?;
             let pushed_frames = client.take_pending_frames();
             store_client_for_live_turn(&thread_id, client, &pushed_frames);
-            tracing::debug!(thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete after retry");
+            tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete after retry");
             return Ok(PromptSubmitResponse {
                 thread_id: Some(thread_id),
                 turn_id: result["turn"]["id"].as_str().map(String::from),
@@ -573,13 +639,19 @@ async fn submit_prompt_via_app_server(
             });
         }
         Err(err) => {
-            tracing::warn!(error = %err, "app-server turn/start failed");
+            tracing::warn!(
+                client_request_id = ?request.client_request_id.as_deref(),
+                thread_id = %thread_id,
+                requested_existing_thread,
+                error = %err,
+                "app-server turn/start failed"
+            );
             return Err(err);
         }
     };
     let pushed_frames = client.take_pending_frames();
     store_client_for_live_turn(&thread_id, client, &pushed_frames);
-    tracing::debug!(thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete");
+    tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete");
     Ok(PromptSubmitResponse {
         thread_id: Some(thread_id),
         turn_id: result["turn"]["id"].as_str().map(String::from),
@@ -655,6 +727,7 @@ async fn start_thread(
     request: &PromptSubmitRequest,
 ) -> Result<String, String> {
     tracing::debug!(
+        client_request_id = ?request.client_request_id.as_deref(),
         model = ?request.model.as_deref(),
         cwd = ?request.cwd.as_deref(),
         "app-server thread/start"
@@ -666,6 +739,25 @@ async fn start_thread(
         .as_str()
         .ok_or_else(|| "thread/start returned no thread id".to_string())
         .map(str::to_string)
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn resume_thread(
+    client: &mut AppServerClient,
+    thread_id: &str,
+    request: &PromptSubmitRequest,
+) -> Result<(), String> {
+    tracing::debug!(
+        client_request_id = ?request.client_request_id.as_deref(),
+        thread_id = %thread_id,
+        model = ?request.model.as_deref(),
+        cwd = ?request.cwd.as_deref(),
+        "app-server thread/resume"
+    );
+    client
+        .request("thread/resume", thread_resume_params(thread_id, request))
+        .await
+        .map(|_| ())
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -875,7 +967,8 @@ where
     let id = *next_id;
     *next_id += 1;
     let started_at = Instant::now();
-    tracing::debug!(method = %method, id, "app-server round trip start");
+    let params_summary = app_server_params_summary(&params);
+    tracing::debug!(method = %method, id, params = %params_summary, "app-server round trip start");
     let message = serde_json::json!({
         "id": id,
         "method": method,
@@ -913,13 +1006,13 @@ where
                 error,
             } if response_id == id => {
                 if let Some(error) = error {
-                    tracing::warn!(method = %method, id, error = %error, "app-server round trip failed");
+                    tracing::warn!(method = %method, id, params = %params_summary, error = %error, "app-server round trip failed");
                     return Err(error["message"]
                         .as_str()
                         .map(String::from)
                         .unwrap_or_else(|| format!("{method} failed: {error}")));
                 }
-                tracing::debug!(method = %method, id, elapsed_ms = started_at.elapsed().as_millis() as u64, "app-server round trip complete");
+                tracing::debug!(method = %method, id, params = %params_summary, elapsed_ms = started_at.elapsed().as_millis() as u64, "app-server round trip complete");
                 return Ok(result.unwrap_or(Value::Null));
             }
             AppServerFrame::Request(request) | AppServerFrame::Notification(request) => {
@@ -1864,7 +1957,19 @@ fn thread_start_params(request: &PromptSubmitRequest) -> Value {
         "modelProvider": Value::Null,
         "approvalPolicy": "never",
         "sandbox": Value::Null,
+        "threadSource": "user",
         "experimentalRawEvents": false,
+    })
+}
+
+fn thread_resume_params(thread_id: &str, request: &PromptSubmitRequest) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+        "cwd": nullable_text(request.cwd.as_deref()),
+        "model": nullable_text(request.model.as_deref()),
+        "modelProvider": Value::Null,
+        "approvalPolicy": "never",
+        "sandbox": Value::Null,
     })
 }
 
@@ -1878,6 +1983,31 @@ fn turn_start_params(thread_id: &str, request: &PromptSubmitRequest) -> Value {
         "cwd": nullable_text(request.cwd.as_deref()),
         "model": nullable_text(request.model.as_deref()),
         "effort": nullable_text(request.effort.as_deref()),
+    })
+}
+
+fn app_server_params_summary(params: &Value) -> Value {
+    let prompt_len = params.get("input").and_then(Value::as_array).map(|input| {
+        input
+            .iter()
+            .filter_map(|item| item.get("text").and_then(Value::as_str))
+            .map(|text| text.len())
+            .sum::<usize>()
+    });
+    serde_json::json!({
+        "threadId": params.get("threadId").cloned().unwrap_or(Value::Null),
+        "cwd": params.get("cwd").cloned().unwrap_or(Value::Null),
+        "model": params.get("model").cloned().unwrap_or(Value::Null),
+        "modelProvider": params.get("modelProvider").cloned().unwrap_or(Value::Null),
+        "effort": params.get("effort").cloned().unwrap_or(Value::Null),
+        "approvalPolicy": params.get("approvalPolicy").cloned().unwrap_or(Value::Null),
+        "sandbox": params.get("sandbox").cloned().unwrap_or(Value::Null),
+        "threadSource": params.get("threadSource").cloned().unwrap_or(Value::Null),
+        "includeTurns": params.get("includeTurns").cloned().unwrap_or(Value::Null),
+        "cursor": params.get("cursor").cloned().unwrap_or(Value::Null),
+        "limit": params.get("limit").cloned().unwrap_or(Value::Null),
+        "inputCount": params.get("input").and_then(Value::as_array).map(Vec::len),
+        "promptLen": prompt_len,
     })
 }
 

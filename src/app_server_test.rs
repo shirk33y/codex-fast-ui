@@ -1,12 +1,12 @@
 use super::{
-    auto_response_actions_from_frames, classify_app_server_frame, is_thread_not_found,
-    item_from_value, model_from_value, pending_request_response_payload,
+    app_server_params_summary, auto_response_actions_from_frames, classify_app_server_frame,
+    is_thread_not_found, item_from_value, model_from_value, pending_request_response_payload,
     pending_requests_from_frames, should_retry_missing_thread_with_fresh_thread,
-    summary_from_thread, thread_archive_params, thread_list_params, thread_search_params,
-    thread_start_params, thread_status_label, turn_from_value, turn_interrupt_params,
-    turn_start_params, turn_steer_params, unavailable_list_response, unavailable_thread_response,
-    user_facing_error_message, visible_thread_status, AppServerFrame, AppServerPushedFrame,
-    PromptSubmitRequest, TurnSteerRequest,
+    summary_from_thread, thread_archive_params, thread_list_params, thread_resume_params,
+    thread_search_params, thread_start_params, thread_status_label, turn_from_value,
+    turn_interrupt_params, turn_start_params, turn_steer_params, unavailable_list_response,
+    unavailable_thread_response, user_facing_error_message, visible_thread_status, AppServerFrame,
+    AppServerPushedFrame, PromptSubmitRequest, TurnSteerRequest,
 };
 use crate::types::{
     HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind, PendingRequestResponse,
@@ -153,6 +153,7 @@ fn turn_start_params_trim_prompt_and_omit_empty_options() {
         "thread-1",
         &PromptSubmitRequest {
             thread_id: Some("thread-1".to_string()),
+            client_request_id: Some("client-1".to_string()),
             prompt: "  hello  ".to_string(),
             model: Some("".to_string()),
             effort: Some("high".to_string()),
@@ -171,6 +172,7 @@ fn turn_start_params_trim_prompt_and_omit_empty_options() {
 fn thread_start_params_disable_approval_prompts() {
     let params = thread_start_params(&PromptSubmitRequest {
         thread_id: None,
+        client_request_id: Some("client-1".to_string()),
         prompt: "hello".to_string(),
         model: Some("gpt-5".to_string()),
         effort: None,
@@ -178,6 +180,53 @@ fn thread_start_params_disable_approval_prompts() {
     });
 
     assert_eq!(params["approvalPolicy"], "never");
+    assert_eq!(params["threadSource"], "user");
+}
+
+#[test]
+fn thread_resume_params_load_existing_thread_with_context() {
+    let params = thread_resume_params(
+        "thread-1",
+        &PromptSubmitRequest {
+            thread_id: Some("thread-1".to_string()),
+            client_request_id: Some("client-1".to_string()),
+            prompt: "hello".to_string(),
+            model: Some("gpt-5".to_string()),
+            effort: None,
+            cwd: Some("/workspace".to_string()),
+        },
+    );
+
+    assert_eq!(params["threadId"], "thread-1");
+    assert_eq!(params["cwd"], "/workspace");
+    assert_eq!(params["model"], "gpt-5");
+    assert_eq!(params["approvalPolicy"], "never");
+    assert!(params["sandbox"].is_null());
+}
+
+#[test]
+fn app_server_params_summary_keeps_context_without_prompt_text() {
+    let params = turn_start_params(
+        "thread-1",
+        &PromptSubmitRequest {
+            thread_id: Some("thread-1".to_string()),
+            client_request_id: Some("client-1".to_string()),
+            prompt: "secret prompt".to_string(),
+            model: Some("gpt-5".to_string()),
+            effort: Some("high".to_string()),
+            cwd: Some("/workspace".to_string()),
+        },
+    );
+
+    let summary = app_server_params_summary(&params);
+
+    assert_eq!(summary["threadId"], "thread-1");
+    assert_eq!(summary["cwd"], "/workspace");
+    assert_eq!(summary["model"], "gpt-5");
+    assert_eq!(summary["effort"], "high");
+    assert_eq!(summary["inputCount"], 1);
+    assert_eq!(summary["promptLen"], "secret prompt".len());
+    assert!(!summary.to_string().contains("secret prompt"));
 }
 
 #[test]

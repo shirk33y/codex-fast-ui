@@ -50,6 +50,7 @@ pub fn Composer(
                     button {
                         class: "flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-panel-soft hover:text-ink",
                         aria_label: "Attach context",
+                        "data-testid": "composer-attach-button",
                         svg {
                             class: "size-4",
                             view_box: "0 0 24 24",
@@ -63,6 +64,7 @@ pub fn Composer(
                     textarea {
                         id: "composer-prompt",
                         class: "max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 text-ink outline-none placeholder:text-muted",
+                        "data-testid": "composer-prompt",
                         rows: "1",
                         value: "{current_text}",
                         placeholder: "Ask Codex",
@@ -95,6 +97,7 @@ pub fn Composer(
                         },
                         disabled: !can_submit,
                         aria_label: "Send prompt",
+                        "data-testid": "composer-send-button",
                         onclick: move |_| {
                             let prompt = { prompt_text.peek().trim().to_string() };
                             if prompt.is_empty() {

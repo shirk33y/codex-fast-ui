@@ -7,12 +7,13 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 cd "$repo_root"
 
-app_server_port="${CODEX_FAST_UI_E2E_APP_SERVER_PORT:-4567}"
-ui_port="${CODEX_FAST_UI_E2E_UI_PORT:-10000}"
+app_server_port="${CODEX_FAST_UI_E2E_APP_SERVER_PORT:-}"
+ui_port="${CODEX_FAST_UI_E2E_UI_PORT:-}"
 artifact_dir=".agents/artifacts/0063-live-submit-refresh-e2e"
 fake_log="$artifact_dir/fake-app-server.log"
 ui_log="$artifact_dir/dx-serve.log"
 browser_log="$artifact_dir/agent-browser.log"
+dx_session_cache="$artifact_dir/dx-session-cache"
 
 fake_pid=0
 ui_pid=0
@@ -20,50 +21,49 @@ ui_pid=0
 cleanup() {
   agent-browser close >>"$browser_log" 2>&1 || true
   if [[ "$ui_pid" -ne 0 ]] && kill -0 "$ui_pid" 2>/dev/null; then
-    kill "$ui_pid" 2>/dev/null || true
+    kill -- "-$ui_pid" 2>/dev/null || kill "$ui_pid" 2>/dev/null || true
     wait "$ui_pid" 2>/dev/null || true
   fi
   if [[ "$fake_pid" -ne 0 ]] && kill -0 "$fake_pid" 2>/dev/null; then
     kill "$fake_pid" 2>/dev/null || true
     wait "$fake_pid" 2>/dev/null || true
   fi
-  .agents/scripts/0042-stop-stale-dioxus.sh >/dev/null 2>&1 || true
-  while read -r pid; do
-    [[ -n "${pid:-}" ]] || continue
-    is_self_or_parent "$pid" && continue
-    kill "$pid" >/dev/null 2>&1 || true
-  done < <(find_generated_dioxus_servers)
-  rm -f .tmp/dev.pid .tmp/dev.lock
 }
 
-is_self_or_parent() {
-  local pid="$1"
-  while [[ -n "${pid:-}" && "$pid" != "0" ]]; do
-    [[ "$pid" == "$$" ]] && return 0
-    pid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ' || true)"
-  done
-  return 1
-}
-
-find_generated_dioxus_servers() {
-  ps -eo pid=,args= |
-    awk -v root="$repo_root" '$0 ~ root "/target/dx/codex-fast-ui/debug/web/server-" {print $1}'
-}
-
-find_port_listeners() {
+port_listeners() {
   local port="$1"
   ss -ltnp "sport = :$port" 2>/dev/null |
     sed -n 's/.*pid=\([0-9]\+\).*/\1/p' |
     sort -u
 }
 
-kill_port_listeners() {
+is_port_free() {
+  [[ -z "$(port_listeners "$1")" ]]
+}
+
+pick_free_port() {
   local port="$1"
-  while read -r pid; do
-    [[ -n "${pid:-}" ]] || continue
-    is_self_or_parent "$pid" && continue
-    kill "$pid" >/dev/null 2>&1 || true
-  done < <(find_port_listeners "$port")
+  local used_port="${2:-}"
+  while (( port < 65535 )); do
+    if [[ "$port" != "$used_port" ]] && is_port_free "$port"; then
+      printf '%s\n' "$port"
+      return 0
+    fi
+    port="$((port + 1))"
+  done
+  printf 'no free port found starting at %s\n' "$1" >&2
+  exit 75
+}
+
+require_port_free() {
+  local port="$1"
+  local listeners
+  listeners="$(port_listeners "$port" | tr '\n' ' ')"
+  if [[ -n "$listeners" ]]; then
+    printf 'port %s is already in use by pid(s): %s\n' "$port" "$listeners" >&2
+    printf 'set CODEX_FAST_UI_E2E_UI_PORT or CODEX_FAST_UI_E2E_APP_SERVER_PORT to an unused test port\n' >&2
+    exit 75
+  fi
 }
 
 wait_for_http() {
@@ -98,6 +98,21 @@ wait_for_body_text() {
     fi
     if (( SECONDS >= deadline )); then
       fail_with_artifacts "timed out waiting for body text: $expected"
+    fi
+    sleep 1
+  done
+}
+
+wait_until_body_not_contains() {
+  local unexpected="$1"
+  local deadline=$((SECONDS + 10))
+  while true; do
+    body_text="$(agent-browser get text body 2>>"$browser_log" || true)"
+    if ! grep -q "$unexpected" <<<"$body_text"; then
+      return 0
+    fi
+    if (( SECONDS >= deadline )); then
+      fail_with_artifacts "timed out waiting for body text to disappear: $unexpected"
     fi
     sleep 1
   done
@@ -143,6 +158,40 @@ assert_js_true() {
   fi
 }
 
+fill_composer() {
+  local prompt="$1"
+  agent-browser fill '[data-testid="composer-prompt"]' "$prompt" >>"$browser_log" 2>&1
+}
+
+send_composer() {
+  agent-browser press Enter >>"$browser_log" 2>&1
+}
+
+submit_composer_prompt() {
+  local prompt="$1"
+  fill_composer "$prompt"
+  send_composer
+}
+
+assert_fake_log_contains() {
+  local label="$1"
+  local pattern="$2"
+  if ! grep -q "$pattern" "$fake_log"; then
+    fail_with_artifacts "fake app-server log missing $label: $pattern"
+  fi
+}
+
+assert_fake_log_count_at_least() {
+  local label="$1"
+  local pattern="$2"
+  local expected_count="$3"
+  local count
+  count="$(grep -c "$pattern" "$fake_log" || true)"
+  if (( count < expected_count )); then
+    fail_with_artifacts "fake app-server log count too low for $label: got $count expected $expected_count"
+  fi
+}
+
 trap cleanup EXIT
 
 mkdir -p "$artifact_dir"
@@ -151,10 +200,17 @@ mkdir -p "$artifact_dir"
 : >"$browser_log"
 
 agent-browser close >>"$browser_log" 2>&1 || true
-.agents/scripts/0042-stop-stale-dioxus.sh >/dev/null 2>&1 || true
-kill_port_listeners "$app_server_port"
-kill_port_listeners "$ui_port"
-rm -f .tmp/dev.pid .tmp/dev.lock
+if [[ -z "$ui_port" ]]; then
+  ui_port="$(pick_free_port 10110)"
+else
+  require_port_free "$ui_port"
+fi
+if [[ -z "$app_server_port" ]]; then
+  app_server_port="$(pick_free_port 10111 "$ui_port")"
+else
+  require_port_free "$app_server_port"
+fi
+rm -rf "$dx_session_cache"
 
 .agents/scripts/0062-fake-live-submit-app-server.py 127.0.0.1 "$app_server_port" >"$fake_log" 2>&1 &
 fake_pid="$!"
@@ -162,6 +218,7 @@ sleep 1
 
 scripts/build-tailwind.sh >>"$ui_log" 2>&1
 CODEX_APP_SERVER_WS="ws://127.0.0.1:$app_server_port" \
+  setsid \
   dx serve \
     --web \
     --port "$ui_port" \
@@ -172,6 +229,8 @@ CODEX_APP_SERVER_WS="ws://127.0.0.1:$app_server_port" \
     --interactive false \
     --fullstack true \
     --force-sequential true \
+    --watch true \
+    --session-cache-dir "$dx_session_cache" \
     --no-default-features >"$ui_log" 2>&1 &
 ui_pid="$!"
 
@@ -186,6 +245,8 @@ wait_for_body_text 'Alpha history assistant line 33'
 
 assert_js_true "new chat button is visible" "document.querySelector('[data-testid=\"new-chat-button\"]')"
 assert_js_true "sidebar thread menu exists" "document.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]')"
+assert_js_true "composer prompt has stable test id" "document.querySelector('[data-testid=\"composer-prompt\"]')"
+assert_js_true "composer send has stable test id" "document.querySelector('[data-testid=\"composer-send-button\"]')"
 assert_js_true "sidebar initially limits long project rows" "document.querySelectorAll('[data-testid=\"sidebar-thread-row\"]').length === 5"
 assert_js_true "hidden sidebar thread is not rendered before show more" "!document.querySelector('[data-thread-id=\"thread-extra-e2e-6\"]')"
 strict_browser_eval "(() => { const button=document.querySelector('[data-testid=\"sidebar-show-more\"]'); if (!button) throw new Error('missing show more button'); button.click(); return true; })()" >/dev/null
@@ -195,34 +256,53 @@ assert_js_true "conversation starts near bottom" "(() => { const el=document.get
 
 browser_eval "document.getElementById('thread-scroll').scrollTop = 0; true;" >/dev/null
 strict_browser_eval "(() => { for (const id of ['thread-beta-e2e','thread-alpha-e2e','thread-beta-e2e','thread-alpha-e2e','thread-beta-e2e']) { const row=document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"'+id+'\"]'); if (!row) throw new Error('missing row during rapid switch: '+id); row.querySelector('[data-testid=\"sidebar-thread-select\"]').click(); } return true; })()" >/dev/null
-wait_for_selected_thread "thread-beta-e2e"
 click_thread_row "thread-beta-e2e"
 wait_for_selected_thread "thread-beta-e2e"
 wait_for_body_text 'BETA_THREAD_VISIBLE'
 
-agent-browser fill '#composer-prompt' 'prompt existing beta' >>"$browser_log" 2>&1
-agent-browser press Enter >>"$browser_log" 2>&1
+submit_composer_prompt 'prompt existing beta'
 wait_for_body_text 'EXISTING_THREAD_PROMPT_VISIBLE'
+assert_fake_log_contains "resume before appending existing thread" 'thread/resume.*thread-beta-e2e'
+assert_fake_log_count_at_least "existing thread turn/start retry" 'turn/start.*prompt existing beta' 2
 
 agent-browser click '[data-testid="new-chat-button"]' >>"$browser_log" 2>&1
-assert_js_true "new chat composer remains active" "document.querySelector('[data-testid=\"conversation-scroll\"]')?.getAttribute('data-thread-id') === 'new-chat' && document.querySelector('#composer-prompt')"
-agent-browser fill '#composer-prompt' 'new chat e2e prompt' >>"$browser_log" 2>&1
-agent-browser press Enter >>"$browser_log" 2>&1
+assert_js_true "new chat composer remains active" "document.querySelector('[data-testid=\"conversation-scroll\"]')?.getAttribute('data-thread-id') === 'new-chat' && document.querySelector('[data-testid=\"composer-prompt\"]')"
+submit_composer_prompt 'new chat e2e prompt'
 wait_for_body_text 'NEW_CHAT_ASSISTANT_VISIBLE'
 wait_for_selected_thread "thread-new-e2e"
+assert_fake_log_contains "new thread source" 'thread/start.*"threadSource": "user"'
+
+submit_composer_prompt 'new chat second append e2e prompt'
+wait_for_body_text 'NEW_CHAT_SECOND_APPEND_VISIBLE'
+assert_fake_log_contains "new thread second append" 'turn/start.*new chat second append e2e prompt'
 
 browser_eval "document.getElementById('thread-scroll').scrollTop = 0; true;" >/dev/null
 click_thread_row "thread-beta-e2e"
 wait_for_selected_thread "thread-beta-e2e"
 wait_for_body_text 'BETA_THREAD_VISIBLE'
+wait_until_body_not_contains 'SWITCH_DURING_GENERATION_VISIBLE'
 click_thread_row "thread-alpha-e2e"
 wait_for_selected_thread "thread-alpha-e2e"
 wait_for_body_text 'Alpha history assistant line 33'
 agent-browser wait 1000 >>"$browser_log" 2>&1
 assert_js_true "switching to a long chat scrolls to bottom" "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()"
 
-agent-browser fill '#composer-prompt' 'live submit e2e prompt' >>"$browser_log" 2>&1
-agent-browser press Enter >>"$browser_log" 2>&1
+submit_composer_prompt 'switch while active alpha e2e prompt'
+click_thread_row "thread-beta-e2e"
+wait_for_selected_thread "thread-beta-e2e"
+wait_for_body_text 'BETA_THREAD_VISIBLE'
+wait_until_body_not_contains 'SWITCH_DURING_GENERATION_VISIBLE'
+click_thread_row "thread-alpha-e2e"
+wait_for_selected_thread "thread-alpha-e2e"
+wait_for_body_text 'SWITCH_DURING_GENERATION_VISIBLE'
+click_thread_row "thread-beta-e2e"
+wait_for_selected_thread "thread-beta-e2e"
+wait_until_body_not_contains 'SWITCH_DURING_GENERATION_VISIBLE'
+click_thread_row "thread-alpha-e2e"
+wait_for_selected_thread "thread-alpha-e2e"
+wait_for_body_text 'SWITCH_DURING_GENERATION_VISIBLE'
+
+submit_composer_prompt 'live submit e2e prompt'
 wait_for_body_text 'LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE'
 
 printf 'conversation ui e2e passed\n'

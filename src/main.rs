@@ -183,7 +183,7 @@ fn AppContent() -> Element {
         let selected_thread_id = selected_thread_id;
         let new_chat_active = new_chat_active;
         move || {
-            sync_initial_url_thread_id_once(
+            sync_current_url_thread_id_once(
                 url_thread_id_synced,
                 selected_thread_id,
                 new_chat_active,
@@ -390,11 +390,28 @@ fn AppContent() -> Element {
                 selected_effort.set(effort);
             },
             on_submit_prompt: move |prompt: String| {
+                let client_request_id = next_client_request_id();
+                let selected_thread_id_snapshot = selected_thread_id.read().clone();
+                let new_chat_active_snapshot = new_chat_active();
+                let submit_thread_id = thread_id_for_submit(
+                    selected_thread_id_snapshot.clone(),
+                    new_chat_active_snapshot,
+                );
+                tracing::debug!(
+                    client_request_id = %client_request_id,
+                    selected_thread_id = ?selected_thread_id_snapshot.as_deref(),
+                    submit_thread_id = ?submit_thread_id.as_deref(),
+                    new_chat_active = new_chat_active_snapshot,
+                    url = ?current_browser_url(),
+                    cwd = ?current_cwd.as_deref(),
+                    model = ?optional_string(selected_model.read().clone()).as_deref(),
+                    effort = ?optional_string(selected_effort.read().clone()).as_deref(),
+                    prompt_len = prompt.trim().len(),
+                    "ui submit prompt"
+                );
                 let request = app_server::PromptSubmitRequest {
-                    thread_id: thread_id_for_submit(
-                        selected_thread_id.read().clone(),
-                        new_chat_active(),
-                    ),
+                    thread_id: submit_thread_id,
+                    client_request_id: Some(client_request_id),
                     prompt,
                     model: optional_string(selected_model.read().clone()),
                     effort: optional_string(selected_effort.read().clone()),
@@ -540,6 +557,26 @@ fn thread_id_for_submit(
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+fn next_client_request_id() -> String {
+    format!("ui-{:.0}", js_sys::Date::now())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn next_client_request_id() -> String {
+    "ui-test".to_string()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn current_browser_url() -> Option<String> {
+    web_sys::window().and_then(|window| window.location().href().ok())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn current_browser_url() -> Option<String> {
+    None
+}
+
 fn app_notice(
     composer_error: Option<&str>,
     thread_error: Option<&str>,
@@ -677,24 +714,30 @@ async fn refresh_for_live_turn<T: 'static>(
     let Some(thread_id) = thread_id.map(str::to_string) else {
         return;
     };
-    for tick in 0..90 {
-        let stream_response = app_server::stream_turn_updates(thread_id.clone())
-            .await
-            .ok();
-        if stream_frames_imply_refresh(stream_response.as_ref()) {
-            if let Some(response) = stream_response.as_ref() {
-                respond_to_stream_requests(&response.frames).await;
-            }
+    let Ok(mut events) = app_server::stream_turn_events(thread_id.clone()).await else {
+        refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
+        refresh_thread_resource(thread_resource, refresh_nonce);
+        return;
+    };
+    while let Some(event) = events.recv().await {
+        let Ok(stream_response) = event else {
             refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
             refresh_thread_resource(thread_resource, refresh_nonce);
-            continue;
+            break;
+        };
+        if stream_frames_imply_refresh(Some(&stream_response)) {
+            respond_to_stream_requests(&stream_response.frames).await;
+            refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
+            refresh_thread_resource(thread_resource, refresh_nonce);
         }
-        sleep_ms(live_poll_delay_ms(tick)).await;
+        if stream_response.closed {
+            refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
+            refresh_thread_resource(thread_resource, refresh_nonce);
+            break;
+        }
         if !live_refresh_should_continue(&thread_id, selected_thread_id.peek().as_deref()) {
             break;
         }
-        refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
-        refresh_thread_resource(thread_resource, refresh_nonce);
     }
 }
 
@@ -710,26 +753,8 @@ fn stream_frames_imply_refresh(response: Option<&app_server::AppServerStreamResp
         .unwrap_or(false)
 }
 
-fn live_poll_delay_ms(tick: usize) -> u64 {
-    match tick {
-        0..=24 => 150,
-        25..=59 => 300,
-        _ => 750,
-    }
-}
-
 fn live_refresh_should_continue(active_thread_id: &str, selected_thread_id: Option<&str>) -> bool {
     selected_thread_id == Some(active_thread_id)
-}
-
-#[cfg(target_arch = "wasm32")]
-async fn sleep_ms(ms: u64) {
-    gloo_timers::future::TimeoutFuture::new(ms as u32).await;
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-async fn sleep_ms(ms: u64) {
-    tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -807,17 +832,35 @@ fn save_selected_model(_model: &str) {}
 fn initial_thread_id_from_url() -> Option<String> {
     let window = web_sys::window()?;
     let search = window.location().search().ok()?;
-    let params = web_sys::UrlSearchParams::new_with_str(&search).ok()?;
-    params.get("thread")
+    thread_id_from_search(&search)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn initial_thread_id_from_url() -> Option<String> {
-    None
+    let context = dioxus::fullstack::FullstackContext::current()?;
+    let parts = context.parts_mut();
+    parts.uri.query().and_then(thread_id_from_search)
 }
 
 #[cfg(target_arch = "wasm32")]
-fn sync_initial_url_thread_id_once(
+fn thread_id_from_search(search: &str) -> Option<String> {
+    let params = web_sys::UrlSearchParams::new_with_str(search.trim_start_matches('?')).ok()?;
+    params.get("thread")
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn thread_id_from_search(search: &str) -> Option<String> {
+    search
+        .trim_start_matches('?')
+        .split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .find_map(|(key, value)| {
+            (key == "thread" && !value.trim().is_empty()).then(|| value.to_string())
+        })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn sync_current_url_thread_id_once(
     mut synced: Signal<bool>,
     mut selected_thread_id: Signal<Option<String>>,
     mut new_chat_active: Signal<bool>,
@@ -827,17 +870,15 @@ fn sync_initial_url_thread_id_once(
     }
     synced.set(true);
     let url_thread_id = initial_thread_id_from_url();
-    if should_apply_initial_url_thread_id(
-        selected_thread_id.peek().as_deref(),
-        url_thread_id.as_deref(),
-    ) {
+    let selected = selected_thread_id.read().clone();
+    if should_apply_initial_url_thread_id(selected.as_deref(), url_thread_id.as_deref()) {
         selected_thread_id.set(url_thread_id);
         new_chat_active.set(false);
     }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn sync_initial_url_thread_id_once(
+fn sync_current_url_thread_id_once(
     _synced: Signal<bool>,
     _selected_thread_id: Signal<Option<String>>,
     _new_chat_active: Signal<bool>,
