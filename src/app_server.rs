@@ -676,6 +676,7 @@ async fn stream_turn_updates_via_app_server(
     match frames_result {
         Ok((frames, closed)) => {
             register_pending_requests_for_thread(thread_id, &frames);
+            let closed = closed || app_server_frames_end_turn(&frames);
             if !closed {
                 store_live_turn_client(thread_id, client);
             }
@@ -691,6 +692,10 @@ async fn stream_turn_updates_via_app_server(
             error: Some(err),
         }),
     }
+}
+
+fn app_server_frames_end_turn(frames: &[AppServerPushedFrame]) -> bool {
+    frames.iter().any(|frame| frame.method == "turn/completed")
 }
 
 #[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]

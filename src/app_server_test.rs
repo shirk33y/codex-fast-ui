@@ -1,12 +1,13 @@
 use super::{
-    app_server_params_summary, auto_response_actions_from_frames, classify_app_server_frame,
-    is_thread_not_found, item_from_value, model_from_value, pending_request_response_payload,
-    pending_requests_from_frames, should_retry_missing_thread_with_fresh_thread,
-    summary_from_thread, thread_archive_params, thread_list_params, thread_resume_params,
-    thread_search_params, thread_start_params, thread_status_label, turn_from_value,
-    turn_interrupt_params, turn_start_params, turn_steer_params, unavailable_list_response,
-    unavailable_thread_response, user_facing_error_message, visible_thread_status, AppServerFrame,
-    AppServerPushedFrame, PromptSubmitRequest, TurnSteerRequest,
+    app_server_frames_end_turn, app_server_params_summary, auto_response_actions_from_frames,
+    classify_app_server_frame, is_thread_not_found, item_from_value, model_from_value,
+    pending_request_response_payload, pending_requests_from_frames,
+    should_retry_missing_thread_with_fresh_thread, summary_from_thread, thread_archive_params,
+    thread_list_params, thread_resume_params, thread_search_params, thread_start_params,
+    thread_status_label, turn_from_value, turn_interrupt_params, turn_start_params,
+    turn_steer_params, unavailable_list_response, unavailable_thread_response,
+    user_facing_error_message, visible_thread_status, AppServerFrame, AppServerPushedFrame,
+    PromptSubmitRequest, TurnSteerRequest,
 };
 use crate::types::{
     HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind, PendingRequestResponse,
@@ -202,6 +203,17 @@ fn thread_resume_params_load_existing_thread_with_context() {
     assert_eq!(params["model"], "gpt-5");
     assert_eq!(params["approvalPolicy"], "never");
     assert!(params["sandbox"].is_null());
+}
+
+#[test]
+fn app_server_stream_ends_on_turn_completed_frame() {
+    let frames = vec![AppServerPushedFrame {
+        id: None,
+        method: "turn/completed".to_string(),
+        params: json!({"turn": {"id": "turn-1", "status": "completed"}}),
+    }];
+
+    assert!(app_server_frames_end_turn(&frames));
 }
 
 #[test]

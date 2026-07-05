@@ -2,8 +2,9 @@ use super::{
     app_notice, choose_default_model, choose_selected_thread_id, filter_conversations_for_search,
     live_refresh_should_continue, optional_string, protected_thread_is_listed,
     restart_thread_resource, should_apply_initial_url_thread_id, should_auto_select_thread,
-    stale_streaming_status, stream_frames_imply_refresh, thread_id_for_submit,
-    thread_id_from_search, thread_resource_matches, ThreadResourcePayload, ThreadResourceRefresh,
+    stale_streaming_status, stream_frames_end_turn, stream_frames_imply_refresh,
+    thread_id_for_submit, thread_id_from_search, thread_resource_matches, ThreadResourcePayload,
+    ThreadResourceRefresh,
 };
 use crate::app_server::{AppServerPushedFrame, AppServerStreamResponse};
 use crate::components::shell::AppNoticeTone;
@@ -518,4 +519,22 @@ fn stream_frames_trigger_immediate_refresh() {
     assert!(!stream_frames_imply_refresh(None));
     assert!(!stream_frames_imply_refresh(Some(&empty)));
     assert!(stream_frames_imply_refresh(Some(&pushed)));
+}
+
+#[test]
+fn completed_submit_frames_end_live_refresh() {
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "item/completed".to_string(),
+            params: json!({"item": {"id": "agent-1"}}),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "turn/completed".to_string(),
+            params: json!({"turn": {"id": "turn-1", "status": "completed"}}),
+        },
+    ];
+
+    assert!(stream_frames_end_turn(&frames));
 }

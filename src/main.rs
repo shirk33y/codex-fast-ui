@@ -419,6 +419,7 @@ fn AppContent() -> Element {
                 };
                 let submitting_new_thread = request.thread_id.is_none();
                 let mut selected_thread_id = selected_thread_id;
+                let mut threads_resource = threads;
                 let mut thread_resource = thread;
                 let mut live_thread_snapshot = live_thread_snapshot;
                 let mut new_chat_active = new_chat_active;
@@ -444,6 +445,7 @@ fn AppContent() -> Element {
                             if let Some(thread_id) = &active_thread_id {
                                 if submitting_new_thread {
                                     protected_thread_id.set(Some(thread_id.clone()));
+                                    threads_resource.restart();
                                 }
                                 selected_thread_id.set(Some(thread_id.clone()));
                                 new_chat_active.set(false);
@@ -479,6 +481,12 @@ fn AppContent() -> Element {
                                 )
                                 .await;
                             }
+                            if stream_frames_end_turn(&response.pushed_frames) {
+                                refresh_thread_resource(&mut thread_resource, refresh_nonce);
+                                threads_resource.restart();
+                                composer_status.set(None);
+                                return;
+                            }
                             composer_status.set(Some("Streaming response...".to_string()));
                             refresh_for_live_turn(
                                 active_thread_id.as_deref(),
@@ -488,6 +496,7 @@ fn AppContent() -> Element {
                                 selected_thread_id,
                             )
                             .await;
+                            threads_resource.restart();
                             composer_status.set(None);
                         }
                         Err(err) => {
@@ -751,6 +760,10 @@ fn stream_frames_imply_refresh(response: Option<&app_server::AppServerStreamResp
     response
         .map(|response| !response.frames.is_empty())
         .unwrap_or(false)
+}
+
+fn stream_frames_end_turn(frames: &[app_server::AppServerPushedFrame]) -> bool {
+    frames.iter().any(|frame| frame.method == "turn/completed")
 }
 
 fn live_refresh_should_continue(active_thread_id: &str, selected_thread_id: Option<&str>) -> bool {
