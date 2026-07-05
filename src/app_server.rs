@@ -440,10 +440,35 @@ async fn steer_turn_via_app_server(request: &TurnSteerRequest) -> Result<Option<
         prompt_len = request.prompt.trim().len(),
         "app-server turn/steer"
     );
-    let mut client = AppServerClient::connect(&app_server_url()).await?;
-    let result = client
+    let client = AppServerClient::connect(&app_server_url()).await?;
+    steer_turn_with_client(client, request).await
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn steer_turn_with_client(
+    mut client: AppServerClient,
+    request: &TurnSteerRequest,
+) -> Result<Option<String>, String> {
+    let result = match client
         .request("turn/steer", turn_steer_params(request))
-        .await?;
+        .await
+    {
+        Ok(result) => result,
+        Err(err) if should_resume_before_retrying_turn(&err, "turn/steer", &request.thread_id) => {
+            tracing::warn!(
+                thread_id = %request.thread_id,
+                expected_turn_id = %request.expected_turn_id,
+                error = %err,
+                "turn/steer target not loaded; resuming thread"
+            );
+            let resume_request = thread_action_resume_request(&request.thread_id);
+            resume_thread(&mut client, &request.thread_id, &resume_request).await?;
+            client
+                .request("turn/steer", turn_steer_params(request))
+                .await?
+        }
+        Err(err) => return Err(err),
+    };
     Ok(result["turnId"].as_str().map(String::from))
 }
 
@@ -571,7 +596,15 @@ async fn submit_prompt_via_app_server(
         prompt_len = request.prompt.trim().len(),
         "app-server turn/start"
     );
-    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    let client = AppServerClient::connect(&app_server_url()).await?;
+    submit_prompt_with_client(client, request).await
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn submit_prompt_with_client(
+    mut client: AppServerClient,
+    request: PromptSubmitRequest,
+) -> Result<PromptSubmitResponse, String> {
     let requested_existing_thread = request
         .thread_id
         .as_deref()
@@ -590,7 +623,10 @@ async fn submit_prompt_via_app_server(
         .await
     {
         Ok(result) => result,
-        Err(err) if requested_existing_thread && is_thread_not_found(&err) => {
+        Err(err)
+            if requested_existing_thread
+                && should_resume_before_retrying_turn(&err, "turn/start", &thread_id) =>
+        {
             tracing::warn!(
                 client_request_id = ?request.client_request_id.as_deref(),
                 thread_id = %thread_id,
@@ -601,18 +637,23 @@ async fn submit_prompt_via_app_server(
             let result = client
                 .request("turn/start", turn_start_params(&thread_id, &request))
                 .await?;
+            let turn_id = turn_start_id_from_result(&result)?;
             let pushed_frames = client.take_pending_frames();
             store_client_for_live_turn(&thread_id, client, &pushed_frames);
-            tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete after resume");
+            tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = %turn_id, frames = pushed_frames.len(), "app-server turn/start complete after resume");
             return Ok(PromptSubmitResponse {
                 thread_id: Some(thread_id),
-                turn_id: result["turn"]["id"].as_str().map(String::from),
+                turn_id: Some(turn_id),
                 pushed_frames,
                 error: None,
             });
         }
         Err(err)
-            if should_retry_missing_thread_with_fresh_thread(requested_existing_thread, &err) =>
+            if should_retry_missing_thread_with_fresh_thread(
+                requested_existing_thread,
+                &err,
+                &thread_id,
+            ) =>
         {
             tracing::warn!(
                 client_request_id = ?request.client_request_id.as_deref(),
@@ -624,12 +665,13 @@ async fn submit_prompt_via_app_server(
             let result = client
                 .request("turn/start", turn_start_params(&thread_id, &request))
                 .await?;
+            let turn_id = turn_start_id_from_result(&result)?;
             let pushed_frames = client.take_pending_frames();
             store_client_for_live_turn(&thread_id, client, &pushed_frames);
-            tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete after retry");
+            tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = %turn_id, frames = pushed_frames.len(), "app-server turn/start complete after retry");
             return Ok(PromptSubmitResponse {
                 thread_id: Some(thread_id),
-                turn_id: result["turn"]["id"].as_str().map(String::from),
+                turn_id: Some(turn_id),
                 pushed_frames,
                 error: None,
             });
@@ -645,12 +687,13 @@ async fn submit_prompt_via_app_server(
             return Err(err);
         }
     };
+    let turn_id = turn_start_id_from_result(&result)?;
     let pushed_frames = client.take_pending_frames();
     store_client_for_live_turn(&thread_id, client, &pushed_frames);
-    tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = ?result["turn"]["id"].as_str(), frames = pushed_frames.len(), "app-server turn/start complete");
+    tracing::debug!(client_request_id = ?request.client_request_id.as_deref(), thread_id = %thread_id, turn_id = %turn_id, frames = pushed_frames.len(), "app-server turn/start complete");
     Ok(PromptSubmitResponse {
         thread_id: Some(thread_id),
-        turn_id: result["turn"]["id"].as_str().map(String::from),
+        turn_id: Some(turn_id),
         pushed_frames,
         error: None,
     })
@@ -1015,10 +1058,7 @@ where
             } if response_id == id => {
                 if let Some(error) = error {
                     tracing::warn!(method = %method, id, params = %params_summary, error = %error, "app-server round trip failed");
-                    return Err(error["message"]
-                        .as_str()
-                        .map(String::from)
-                        .unwrap_or_else(|| format!("{method} failed: {error}")));
+                    return Err(app_server_rpc_error_text(method, &error));
                 }
                 tracing::debug!(method = %method, id, params = %params_summary, elapsed_ms = started_at.elapsed().as_millis() as u64, "app-server round trip complete");
                 return Ok(result.unwrap_or(Value::Null));
@@ -1465,16 +1505,63 @@ fn is_app_server_unavailable(error: &str) -> bool {
         || error.contains("connection closed")
 }
 
-fn is_thread_not_found(error: &str) -> bool {
-    let error = error.to_ascii_lowercase();
-    error.contains("thread not found")
+const JSONRPC_INVALID_REQUEST: i64 = -32600;
+
+fn app_server_rpc_error_text(method: &str, error: &Value) -> String {
+    let Some(message) = error["message"].as_str() else {
+        return format!("{method} failed: {error}");
+    };
+    match error["code"].as_i64() {
+        Some(code) => format!("{method} failed: {message} (code {code})"),
+        None => format!("{method} failed: {message}"),
+    }
+}
+
+fn expected_rpc_error_text(method: &str, code: i64, message: &str) -> String {
+    format!("{method} failed: {message} (code {code})")
+}
+
+fn thread_not_found_rpc_error(method: &str, thread_id: &str) -> String {
+    expected_rpc_error_text(
+        method,
+        JSONRPC_INVALID_REQUEST,
+        &format!("thread not found: {thread_id}"),
+    )
+}
+
+fn is_thread_not_found(error: &str, method: &str, thread_id: &str) -> bool {
+    error == thread_not_found_rpc_error(method, thread_id)
+}
+
+fn should_resume_before_retrying_turn(error: &str, method: &str, thread_id: &str) -> bool {
+    is_thread_not_found(error, method, thread_id)
 }
 
 fn should_retry_missing_thread_with_fresh_thread(
     requested_existing_thread: bool,
     error: &str,
+    thread_id: &str,
 ) -> bool {
-    !requested_existing_thread && is_thread_not_found(error)
+    !requested_existing_thread && is_thread_not_found(error, "turn/start", thread_id)
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn thread_action_resume_request(thread_id: &str) -> PromptSubmitRequest {
+    PromptSubmitRequest {
+        thread_id: Some(thread_id.to_string()),
+        client_request_id: None,
+        prompt: String::new(),
+        model: None,
+        effort: None,
+        cwd: None,
+    }
+}
+
+fn turn_start_id_from_result(result: &Value) -> Result<String, String> {
+    result["turn"]["id"]
+        .as_str()
+        .map(str::to_string)
+        .ok_or_else(|| "turn/start response missing turn.id".to_string())
 }
 
 pub(crate) fn unavailable_list_response(error: impl std::fmt::Display) -> AppServerListResponse {

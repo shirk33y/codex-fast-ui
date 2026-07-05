@@ -1,20 +1,27 @@
 use super::{
-    app_server_frames_end_turn, app_server_params_summary, auto_response_actions_from_frames,
-    classify_app_server_frame, error_message_from_frames, is_thread_not_found, item_from_value,
-    model_from_value, pending_request_response_payload, pending_requests_from_frames,
-    should_retry_missing_thread_with_fresh_thread, summary_from_thread, thread_archive_params,
-    thread_error_message, thread_list_params, thread_response_from_app_server_thread,
-    thread_resume_params, thread_search_params, thread_start_params, thread_status_label,
-    turn_from_value, turn_interrupt_params, turn_start_params, turn_steer_params,
+    app_server_frames_end_turn, app_server_params_summary, app_server_rpc_error_text,
+    auto_response_actions_from_frames, classify_app_server_frame, error_message_from_frames,
+    expected_rpc_error_text, is_thread_not_found, item_from_value, model_from_value,
+    pending_request_response_payload, pending_requests_from_frames,
+    should_resume_before_retrying_turn, should_retry_missing_thread_with_fresh_thread,
+    summary_from_thread, thread_archive_params, thread_error_message, thread_list_params,
+    thread_not_found_rpc_error, thread_response_from_app_server_thread, thread_resume_params,
+    thread_search_params, thread_start_params, thread_status_label, turn_from_value,
+    turn_interrupt_params, turn_start_id_from_result, turn_start_params, turn_steer_params,
     unavailable_list_response, unavailable_thread_response, user_facing_error_message,
     visible_thread_status, AppServerFrame, AppServerPushedFrame, AppServerThread,
-    PromptSubmitRequest, TurnSteerRequest,
+    PromptSubmitRequest, TurnSteerRequest, JSONRPC_INVALID_REQUEST,
 };
 use crate::types::{
     ConversationSummary, HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind,
     PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn, UserInput,
 };
 use serde_json::{json, Value};
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+use super::{
+    steer_turn_with_client, submit_prompt_with_client, take_client_for_live_turn, AppServerClient,
+};
 
 #[test]
 fn transport_failure_gets_offline_banner() {
@@ -65,22 +72,473 @@ fn unavailable_thread_response_is_empty_and_labeled() {
 
 #[test]
 fn thread_not_found_errors_trigger_new_thread_retry() {
+    let error = thread_not_found_rpc_error("turn/start", "019f1d65-461d-7663-b8d9-c68df22ba3b9");
+
     assert!(is_thread_not_found(
-        "thread not found: 019f1d65-461d-7663-b8d9-c68df22ba3b9"
+        &error,
+        "turn/start",
+        "019f1d65-461d-7663-b8d9-c68df22ba3b9"
     ));
-    assert!(!is_thread_not_found("turn/start failed: permission denied"));
+    assert!(!is_thread_not_found(
+        "turn/start failed: permission denied",
+        "turn/start",
+        "019f1d65-461d-7663-b8d9-c68df22ba3b9"
+    ));
 }
 
 #[test]
 fn missing_thread_retry_only_applies_to_new_chat_start() {
-    let error = "thread not found: 019f1d65-461d-7663-b8d9-c68df22ba3b9";
+    let thread_id = "019f1d65-461d-7663-b8d9-c68df22ba3b9";
+    let error = thread_not_found_rpc_error("turn/start", thread_id);
 
-    assert!(should_retry_missing_thread_with_fresh_thread(false, error));
-    assert!(!should_retry_missing_thread_with_fresh_thread(true, error));
+    assert!(should_retry_missing_thread_with_fresh_thread(
+        false, &error, thread_id
+    ));
+    assert!(!should_retry_missing_thread_with_fresh_thread(
+        true, &error, thread_id
+    ));
     assert!(!should_retry_missing_thread_with_fresh_thread(
         false,
-        "turn/start failed: permission denied"
+        "turn/start failed: permission denied",
+        thread_id
     ));
+}
+
+#[test]
+fn resume_retry_requires_invalid_request_error_code() {
+    let thread_id = "thread-1";
+    let retryable = thread_not_found_rpc_error("turn/start", thread_id);
+    let internal = expected_rpc_error_text("turn/start", -32603, "thread not found: thread-1");
+    let missing_code = "turn/start failed: thread not found: thread-1";
+
+    assert!(should_resume_before_retrying_turn(
+        &retryable,
+        "turn/start",
+        thread_id
+    ));
+    assert!(!should_resume_before_retrying_turn(
+        &internal,
+        "turn/start",
+        thread_id
+    ));
+    assert!(!should_resume_before_retrying_turn(
+        missing_code,
+        "turn/start",
+        thread_id
+    ));
+}
+
+#[test]
+fn resume_retry_is_scoped_to_original_method_and_thread() {
+    let start_error = thread_not_found_rpc_error("turn/start", "thread-1");
+    let steer_error = thread_not_found_rpc_error("turn/steer", "thread-1");
+
+    assert!(should_resume_before_retrying_turn(
+        &steer_error,
+        "turn/steer",
+        "thread-1"
+    ));
+    assert!(!should_resume_before_retrying_turn(
+        &start_error,
+        "turn/steer",
+        "thread-1"
+    ));
+    assert!(!should_resume_before_retrying_turn(
+        &steer_error,
+        "turn/steer",
+        "thread-2"
+    ));
+}
+
+#[test]
+fn app_server_rpc_error_text_keeps_jsonrpc_code() {
+    let text = app_server_rpc_error_text(
+        "turn/start",
+        &json!({
+            "code": JSONRPC_INVALID_REQUEST,
+            "message": "thread not found: thread-1"
+        }),
+    );
+
+    assert_eq!(
+        text,
+        "turn/start failed: thread not found: thread-1 (code -32600)"
+    );
+}
+
+#[test]
+fn turn_start_response_requires_turn_id() {
+    assert_eq!(
+        turn_start_id_from_result(&json!({"turn": {"id": "turn-1"}})).as_deref(),
+        Ok("turn-1")
+    );
+    assert_eq!(
+        turn_start_id_from_result(&json!({"turn": {"status": "inProgress"}})),
+        Err("turn/start response missing turn.id".to_string())
+    );
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[derive(Clone)]
+enum ScriptedRpcResponse {
+    Result(Value),
+    Error(Value),
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[derive(Clone)]
+struct ScriptedRpcStep {
+    method: String,
+    response: ScriptedRpcResponse,
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+type ScriptedRpcCalls = std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>>;
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn rpc_result(method: &'static str, result: Value) -> ScriptedRpcStep {
+    ScriptedRpcStep {
+        method: method.to_string(),
+        response: ScriptedRpcResponse::Result(result),
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn rpc_error(method: &'static str, code: i64, message: &str) -> ScriptedRpcStep {
+    ScriptedRpcStep {
+        method: method.to_string(),
+        response: ScriptedRpcResponse::Error(json!({
+            "code": code,
+            "message": message,
+        })),
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn spawn_scripted_app_server(
+    steps: Vec<ScriptedRpcStep>,
+) -> (String, ScriptedRpcCalls, tokio::task::JoinHandle<()>) {
+    use futures_util::{SinkExt, StreamExt};
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind scripted app-server");
+    let url = format!(
+        "ws://{}",
+        listener.local_addr().expect("scripted app-server addr")
+    );
+    let calls = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let server_calls = std::sync::Arc::clone(&calls);
+
+    let handle = tokio::spawn(async move {
+        let (stream, _) = listener.accept().await.expect("accept app-server client");
+        let mut ws = tokio_tungstenite::accept_async(stream)
+            .await
+            .expect("accept websocket");
+        let mut steps = std::collections::VecDeque::from(steps);
+
+        while let Some(frame) = ws.next().await {
+            let Ok(tokio_tungstenite::tungstenite::Message::Text(raw)) = frame else {
+                continue;
+            };
+            let message: Value = serde_json::from_str(&raw).expect("client sent JSON-RPC");
+            let Some(method) = message.get("method").and_then(Value::as_str) else {
+                continue;
+            };
+            if message.get("id").is_none() {
+                continue;
+            }
+
+            server_calls
+                .lock()
+                .expect("scripted method log lock")
+                .push((
+                    method.to_string(),
+                    message.get("params").cloned().unwrap_or(Value::Null),
+                ));
+
+            let id = message["id"].clone();
+            let step = steps.pop_front().unwrap_or_else(|| ScriptedRpcStep {
+                method: method.to_string(),
+                response: ScriptedRpcResponse::Error(json!({
+                    "code": -32603,
+                    "message": format!("unexpected method: {method}"),
+                })),
+            });
+            let response = if step.method != method {
+                json!({
+                    "id": id,
+                    "error": {
+                        "code": -32603,
+                        "message": format!("expected {}, got {method}", step.method),
+                    }
+                })
+            } else {
+                match step.response {
+                    ScriptedRpcResponse::Result(result) => json!({ "id": id, "result": result }),
+                    ScriptedRpcResponse::Error(error) => json!({ "id": id, "error": error }),
+                }
+            };
+            ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                response.to_string().into(),
+            ))
+            .await
+            .expect("send scripted app-server response");
+        }
+    });
+
+    (url, calls, handle)
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn scripted_call_methods(calls: &ScriptedRpcCalls) -> Vec<String> {
+    calls
+        .lock()
+        .expect("scripted call log lock")
+        .iter()
+        .map(|(method, _)| method.clone())
+        .collect()
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn scripted_call_params(calls: &ScriptedRpcCalls, method: &str) -> Vec<Value> {
+    calls
+        .lock()
+        .expect("scripted call log lock")
+        .iter()
+        .filter(|(call_method, _)| call_method == method)
+        .map(|(_, params)| params.clone())
+        .collect()
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn test_prompt_request(thread_id: Option<&str>) -> PromptSubmitRequest {
+    PromptSubmitRequest {
+        thread_id: thread_id.map(str::to_string),
+        client_request_id: None,
+        prompt: "hello".to_string(),
+        model: Some("gpt-test".to_string()),
+        effort: Some("medium".to_string()),
+        cwd: Some("/repo".to_string()),
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn test_steer_request() -> TurnSteerRequest {
+    TurnSteerRequest {
+        thread_id: "thread-1".to_string(),
+        expected_turn_id: "turn-1".to_string(),
+        client_user_message_id: None,
+        prompt: "keep going".to_string(),
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn submit_prompt_resumes_existing_thread_before_retrying_turn_start() {
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_error(
+            "turn/start",
+            JSONRPC_INVALID_REQUEST,
+            "thread not found: thread-1",
+        ),
+        rpc_result("thread/resume", json!({})),
+        rpc_result("turn/start", json!({ "turn": { "id": "turn-1" } })),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response = submit_prompt_with_client(client, test_prompt_request(Some("thread-1")))
+        .await
+        .expect("submit prompt");
+    let _ = take_client_for_live_turn("thread-1");
+    handle.abort();
+
+    assert_eq!(response.thread_id.as_deref(), Some("thread-1"));
+    assert_eq!(response.turn_id.as_deref(), Some("turn-1"));
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        ["initialize", "turn/start", "thread/resume", "turn/start"]
+    );
+    let resume_params = scripted_call_params(&calls, "thread/resume");
+    assert_eq!(resume_params[0]["threadId"], "thread-1");
+    assert_eq!(resume_params[0]["cwd"], "/repo");
+    assert_eq!(resume_params[0]["model"], "gpt-test");
+    assert_eq!(resume_params[0]["approvalPolicy"], "never");
+    assert!(resume_params[0].get("includeTurns").is_none());
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn steer_turn_resumes_existing_thread_before_retrying_turn_steer() {
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_error(
+            "turn/steer",
+            JSONRPC_INVALID_REQUEST,
+            "thread not found: thread-1",
+        ),
+        rpc_result("thread/resume", json!({})),
+        rpc_result("turn/steer", json!({ "turnId": "turn-2" })),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let turn_id = steer_turn_with_client(client, &test_steer_request())
+        .await
+        .expect("steer turn");
+    handle.abort();
+
+    assert_eq!(turn_id.as_deref(), Some("turn-2"));
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        ["initialize", "turn/steer", "thread/resume", "turn/steer"]
+    );
+    let resume_params = scripted_call_params(&calls, "thread/resume");
+    assert_eq!(resume_params[0]["threadId"], "thread-1");
+    assert_eq!(resume_params[0]["approvalPolicy"], "never");
+    assert!(resume_params[0].get("includeTurns").is_none());
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn submit_prompt_does_not_resume_when_thread_not_found_code_is_not_invalid_request() {
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_error("turn/start", -32603, "thread not found: thread-1"),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let error = submit_prompt_with_client(client, test_prompt_request(Some("thread-1")))
+        .await
+        .expect_err("submit prompt should not resume");
+    handle.abort();
+
+    assert_eq!(
+        error,
+        "turn/start failed: thread not found: thread-1 (code -32603)"
+    );
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        ["initialize", "turn/start"]
+    );
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn steer_turn_does_not_resume_when_thread_not_found_names_another_thread() {
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_error(
+            "turn/steer",
+            JSONRPC_INVALID_REQUEST,
+            "thread not found: thread-2",
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let error = steer_turn_with_client(client, &test_steer_request())
+        .await
+        .expect_err("steer turn should not resume");
+    handle.abort();
+
+    assert_eq!(
+        error,
+        "turn/steer failed: thread not found: thread-2 (code -32600)"
+    );
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        ["initialize", "turn/steer"]
+    );
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn new_chat_missing_thread_starts_fresh_thread_before_retrying_turn_start() {
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result(
+            "thread/start",
+            json!({ "thread": { "id": "stale-thread" } }),
+        ),
+        rpc_error(
+            "turn/start",
+            JSONRPC_INVALID_REQUEST,
+            "thread not found: stale-thread",
+        ),
+        rpc_result(
+            "thread/start",
+            json!({ "thread": { "id": "fresh-thread" } }),
+        ),
+        rpc_result("turn/start", json!({ "turn": { "id": "turn-1" } })),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response = submit_prompt_with_client(client, test_prompt_request(None))
+        .await
+        .expect("submit prompt");
+    let _ = take_client_for_live_turn("fresh-thread");
+    handle.abort();
+
+    assert_eq!(response.thread_id.as_deref(), Some("fresh-thread"));
+    assert_eq!(response.turn_id.as_deref(), Some("turn-1"));
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        [
+            "initialize",
+            "thread/start",
+            "turn/start",
+            "thread/start",
+            "turn/start"
+        ]
+    );
+    let turn_start_params = scripted_call_params(&calls, "turn/start");
+    assert_eq!(turn_start_params[0]["threadId"], "stale-thread");
+    assert_eq!(turn_start_params[1]["threadId"], "fresh-thread");
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn resumed_turn_start_response_still_requires_turn_id() {
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_error(
+            "turn/start",
+            JSONRPC_INVALID_REQUEST,
+            "thread not found: thread-1",
+        ),
+        rpc_result("thread/resume", json!({})),
+        rpc_result("turn/start", json!({ "turn": { "status": "inProgress" } })),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let error = submit_prompt_with_client(client, test_prompt_request(Some("thread-1")))
+        .await
+        .expect_err("submit prompt should require turn id");
+    handle.abort();
+
+    assert_eq!(error, "turn/start response missing turn.id");
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        ["initialize", "turn/start", "thread/resume", "turn/start"]
+    );
 }
 
 #[test]
