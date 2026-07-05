@@ -4,14 +4,13 @@ use super::{
     expected_rpc_error_text, is_thread_not_found, item_from_value, model_from_value,
     pending_request_response_payload, pending_requests_from_frames,
     should_resume_before_retrying_turn, should_retry_missing_thread_with_fresh_thread,
-    stream_turn_updates_via_app_server, summary_from_thread, thread_archive_params,
-    thread_error_message, thread_list_params, thread_not_found_rpc_error,
-    thread_response_from_app_server_thread, thread_resume_params, thread_search_params,
-    thread_start_params, thread_status_label, turn_from_value, turn_interrupt_params,
-    turn_start_id_from_result, turn_start_params, turn_steer_params, unavailable_list_response,
-    unavailable_thread_response, user_facing_error_message, visible_thread_status, AppServerFrame,
-    AppServerPushedFrame, AppServerThread, PromptSubmitRequest, TurnSteerRequest,
-    JSONRPC_INVALID_REQUEST,
+    summary_from_thread, thread_archive_params, thread_error_message, thread_list_params,
+    thread_not_found_rpc_error, thread_response_from_app_server_thread, thread_resume_params,
+    thread_search_params, thread_start_params, thread_status_label, turn_from_value,
+    turn_interrupt_params, turn_start_id_from_result, turn_start_params, turn_steer_params,
+    unavailable_list_response, unavailable_thread_response, user_facing_error_message,
+    visible_thread_status, AppServerFrame, AppServerPushedFrame, AppServerThread,
+    PromptSubmitRequest, TurnSteerRequest, JSONRPC_INVALID_REQUEST,
 };
 use crate::types::{
     ConversationSummary, HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind,
@@ -21,9 +20,14 @@ use serde_json::{json, Value};
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use super::{
-    steer_turn_with_client, stream_turn_updates_via_app_server_with_timeout,
-    submit_prompt_with_client, take_client_for_live_turn, AppServerClient,
+    register_pending_requests_for_thread, remove_pending_request,
+    respond_to_pending_request_via_app_server, steer_turn_with_client,
+    stream_turn_updates_via_app_server, stream_turn_updates_via_app_server_with_timeout,
+    submit_prompt_with_client, take_client_for_live_turn, thread_has_pending_request,
+    AppServerClient,
 };
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+use crate::types::PendingRequestAction;
 
 #[test]
 fn transport_failure_gets_offline_banner() {
@@ -195,7 +199,19 @@ fn turn_start_response_requires_turn_id() {
 #[derive(Clone)]
 enum ScriptedRpcResponse {
     Result(Value),
-    ResultWithPushes { result: Value, pushes: Vec<Value> },
+    ResultWithPushes {
+        result: Value,
+        pushes: Vec<Value>,
+    },
+    ResultWithDelayedPushes {
+        result: Value,
+        pushes: Vec<Value>,
+        delay_ms: u64,
+    },
+    ResultWithTimedPushes {
+        result: Value,
+        pushes: Vec<(u64, Value)>,
+    },
     Error(Value),
 }
 
@@ -226,6 +242,35 @@ fn rpc_result_with_pushes(
     ScriptedRpcStep {
         method: method.to_string(),
         response: ScriptedRpcResponse::ResultWithPushes { result, pushes },
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn rpc_result_with_delayed_pushes(
+    method: &'static str,
+    result: Value,
+    pushes: Vec<Value>,
+    delay_ms: u64,
+) -> ScriptedRpcStep {
+    ScriptedRpcStep {
+        method: method.to_string(),
+        response: ScriptedRpcResponse::ResultWithDelayedPushes {
+            result,
+            pushes,
+            delay_ms,
+        },
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn rpc_result_with_timed_pushes(
+    method: &'static str,
+    result: Value,
+    pushes: Vec<(u64, Value)>,
+) -> ScriptedRpcStep {
+    ScriptedRpcStep {
+        method: method.to_string(),
+        response: ScriptedRpcResponse::ResultWithTimedPushes { result, pushes },
     }
 }
 
@@ -305,6 +350,12 @@ async fn spawn_scripted_app_server(
                     ScriptedRpcResponse::ResultWithPushes { result, .. } => {
                         json!({ "id": id, "result": result })
                     }
+                    ScriptedRpcResponse::ResultWithDelayedPushes { result, .. } => {
+                        json!({ "id": id, "result": result })
+                    }
+                    ScriptedRpcResponse::ResultWithTimedPushes { result, .. } => {
+                        json!({ "id": id, "result": result })
+                    }
                     ScriptedRpcResponse::Error(error) => json!({ "id": id, "error": error }),
                 }
             };
@@ -313,14 +364,39 @@ async fn spawn_scripted_app_server(
             ))
             .await
             .expect("send scripted app-server response");
-            if let ScriptedRpcResponse::ResultWithPushes { pushes, .. } = step.response {
-                for push in pushes {
-                    ws.send(tokio_tungstenite::tungstenite::Message::Text(
-                        push.to_string().into(),
-                    ))
-                    .await
-                    .expect("send scripted app-server push");
+            match step.response {
+                ScriptedRpcResponse::ResultWithPushes { pushes, .. } => {
+                    for push in pushes {
+                        ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                            push.to_string().into(),
+                        ))
+                        .await
+                        .expect("send scripted app-server push");
+                    }
                 }
+                ScriptedRpcResponse::ResultWithDelayedPushes {
+                    pushes, delay_ms, ..
+                } => {
+                    tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                    for push in pushes {
+                        ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                            push.to_string().into(),
+                        ))
+                        .await
+                        .expect("send delayed scripted app-server push");
+                    }
+                }
+                ScriptedRpcResponse::ResultWithTimedPushes { pushes, .. } => {
+                    for (delay_ms, push) in pushes {
+                        tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                        ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                            push.to_string().into(),
+                        ))
+                        .await
+                        .expect("send timed scripted app-server push");
+                    }
+                }
+                ScriptedRpcResponse::Result(_) | ScriptedRpcResponse::Error(_) => {}
             }
         }
     });
@@ -642,6 +718,462 @@ async fn live_stream_empty_tick_keeps_client_open_until_frame_timeout() {
     assert!(elapsed >= std::time::Duration::from_millis(5));
     assert!(elapsed < std::time::Duration::from_millis(250));
     assert!(stored_client.is_some());
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn live_stream_delivers_agent_message_deltas_before_later_chunks_or_completion() {
+    let (url, _calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result_with_timed_pushes(
+            "turn/start",
+            json!({ "turn": { "id": "turn-incremental" } }),
+            vec![
+                (
+                    10,
+                    json!({
+                        "method": "item/agentMessage/delta",
+                        "params": {
+                            "threadId": "thread-incremental",
+                            "turnId": "turn-incremental",
+                            "itemId": "agent-incremental",
+                            "delta": "hel"
+                        }
+                    }),
+                ),
+                (
+                    160,
+                    json!({
+                        "method": "item/agentMessage/delta",
+                        "params": {
+                            "threadId": "thread-incremental",
+                            "turnId": "turn-incremental",
+                            "itemId": "agent-incremental",
+                            "delta": "lo"
+                        }
+                    }),
+                ),
+                (
+                    10,
+                    json!({
+                        "method": "turn/completed",
+                        "params": {
+                            "threadId": "thread-incremental",
+                            "turn": { "id": "turn-incremental" }
+                        }
+                    }),
+                ),
+            ],
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response =
+        submit_prompt_with_client(client, test_prompt_request(Some("thread-incremental")))
+            .await
+            .expect("submit prompt");
+    assert!(response.pushed_frames.is_empty());
+
+    let started_at = std::time::Instant::now();
+    let first = stream_turn_updates_via_app_server_with_timeout("thread-incremental", 80)
+        .await
+        .expect("first delta stream tick");
+    let first_elapsed = started_at.elapsed();
+    assert_eq!(first.frames.len(), 1);
+    assert_eq!(first.frames[0].method, "item/agentMessage/delta");
+    assert_eq!(first.frames[0].params["delta"].as_str(), Some("hel"));
+    assert!(!first.closed);
+    assert!(first_elapsed < std::time::Duration::from_millis(120));
+
+    let before_second = stream_turn_updates_via_app_server_with_timeout("thread-incremental", 40)
+        .await
+        .expect("empty tick before second delta");
+    assert!(before_second.frames.is_empty());
+    assert!(!before_second.closed);
+
+    let second = stream_turn_updates_via_app_server_with_timeout("thread-incremental", 180)
+        .await
+        .expect("second delta stream tick");
+    assert_eq!(second.frames.len(), 1);
+    assert_eq!(second.frames[0].method, "item/agentMessage/delta");
+    assert_eq!(second.frames[0].params["delta"].as_str(), Some("lo"));
+    assert!(!second.closed);
+
+    let completed = stream_turn_updates_via_app_server_with_timeout("thread-incremental", 80)
+        .await
+        .expect("completion stream tick");
+    handle.abort();
+
+    assert_eq!(completed.frames.len(), 1);
+    assert_eq!(completed.frames[0].method, "turn/completed");
+    assert!(completed.closed);
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn live_stream_pending_request_without_client_waits_instead_of_closing() {
+    register_pending_requests_for_thread(
+        "thread-pending-without-client",
+        &[AppServerPushedFrame {
+            id: Some(61),
+            method: "item/fileChange/requestApproval".to_string(),
+            params: json!({
+                "threadId": "thread-pending-without-client",
+                "turnId": "turn-pending-without-client",
+                "itemId": "patch-pending-without-client"
+            }),
+        }],
+    );
+
+    let started_at = std::time::Instant::now();
+    let response =
+        stream_turn_updates_via_app_server_with_timeout("thread-pending-without-client", 5)
+            .await
+            .expect("pending request without client tick");
+    let elapsed = started_at.elapsed();
+
+    assert!(response.frames.is_empty());
+    assert!(!response.closed);
+    assert!(response.error.is_none());
+    assert!(elapsed >= std::time::Duration::from_millis(5));
+    assert!(elapsed < std::time::Duration::from_millis(250));
+    assert!(thread_has_pending_request("thread-pending-without-client"));
+    remove_pending_request(61);
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn live_stream_continues_after_listener_gap_like_page_refresh() {
+    let (url, _calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result_with_delayed_pushes(
+            "turn/start",
+            json!({ "turn": { "id": "turn-refresh" } }),
+            vec![json!({
+                "method": "item/agentMessage/delta",
+                "params": {
+                    "threadId": "thread-refresh",
+                    "turnId": "turn-refresh",
+                    "itemId": "agent-refresh",
+                    "delta": "still streaming"
+                }
+            })],
+            20,
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response = submit_prompt_with_client(client, test_prompt_request(Some("thread-refresh")))
+        .await
+        .expect("submit prompt");
+    assert!(response.pushed_frames.is_empty());
+
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    let resumed = stream_turn_updates_via_app_server_with_timeout("thread-refresh", 50)
+        .await
+        .expect("resumed stream tick");
+    let stored_client = take_client_for_live_turn("thread-refresh");
+    handle.abort();
+
+    assert_eq!(resumed.frames.len(), 1);
+    assert_eq!(resumed.frames[0].method, "item/agentMessage/delta");
+    assert!(!resumed.closed);
+    assert!(stored_client.is_some());
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn live_stream_continues_after_switching_to_other_thread_and_back() {
+    let (url, _calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result_with_delayed_pushes(
+            "turn/start",
+            json!({ "turn": { "id": "turn-switch" } }),
+            vec![json!({
+                "method": "item/agentMessage/delta",
+                "params": {
+                    "threadId": "thread-switch",
+                    "turnId": "turn-switch",
+                    "itemId": "agent-switch",
+                    "delta": "after returning"
+                }
+            })],
+            40,
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response = submit_prompt_with_client(client, test_prompt_request(Some("thread-switch")))
+        .await
+        .expect("submit prompt");
+    assert!(response.pushed_frames.is_empty());
+
+    let before_delta = stream_turn_updates_via_app_server_with_timeout("thread-switch", 5)
+        .await
+        .expect("pre-switch stream tick");
+    assert!(before_delta.frames.is_empty());
+    assert!(!before_delta.closed);
+
+    let unrelated = stream_turn_updates_via_app_server_with_timeout("thread-other", 5)
+        .await
+        .expect("unrelated stream tick");
+    assert!(unrelated.frames.is_empty());
+    assert!(unrelated.closed);
+
+    tokio::time::sleep(std::time::Duration::from_millis(70)).await;
+    let returned = stream_turn_updates_via_app_server_with_timeout("thread-switch", 50)
+        .await
+        .expect("returned stream tick");
+    let stored_client = take_client_for_live_turn("thread-switch");
+    handle.abort();
+
+    assert_eq!(returned.frames.len(), 1);
+    assert_eq!(returned.frames[0].method, "item/agentMessage/delta");
+    assert!(!returned.closed);
+    assert!(stored_client.is_some());
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn live_stream_pending_request_tick_keeps_client_available_for_response() {
+    let (url, _calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result_with_pushes(
+            "turn/start",
+            json!({ "turn": { "id": "turn-approval" } }),
+            vec![json!({
+                "id": 71,
+                "method": "item/commandExecution/requestApproval",
+                "params": {
+                    "threadId": "thread-approval",
+                    "turnId": "turn-approval",
+                    "itemId": "cmd-approval",
+                    "command": "cargo test",
+                    "availableDecisions": ["accept", "cancel"]
+                }
+            })],
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response = submit_prompt_with_client(client, test_prompt_request(Some("thread-approval")))
+        .await
+        .expect("submit prompt");
+    let frames = if response.pushed_frames.is_empty() {
+        stream_turn_updates_via_app_server_with_timeout("thread-approval", 250)
+            .await
+            .expect("approval stream tick")
+            .frames
+    } else {
+        response.pushed_frames
+    };
+    assert_eq!(frames.len(), 1);
+    assert_eq!(frames[0].id, Some(71));
+
+    let blocked_tick = stream_turn_updates_via_app_server_with_timeout("thread-approval", 5)
+        .await
+        .expect("pending request stream tick");
+    assert!(blocked_tick.frames.is_empty());
+    assert!(!blocked_tick.closed);
+
+    let action = PendingRequestAction {
+        request_id: 71,
+        method: "item/commandExecution/requestApproval".to_string(),
+        response: PendingRequestResponse::ApprovalDecision {
+            decision: "accept".to_string(),
+        },
+    };
+    respond_to_pending_request_via_app_server(action)
+        .await
+        .expect("respond to pending request");
+    assert!(!thread_has_pending_request("thread-approval"));
+    let duplicate = respond_to_pending_request_via_app_server(PendingRequestAction {
+        request_id: 71,
+        method: "item/commandExecution/requestApproval".to_string(),
+        response: PendingRequestResponse::ApprovalDecision {
+            decision: "accept".to_string(),
+        },
+    })
+    .await
+    .expect_err("duplicate response should fail after successful response");
+    assert_eq!(
+        duplicate,
+        "pending app-server request is no longer available"
+    );
+    let stored_client = take_client_for_live_turn("thread-approval");
+    handle.abort();
+
+    assert!(stored_client.is_some());
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn live_stream_resumes_after_each_pending_request_response() {
+    let (url, _calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result_with_pushes(
+            "turn/start",
+            json!({ "turn": { "id": "turn-approval" } }),
+            vec![
+                json!({
+                    "id": 81,
+                    "method": "item/commandExecution/requestApproval",
+                    "params": {
+                        "threadId": "thread-approval-chain",
+                        "turnId": "turn-approval",
+                        "itemId": "cmd-1",
+                        "command": "cargo test",
+                        "availableDecisions": ["accept", "cancel"]
+                    }
+                }),
+                json!({
+                    "id": 82,
+                    "method": "item/fileChange/requestApproval",
+                    "params": {
+                        "threadId": "thread-approval-chain",
+                        "turnId": "turn-approval",
+                        "itemId": "patch-1",
+                        "availableDecisions": ["accept", "cancel"]
+                    }
+                }),
+                json!({
+                    "method": "turn/completed",
+                    "params": {
+                        "threadId": "thread-approval-chain",
+                        "turn": { "id": "turn-approval" }
+                    }
+                }),
+            ],
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response =
+        submit_prompt_with_client(client, test_prompt_request(Some("thread-approval-chain")))
+            .await
+            .expect("submit prompt");
+    let first_frames = if response.pushed_frames.is_empty() {
+        stream_turn_updates_via_app_server_with_timeout("thread-approval-chain", 250)
+            .await
+            .expect("first approval stream tick")
+            .frames
+    } else {
+        response.pushed_frames
+    };
+    assert!(!first_frames.is_empty());
+    assert_eq!(first_frames[0].id, Some(81));
+
+    let second_frame_already_seen = first_frames.iter().any(|frame| frame.id == Some(82));
+    let completed_already_seen = first_frames
+        .iter()
+        .any(|frame| frame.method == "turn/completed");
+
+    let blocked_tick = stream_turn_updates_via_app_server_with_timeout("thread-approval-chain", 5)
+        .await
+        .expect("pending request stream tick");
+    assert!(blocked_tick.frames.is_empty());
+    assert!(!blocked_tick.closed);
+
+    respond_to_pending_request_via_app_server(PendingRequestAction {
+        request_id: 81,
+        method: "item/commandExecution/requestApproval".to_string(),
+        response: PendingRequestResponse::ApprovalDecision {
+            decision: "accept".to_string(),
+        },
+    })
+    .await
+    .expect("respond to first pending request");
+
+    if !second_frame_already_seen {
+        let second_request =
+            stream_turn_updates_via_app_server_with_timeout("thread-approval-chain", 250)
+                .await
+                .expect("second approval stream tick");
+        assert_eq!(second_request.frames.len(), 1);
+        assert_eq!(second_request.frames[0].id, Some(82));
+    }
+
+    let blocked_again = stream_turn_updates_via_app_server_with_timeout("thread-approval-chain", 5)
+        .await
+        .expect("second pending request stream tick");
+    assert!(blocked_again.frames.is_empty());
+    assert!(!blocked_again.closed);
+
+    respond_to_pending_request_via_app_server(PendingRequestAction {
+        request_id: 82,
+        method: "item/fileChange/requestApproval".to_string(),
+        response: PendingRequestResponse::ApprovalDecision {
+            decision: "accept".to_string(),
+        },
+    })
+    .await
+    .expect("respond to second pending request");
+
+    let completed = if completed_already_seen {
+        None
+    } else {
+        Some(
+            stream_turn_updates_via_app_server_with_timeout("thread-approval-chain", 250)
+                .await
+                .expect("completed stream tick"),
+        )
+    };
+    handle.abort();
+
+    if let Some(completed) = completed {
+        assert_eq!(completed.frames.len(), 1);
+        assert_eq!(completed.frames[0].method, "turn/completed");
+        assert!(completed.closed);
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn failed_pending_request_response_keeps_request_registered_for_retry() {
+    register_pending_requests_for_thread(
+        "thread-missing-client",
+        &[AppServerPushedFrame {
+            id: Some(91),
+            method: "item/fileChange/requestApproval".to_string(),
+            params: json!({
+                "threadId": "thread-missing-client",
+                "turnId": "turn-missing-client",
+                "itemId": "patch-missing-client"
+            }),
+        }],
+    );
+
+    let error = respond_to_pending_request_via_app_server(PendingRequestAction {
+        request_id: 91,
+        method: "item/fileChange/requestApproval".to_string(),
+        response: PendingRequestResponse::ApprovalDecision {
+            decision: "accept".to_string(),
+        },
+    })
+    .await
+    .expect_err("missing live client should fail");
+
+    assert_eq!(
+        error,
+        "pending app-server connection is no longer available"
+    );
+    assert!(thread_has_pending_request("thread-missing-client"));
+    remove_pending_request(91);
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]

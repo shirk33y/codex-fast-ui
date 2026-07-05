@@ -638,6 +638,50 @@ fn live_stream_agent_delta_updates_snapshot_before_completion() {
 }
 
 #[test]
+fn live_stream_agent_delta_updates_snapshot_after_each_chunk() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let first = vec![AppServerPushedFrame {
+        id: None,
+        method: "item/agentMessage/delta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-new",
+            "itemId": "agent-1",
+            "delta": "hel"
+        }),
+    }];
+    let second = vec![AppServerPushedFrame {
+        id: None,
+        method: "item/agentMessage/delta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-new",
+            "itemId": "agent-1",
+            "delta": "lo"
+        }),
+    }];
+
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &first));
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::AgentMessage { text, .. } if text == "hel"
+    ));
+
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &second));
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::AgentMessage { text, .. } if text == "hello"
+    ));
+}
+
+#[test]
 fn live_stream_item_completion_replaces_delta_item_without_duplicate() {
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),

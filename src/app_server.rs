@@ -723,6 +723,15 @@ async fn stream_turn_updates_via_app_server_with_timeout(
     thread_id: &str,
     timeout_ms: u64,
 ) -> Result<AppServerStreamResponse, String> {
+    if thread_has_pending_request(thread_id) {
+        tokio::time::sleep(std::time::Duration::from_millis(timeout_ms)).await;
+        return Ok(AppServerStreamResponse {
+            frames: Vec::new(),
+            closed: false,
+            error: None,
+        });
+    }
+
     let Some(mut client) = take_client_for_live_turn(thread_id) else {
         return Ok(AppServerStreamResponse {
             frames: Vec::new(),
@@ -786,6 +795,7 @@ async fn respond_to_pending_request_via_app_server(
     let result = pending_request_response_payload(&action.response);
     let (thread_id, mut client) = take_client_for_pending_request(action.request_id)?;
     client.send_response(action.request_id, result).await?;
+    remove_pending_request(action.request_id);
     store_live_turn_client(&thread_id, client);
     Ok(())
 }
@@ -998,12 +1008,30 @@ fn register_pending_requests_for_thread(thread_id: &str, frames: &[AppServerPush
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn thread_has_pending_request(thread_id: &str) -> bool {
+    pending_request_threads()
+        .lock()
+        .expect("pending request thread map lock")
+        .values()
+        .any(|pending_thread_id| pending_thread_id == thread_id)
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn remove_pending_request(request_id: i64) {
+    pending_request_threads()
+        .lock()
+        .expect("pending request thread map lock")
+        .remove(&request_id);
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 fn take_client_for_pending_request(request_id: i64) -> Result<(String, AppServerClient), String> {
     tracing::trace!(request_id, "taking app-server client for pending request");
     let thread_id = pending_request_threads()
         .lock()
         .expect("pending request thread map lock")
-        .remove(&request_id)
+        .get(&request_id)
+        .cloned()
         .ok_or_else(|| "pending app-server request is no longer available".to_string())?;
     let client = take_client_for_live_turn(&thread_id)
         .ok_or_else(|| "pending app-server connection is no longer available".to_string())?;
