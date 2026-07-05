@@ -1,14 +1,18 @@
 use crate::types::{ConversationProject, ConversationSummary};
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
+use gloo_timers::callback::Interval;
+#[cfg(target_arch = "wasm32")]
 use js_sys::Date;
 use std::collections::BTreeMap;
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAX_VISIBLE_THREADS_PER_PROJECT: usize = 5;
 #[cfg(target_arch = "wasm32")]
-const RELATIVE_TIME_REFRESH_MS: u32 = 60_000;
+const RELATIVE_TIME_REFRESH_MS: u32 = 15_000;
 
 #[component]
 pub fn Sidebar(
@@ -21,11 +25,26 @@ pub fn Sidebar(
     on_select_thread: EventHandler<String>,
     on_search: EventHandler<String>,
 ) -> Element {
+    #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
     let mut relative_time_now = use_signal(now_seconds);
     #[cfg(target_arch = "wasm32")]
-    let _relative_time_refresh = use_future(move || async move {
-        loop {
-            gloo_timers::future::TimeoutFuture::new(RELATIVE_TIME_REFRESH_MS).await;
+    let _relative_time_refresh = use_hook({
+        let mut relative_time_now = relative_time_now;
+        move || {
+            Rc::new(Interval::new(RELATIVE_TIME_REFRESH_MS, move || {
+                tracing::trace!("refresh sidebar relative times");
+                relative_time_now.set(now_seconds());
+            }))
+        }
+    });
+    #[cfg(target_arch = "wasm32")]
+    use_drop(move || {
+        drop(_relative_time_refresh);
+    });
+    #[cfg(target_arch = "wasm32")]
+    use_effect(move || {
+        let now = now_seconds();
+        if relative_time_now.peek().abs_diff(now) >= 1 {
             relative_time_now.set(now_seconds());
         }
     });

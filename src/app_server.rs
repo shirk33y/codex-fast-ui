@@ -21,6 +21,8 @@ use std::time::Instant;
 const LIVE_STREAM_MAX_FRAMES_PER_TICK: usize = 1;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 const LIVE_STREAM_FRAME_TIMEOUT_MS: u64 = 120;
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+const LIVE_STREAM_EVENT_FRAME_TIMEOUT_MS: u64 = 10_000;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThread {
@@ -255,7 +257,12 @@ pub async fn stream_turn_events(
     tracing::debug!(thread_id = %thread_id, "stream turn events");
     Ok(ServerEvents::new(move |mut tx| async move {
         loop {
-            let response = match stream_turn_updates_via_app_server(&thread_id).await {
+            let response = match stream_turn_updates_via_app_server_with_timeout(
+                &thread_id,
+                LIVE_STREAM_EVENT_FRAME_TIMEOUT_MS,
+            )
+            .await
+            {
                 Ok(response) => response,
                 Err(err) => AppServerStreamResponse {
                     frames: Vec::new(),
@@ -708,6 +715,14 @@ async fn submit_prompt_with_client(
 async fn stream_turn_updates_via_app_server(
     thread_id: &str,
 ) -> Result<AppServerStreamResponse, String> {
+    stream_turn_updates_via_app_server_with_timeout(thread_id, LIVE_STREAM_FRAME_TIMEOUT_MS).await
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn stream_turn_updates_via_app_server_with_timeout(
+    thread_id: &str,
+    timeout_ms: u64,
+) -> Result<AppServerStreamResponse, String> {
     let Some(mut client) = take_client_for_live_turn(thread_id) else {
         return Ok(AppServerStreamResponse {
             frames: Vec::new(),
@@ -717,20 +732,21 @@ async fn stream_turn_updates_via_app_server(
     };
 
     let frames_result = client
-        .drain_pushed_frames(
-            LIVE_STREAM_MAX_FRAMES_PER_TICK,
-            LIVE_STREAM_FRAME_TIMEOUT_MS,
-        )
+        .drain_pushed_frames(LIVE_STREAM_MAX_FRAMES_PER_TICK, timeout_ms)
         .await;
     match frames_result {
         Ok((frames, closed)) => {
-            tracing::debug!(
-                thread_id,
-                closed,
-                frame_count = frames.len(),
-                frame_methods = ?frames.iter().map(|frame| frame.method.as_str()).collect::<Vec<_>>(),
-                "app-server stream drained frames"
-            );
+            if closed || !frames.is_empty() {
+                tracing::debug!(
+                    thread_id,
+                    closed,
+                    frame_count = frames.len(),
+                    frame_methods = ?frames.iter().map(|frame| frame.method.as_str()).collect::<Vec<_>>(),
+                    "app-server stream drained frames"
+                );
+            } else {
+                tracing::trace!(thread_id, "app-server stream empty tick");
+            }
             register_pending_requests_for_thread(thread_id, &frames);
             let closed = closed || app_server_frames_end_turn(&frames);
             if !closed {
@@ -1706,7 +1722,7 @@ fn turn_from_value(turn: &Value) -> Option<Turn> {
     })
 }
 
-fn item_from_value(item: &Value) -> Option<ThreadItem> {
+pub(crate) fn item_from_value(item: &Value) -> Option<ThreadItem> {
     match item["type"].as_str()? {
         "userMessage" => Some(ThreadItem::UserMessage {
             id: text(item, "id"),

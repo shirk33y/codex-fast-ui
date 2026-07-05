@@ -473,7 +473,6 @@ fn AppContent() -> Element {
                 let submitting_new_thread = request.thread_id.is_none();
                 let mut selected_thread_id = selected_thread_id;
                 let mut threads_resource = threads;
-                let mut thread_resource = thread;
                 let mut live_thread_snapshot = live_thread_snapshot;
                 let mut new_chat_active = new_chat_active;
                 let mut protected_thread_id = protected_thread_id;
@@ -533,6 +532,11 @@ fn AppContent() -> Element {
                                     &mut live_thread_snapshot,
                                 )
                                 .await;
+                                apply_live_stream_frames_to_signal(
+                                    thread_id,
+                                    &mut live_thread_snapshot,
+                                    &response.pushed_frames,
+                                );
                             }
                             if let Some(error) =
                                 app_server::error_message_from_frames(&response.pushed_frames)
@@ -544,14 +548,19 @@ fn AppContent() -> Element {
                                     )
                                     .await;
                                 }
-                                refresh_thread_resource(&mut thread_resource, refresh_nonce);
                                 threads_resource.restart();
                                 composer_error.set(Some(error));
                                 composer_status.set(None);
                                 return;
                             }
                             if stream_frames_end_turn(&response.pushed_frames) {
-                                refresh_thread_resource(&mut thread_resource, refresh_nonce);
+                                if let Some(thread_id) = active_thread_id.as_deref() {
+                                    refresh_live_thread_snapshot(
+                                        thread_id,
+                                        &mut live_thread_snapshot,
+                                    )
+                                    .await;
+                                }
                                 threads_resource.restart();
                                 composer_status.set(None);
                                 return;
@@ -560,8 +569,6 @@ fn AppContent() -> Element {
                             if let Some(error) = refresh_for_live_turn(
                                 active_thread_id.as_deref(),
                                 &mut live_thread_snapshot,
-                                &mut thread_resource,
-                                refresh_nonce,
                                 selected_thread_id,
                             )
                             .await
@@ -582,9 +589,7 @@ fn AppContent() -> Element {
             on_respond_pending_request: move |action: PendingRequestAction| {
                 let mut composer_status = composer_status;
                 let mut composer_error = composer_error;
-                let mut thread_resource = thread;
                 let mut live_thread_snapshot = live_thread_snapshot;
-                let refresh_nonce = refresh_nonce;
                 let active_thread_id = selected_thread_id.read().clone();
                 spawn(async move {
                     composer_error.set(None);
@@ -600,8 +605,6 @@ fn AppContent() -> Element {
                             if let Some(error) = refresh_for_live_turn(
                                 active_thread_id.as_deref(),
                                 &mut live_thread_snapshot,
-                                &mut thread_resource,
-                                refresh_nonce,
                                 selected_thread_id,
                             )
                             .await
@@ -804,19 +807,9 @@ fn restart_thread_resource(thread_resource: &mut impl ThreadResourceRefresh) {
     thread_resource.refresh_thread();
 }
 
-fn refresh_thread_resource(
-    thread_resource: &mut impl ThreadResourceRefresh,
-    refresh_nonce: Signal<u64>,
-) {
-    bump_refresh(refresh_nonce);
-    restart_thread_resource(thread_resource);
-}
-
-async fn refresh_for_live_turn<T: 'static>(
+async fn refresh_for_live_turn(
     thread_id: Option<&str>,
     live_thread_snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
-    thread_resource: &mut Resource<T>,
-    refresh_nonce: Signal<u64>,
     selected_thread_id: Signal<Option<String>>,
 ) -> Option<String> {
     let Some(thread_id) = thread_id.map(str::to_string) else {
@@ -824,7 +817,6 @@ async fn refresh_for_live_turn<T: 'static>(
     };
     let Ok(mut events) = app_server::stream_turn_events(thread_id.clone()).await else {
         refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
-        refresh_thread_resource(thread_resource, refresh_nonce);
         return Some("Failed to open app-server stream.".to_string());
     };
     while let Some(event) = events.recv().await {
@@ -832,27 +824,29 @@ async fn refresh_for_live_turn<T: 'static>(
             Ok(stream_response) => stream_response,
             Err(err) => {
                 refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
-                refresh_thread_resource(thread_resource, refresh_nonce);
                 return Some(app_server::user_facing_error_message(err));
             }
         };
-        if let Some(error) = stream_response.error.clone() {
-            refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
-            refresh_thread_resource(thread_resource, refresh_nonce);
-            return Some(error);
-        }
+        let refresh_plan = live_stream_refresh_plan(&stream_response);
         let frame_error = app_server::error_message_from_frames(&stream_response.frames);
-        if stream_frames_imply_refresh(Some(&stream_response)) {
+        if !stream_response.frames.is_empty() {
             respond_to_stream_requests(&stream_response.frames).await;
+            apply_live_stream_frames_to_signal(
+                &thread_id,
+                live_thread_snapshot,
+                &stream_response.frames,
+            );
+        }
+        if refresh_plan.refresh_snapshot {
             refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
-            refresh_thread_resource(thread_resource, refresh_nonce);
+        }
+        if let Some(error) = stream_response.error.clone() {
+            return Some(error);
         }
         if let Some(error) = frame_error {
             return Some(error);
         }
-        if stream_response.closed {
-            refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
-            refresh_thread_resource(thread_resource, refresh_nonce);
+        if refresh_plan.stop_stream {
             break;
         }
         if !live_refresh_should_continue(&thread_id, selected_thread_id.peek().as_deref()) {
@@ -862,16 +856,247 @@ async fn refresh_for_live_turn<T: 'static>(
     None
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct LiveStreamRefreshPlan {
+    refresh_snapshot: bool,
+    stop_stream: bool,
+}
+
+fn live_stream_refresh_plan(
+    response: &app_server::AppServerStreamResponse,
+) -> LiveStreamRefreshPlan {
+    LiveStreamRefreshPlan {
+        refresh_snapshot: response.error.is_some()
+            || response.closed
+            || response
+                .frames
+                .iter()
+                .any(|frame| !live_stream_frame_applies_locally(frame)),
+        stop_stream: response.error.is_some() || response.closed,
+    }
+}
+
+fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
+    match frame.method.as_str() {
+        "turn/started" | "item/agentMessage/delta" => true,
+        "item/updated" | "item/completed" => frame
+            .params
+            .get("item")
+            .and_then(app_server::item_from_value)
+            .is_some(),
+        _ => false,
+    }
+}
+
+fn apply_live_stream_frames_to_signal(
+    thread_id: &str,
+    snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+    frames: &[app_server::AppServerPushedFrame],
+) -> bool {
+    let Some(mut live_snapshot) = snapshot.peek().clone() else {
+        return false;
+    };
+    if live_snapshot.thread_id != thread_id {
+        return false;
+    }
+    let changed = apply_live_stream_frames_to_snapshot(&mut live_snapshot, frames);
+    if changed {
+        snapshot.set(Some(live_snapshot));
+    }
+    changed
+}
+
+fn apply_live_stream_frames_to_snapshot(
+    snapshot: &mut LiveThreadSnapshot,
+    frames: &[app_server::AppServerPushedFrame],
+) -> bool {
+    let mut changed = false;
+    for frame in frames {
+        if live_frame_matches_snapshot(snapshot, frame) {
+            changed = apply_live_stream_frame_to_snapshot(snapshot, frame) || changed;
+        }
+    }
+    changed
+}
+
+fn live_frame_matches_snapshot(
+    snapshot: &LiveThreadSnapshot,
+    frame: &app_server::AppServerPushedFrame,
+) -> bool {
+    frame
+        .params
+        .get("threadId")
+        .and_then(serde_json::Value::as_str)
+        .is_none_or(|thread_id| thread_id == snapshot.thread_id)
+}
+
+fn apply_live_stream_frame_to_snapshot(
+    snapshot: &mut LiveThreadSnapshot,
+    frame: &app_server::AppServerPushedFrame,
+) -> bool {
+    match frame.method.as_str() {
+        "turn/started" => {
+            let turn_id = frame
+                .params
+                .get("turn")
+                .and_then(|turn| turn.get("id"))
+                .and_then(serde_json::Value::as_str)
+                .or_else(|| {
+                    frame
+                        .params
+                        .get("turnId")
+                        .and_then(serde_json::Value::as_str)
+                });
+            ensure_live_turn(snapshot, turn_id).is_some()
+        }
+        "item/agentMessage/delta" => append_live_agent_delta(snapshot, &frame.params),
+        "item/updated" | "item/completed" => apply_live_item_snapshot(snapshot, &frame.params),
+        _ => false,
+    }
+}
+
+fn append_live_agent_delta(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Value) -> bool {
+    let delta = params
+        .get("delta")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    if delta.is_empty() {
+        return false;
+    }
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let item_id = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| !id.is_empty())
+        .unwrap_or("live-agent-message");
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    let item = agent_message_item_mut(turn, item_id);
+    if let ThreadItem::AgentMessage { text, .. } = item {
+        text.push_str(delta);
+        return true;
+    }
+    false
+}
+
+fn apply_live_item_snapshot(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Value) -> bool {
+    let Some(item) = params.get("item").and_then(app_server::item_from_value) else {
+        return false;
+    };
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    match item {
+        ThreadItem::UserMessage { content, .. } => {
+            let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+                return false;
+            };
+            turn.user_message = Some(types::user_input_text(&content));
+            true
+        }
+        item => {
+            let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+                return false;
+            };
+            upsert_turn_item(turn, item);
+            true
+        }
+    }
+}
+
+fn ensure_live_turn<'a>(
+    snapshot: &'a mut LiveThreadSnapshot,
+    turn_id: Option<&str>,
+) -> Option<&'a mut Turn> {
+    if let Some(turn_id) = turn_id {
+        if let Some(index) = snapshot
+            .turns
+            .iter()
+            .position(|turn| turn.turn_id.as_deref() == Some(turn_id))
+        {
+            return snapshot.turns.get_mut(index);
+        }
+        snapshot.turns.push(Turn {
+            user_message: None,
+            items: Vec::new(),
+            turn_id: Some(turn_id.to_string()),
+            work_duration_ms: None,
+        });
+        return snapshot.turns.last_mut();
+    }
+    if snapshot.turns.is_empty() {
+        snapshot.turns.push(Turn {
+            user_message: None,
+            items: Vec::new(),
+            turn_id: None,
+            work_duration_ms: None,
+        });
+    }
+    snapshot.turns.last_mut()
+}
+
+fn agent_message_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut ThreadItem {
+    if let Some(index) = turn
+        .items
+        .iter()
+        .position(|item| item_id_matches(item, item_id))
+    {
+        return &mut turn.items[index];
+    }
+    turn.items.push(ThreadItem::AgentMessage {
+        id: item_id.to_string(),
+        text: String::new(),
+        phase: Some("finalAnswer".to_string()),
+    });
+    turn.items.last_mut().expect("agent item just pushed")
+}
+
+fn upsert_turn_item(turn: &mut Turn, item: ThreadItem) {
+    if let Some(item_id) = thread_item_id(&item) {
+        if let Some(index) = turn
+            .items
+            .iter()
+            .position(|existing| item_id_matches(existing, item_id))
+        {
+            turn.items[index] = item;
+            return;
+        }
+    }
+    turn.items.push(item);
+}
+
+fn item_id_matches(item: &ThreadItem, item_id: &str) -> bool {
+    thread_item_id(item) == Some(item_id)
+}
+
+fn thread_item_id(item: &ThreadItem) -> Option<&str> {
+    match item {
+        ThreadItem::UserMessage { id, .. }
+        | ThreadItem::HookPrompt { id, .. }
+        | ThreadItem::AgentMessage { id, .. }
+        | ThreadItem::Reasoning { id, .. }
+        | ThreadItem::Plan { id, .. }
+        | ThreadItem::CommandExecution { id, .. }
+        | ThreadItem::FileChange { id, .. }
+        | ThreadItem::McpToolCall { id, .. }
+        | ThreadItem::DynamicToolCall { id, .. }
+        | ThreadItem::WebSearch { id, .. }
+        | ThreadItem::Sleep { id, .. }
+        | ThreadItem::ImageView { id, .. }
+        | ThreadItem::ImageGeneration { id, .. }
+        | ThreadItem::CollabAgentToolCall { id, .. }
+        | ThreadItem::SubAgentActivity { id, .. }
+        | ThreadItem::LifecycleNotice { id, .. }
+        | ThreadItem::EnteredReviewMode { id, .. }
+        | ThreadItem::ExitedReviewMode { id, .. } => Some(id.as_str()),
+        ThreadItem::ContextCompaction { id } => Some(id.as_str()),
+        ThreadItem::Raw { id, .. } => id.as_deref(),
+    }
+}
+
 async fn respond_to_stream_requests(frames: &[app_server::AppServerPushedFrame]) {
     for action in app_server::auto_response_actions_from_frames(frames) {
         let _ = app_server::respond_to_pending_request(action).await;
     }
-}
-
-fn stream_frames_imply_refresh(response: Option<&app_server::AppServerStreamResponse>) -> bool {
-    response
-        .map(|response| !response.frames.is_empty())
-        .unwrap_or(false)
 }
 
 fn stream_frames_end_turn(frames: &[app_server::AppServerPushedFrame]) -> bool {

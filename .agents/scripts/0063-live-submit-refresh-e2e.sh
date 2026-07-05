@@ -205,6 +205,25 @@ assert_fake_log_count_at_least() {
   fi
 }
 
+count_fake_log() {
+  local pattern="$1"
+  grep -c "$pattern" "$fake_log" || true
+}
+
+assert_fake_log_count_delta_at_most() {
+  local label="$1"
+  local pattern="$2"
+  local before_count="$3"
+  local max_delta="$4"
+  local after_count
+  local delta
+  after_count="$(count_fake_log "$pattern")"
+  delta="$((after_count - before_count))"
+  if (( delta > max_delta )); then
+    fail_with_artifacts "fake app-server log count delta too high for $label: got $delta expected <= $max_delta"
+  fi
+}
+
 trap cleanup EXIT
 
 mkdir -p "$artifact_dir"
@@ -315,7 +334,14 @@ click_thread_row "thread-alpha-e2e"
 wait_for_selected_thread "thread-alpha-e2e"
 wait_for_body_text 'SWITCH_DURING_GENERATION_VISIBLE'
 
+alpha_read_count_before_live="$(count_fake_log 'thread/read.*thread-alpha-e2e')"
 submit_composer_prompt 'live submit e2e prompt'
 wait_for_body_text 'LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE'
+agent-browser wait 1500 >>"$browser_log" 2>&1
+assert_fake_log_count_delta_at_most \
+  "live submit thread/read polling after completion" \
+  'thread/read.*thread-alpha-e2e' \
+  "$alpha_read_count_before_live" \
+  5
 
 printf 'conversation ui e2e passed\n'

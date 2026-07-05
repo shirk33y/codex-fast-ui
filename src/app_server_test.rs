@@ -21,7 +21,8 @@ use serde_json::{json, Value};
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use super::{
-    steer_turn_with_client, submit_prompt_with_client, take_client_for_live_turn, AppServerClient,
+    steer_turn_with_client, stream_turn_updates_via_app_server_with_timeout,
+    submit_prompt_with_client, take_client_for_live_turn, AppServerClient,
 };
 
 #[test]
@@ -610,6 +611,37 @@ async fn live_stream_drains_one_pushed_frame_per_tick_until_turn_completed() {
 
     assert!(after_completed.frames.is_empty());
     assert!(after_completed.closed);
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn live_stream_empty_tick_keeps_client_open_until_frame_timeout() {
+    let (url, _calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result("turn/start", json!({ "turn": { "id": "turn-1" } })),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    submit_prompt_with_client(client, test_prompt_request(Some("thread-empty")))
+        .await
+        .expect("submit prompt");
+    let started_at = std::time::Instant::now();
+    let response = stream_turn_updates_via_app_server_with_timeout("thread-empty", 5)
+        .await
+        .expect("empty stream tick");
+    let elapsed = started_at.elapsed();
+    let stored_client = take_client_for_live_turn("thread-empty");
+    handle.abort();
+
+    assert!(response.frames.is_empty());
+    assert!(!response.closed);
+    assert!(response.error.is_none());
+    assert!(elapsed >= std::time::Duration::from_millis(5));
+    assert!(elapsed < std::time::Duration::from_millis(250));
+    assert!(stored_client.is_some());
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
