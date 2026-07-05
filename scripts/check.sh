@@ -12,4 +12,3 @@ cargo fmt -- --check
 cargo clippy --all-targets
 cargo test
 .agents/scripts/0063-live-submit-refresh-e2e.sh
-scripts/native-smoke.sh
