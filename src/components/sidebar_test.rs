@@ -1,4 +1,6 @@
-use super::{group_projects, sidebar_thread_window, MAX_VISIBLE_THREADS_PER_PROJECT};
+use super::{
+    group_projects, relative_time_at, sidebar_thread_window, MAX_VISIBLE_THREADS_PER_PROJECT,
+};
 use crate::types::ConversationSummary;
 
 fn summary(id: &str, cwd: &str, updated_at: i64) -> ConversationSummary {
@@ -56,4 +58,15 @@ fn show_more_window_reveals_one_page_at_a_time() {
     assert_eq!(last_page.visible.len(), 13);
     assert_eq!(last_page.hidden_count, 0);
     assert_eq!(last_page.visible[12].id, "thread-12");
+}
+
+#[test]
+fn relative_time_changes_at_minute_boundaries() {
+    let now = 1_000_000;
+
+    assert_eq!(relative_time_at(now, now), "now");
+    assert_eq!(relative_time_at(now - 59, now), "now");
+    assert_eq!(relative_time_at(now - 60, now), "1m");
+    assert_eq!(relative_time_at(now - 120, now), "2m");
+    assert_eq!(relative_time_at(now - 3_600, now), "1h");
 }

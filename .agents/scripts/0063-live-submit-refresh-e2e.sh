@@ -68,10 +68,23 @@ require_port_free() {
 
 wait_for_http() {
   local url="$1"
+  local pid="${2:-0}"
+  local log_path="${3:-}"
   local deadline=$((SECONDS + 90))
   until curl -fsS "$url" >/dev/null 2>&1; do
+    if [[ "$pid" != "0" ]] && ! kill -0 "$pid" 2>/dev/null; then
+      printf 'server exited before %s became ready\n' "$url" >&2
+      [[ -n "$log_path" ]] && tail -n 120 "$log_path" >&2
+      return 1
+    fi
+    if [[ -n "$log_path" ]] && rg -q "Build failed|could not compile|error\\[[A-Z0-9]+\\]" "$log_path"; then
+      printf 'server build failed before %s became ready\n' "$url" >&2
+      tail -n 160 "$log_path" >&2
+      return 1
+    fi
     if (( SECONDS >= deadline )); then
       printf 'timed out waiting for %s\n' "$url" >&2
+      [[ -n "$log_path" ]] && tail -n 160 "$log_path" >&2
       return 1
     fi
     sleep 1
@@ -234,7 +247,7 @@ CODEX_APP_SERVER_WS="ws://127.0.0.1:$app_server_port" \
     --no-default-features >"$ui_log" 2>&1 &
 ui_pid="$!"
 
-wait_for_http "http://127.0.0.1:$ui_port/"
+wait_for_http "http://127.0.0.1:$ui_port/" "$ui_pid" "$ui_log"
 
 agent-browser open "http://127.0.0.1:$ui_port/" >>"$browser_log" 2>&1
 agent-browser wait 3000 >>"$browser_log" 2>&1

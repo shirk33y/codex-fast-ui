@@ -17,6 +17,11 @@ use std::sync::{Mutex, OnceLock};
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use std::time::Instant;
 
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+const LIVE_STREAM_MAX_FRAMES_PER_TICK: usize = 1;
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+const LIVE_STREAM_FRAME_TIMEOUT_MS: u64 = 120;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThread {
     pub summary: ConversationSummary,
@@ -711,7 +716,12 @@ async fn stream_turn_updates_via_app_server(
         });
     };
 
-    let frames_result = client.drain_pushed_frames(20, 1_000).await;
+    let frames_result = client
+        .drain_pushed_frames(
+            LIVE_STREAM_MAX_FRAMES_PER_TICK,
+            LIVE_STREAM_FRAME_TIMEOUT_MS,
+        )
+        .await;
     match frames_result {
         Ok((frames, closed)) => {
             tracing::debug!(
@@ -1478,11 +1488,28 @@ pub(crate) fn user_facing_error_message(error: impl std::fmt::Display) -> String
     let error = error.to_string();
     if is_app_server_unavailable(&error) {
         "App-server unavailable. Showing fixture fallback.".to_string()
+    } else if let Some(message) = archived_session_error_message(&error) {
+        message
     } else if is_rate_limit_error(&error) {
         "Rate limit reached. Try again later.".to_string()
     } else {
         error
     }
+}
+
+fn archived_session_error_message(error: &str) -> Option<String> {
+    let session_id = error
+        .split_once("session ")?
+        .1
+        .split_once(" is archived")?
+        .0
+        .trim();
+    if session_id.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "Thread is archived. Run `codex unarchive {session_id}` to unarchive it first."
+    ))
 }
 
 fn is_rate_limit_error(error: &str) -> bool {
@@ -2109,7 +2136,7 @@ fn turn_start_params(thread_id: &str, request: &PromptSubmitRequest) -> Value {
         "threadId": thread_id,
         "input": [{
             "type": "text",
-            "text": request.prompt.trim(),
+            "text": request.prompt.as_str(),
         }],
         "cwd": nullable_text(request.cwd.as_deref()),
         "model": nullable_text(request.model.as_deref()),
@@ -2156,7 +2183,7 @@ fn turn_steer_params(request: &TurnSteerRequest) -> Value {
         "expectedTurnId": request.expected_turn_id,
         "input": [{
             "type": "text",
-            "text": request.prompt.trim(),
+            "text": request.prompt.as_str(),
         }],
     })
 }

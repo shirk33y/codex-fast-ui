@@ -87,9 +87,9 @@ pub fn AppShell(
                     header { class: "border-b border-line-soft bg-conversation-shell/95 px-4 py-2",
                         div { class: "mx-auto flex max-w-5xl items-center gap-3",
                             div { class: "min-w-0 flex-1 truncate text-sm font-medium text-ink", "{title}" }
-                            if let Some(thread_status) = thread_status.clone() {
+                            if let Some(thread_status) = visible_header_thread_status(thread_status.as_deref()) {
                                 div { class: "hidden shrink-0 items-center gap-1 text-xs text-muted sm:flex",
-                                    span { class: status_dot_class(&thread_status) }
+                                    span { class: status_dot_class(thread_status) }
                                     span { "{thread_status}" }
                                 }
                             }
@@ -223,6 +223,13 @@ fn PendingRequestsView(
 
 fn composer_is_disabled(error: Option<&str>, list_error: Option<&str>) -> bool {
     error.is_some() || list_error.is_some()
+}
+
+fn visible_header_thread_status(status: Option<&str>) -> Option<&str> {
+    match status {
+        Some("idle") | None => None,
+        Some(status) => Some(status),
+    }
 }
 
 #[component]

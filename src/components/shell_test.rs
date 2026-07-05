@@ -1,6 +1,6 @@
 use super::{
     composer_is_disabled, empty_thread_message, header_copy_text, notice_class, status_dot_class,
-    AppNoticeTone,
+    visible_header_thread_status, AppNoticeTone,
 };
 
 #[test]
@@ -33,6 +33,16 @@ fn status_dot_highlights_active_states() {
 fn notice_class_distinguishes_info_and_error() {
     assert!(notice_class(&AppNoticeTone::Info).contains("text-ink"));
     assert!(notice_class(&AppNoticeTone::Error).contains("text-bad"));
+}
+
+#[test]
+fn visible_header_thread_status_hides_idle() {
+    assert_eq!(visible_header_thread_status(None), None);
+    assert_eq!(visible_header_thread_status(Some("idle")), None);
+    assert_eq!(
+        visible_header_thread_status(Some("running")),
+        Some("running")
+    );
 }
 
 #[test]

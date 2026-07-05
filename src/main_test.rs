@@ -1,14 +1,14 @@
 use super::{
-    app_notice, choose_default_model, choose_selected_thread_id, filter_conversations_for_search,
-    live_refresh_should_continue, optional_string, protected_thread_is_listed,
-    restart_thread_resource, should_apply_initial_url_thread_id, should_auto_select_thread,
-    stale_streaming_status, stream_frames_end_turn, stream_frames_imply_refresh,
-    thread_id_for_submit, thread_id_from_search, thread_resource_matches, ThreadResourcePayload,
+    append_local_lifecycle_notices, choose_default_model, choose_selected_thread_id,
+    default_effort_if_empty, filter_conversations_for_search, live_refresh_should_continue,
+    optional_string, protected_thread_is_listed, restart_thread_resource,
+    should_apply_initial_url_thread_id, should_auto_select_thread, stream_frames_end_turn,
+    stream_frames_imply_refresh, thread_id_for_submit, thread_id_from_search,
+    thread_resource_matches, top_app_notice, LocalLifecycleNotice, ThreadResourcePayload,
     ThreadResourceRefresh,
 };
 use crate::app_server::{AppServerPushedFrame, AppServerStreamResponse};
-use crate::components::shell::AppNoticeTone;
-use crate::types::{ConversationSummary, ModelSummary};
+use crate::types::{ConversationSummary, ModelSummary, ThreadItem, Turn};
 use serde_json::json;
 
 fn summary(id: &str) -> ConversationSummary {
@@ -350,6 +350,13 @@ fn optional_string_discards_blank_values() {
 }
 
 #[test]
+fn blank_effort_defaults_to_medium() {
+    assert_eq!(default_effort_if_empty(String::new()), "medium");
+    assert_eq!(default_effort_if_empty("  ".to_string()), "medium");
+    assert_eq!(default_effort_if_empty("high".to_string()), "high");
+}
+
+#[test]
 fn new_chat_submit_ignores_stale_selected_thread() {
     assert_eq!(
         thread_id_for_submit(Some("stale-thread".to_string()), true),
@@ -456,63 +463,56 @@ fn live_refresh_stops_when_user_switches_threads() {
 }
 
 #[test]
-fn app_notice_prefers_errors_over_progress() {
-    let notice = app_notice(
-        Some("Prompt failed"),
-        None,
-        None,
-        Some("Streaming response..."),
-        Some("running"),
-    )
-    .expect("notice");
-
-    assert_eq!(notice.message, "Prompt failed");
-    assert_eq!(notice.tone, AppNoticeTone::Error);
+fn top_app_notice_is_disabled() {
+    assert!(top_app_notice().is_none());
 }
 
 #[test]
-fn app_notice_shows_stream_error_detail() {
-    let notice = app_notice(
-        Some("simulated provider failure"),
-        None,
-        None,
-        Some("Streaming response..."),
-        Some("system error"),
-    )
-    .expect("notice");
+fn local_lifecycle_notices_are_appended_to_selected_thread_only() {
+    let turns = vec![Turn {
+        user_message: Some("hello".to_string()),
+        items: Vec::new(),
+        turn_id: Some("turn-1".to_string()),
+        work_duration_ms: None,
+    }];
+    let notices = vec![
+        LocalLifecycleNotice {
+            thread_id: "thread-1".to_string(),
+            item: ThreadItem::LifecycleNotice {
+                id: "notice-1".to_string(),
+                text: "Model changed to gpt-5".to_string(),
+            },
+        },
+        LocalLifecycleNotice {
+            thread_id: "thread-2".to_string(),
+            item: ThreadItem::LifecycleNotice {
+                id: "notice-2".to_string(),
+                text: "Model changed to gpt-4".to_string(),
+            },
+        },
+    ];
 
-    assert_eq!(notice.message, "simulated provider failure");
-    assert_eq!(notice.tone, AppNoticeTone::Error);
-}
+    let updated = append_local_lifecycle_notices(turns, Some("thread-1"), &notices);
 
-#[test]
-fn app_notice_hides_stale_streaming_when_thread_is_done() {
-    assert!(stale_streaming_status(
-        "Streaming response...",
-        Some("system error")
+    assert_eq!(updated.len(), 2);
+    assert_eq!(updated[1].items.len(), 1);
+    assert!(matches!(
+        &updated[1].items[0],
+        ThreadItem::LifecycleNotice { text, .. } if text == "Model changed to gpt-5"
     ));
-    assert!(app_notice(
-        None,
-        None,
-        None,
-        Some("Streaming response..."),
-        Some("idle")
-    )
-    .is_none());
 }
 
 #[test]
-fn app_notice_does_not_escalate_system_error_status() {
-    assert!(app_notice(None, None, None, None, Some("system error")).is_none());
-}
+fn local_lifecycle_notices_do_not_replace_empty_new_chat() {
+    let notices = vec![LocalLifecycleNotice {
+        thread_id: "new-chat".to_string(),
+        item: ThreadItem::LifecycleNotice {
+            id: "notice-1".to_string(),
+            text: "Model changed to gpt-5".to_string(),
+        },
+    }];
 
-#[test]
-fn app_notice_shows_active_progress() {
-    let notice =
-        app_notice(None, None, None, Some("Submitting..."), Some("running")).expect("notice");
-
-    assert_eq!(notice.message, "Submitting...");
-    assert_eq!(notice.tone, AppNoticeTone::Info);
+    assert!(append_local_lifecycle_notices(Vec::new(), Some("new-chat"), &notices).is_empty());
 }
 
 #[derive(Default)]

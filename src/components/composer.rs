@@ -80,8 +80,8 @@ pub fn Composer(
                                 && !event.modifiers().contains(Modifiers::SHIFT)
                             {
                                 event.prevent_default();
-                                let prompt = { prompt_text.peek().trim().to_string() };
-                                if prompt.is_empty() {
+                                let prompt = { prompt_text.peek().clone() };
+                                if prompt.trim().is_empty() {
                                     return;
                                 }
                                 prompt_text.set(String::new());
@@ -99,8 +99,8 @@ pub fn Composer(
                         aria_label: "Send prompt",
                         "data-testid": "composer-send-button",
                         onclick: move |_| {
-                            let prompt = { prompt_text.peek().trim().to_string() };
-                            if prompt.is_empty() {
+                            let prompt = { prompt_text.peek().clone() };
+                            if prompt.trim().is_empty() {
                                 return;
                             }
                             prompt_text.set(String::new());
@@ -270,7 +270,7 @@ fn SelectChevron(open: bool) -> Element {
 }
 
 fn normalize_prompt_text(value: &str) -> String {
-    value.split_whitespace().collect::<Vec<_>>().join(" ")
+    value.replace("\r\n", " ").replace(['\r', '\n'], " ")
 }
 
 pub fn estimate_context_usage(turns: &[Turn], max_tokens: Option<u64>) -> ContextUsage {
@@ -425,7 +425,7 @@ pub fn filter_select_options(
 
 pub fn selected_effort_label(selected_effort: &str) -> String {
     if selected_effort.trim().is_empty() {
-        "Effort".to_string()
+        effort_label("medium")
     } else {
         effort_label(selected_effort)
     }

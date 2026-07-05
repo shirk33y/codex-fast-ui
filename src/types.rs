@@ -331,6 +331,10 @@ pub enum ThreadItem {
     ContextCompaction {
         id: String,
     },
+    LifecycleNotice {
+        id: String,
+        text: String,
+    },
     EnteredReviewMode {
         id: String,
         review: String,

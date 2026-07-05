@@ -6,19 +6,22 @@ mod render;
 mod state;
 mod types;
 
-use components::shell::{AppNotice, AppNoticeTone};
+use components::shell::AppNotice;
 use dioxus::prelude::*;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use tracing_subscriber::EnvFilter;
-use types::{ConversationSummary, ModelSummary, PendingRequestAction, Turn};
+use types::{ConversationSummary, ModelSummary, PendingRequestAction, ThreadItem, Turn};
 
 const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
 const DEFAULT_MODEL: &str = "opencode-zen/big-pickle";
 const NEW_CHAT_THREAD_ID: &str = "new-chat";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const SELECTED_MODEL_STORAGE_KEY: &str = "codex-fast-ui.selected-model";
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const SELECTED_EFFORT_STORAGE_KEY: &str = "codex-fast-ui.selected-effort";
+const DEFAULT_EFFORT: &str = "medium";
 
 #[derive(Clone, Debug, PartialEq)]
 struct LiveThreadSnapshot {
@@ -28,6 +31,12 @@ struct LiveThreadSnapshot {
     error: Option<String>,
     status: Option<String>,
     cwd: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct LocalLifecycleNotice {
+    thread_id: String,
+    item: ThreadItem,
 }
 
 type ThreadResourcePayload = (
@@ -123,10 +132,11 @@ fn AppContent() -> Element {
     let mut sidebar_search_query = use_signal(String::new);
     let mut new_chat_active = use_signal(|| false);
     let mut selected_model = use_signal(load_selected_model);
-    let mut selected_effort = use_signal(String::new);
+    let mut selected_effort = use_signal(load_selected_effort);
     let mut composer_status = use_signal(|| None::<String>);
     let mut composer_error = use_signal(|| None::<String>);
     let mut live_thread_snapshot = use_signal(|| None::<LiveThreadSnapshot>);
+    let local_lifecycle_notices = use_signal(Vec::<LocalLifecycleNotice>::new);
     let mut protected_thread_id = use_signal(|| None::<String>);
     let sending_prompt = use_signal(|| false);
     let refresh_nonce = use_signal(|| 0_u64);
@@ -283,6 +293,17 @@ fn AppContent() -> Element {
         }
     });
 
+    use_effect({
+        let mut selected_effort = selected_effort;
+        move || {
+            if selected_effort.peek().trim().is_empty() {
+                selected_effort.set(DEFAULT_EFFORT.to_string());
+                return;
+            }
+            save_selected_effort(&selected_effort.read());
+        }
+    });
+
     let conversations: Vec<ConversationSummary> = match thread_list {
         Some(Ok(list)) => list.conversations,
         _ => filter_conversations_for_search(
@@ -319,7 +340,12 @@ fn AppContent() -> Element {
                 None => (None, Vec::new(), None, None, None),
             })
     };
-    let (title, turns, error, thread_status, thread_cwd) = loaded_thread;
+    let (title, server_turns, error, thread_status, thread_cwd) = loaded_thread;
+    let turns = append_local_lifecycle_notices(
+        server_turns,
+        selected_id.as_deref(),
+        local_lifecycle_notices.read().as_slice(),
+    );
     let list_error = match threads.read().as_ref() {
         Some(Ok(list)) => list.error.clone(),
         Some(Err(err)) => Some(app_server::user_facing_error_message(err)),
@@ -333,19 +359,14 @@ fn AppContent() -> Element {
         ),
         None => (fallback_models(), None),
     };
-    let composer_status_value = composer_status.read().clone().or_else(|| {
-        thread_status
-            .as_ref()
-            .map(|status| format!("Thread {status}"))
-    });
-    let composer_error_value = composer_error.read().clone().or(model_error);
-    let notice = app_notice(
-        composer_error_value.as_deref(),
-        error.as_deref(),
-        list_error.as_deref(),
-        composer_status_value.as_deref(),
-        thread_status.as_deref(),
-    );
+    let composer_status_value = None::<String>;
+    let composer_error_value = composer_error
+        .read()
+        .clone()
+        .or(model_error)
+        .or_else(|| error.clone())
+        .or_else(|| list_error.clone());
+    let notice = top_app_notice();
     let current_cwd = thread_cwd.clone().or_else(|| {
         selected_thread_id.read().as_ref().and_then(|selected_id| {
             conversations
@@ -396,10 +417,30 @@ fn AppContent() -> Element {
                 sidebar_search_query.set(search_query);
             },
             on_select_model: move |model: String| {
-                selected_model.set(model);
+                let previous_model = selected_model.read().clone();
+                selected_model.set(model.clone());
+                if !model.trim().is_empty() && model != previous_model {
+                    append_local_lifecycle_notice(
+                        local_lifecycle_notices,
+                        selected_thread_id.read().clone(),
+                        format!("Model changed to {model}"),
+                    );
+                }
             },
             on_select_effort: move |effort: String| {
-                selected_effort.set(effort);
+                let next_effort = default_effort_if_empty(effort);
+                let previous_effort = default_effort_if_empty(selected_effort.read().clone());
+                selected_effort.set(next_effort.clone());
+                if next_effort != previous_effort {
+                    append_local_lifecycle_notice(
+                        local_lifecycle_notices,
+                        selected_thread_id.read().clone(),
+                        format!(
+                            "Reasoning effort changed to {}",
+                            components::composer::selected_effort_label(&next_effort)
+                        ),
+                    );
+                }
             },
             on_submit_prompt: move |prompt: String| {
                 let client_request_id = next_client_request_id();
@@ -426,7 +467,7 @@ fn AppContent() -> Element {
                     client_request_id: Some(client_request_id),
                     prompt,
                     model: optional_string(selected_model.read().clone()),
-                    effort: optional_string(selected_effort.read().clone()),
+                    effort: optional_string(default_effort_if_empty(selected_effort.read().clone())),
                     cwd: current_cwd.clone(),
                 };
                 let submitting_new_thread = request.thread_id.is_none();
@@ -589,6 +630,59 @@ fn optional_string(value: String) -> Option<String> {
     }
 }
 
+fn default_effort_if_empty(effort: String) -> String {
+    if effort.trim().is_empty() {
+        DEFAULT_EFFORT.to_string()
+    } else {
+        effort
+    }
+}
+
+fn append_local_lifecycle_notice(
+    mut notices: Signal<Vec<LocalLifecycleNotice>>,
+    thread_id: Option<String>,
+    text: String,
+) {
+    let Some(thread_id) = thread_id
+        .filter(|thread_id| !thread_id.trim().is_empty() && thread_id != NEW_CHAT_THREAD_ID)
+    else {
+        return;
+    };
+    let mut next = notices.peek().clone();
+    let id = format!("local-lifecycle-{}", next.len().saturating_add(1));
+    next.push(LocalLifecycleNotice {
+        thread_id,
+        item: ThreadItem::LifecycleNotice { id, text },
+    });
+    notices.set(next);
+}
+
+fn append_local_lifecycle_notices(
+    mut turns: Vec<Turn>,
+    selected_thread_id: Option<&str>,
+    notices: &[LocalLifecycleNotice],
+) -> Vec<Turn> {
+    let Some(selected_thread_id) =
+        selected_thread_id.filter(|thread_id| *thread_id != NEW_CHAT_THREAD_ID)
+    else {
+        return turns;
+    };
+    let items = notices
+        .iter()
+        .filter(|notice| notice.thread_id == selected_thread_id)
+        .map(|notice| notice.item.clone())
+        .collect::<Vec<_>>();
+    if !items.is_empty() {
+        turns.push(Turn {
+            user_message: None,
+            items,
+            turn_id: Some("local-lifecycle".to_string()),
+            work_duration_ms: None,
+        });
+    }
+    turns
+}
+
 fn thread_id_for_submit(
     selected_thread_id: Option<String>,
     new_chat_active: bool,
@@ -620,37 +714,8 @@ fn current_browser_url() -> Option<String> {
     None
 }
 
-fn app_notice(
-    composer_error: Option<&str>,
-    thread_error: Option<&str>,
-    list_error: Option<&str>,
-    composer_status: Option<&str>,
-    thread_status: Option<&str>,
-) -> Option<AppNotice> {
-    if let Some(message) = composer_error.or(thread_error) {
-        return Some(AppNotice {
-            message: message.to_string(),
-            tone: AppNoticeTone::Error,
-        });
-    }
-
-    if let Some(message) =
-        composer_status.filter(|status| !stale_streaming_status(status, thread_status))
-    {
-        return Some(AppNotice {
-            message: message.to_string(),
-            tone: AppNoticeTone::Info,
-        });
-    }
-
-    list_error.map(|message| AppNotice {
-        message: message.to_string(),
-        tone: AppNoticeTone::Info,
-    })
-}
-
-fn stale_streaming_status(status: &str, thread_status: Option<&str>) -> bool {
-    status == "Streaming response..." && matches!(thread_status, Some("idle" | "system error"))
+fn top_app_notice() -> Option<AppNotice> {
+    None
 }
 
 fn live_snapshot_for_selected(
@@ -887,6 +952,43 @@ fn save_selected_model(model: &str) {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn save_selected_model(_model: &str) {}
+
+#[cfg(target_arch = "wasm32")]
+fn load_selected_effort() -> String {
+    let Some(window) = web_sys::window() else {
+        return DEFAULT_EFFORT.to_string();
+    };
+    let Ok(Some(storage)) = window.local_storage() else {
+        return DEFAULT_EFFORT.to_string();
+    };
+    storage
+        .get_item(SELECTED_EFFORT_STORAGE_KEY)
+        .ok()
+        .flatten()
+        .filter(|effort| !effort.trim().is_empty())
+        .unwrap_or_else(|| DEFAULT_EFFORT.to_string())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load_selected_effort() -> String {
+    DEFAULT_EFFORT.to_string()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn save_selected_effort(effort: &str) {
+    let effort = effort.trim();
+    if effort.is_empty() {
+        return;
+    }
+    if let Some(window) = web_sys::window() {
+        if let Ok(Some(storage)) = window.local_storage() {
+            let _ = storage.set_item(SELECTED_EFFORT_STORAGE_KEY, effort);
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn save_selected_effort(_effort: &str) {}
 
 #[cfg(target_arch = "wasm32")]
 fn initial_thread_id_from_url() -> Option<String> {

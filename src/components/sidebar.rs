@@ -7,6 +7,8 @@ use std::collections::BTreeMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAX_VISIBLE_THREADS_PER_PROJECT: usize = 5;
+#[cfg(target_arch = "wasm32")]
+const RELATIVE_TIME_REFRESH_MS: u32 = 60_000;
 
 #[component]
 pub fn Sidebar(
@@ -19,6 +21,15 @@ pub fn Sidebar(
     on_select_thread: EventHandler<String>,
     on_search: EventHandler<String>,
 ) -> Element {
+    let mut relative_time_now = use_signal(now_seconds);
+    #[cfg(target_arch = "wasm32")]
+    let _relative_time_refresh = use_future(move || async move {
+        loop {
+            gloo_timers::future::TimeoutFuture::new(RELATIVE_TIME_REFRESH_MS).await;
+            relative_time_now.set(now_seconds());
+        }
+    });
+    let current_time = relative_time_now();
     let projects = group_projects(&conversations);
     let is_searching = !search_query.trim().is_empty();
     let mut collapsed_projects = use_signal(BTreeMap::<String, bool>::new);
@@ -94,6 +105,7 @@ pub fn Sidebar(
                         selected_thread_id: selected_thread_id.clone(),
                         collapsed,
                         visible_page,
+                        current_time,
                         on_toggle_project: move |cwd: String| {
                             let mut state = collapsed_projects.write();
                             let entry = state.entry(cwd).or_insert(false);
@@ -123,6 +135,7 @@ fn ProjectGroup(
     selected_thread_id: Option<String>,
     collapsed: bool,
     visible_page: usize,
+    current_time: i64,
     on_toggle_project: EventHandler<String>,
     on_show_more: EventHandler<String>,
     on_show_less: EventHandler<String>,
@@ -157,6 +170,7 @@ fn ProjectGroup(
                         ThreadRow {
                             selected: selected_thread_id.as_ref() == Some(&thread.id),
                             thread,
+                            current_time,
                             on_select_thread,
                         }
                     }
@@ -196,6 +210,7 @@ fn ProjectGroup(
 fn ThreadRow(
     thread: ConversationSummary,
     selected: bool,
+    current_time: i64,
     on_select_thread: EventHandler<String>,
 ) -> Element {
     let row_class = if selected {
@@ -204,7 +219,7 @@ fn ThreadRow(
         "group relative h-8 rounded-lg text-sm text-sidebar-ink hover:bg-sidebar-hover"
     };
 
-    let age = relative_time(thread.updated_at);
+    let age = relative_time_at(thread.updated_at, current_time);
     let active = selected && matches!(thread.status.as_str(), "active" | "running" | "in_progress");
 
     rsx! {
@@ -221,7 +236,11 @@ fn ThreadRow(
                 if active {
                     span { class: "size-3 shrink-0 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin" }
                 } else if !age.is_empty() {
-                    div { class: "shrink-0 text-xs tabular-nums text-sidebar-muted group-hover:hidden group-focus-within:hidden", "{age}" }
+                    div {
+                        class: "shrink-0 text-xs tabular-nums text-sidebar-muted group-hover:hidden group-focus-within:hidden",
+                        "data-testid": "sidebar-thread-relative-time",
+                        "{age}"
+                    }
                 }
             }
             div {
@@ -377,11 +396,10 @@ fn project_label(cwd: &str) -> String {
 #[path = "sidebar_test.rs"]
 mod sidebar_test;
 
-fn relative_time(timestamp: i64) -> String {
+fn relative_time_at(timestamp: i64, now: i64) -> String {
     if timestamp <= 0 {
         return String::new();
     }
-    let now = now_seconds();
     let delta = now.saturating_sub(timestamp);
     match delta {
         0..=59 => "now".to_string(),

@@ -203,7 +203,7 @@ fn effort_select_options_drop_auto_and_sort_values() {
 
 #[test]
 fn selected_effort_label_has_no_auto_fallback() {
-    assert_eq!(selected_effort_label(""), "Effort");
+    assert_eq!(selected_effort_label(""), "Medium");
     assert_eq!(selected_effort_label("extra_high"), "Extra High");
 }
 
@@ -211,4 +211,6 @@ fn selected_effort_label_has_no_auto_fallback() {
 fn normalize_prompt_text_removes_line_breaks() {
     assert_eq!(normalize_prompt_text("hello\nworld"), "hello world");
     assert_eq!(normalize_prompt_text("hello\r\nworld"), "hello world");
+    assert_eq!(normalize_prompt_text("hello "), "hello ");
+    assert_eq!(normalize_prompt_text("hello  world"), "hello  world");
 }

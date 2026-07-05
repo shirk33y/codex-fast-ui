@@ -4,13 +4,14 @@ use super::{
     expected_rpc_error_text, is_thread_not_found, item_from_value, model_from_value,
     pending_request_response_payload, pending_requests_from_frames,
     should_resume_before_retrying_turn, should_retry_missing_thread_with_fresh_thread,
-    summary_from_thread, thread_archive_params, thread_error_message, thread_list_params,
-    thread_not_found_rpc_error, thread_response_from_app_server_thread, thread_resume_params,
-    thread_search_params, thread_start_params, thread_status_label, turn_from_value,
-    turn_interrupt_params, turn_start_id_from_result, turn_start_params, turn_steer_params,
-    unavailable_list_response, unavailable_thread_response, user_facing_error_message,
-    visible_thread_status, AppServerFrame, AppServerPushedFrame, AppServerThread,
-    PromptSubmitRequest, TurnSteerRequest, JSONRPC_INVALID_REQUEST,
+    stream_turn_updates_via_app_server, summary_from_thread, thread_archive_params,
+    thread_error_message, thread_list_params, thread_not_found_rpc_error,
+    thread_response_from_app_server_thread, thread_resume_params, thread_search_params,
+    thread_start_params, thread_status_label, turn_from_value, turn_interrupt_params,
+    turn_start_id_from_result, turn_start_params, turn_steer_params, unavailable_list_response,
+    unavailable_thread_response, user_facing_error_message, visible_thread_status, AppServerFrame,
+    AppServerPushedFrame, AppServerThread, PromptSubmitRequest, TurnSteerRequest,
+    JSONRPC_INVALID_REQUEST,
 };
 use crate::types::{
     ConversationSummary, HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind,
@@ -41,6 +42,17 @@ fn rate_limit_error_gets_user_facing_banner() {
     let message =
         user_facing_error_message("ResponseTooManyFailedAttempts { http_status_code: Some(429) }");
     assert_eq!(message, "Rate limit reached. Try again later.");
+}
+
+#[test]
+fn archived_session_error_gets_unarchive_command() {
+    let message = user_facing_error_message(
+        "thread/resume failed: session 019f3377-cc41-7b73-aad6-5b57026a85d6 is archived. Run `codex unarchive 019f3377-cc41-7b73-aad6-5b57026a85d6` to unarchive it first. (code -32600)",
+    );
+    assert_eq!(
+        message,
+        "Thread is archived. Run `codex unarchive 019f3377-cc41-7b73-aad6-5b57026a85d6` to unarchive it first."
+    );
 }
 
 #[test]
@@ -182,6 +194,7 @@ fn turn_start_response_requires_turn_id() {
 #[derive(Clone)]
 enum ScriptedRpcResponse {
     Result(Value),
+    ResultWithPushes { result: Value, pushes: Vec<Value> },
     Error(Value),
 }
 
@@ -200,6 +213,18 @@ fn rpc_result(method: &'static str, result: Value) -> ScriptedRpcStep {
     ScriptedRpcStep {
         method: method.to_string(),
         response: ScriptedRpcResponse::Result(result),
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn rpc_result_with_pushes(
+    method: &'static str,
+    result: Value,
+    pushes: Vec<Value>,
+) -> ScriptedRpcStep {
+    ScriptedRpcStep {
+        method: method.to_string(),
+        response: ScriptedRpcResponse::ResultWithPushes { result, pushes },
     }
 }
 
@@ -274,8 +299,11 @@ async fn spawn_scripted_app_server(
                     }
                 })
             } else {
-                match step.response {
+                match step.response.clone() {
                     ScriptedRpcResponse::Result(result) => json!({ "id": id, "result": result }),
+                    ScriptedRpcResponse::ResultWithPushes { result, .. } => {
+                        json!({ "id": id, "result": result })
+                    }
                     ScriptedRpcResponse::Error(error) => json!({ "id": id, "error": error }),
                 }
             };
@@ -284,6 +312,15 @@ async fn spawn_scripted_app_server(
             ))
             .await
             .expect("send scripted app-server response");
+            if let ScriptedRpcResponse::ResultWithPushes { pushes, .. } = step.response {
+                for push in pushes {
+                    ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                        push.to_string().into(),
+                    ))
+                    .await
+                    .expect("send scripted app-server push");
+                }
+            }
         }
     });
 
@@ -513,6 +550,70 @@ async fn new_chat_missing_thread_starts_fresh_thread_before_retrying_turn_start(
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 #[tokio::test]
+async fn live_stream_drains_one_pushed_frame_per_tick_until_turn_completed() {
+    let (url, _calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result_with_pushes(
+            "turn/start",
+            json!({ "turn": { "id": "turn-1" } }),
+            vec![
+                json!({
+                    "method": "item/updated",
+                    "params": { "threadId": "thread-1", "item": { "id": "agent-1" } }
+                }),
+                json!({
+                    "method": "item/completed",
+                    "params": { "threadId": "thread-1", "item": { "id": "agent-1" } }
+                }),
+                json!({
+                    "method": "turn/completed",
+                    "params": { "threadId": "thread-1", "turn": { "id": "turn-1" } }
+                }),
+            ],
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response = submit_prompt_with_client(client, test_prompt_request(Some("thread-1")))
+        .await
+        .expect("submit prompt");
+    assert!(response.pushed_frames.is_empty());
+
+    let first = stream_turn_updates_via_app_server("thread-1")
+        .await
+        .expect("first stream tick");
+    assert_eq!(first.frames.len(), 1);
+    assert_eq!(first.frames[0].method, "item/updated");
+    assert!(!first.closed);
+
+    let second = stream_turn_updates_via_app_server("thread-1")
+        .await
+        .expect("second stream tick");
+    assert_eq!(second.frames.len(), 1);
+    assert_eq!(second.frames[0].method, "item/completed");
+    assert!(!second.closed);
+
+    let third = stream_turn_updates_via_app_server("thread-1")
+        .await
+        .expect("third stream tick");
+    assert_eq!(third.frames.len(), 1);
+    assert_eq!(third.frames[0].method, "turn/completed");
+    assert!(third.closed);
+
+    let after_completed = stream_turn_updates_via_app_server("thread-1")
+        .await
+        .expect("after completed stream tick");
+    handle.abort();
+
+    assert!(after_completed.frames.is_empty());
+    assert!(after_completed.closed);
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
 async fn resumed_turn_start_response_still_requires_turn_id() {
     let (url, calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
@@ -608,7 +709,7 @@ fn not_loaded_status_is_not_user_visible() {
 }
 
 #[test]
-fn turn_start_params_trim_prompt_and_omit_empty_options() {
+fn turn_start_params_preserve_prompt_and_omit_empty_options() {
     let params = turn_start_params(
         "thread-1",
         &PromptSubmitRequest {
@@ -623,7 +724,7 @@ fn turn_start_params_trim_prompt_and_omit_empty_options() {
 
     assert_eq!(params["threadId"], "thread-1");
     assert_eq!(params["input"][0]["type"], "text");
-    assert_eq!(params["input"][0]["text"], "hello");
+    assert_eq!(params["input"][0]["text"], "  hello  ");
     assert!(params["model"].is_null());
     assert_eq!(params["effort"], "high");
 }
@@ -752,7 +853,7 @@ fn turn_interrupt_params_match_app_server_contract() {
 }
 
 #[test]
-fn turn_steer_params_trim_text_and_keep_expected_turn() {
+fn turn_steer_params_preserve_text_and_keep_expected_turn() {
     let params = turn_steer_params(&TurnSteerRequest {
         thread_id: "thread-1".to_string(),
         expected_turn_id: "turn-1".to_string(),
@@ -765,7 +866,7 @@ fn turn_steer_params_trim_text_and_keep_expected_turn() {
     assert_eq!(params["clientUserMessageId"], "client-1");
     assert_eq!(
         params["input"],
-        json!([{"type": "text", "text": "focus tests"}])
+        json!([{"type": "text", "text": "  focus tests  "}])
     );
 }
 

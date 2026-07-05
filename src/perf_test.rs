@@ -264,6 +264,10 @@ fn sample_items() -> Vec<ThreadItem> {
             kind: "spawn".into(),
         },
         ThreadItem::ContextCompaction { id: "cc1".into() },
+        ThreadItem::LifecycleNotice {
+            id: "ln1".into(),
+            text: "Model changed to gpt-5".into(),
+        },
         ThreadItem::EnteredReviewMode {
             id: "er1".into(),
             review: "review".into(),
@@ -302,8 +306,9 @@ fn sample_item_cases() -> Vec<(&'static str, ThreadItem)> {
                 13 => "render_item_collab",
                 14 => "render_item_subagent",
                 15 => "render_item_context_compaction",
-                16 => "render_item_review_entered",
-                17 => "render_item_review_exited",
+                16 => "render_item_lifecycle_notice",
+                17 => "render_item_review_entered",
+                18 => "render_item_review_exited",
                 _ => "render_item_raw",
             };
             (label, item)
@@ -386,6 +391,7 @@ fn item_payload_size(item: &ThreadItem) -> usize {
         ThreadItem::CollabAgentToolCall { tool, status, .. } => tool.len() + status.len(),
         ThreadItem::SubAgentActivity { kind, .. } => kind.len(),
         ThreadItem::ContextCompaction { .. } => 1,
+        ThreadItem::LifecycleNotice { text, .. } => text.len(),
         ThreadItem::EnteredReviewMode { review, .. }
         | ThreadItem::ExitedReviewMode { review, .. } => review.len(),
         ThreadItem::Raw { label, data, .. } => label.len() + data.to_string().len(),

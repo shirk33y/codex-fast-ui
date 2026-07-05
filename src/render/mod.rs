@@ -115,6 +115,9 @@ pub fn render_item(item: &ThreadItem) -> Element {
         ThreadItem::ContextCompaction { .. } => {
             rsx! { ContextCompactionView { } }
         }
+        ThreadItem::LifecycleNotice { text, .. } => {
+            rsx! { LifecycleNoticeView { text: text.clone() } }
+        }
         ThreadItem::EnteredReviewMode { review, .. }
         | ThreadItem::ExitedReviewMode { review, .. } => {
             rsx! { ReviewModeView { review: review.clone() } }
