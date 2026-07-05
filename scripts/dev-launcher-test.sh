@@ -38,6 +38,14 @@ EOF
 chmod +x "$lock_test_dir/scripts/app-server.sh"
 
 rm -f "$lock_test_dir/.tmp/dev-lock-holder-ready"
+mkdir -p "$lock_test_dir/target/dx/codex-fast-ui/debug/web"
+cat >"$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test" <<'EOF'
+#!/usr/bin/env bash
+sleep 60
+EOF
+chmod +x "$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test"
+"$repo_root/$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test" &
+generated_server_pid="$!"
 bash -c '
   set -euo pipefail
   cd "$1"
@@ -51,6 +59,8 @@ lock_holder_pid="$!"
 cleanup_lock_holder() {
   kill "$lock_holder_pid" 2>/dev/null || true
   wait "$lock_holder_pid" 2>/dev/null || true
+  kill "$generated_server_pid" 2>/dev/null || true
+  wait "$generated_server_pid" 2>/dev/null || true
   rm -rf "$lock_test_dir"
 }
 trap cleanup_lock_holder EXIT
@@ -102,6 +112,21 @@ if kill -0 "$lock_holder_pid" 2>/dev/null; then
   exit 1
 fi
 wait "$lock_holder_pid" 2>/dev/null || true
+
+for _ in {1..50}; do
+  if ! kill -0 "$generated_server_pid" 2>/dev/null; then
+    break
+  fi
+  sleep 0.1
+done
+
+if kill -0 "$generated_server_pid" 2>/dev/null; then
+  kill "$generated_server_pid" 2>/dev/null || true
+  wait "$generated_server_pid" 2>/dev/null || true
+  printf 'expected stop-stale-dioxus to stop generated dioxus server\n' >&2
+  exit 1
+fi
+wait "$generated_server_pid" 2>/dev/null || true
 rm -rf "$lock_test_dir"
 trap - EXIT
 
@@ -140,6 +165,8 @@ chmod +x "$watchdog_dir/scripts/app-server.sh"
 cat >"$watchdog_dir/bin/dx" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
+printf '%s\n' "$*" >.tmp/dx-last-args
+printf '%s\n' "${CODEX_APP_SERVER_WS:-}" >.tmp/dx-last-ws
 count_file=".tmp/dx-count"
 count="$(cat "$count_file" 2>/dev/null || printf '0')"
 count="$((count + 1))"
@@ -185,9 +212,22 @@ if [[ "$watchdog_output" != *"process crashed status=42"* || "$watchdog_output" 
   exit 1
 fi
 
+dx_args="$(cat "$watchdog_dir/.tmp/dx-last-args")"
+if [[ "$dx_args" != *"--watch true"* || "$dx_args" != *"--session-cache-dir .tmp/dx-session-cache"* ]]; then
+  printf 'expected dx serve to use watch and session cache, got:\n%s\n' "$dx_args" >&2
+  exit 1
+fi
+
+dx_ws="$(cat "$watchdog_dir/.tmp/dx-last-ws")"
+if [[ "$dx_ws" != "ws://127.0.0.1:4500" ]]; then
+  printf 'expected dx serve to receive app-server ws url, got: %s\n' "$dx_ws" >&2
+  exit 1
+fi
+
 rm -f "$watchdog_dir/.tmp/dx-count"
+persistent_output_file=".tmp/persistent-output"
 set +e
-persistent_output="$(
+(
   cd "$watchdog_dir" &&
     PATH="$PWD/bin:$PATH" \
     FAKE_DX_MODE=fail \
@@ -196,10 +236,11 @@ persistent_output="$(
     CODEX_FAST_UI_WATCHDOG_FAST_WINDOW=60 \
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=0 \
     CODEX_FAST_UI_PORT=10110 \
-    timeout 2 scripts/dev.sh web
-)"
+    timeout --kill-after=1 2 scripts/dev.sh web >"$persistent_output_file" 2>&1
+)
 persistent_status="$?"
 set -e
+persistent_output="$(cat "$watchdog_dir/$persistent_output_file")"
 
 if [[ "$persistent_status" -ne 124 ]]; then
   printf 'expected default watchdog to keep retrying until timeout, got %s\n%s\n' "$persistent_status" "$persistent_output" >&2

@@ -27,6 +27,16 @@ find_dx_serve() {
     awk '($2 == "dx" || $2 == "dioxus") && $0 ~ /(^| )serve( |$)/ {print $1, substr($0, index($0,$3))}'
 }
 
+find_dioxus_generated_servers() {
+  local pid command
+  while read -r pid command; do
+    [[ -n "${pid:-}" ]] || continue
+    if [[ "$command" == *"$repo_root/target/dx/"*"/server-"* ]]; then
+      printf '%s %s\n' "$pid" "$command"
+    fi
+  done < <(ps -eo pid=,args=)
+}
+
 find_dev_lock_holders() {
   [[ -e "$lock_file" ]] || return 0
 
@@ -61,6 +71,12 @@ while read -r pid command; do
   fi
 done < <(find_dx_serve)
 
+while read -r pid command; do
+  [[ -n "${pid:-}" ]] || continue
+  is_self_or_ancestor "$pid" && continue
+  stop_pid "$pid" "dioxus generated server" "$command"
+done < <(find_dioxus_generated_servers)
+
 while read -r pid; do
   [[ -n "${pid:-}" ]] || continue
   stop_pid "$pid" "dev lock holder" "$(process_command "$pid")"
@@ -79,6 +95,14 @@ while read -r pid command; do
     kill -9 "$pid" 2>/dev/null || true
   fi
 done < <(find_dx_serve)
+
+while read -r pid command; do
+  [[ -n "${pid:-}" ]] || continue
+  is_self_or_ancestor "$pid" && continue
+  kill -0 "$pid" 2>/dev/null || continue
+  printf 'force-stopping stale dioxus generated server pid=%s cmd=%s\n' "$pid" "$command"
+  kill -9 "$pid" 2>/dev/null || true
+done < <(find_dioxus_generated_servers)
 
 while read -r pid; do
   [[ -n "${pid:-}" ]] || continue

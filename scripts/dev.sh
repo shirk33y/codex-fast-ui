@@ -12,6 +12,10 @@ mode="${1:-web}"
 web_addr="${CODEX_FAST_UI_ADDR:-127.0.0.1}"
 web_port="${CODEX_FAST_UI_PORT:-10000}"
 web_url="http://${web_addr}:${web_port}/"
+app_server_addr="${CODEX_APP_SERVER_ADDR:-127.0.0.1}"
+app_server_port="${CODEX_APP_SERVER_PORT:-4500}"
+app_server_ws="ws://${app_server_addr}:${app_server_port}"
+dx_session_cache=".tmp/dx-session-cache"
 watchdog_initial_delay="${CODEX_FAST_UI_WATCHDOG_DELAY:-2}"
 watchdog_max_delay="${CODEX_FAST_UI_WATCHDOG_MAX_DELAY:-30}"
 watchdog_fast_window="${CODEX_FAST_UI_WATCHDOG_FAST_WINDOW:-10}"
@@ -140,7 +144,8 @@ case "$mode" in
     : >"$log_file"
     run_without_dev_lock scripts/stop-stale-dioxus.sh
     printf 'codex-fast-ui web UI: %s\n' "$web_url"
-    watch_ui "web UI" dx serve \
+    mkdir -p "$dx_session_cache"
+    watch_ui "web UI" env "CODEX_APP_SERVER_WS=${CODEX_APP_SERVER_WS:-$app_server_ws}" dx serve \
       --web \
       --port "$web_port" \
       --addr "$web_addr" \
@@ -150,6 +155,8 @@ case "$mode" in
       --interactive false \
       --fullstack true \
       --force-sequential true \
+      --watch true \
+      --session-cache-dir "$dx_session_cache" \
       --no-default-features
     ;;
   blitz | native | desktop)
