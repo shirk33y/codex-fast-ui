@@ -1,11 +1,12 @@
 use super::{
     auto_response_actions_from_frames, classify_app_server_frame, is_thread_not_found,
     item_from_value, model_from_value, pending_request_response_payload,
-    pending_requests_from_frames, summary_from_thread, thread_archive_params, thread_list_params,
-    thread_search_params, thread_start_params, thread_status_label, turn_from_value,
-    turn_interrupt_params, turn_start_params, turn_steer_params, unavailable_list_response,
-    unavailable_thread_response, user_facing_error_message, visible_thread_status, AppServerFrame,
-    AppServerPushedFrame, PromptSubmitRequest, TurnSteerRequest,
+    pending_requests_from_frames, should_retry_missing_thread_with_fresh_thread,
+    summary_from_thread, thread_archive_params, thread_list_params, thread_search_params,
+    thread_start_params, thread_status_label, turn_from_value, turn_interrupt_params,
+    turn_start_params, turn_steer_params, unavailable_list_response, unavailable_thread_response,
+    user_facing_error_message, visible_thread_status, AppServerFrame, AppServerPushedFrame,
+    PromptSubmitRequest, TurnSteerRequest,
 };
 use crate::types::{
     HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind, PendingRequestResponse,
@@ -66,6 +67,18 @@ fn thread_not_found_errors_trigger_new_thread_retry() {
         "thread not found: 019f1d65-461d-7663-b8d9-c68df22ba3b9"
     ));
     assert!(!is_thread_not_found("turn/start failed: permission denied"));
+}
+
+#[test]
+fn missing_thread_retry_only_applies_to_new_chat_start() {
+    let error = "thread not found: 019f1d65-461d-7663-b8d9-c68df22ba3b9";
+
+    assert!(should_retry_missing_thread_with_fresh_thread(false, error));
+    assert!(!should_retry_missing_thread_with_fresh_thread(true, error));
+    assert!(!should_retry_missing_thread_with_fresh_thread(
+        false,
+        "turn/start failed: permission denied"
+    ));
 }
 
 #[test]

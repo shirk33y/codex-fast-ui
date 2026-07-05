@@ -1,5 +1,6 @@
 use super::{
-    empty_thread_message, header_copy_text, notice_class, status_dot_class, AppNoticeTone,
+    composer_is_disabled, empty_thread_message, header_copy_text, notice_class, status_dot_class,
+    AppNoticeTone,
 };
 
 #[test]
@@ -32,6 +33,13 @@ fn status_dot_highlights_active_states() {
 fn notice_class_distinguishes_info_and_error() {
     assert!(notice_class(&AppNoticeTone::Info).contains("text-ink"));
     assert!(notice_class(&AppNoticeTone::Error).contains("text-bad"));
+}
+
+#[test]
+fn composer_remains_available_after_thread_system_error() {
+    assert!(!composer_is_disabled(None, None));
+    assert!(composer_is_disabled(Some("thread read failed"), None));
+    assert!(composer_is_disabled(None, Some("thread list failed")));
 }
 
 #[test]

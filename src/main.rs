@@ -178,6 +178,19 @@ fn AppContent() -> Element {
     let thread_result = thread.read().clone();
     let model_result = models.read().clone();
 
+    let url_thread_id_synced = use_signal(|| false);
+    use_effect({
+        let selected_thread_id = selected_thread_id;
+        let new_chat_active = new_chat_active;
+        move || {
+            sync_initial_url_thread_id_once(
+                url_thread_id_synced,
+                selected_thread_id,
+                new_chat_active,
+            );
+        }
+    });
+
     use_effect({
         let mut cached_threads = cached_threads;
         let mut selected_thread_id = selected_thread_id;
@@ -534,10 +547,7 @@ fn app_notice(
     composer_status: Option<&str>,
     thread_status: Option<&str>,
 ) -> Option<AppNotice> {
-    if let Some(message) = composer_error
-        .or(thread_error)
-        .or_else(|| thread_status.filter(|status| *status == "system error"))
-    {
+    if let Some(message) = composer_error.or(thread_error) {
         return Some(AppNotice {
             message: message.to_string(),
             tone: AppNoticeTone::Error,
@@ -807,6 +817,45 @@ fn initial_thread_id_from_url() -> Option<String> {
 }
 
 #[cfg(target_arch = "wasm32")]
+fn sync_initial_url_thread_id_once(
+    mut synced: Signal<bool>,
+    mut selected_thread_id: Signal<Option<String>>,
+    mut new_chat_active: Signal<bool>,
+) {
+    if synced() {
+        return;
+    }
+    synced.set(true);
+    let url_thread_id = initial_thread_id_from_url();
+    if should_apply_initial_url_thread_id(
+        selected_thread_id.peek().as_deref(),
+        url_thread_id.as_deref(),
+    ) {
+        selected_thread_id.set(url_thread_id);
+        new_chat_active.set(false);
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn sync_initial_url_thread_id_once(
+    _synced: Signal<bool>,
+    _selected_thread_id: Signal<Option<String>>,
+    _new_chat_active: Signal<bool>,
+) {
+}
+
+fn should_apply_initial_url_thread_id(
+    selected_thread_id: Option<&str>,
+    url_thread_id: Option<&str>,
+) -> bool {
+    let Some(url_thread_id) = url_thread_id else {
+        return false;
+    };
+    let url_thread_id = url_thread_id.trim();
+    !url_thread_id.is_empty() && selected_thread_id != Some(url_thread_id)
+}
+
+#[cfg(target_arch = "wasm32")]
 fn push_thread_id_to_url(thread_id: Option<&str>) {
     use wasm_bindgen::JsValue;
 
@@ -864,16 +913,7 @@ fn should_auto_select_thread(
     if searching_sidebar {
         return false;
     }
-    let Some(selected_thread_id) = selected_thread_id else {
-        return true;
-    };
-    thread_list
-        .map(|threads| {
-            !threads
-                .iter()
-                .any(|thread| thread.id.as_str() == selected_thread_id)
-        })
-        .unwrap_or(false)
+    selected_thread_id.is_none() && thread_list.is_some()
 }
 
 fn filter_conversations_for_search(

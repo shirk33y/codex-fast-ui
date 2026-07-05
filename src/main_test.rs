@@ -1,9 +1,9 @@
 use super::{
     app_notice, choose_default_model, choose_selected_thread_id, filter_conversations_for_search,
     live_poll_delay_ms, live_refresh_should_continue, optional_string, protected_thread_is_listed,
-    restart_thread_resource, should_auto_select_thread, stale_streaming_status,
-    stream_frames_imply_refresh, thread_id_for_submit, thread_resource_matches,
-    ThreadResourcePayload, ThreadResourceRefresh,
+    restart_thread_resource, should_apply_initial_url_thread_id, should_auto_select_thread,
+    stale_streaming_status, stream_frames_imply_refresh, thread_id_for_submit,
+    thread_resource_matches, ThreadResourcePayload, ThreadResourceRefresh,
 };
 use crate::app_server::{AppServerPushedFrame, AppServerStreamResponse};
 use crate::components::shell::AppNoticeTone;
@@ -85,7 +85,7 @@ fn new_chat_mode_prevents_auto_selecting_first_thread() {
         false,
         Some(&threads)
     ));
-    assert!(should_auto_select_thread(
+    assert!(!should_auto_select_thread(
         Some("stale-thread"),
         false,
         false,
@@ -132,7 +132,7 @@ fn protected_new_thread_is_not_replaced_by_stale_thread_list() {
         false,
         Some(&stale_threads)
     ));
-    assert!(should_auto_select_thread(
+    assert!(!should_auto_select_thread(
         Some("thread-new"),
         false,
         false,
@@ -361,6 +361,54 @@ fn new_chat_submit_ignores_stale_selected_thread() {
 }
 
 #[test]
+fn selected_thread_survives_sidebar_page_miss() {
+    let first_page = vec![summary("thread-a")];
+
+    assert!(!should_auto_select_thread(
+        Some("thread-from-url"),
+        false,
+        false,
+        false,
+        Some(&first_page)
+    ));
+}
+
+#[test]
+fn empty_selection_auto_selects_from_loaded_sidebar() {
+    let first_page = vec![summary("thread-a")];
+
+    assert!(should_auto_select_thread(
+        None,
+        false,
+        false,
+        false,
+        Some(&first_page)
+    ));
+}
+
+#[test]
+fn initial_url_thread_overrides_empty_hydrated_selection() {
+    assert!(should_apply_initial_url_thread_id(
+        None,
+        Some("thread-from-url")
+    ));
+    assert!(should_apply_initial_url_thread_id(
+        Some("new-chat"),
+        Some("thread-from-url")
+    ));
+}
+
+#[test]
+fn initial_url_thread_ignores_empty_or_current_selection() {
+    assert!(!should_apply_initial_url_thread_id(None, None));
+    assert!(!should_apply_initial_url_thread_id(None, Some("  ")));
+    assert!(!should_apply_initial_url_thread_id(
+        Some("thread-from-url"),
+        Some("thread-from-url")
+    ));
+}
+
+#[test]
 fn live_refresh_stops_when_user_switches_threads() {
     assert!(live_refresh_should_continue(
         "thread-new",
@@ -402,6 +450,11 @@ fn app_notice_hides_stale_streaming_when_thread_is_done() {
         Some("idle")
     )
     .is_none());
+}
+
+#[test]
+fn app_notice_does_not_escalate_system_error_status() {
+    assert!(app_notice(None, None, None, None, Some("system error")).is_none());
 }
 
 #[test]

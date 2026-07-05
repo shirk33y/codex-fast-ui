@@ -536,6 +536,10 @@ async fn submit_prompt_via_app_server(
         "app-server turn/start"
     );
     let mut client = AppServerClient::connect(&app_server_url()).await?;
+    let requested_existing_thread = request
+        .thread_id
+        .as_deref()
+        .is_some_and(|id| !id.trim().is_empty());
     let thread_id = match request
         .thread_id
         .as_deref()
@@ -550,7 +554,9 @@ async fn submit_prompt_via_app_server(
         .await
     {
         Ok(result) => result,
-        Err(err) if is_thread_not_found(&err) => {
+        Err(err)
+            if should_retry_missing_thread_with_fresh_thread(requested_existing_thread, &err) =>
+        {
             tracing::warn!(error = %err, "thread/start target missing; retrying with a fresh thread");
             let thread_id = start_thread(&mut client, &request).await?;
             let result = client
@@ -1346,6 +1352,13 @@ fn is_app_server_unavailable(error: &str) -> bool {
 fn is_thread_not_found(error: &str) -> bool {
     let error = error.to_ascii_lowercase();
     error.contains("thread not found")
+}
+
+fn should_retry_missing_thread_with_fresh_thread(
+    requested_existing_thread: bool,
+    error: &str,
+) -> bool {
+    !requested_existing_thread && is_thread_not_found(error)
 }
 
 pub(crate) fn unavailable_list_response(error: impl std::fmt::Display) -> AppServerListResponse {

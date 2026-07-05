@@ -59,9 +59,7 @@ pub fn AppShell(
         && error.is_none()
         && list_error.is_none()
         && (new_chat_active || conversations_empty);
-    let composer_disabled = error.is_some()
-        || list_error.is_some()
-        || matches!(thread_status.as_deref(), Some("system error"));
+    let composer_disabled = composer_is_disabled(error.as_deref(), list_error.as_deref());
 
     rsx! {
         div { class: "flex h-screen bg-page text-ink",
@@ -221,6 +219,10 @@ fn PendingRequestsView(
             }
         }
     }
+}
+
+fn composer_is_disabled(error: Option<&str>, list_error: Option<&str>) -> bool {
+    error.is_some() || list_error.is_some()
 }
 
 #[component]

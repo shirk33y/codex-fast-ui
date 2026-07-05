@@ -150,6 +150,7 @@ mkdir -p "$artifact_dir"
 : >"$ui_log"
 : >"$browser_log"
 
+agent-browser close >>"$browser_log" 2>&1 || true
 .agents/scripts/0042-stop-stale-dioxus.sh >/dev/null 2>&1 || true
 kill_port_listeners "$app_server_port"
 kill_port_listeners "$ui_port"
@@ -187,7 +188,7 @@ assert_js_true "new chat button is visible" "document.querySelector('[data-testi
 assert_js_true "sidebar thread menu exists" "document.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]')"
 assert_js_true "sidebar initially limits long project rows" "document.querySelectorAll('[data-testid=\"sidebar-thread-row\"]').length === 5"
 assert_js_true "hidden sidebar thread is not rendered before show more" "!document.querySelector('[data-thread-id=\"thread-extra-e2e-6\"]')"
-agent-browser click '[data-testid="sidebar-show-more"]' >>"$browser_log" 2>&1
+strict_browser_eval "(() => { const button=document.querySelector('[data-testid=\"sidebar-show-more\"]'); if (!button) throw new Error('missing show more button'); button.click(); return true; })()" >/dev/null
 assert_js_true "show more reveals hidden sidebar thread" "document.querySelector('[data-thread-id=\"thread-extra-e2e-6\"]')"
 assert_js_true "conversation scroll behavior is instant" "getComputedStyle(document.getElementById('thread-scroll')).scrollBehavior !== 'smooth'"
 assert_js_true "conversation starts near bottom" "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()"
