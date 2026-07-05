@@ -22,21 +22,18 @@ pub fn Sidebar(
     let projects = group_projects(&conversations);
     let is_searching = !search_query.trim().is_empty();
     let mut collapsed_projects = use_signal(BTreeMap::<String, bool>::new);
-    let mut expanded_projects = use_signal(BTreeMap::<String, bool>::new);
+    let mut project_pages = use_signal(BTreeMap::<String, usize>::new);
     let collapsed_snapshot = collapsed_projects.read().clone();
-    let expanded_snapshot = expanded_projects.read().clone();
-    let project_rows: Vec<(ConversationProject, bool, bool)> = projects
+    let page_snapshot = project_pages.read().clone();
+    let project_rows: Vec<(ConversationProject, bool, usize)> = projects
         .into_iter()
         .map(|project| {
             let collapsed = collapsed_snapshot
                 .get(&project.cwd)
                 .copied()
                 .unwrap_or(false);
-            let expanded = expanded_snapshot
-                .get(&project.cwd)
-                .copied()
-                .unwrap_or(false);
-            (project, collapsed, expanded)
+            let page = page_snapshot.get(&project.cwd).copied().unwrap_or(0);
+            (project, collapsed, page)
         })
         .collect();
 
@@ -91,21 +88,26 @@ pub fn Sidebar(
                         }
                     }
                 }
-                for (project, collapsed, expanded) in project_rows {
+                for (project, collapsed, visible_page) in project_rows {
                     ProjectGroup {
                         project,
                         selected_thread_id: selected_thread_id.clone(),
                         collapsed,
-                        expanded,
+                        visible_page,
                         on_toggle_project: move |cwd: String| {
                             let mut state = collapsed_projects.write();
                             let entry = state.entry(cwd).or_insert(false);
                             *entry = !*entry;
                         },
-                        on_toggle_show_more: move |cwd: String| {
-                            let mut state = expanded_projects.write();
-                            let entry = state.entry(cwd).or_insert(false);
-                            *entry = !*entry;
+                        on_show_more: move |cwd: String| {
+                            let mut state = project_pages.write();
+                            let entry = state.entry(cwd).or_insert(0);
+                            *entry = entry.saturating_add(1);
+                        },
+                        on_show_less: move |cwd: String| {
+                            let mut state = project_pages.write();
+                            let entry = state.entry(cwd).or_insert(0);
+                            *entry = entry.saturating_sub(1);
                         },
                         on_select_thread,
                     }
@@ -120,19 +122,22 @@ fn ProjectGroup(
     project: ConversationProject,
     selected_thread_id: Option<String>,
     collapsed: bool,
-    expanded: bool,
+    visible_page: usize,
     on_toggle_project: EventHandler<String>,
-    on_toggle_show_more: EventHandler<String>,
+    on_show_more: EventHandler<String>,
+    on_show_less: EventHandler<String>,
     on_select_thread: EventHandler<String>,
 ) -> Element {
-    let thread_window = sidebar_thread_window(&project.threads, expanded);
+    let thread_window = sidebar_thread_window(&project.threads, visible_page);
     let hidden_count = thread_window.hidden_count;
     let visible_threads = thread_window.visible;
-    let can_toggle_more = project.threads.len() > MAX_VISIBLE_THREADS_PER_PROJECT;
-    let show_more_label = if expanded { "Show less" } else { "Show more" };
+    let has_more = hidden_count > 0;
+    let has_less = visible_page > 0 && project.threads.len() > MAX_VISIBLE_THREADS_PER_PROJECT;
     let project_cwd_for_toggle = project.cwd.clone();
     let project_cwd_for_more = project.cwd.clone();
+    let project_cwd_for_less = project.cwd.clone();
     let project_cwd_attr = project.cwd.clone();
+    let project_cwd_attr_less = project.cwd.clone();
 
     rsx! {
         section { class: "mb-5",
@@ -156,17 +161,29 @@ fn ProjectGroup(
                         }
                     }
                 }
-                if can_toggle_more {
-                    button {
-                        class: "mt-1 h-7 px-8 text-left text-sm text-sidebar-muted hover:text-sidebar-ink",
-                        type: "button",
-                        aria_label: "Show more conversations",
-                        "data-testid": "sidebar-show-more",
-                        "data-project-cwd": "{project_cwd_attr}",
-                        onclick: move |_| on_toggle_show_more.call(project_cwd_for_more.clone()),
-                        "{show_more_label}"
-                        if hidden_count > 0 {
-                            span { class: "text-xs", " ({hidden_count})" }
+                if has_more || has_less {
+                    div { class: "mt-1 flex h-7 items-center gap-3 px-8 text-sm",
+                        if has_more {
+                            button {
+                                class: "text-left text-sidebar-muted hover:text-sidebar-ink",
+                                type: "button",
+                                aria_label: "Show more conversations",
+                                "data-testid": "sidebar-show-more",
+                                "data-project-cwd": "{project_cwd_attr}",
+                                onclick: move |_| on_show_more.call(project_cwd_for_more.clone()),
+                                "Show more"
+                            }
+                        }
+                        if has_less {
+                            button {
+                                class: "text-left text-sidebar-muted hover:text-sidebar-ink",
+                                type: "button",
+                                aria_label: "Show fewer conversations",
+                                "data-testid": "sidebar-show-less",
+                                "data-project-cwd": "{project_cwd_attr_less}",
+                                onclick: move |_| on_show_less.call(project_cwd_for_less.clone()),
+                                "Show less"
+                            }
                         }
                     }
                 }
@@ -336,12 +353,13 @@ struct SidebarThreadWindow {
     hidden_count: usize,
 }
 
-fn sidebar_thread_window(threads: &[ConversationSummary], expanded: bool) -> SidebarThreadWindow {
-    let visible_count = if expanded {
-        threads.len()
-    } else {
-        threads.len().min(MAX_VISIBLE_THREADS_PER_PROJECT)
-    };
+fn sidebar_thread_window(
+    threads: &[ConversationSummary],
+    visible_page: usize,
+) -> SidebarThreadWindow {
+    let visible_count = MAX_VISIBLE_THREADS_PER_PROJECT
+        .saturating_mul(visible_page.saturating_add(1))
+        .min(threads.len());
     SidebarThreadWindow {
         visible: threads.iter().take(visible_count).cloned().collect(),
         hidden_count: threads.len().saturating_sub(visible_count),

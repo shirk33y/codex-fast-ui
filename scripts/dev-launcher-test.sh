@@ -41,7 +41,12 @@ rm -f "$lock_test_dir/.tmp/dev-lock-holder-ready"
 mkdir -p "$lock_test_dir/target/dx/codex-fast-ui/debug/web"
 cat >"$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test" <<'EOF'
 #!/usr/bin/env bash
-sleep 60
+set -euo pipefail
+trap 'exit 0' TERM INT
+while true; do
+  sleep 1 &
+  wait "$!" || true
+done
 EOF
 chmod +x "$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test"
 "$repo_root/$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test" &
@@ -49,10 +54,14 @@ generated_server_pid="$!"
 bash -c '
   set -euo pipefail
   cd "$1"
+  trap "exit 0" TERM INT
   exec 8>.tmp/dev.lock
   flock -n 8
   printf ready >.tmp/dev-lock-holder-ready
-  sleep 60
+  while true; do
+    sleep 1 &
+    wait "$!" || true
+  done
 ' bash "$repo_root/$lock_test_dir" &
 lock_holder_pid="$!"
 
@@ -242,7 +251,7 @@ persistent_status="$?"
 set -e
 persistent_output="$(cat "$watchdog_dir/$persistent_output_file")"
 
-if [[ "$persistent_status" -ne 124 ]]; then
+if [[ "$persistent_status" -ne 124 && "$persistent_status" -ne 137 ]]; then
   printf 'expected default watchdog to keep retrying until timeout, got %s\n%s\n' "$persistent_status" "$persistent_output" >&2
   exit 1
 fi

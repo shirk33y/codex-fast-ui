@@ -40,6 +40,11 @@ find_dioxus_generated_servers() {
 find_dev_lock_holders() {
   [[ -e "$lock_file" ]] || return 0
 
+  if command -v fuser >/dev/null 2>&1; then
+    (fuser "$lock_file" 2>/dev/null || true) | tr ' ' '\n' | awk 'NF {print}'
+    return 0
+  fi
+
   local fd pid target
   for fd in /proc/[0-9]*/fd/*; do
     target="$(readlink -f "$fd" 2>/dev/null || true)"

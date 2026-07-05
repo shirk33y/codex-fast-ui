@@ -32,20 +32,28 @@ fn many_threads_are_limited_until_show_more() {
         .map(|idx| summary(&format!("thread-{idx}"), "/workspace/a", idx))
         .collect::<Vec<_>>();
 
-    let collapsed = sidebar_thread_window(&threads, false);
+    let collapsed = sidebar_thread_window(&threads, 0);
     assert_eq!(collapsed.visible.len(), MAX_VISIBLE_THREADS_PER_PROJECT);
     assert_eq!(collapsed.hidden_count, 3);
     assert_eq!(collapsed.visible[0].id, "thread-0");
 }
 
 #[test]
-fn show_more_window_expands_all_threads() {
-    let threads = (0..8)
+fn show_more_window_reveals_one_page_at_a_time() {
+    let threads = (0..13)
         .map(|idx| summary(&format!("thread-{idx}"), "/workspace/a", idx))
         .collect::<Vec<_>>();
 
-    let expanded = sidebar_thread_window(&threads, true);
-    assert_eq!(expanded.visible.len(), 8);
-    assert_eq!(expanded.hidden_count, 0);
-    assert_eq!(expanded.visible[7].id, "thread-7");
+    let second_page = sidebar_thread_window(&threads, 1);
+    assert_eq!(
+        second_page.visible.len(),
+        MAX_VISIBLE_THREADS_PER_PROJECT * 2
+    );
+    assert_eq!(second_page.hidden_count, 3);
+    assert_eq!(second_page.visible[9].id, "thread-9");
+
+    let last_page = sidebar_thread_window(&threads, 2);
+    assert_eq!(last_page.visible.len(), 13);
+    assert_eq!(last_page.hidden_count, 0);
+    assert_eq!(last_page.visible[12].id, "thread-12");
 }
