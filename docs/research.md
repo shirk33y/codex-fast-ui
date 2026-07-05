@@ -121,3 +121,83 @@ Useful as IndexedDB reference if `dioxus-client-storage` is not enough.
 
 Start from `kalosm-chat` plus official `dioxus-primitives`. Do not fork Codex.
 Use Codex as an external app-server dependency and render from protocol events.
+
+## Codex app-server client references
+
+Snapshot: 2026-07-05. These repositories were cloned under `~/stuff/codex-clients`
+and indexed with CMM as separate projects. The selection excludes clients that
+rehost, unpack, patch, or depend on Codex Desktop ASAR/webview assets. Keep
+`0xcaff/codex-web` and `friuns2/codex-web-ui` out of this research set for that
+reason.
+
+Evaluation priority:
+
+1. Full app-server flow: connect to `codex app-server`, create/resume threads,
+   switch/read threads, submit prompts with `turn/start`, receive streamed or
+   incremental turn events, interrupt/steer active turns, and handle approvals
+   or user input.
+2. Reusable client implementation: protocol code and reducers are more useful
+   than a product shell around the CLI.
+3. Maturity signals: recent commits, stars/forks, tags, contributors, and issue
+   volume.
+
+Best starting points:
+
+1. `wieslawsoltes/CodexGui` - best focused desktop-client baseline. Native
+   Avalonia UI, local stdio plus remote WS/WSS, explicit app-server methods,
+   approvals, user input, and a small enough codebase to understand quickly.
+2. `vjzning/app-codexapp` - compact mobile protocol reference. It directly
+   exercises manual `codex app-server`, thread list/detail, `turn/start`,
+   notifications, and approvals.
+3. `kcosr/codex-threads` - best CLI/TUI control-plane reference. It is not a
+   visual client, but it has broad operational coverage for list, read, search,
+   resume, send, stream, steer, interrupt, and create.
+4. `rebornix/Agmente` - strong iOS client/protocol shell with evidence for
+   thread and turn methods, event handling, and approvals.
+5. `acking-you/pocket-codex` - useful Rust/Flutter multi-device architecture.
+   Good for relay/process ideas, but broader and more WIP than a pure app-server
+   client.
+6. `K9i-0/ccpocket` - most mature product by community/activity. Useful for
+   cross-device, bridge, approval, and mobile UX ideas, but less pure because it
+   starts from an agent-hub/bridge architecture.
+
+| Repo | Kind | Stars | Forks | Open issues | Commits | Contributors | Tags | Latest tag | Last commit | Tech | CMM project |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|---|---|
+| `K9i-0/ccpocket` | mobile/bridge agent hub | 949 | 86 | 29 | 1680 | 14 | 490 | `bridge/v1.63.5` | 2026-06-12 `fe18fccdc686` | Dart/Node | `var-home-shirk3y-stuff-codex-clients-ccpocket` |
+| `milisp/codexia` | Tauri/web workstation | 806 | 86 | 13 | 1433 | 9 | 69 | `v0.40.0` | 2026-07-05 `07e403a4a38b` | TypeScript/Rust | `var-home-shirk3y-stuff-codex-clients-codexia` |
+| `rebornix/Agmente` | iOS client | 528 | 46 | 9 | 95 | 6 | 0 | - | 2026-03-21 `87f224e7d588` | Swift | `var-home-shirk3y-stuff-codex-clients-Agmente` |
+| `pwrdrvr/openclaw-codex-app-server` | Telegram/Discord plugin bridge | 266 | 36 | 43 | 113 | 2 | 19 | `v0.7.0-beta.1` | 2026-04-12 `4a87dce5d620` | TypeScript | `var-home-shirk3y-stuff-codex-clients-openclaw-codex-app-server` |
+| `mideco-tech/codex-tg` | Telegram adapter | 41 | 1 | 0 | 69 | 4 | 15 | `v0.5.0` | 2026-05-18 `ec5f8265824b` | Go | `var-home-shirk3y-stuff-codex-clients-codex-tg` |
+| `kcosr/codex-threads` | CLI/TUI control plane | 25 | 0 | 0 | 154 | 1 | 8 | `v0.2.1` | 2026-06-21 `5fdf585b8444` | Rust | `var-home-shirk3y-stuff-codex-clients-codex-threads` |
+| `pavel-voronin/codex-web-local` | lightweight web UI | 19 | 11 | 0 | 6 | 2 | 0 | - | 2026-02-24 `df9de5cfbada` | TypeScript | `var-home-shirk3y-stuff-codex-clients-codex-web-local` |
+| `Intelligence-Factory-LLC/Buffaly.CodexEmbedded` | Windows/mobile workspace | 15 | 1 | 0 | 440 | 1 | 12 | `v2026.03.07.02` | 2026-05-08 `6de05185b927` | .NET/JavaScript | `var-home-shirk3y-stuff-codex-clients-Buffaly.CodexEmbedded` |
+| `wieslawsoltes/CodexGui` | native desktop GUI | 14 | 1 | 0 | 20 | 1 | 2 | `v0.1.0` | 2026-06-29 `9ee551775a8e` | C#/.NET Avalonia | `var-home-shirk3y-stuff-codex-clients-CodexGui` |
+| `acking-you/pocket-codex` | Rust/Flutter remote client | 11 | 3 | 0 | 91 | 2 | 15 | `v0.1.6` | 2026-07-05 `cabd14ca0725` | Rust/Dart | `var-home-shirk3y-stuff-codex-clients-pocket-codex` |
+| `vjzning/app-codexapp` | compact mobile app | 2 | 0 | 0 | 22 | 1 | 3 | `v0.1.2` | 2026-06-02 `1b3970af327d` | TypeScript | `var-home-shirk3y-stuff-codex-clients-app-codexapp` |
+
+Notes:
+
+- `CodexGui` is the closest reference for a focused desktop UI even though its
+  community signal is still small.
+- `app-codexapp` is the cleanest small protocol-validation target.
+- `codex-threads` is the strongest control-plane reference for broad command
+  support, but it is not a UI reference.
+- `Agmente` is useful for mobile app-server flow and session rematerialization.
+- `ccpocket`, `pocket-codex`, `codexia`, and `Buffaly.CodexEmbedded` are better
+  sources for architecture and product behavior than minimal protocol code.
+- `codex-tg` and `openclaw-codex-app-server` are integration references for
+  remote control, approvals, status, stop, steer, and plan commands.
+- `codex-web-local` can be used as a simple web baseline, but evidence for full
+  Desktop-like flow is weaker than the stronger candidates above.
+
+Useful CMM probes:
+
+```bash
+~/.local/bin/-cmm search_graph -p <project-name> -q "thread/start turn/start approval"
+~/.local/bin/-cmm search_code -p <project-name> -q "turn/start"
+~/.local/bin/-cmm get_architecture -p <project-name>
+```
+
+When comparing protocol coverage, search for `thread/start`, `thread/list`,
+`thread/read`, `thread/resume`, `turn/start`, `turn/interrupt`, `turn/steer`,
+`codex/event`, `turn_diff`, `approval`, and `request_user_input`.
