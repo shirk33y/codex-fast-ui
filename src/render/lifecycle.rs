@@ -1,6 +1,53 @@
 use crate::types::FileChangeEntry;
 use dioxus::prelude::*;
 
+#[component]
+pub fn StatusDivider(label: String) -> Element {
+    let label = status_divider_display_label(&label);
+    rsx! {
+        div {
+            class: status_divider_class(),
+            "data-testid": "status-divider",
+            div { class: status_divider_line_class() }
+            div { class: status_divider_label_class(),
+                span { "{label}" }
+            }
+            div { class: status_divider_line_class() }
+        }
+    }
+}
+
+#[component]
+pub fn StatusLine(label: String) -> Element {
+    rsx! {
+        div {
+            class: status_line_class(),
+            "data-testid": "status-line",
+            "{label}"
+        }
+    }
+}
+
+pub(crate) fn status_divider_class() -> &'static str {
+    "my-5 flex w-full items-center gap-3 text-[14px] leading-6 text-muted"
+}
+
+pub(crate) fn status_line_class() -> &'static str {
+    "border-b border-line-soft px-4 pb-2 pt-0.5 text-[14px] leading-6 text-muted"
+}
+
+pub(crate) fn status_divider_line_class() -> &'static str {
+    "flex-1 border-t border-line"
+}
+
+pub(crate) fn status_divider_label_class() -> &'static str {
+    "flex shrink-0 items-center gap-1 whitespace-nowrap"
+}
+
+pub(crate) fn status_divider_display_label(label: &str) -> String {
+    strip_status_prefix(label).trim().to_string()
+}
+
 /// File change / patch applied indicator.
 #[component]
 pub fn FileChangeView(status: String, entries: Vec<FileChangeEntry>) -> Element {
@@ -89,41 +136,62 @@ fn file_name(path: &str) -> String {
 #[component]
 pub fn ContextCompactionView() -> Element {
     rsx! {
-        article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted italic",
-                svg {
-                    class: "size-4",
-                    view_box: "0 0 24 24",
-                    fill: "none",
-                    stroke: "currentColor",
-                    stroke_width: "2",
-                    path { d: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" }
-                    line { x1: "4", y1: "22", x2: "4", y2: "15" }
-                }
-                span { "Context window compacted" }
-            }
+        StatusDivider {
+            label: "Context automatically compacted".to_string(),
         }
     }
 }
 
 #[component]
 pub fn LifecycleNoticeView(text: String) -> Element {
+    let label = lifecycle_notice_divider_label(&text);
     rsx! {
-        article { class: "py-2 px-4",
-            div { class: "flex items-center gap-2 rounded px-3 py-2 text-sm text-muted italic",
-                svg {
-                    class: "size-4",
-                    view_box: "0 0 24 24",
-                    fill: "none",
-                    stroke: "currentColor",
-                    stroke_width: "2",
-                    circle { cx: "12", cy: "12", r: "3" }
-                    path { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8.92 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.31.22.65.22 1h.38a2 2 0 1 1 0 4h-.38c0 .35-.08.69-.22 1Z" }
-                }
-                span { "{text}" }
-            }
+        StatusDivider {
+            label,
         }
     }
+}
+
+pub(crate) fn lifecycle_notice_divider_label(text: &str) -> String {
+    status_divider_display_label(text)
+}
+
+fn strip_status_prefix(text: &str) -> &str {
+    let mut rest = text.trim_start();
+    let mut stripped_marker = false;
+
+    loop {
+        let trimmed = rest.trim_start_matches(is_status_prefix_spacing);
+        rest = trimmed;
+
+        let Some(ch) = rest.chars().next() else {
+            return rest;
+        };
+
+        if is_status_prefix_marker(ch) {
+            stripped_marker = true;
+            rest = &rest[ch.len_utf8()..];
+            continue;
+        }
+
+        if stripped_marker && matches!(ch, ':' | '-' | '\u{2013}' | '\u{2014}') {
+            rest = &rest[ch.len_utf8()..];
+            continue;
+        }
+
+        return rest;
+    }
+}
+
+fn is_status_prefix_marker(ch: char) -> bool {
+    matches!(
+        ch,
+        '\u{2611}' | '\u{2705}' | '\u{2713}' | '\u{2714}' | '\u{2717}' | '\u{2718}'
+    )
+}
+
+fn is_status_prefix_spacing(ch: char) -> bool {
+    ch.is_whitespace() || matches!(ch, '\u{200b}' | '\u{fe0e}' | '\u{fe0f}')
 }
 
 /// Review mode entry/exit indicator.
@@ -146,3 +214,7 @@ pub fn ReviewModeView(review: String) -> Element {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "lifecycle_test.rs"]
+mod lifecycle_test;
