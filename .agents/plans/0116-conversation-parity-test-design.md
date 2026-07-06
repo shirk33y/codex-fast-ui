@@ -33,6 +33,17 @@ Rust tests are the regression boundary.
   https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__final_worked_for_uses_cumulative_turn_duration.snap#L5-L12
 - Real TUI event fixture with small reasoning/message deltas:
   https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/tests/fixtures/oss-story.jsonl#L35-L605
+- App-server MCP completion reconstruction preserves invocation, result,
+  error, duration, app resource, and plugin context:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L768-L819
+- Upstream test for persisted MCP completion event reconstruction:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L2542-L2618
+- App-server turn abort handling marks the matching turn interrupted and keeps
+  current active turns separate:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L1149-L1179
+- Upstream regression for a late abort that must not interrupt a newer active
+  turn:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L3333-L3395
 
 ## Honest assessment
 
@@ -77,6 +88,21 @@ Rust tests are the regression boundary.
 | `task_complete` with `duration_ms` | append final `Worked for ...` divider once per turn |
 | `turn/aborted` / interrupt | stop active state, keep partial content, expose failure/stop status |
 
+Current reducer coverage added for this map:
+
+- `task_started`: no visible item and no synthetic turn by itself.
+- `turn_aborted`: persisted session JSON marks the matching turn as
+  `interrupted`, carries `duration_ms`, and late aborts target the old turn
+  instead of the newer active turn.
+- Live app-server `turn/aborted`: pushed WS frame is applied locally, clears the
+  active elapsed timer, sets `Turn.status = interrupted`, and avoids forcing a
+  full `thread/read` refresh.
+- `mcp_tool_call_end`: local model keeps `call_id`, `invocation.server`,
+  `invocation.tool`, dynamic arguments, `Ok` result body, `Err` error body,
+  duration, app context, resource URI, and plugin ID.
+- CLI JSON `warning` and `error`: surface as raw visible diagnostic items until
+  a richer desktop/TUI parity rendering is captured.
+
 ## Real-model capture prompt
 
 Run three separate responses to the same prompt in CLI/app-server mode:
@@ -103,6 +129,12 @@ app-server WS version of this check. It starts on `10130` by default, runs three
 turns with `gpt-5.4-mini` low effort, writes raw `frames.jsonl`, final
 `thread/read`, per-turn event counts, agent-delta sizes, and a coarse
 `incremental_deltas` / `batched_deltas` classification.
+
+Use `.agents/scripts/0125-codex-cli-json-long-conversation-capture.py` for the
+CLI JSON version of this check. It runs three separate `codex exec --json`
+captures with `gpt-5.4-mini`, `model_reasoning_effort="low"`, and read-only
+sandboxing, then writes raw JSONL, stderr, final message, and summary counts
+under `.agents/artifacts/0125-codex-cli-json-long-conversation-capture/`.
 
 ## Deterministic tests to add first
 

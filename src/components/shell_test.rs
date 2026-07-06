@@ -56,12 +56,13 @@ fn visible_header_thread_status_hides_idle() {
 #[test]
 fn turn_status_line_prefers_live_status_for_last_turn() {
     assert_eq!(
-        turn_status_line(true, Some("running"), Some(12_000), Some(12_000)).as_deref(),
+        turn_status_line(true, None, Some("running"), Some(12_000), Some(12_000)).as_deref(),
         Some("Working for 12s")
     );
     assert_eq!(
         turn_status_line(
             true,
+            None,
             Some("streaming response..."),
             Some(1_257_000),
             Some(1_257_000)
@@ -70,27 +71,27 @@ fn turn_status_line_prefers_live_status_for_last_turn() {
         Some("Working for 20m 57s")
     );
     assert_eq!(
-        turn_status_line(true, Some("running"), None, None).as_deref(),
+        turn_status_line(true, None, Some("running"), None, None).as_deref(),
         Some("Working")
     );
     assert_eq!(
-        turn_status_line(true, Some("running"), Some(999), Some(999)).as_deref(),
+        turn_status_line(true, None, Some("running"), Some(999), Some(999)).as_deref(),
         Some("Working for 0s")
     );
     assert_eq!(
-        turn_status_line(true, Some("thinking"), None, None).as_deref(),
+        turn_status_line(true, None, Some("thinking"), None, None).as_deref(),
         Some("Thinking")
     );
     assert_eq!(
-        turn_status_line(true, Some("thinking"), None, Some(61_000)).as_deref(),
+        turn_status_line(true, None, Some("thinking"), None, Some(61_000)).as_deref(),
         Some("Thinking for 1m 01s")
     );
     assert_eq!(
-        turn_status_line(true, Some("waiting on approval"), None, Some(5_000)).as_deref(),
+        turn_status_line(true, None, Some("waiting on approval"), None, Some(5_000)).as_deref(),
         Some("Reviewing approval request for 5s")
     );
     assert_eq!(
-        turn_status_line(true, Some("waiting on input"), None, None).as_deref(),
+        turn_status_line(true, None, Some("waiting on input"), None, None).as_deref(),
         Some("Waiting on input")
     );
 }
@@ -98,15 +99,15 @@ fn turn_status_line_prefers_live_status_for_last_turn() {
 #[test]
 fn turn_status_line_tracks_live_status_transitions_without_completion() {
     assert_eq!(
-        turn_status_line(true, Some("thinking"), None, Some(4_000)).as_deref(),
+        turn_status_line(true, None, Some("thinking"), None, Some(4_000)).as_deref(),
         Some("Thinking for 4s")
     );
     assert_eq!(
-        turn_status_line(true, Some("streaming response..."), None, Some(7_000)).as_deref(),
+        turn_status_line(true, None, Some("streaming response..."), None, Some(7_000)).as_deref(),
         Some("Working for 7s")
     );
     assert_eq!(
-        turn_status_line(true, Some("running"), None, Some(9_000)).as_deref(),
+        turn_status_line(true, None, Some("running"), None, Some(9_000)).as_deref(),
         Some("Working for 9s")
     );
 }
@@ -114,19 +115,41 @@ fn turn_status_line_tracks_live_status_transitions_without_completion() {
 #[test]
 fn turn_status_line_shows_work_duration_after_completion() {
     assert_eq!(
-        turn_status_line(true, Some("idle"), Some(91_000), None).as_deref(),
+        turn_status_line(true, None, Some("idle"), Some(91_000), None).as_deref(),
         Some("Worked for 1m 31s")
     );
     assert_eq!(
-        turn_status_line(false, Some("running"), Some(5_000), Some(5_000)).as_deref(),
+        turn_status_line(false, None, Some("running"), Some(5_000), Some(5_000)).as_deref(),
         None
     );
-    assert_eq!(turn_status_line(true, Some("idle"), None, None), None);
+    assert_eq!(turn_status_line(true, None, Some("idle"), None, None), None);
+}
+
+#[test]
+fn turn_status_line_shows_interrupted_turn_status() {
+    assert_eq!(
+        turn_status_line(
+            false,
+            Some("interrupted"),
+            Some("running"),
+            Some(4_500),
+            None
+        )
+        .as_deref(),
+        Some("Interrupted for 4s")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("aborted"), Some("running"), None, Some(12_000)).as_deref(),
+        Some("Interrupted")
+    );
 }
 
 #[test]
 fn turn_status_line_clamps_negative_duration() {
-    assert_eq!(turn_status_line(false, None, Some(-1_000), None), None);
+    assert_eq!(
+        turn_status_line(false, None, None, Some(-1_000), None),
+        None
+    );
     assert_eq!(turn_active_elapsed_ms(Some(10_000), 9_000), Some(0));
 }
 

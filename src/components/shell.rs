@@ -579,6 +579,7 @@ fn TurnView(
     };
     let status_line = turn_status_line(
         is_last,
+        turn.status.as_deref(),
         thread_status.as_deref(),
         turn.work_duration_ms,
         active_elapsed_ms,
@@ -609,10 +610,17 @@ fn TurnView(
 
 fn turn_status_line(
     is_last: bool,
+    turn_status: Option<&str>,
     thread_status: Option<&str>,
     work_duration_ms: Option<i64>,
     active_elapsed_ms: Option<i64>,
 ) -> Option<String> {
+    if matches!(
+        turn_status.map(normalized_status_key).as_deref(),
+        Some("interrupted" | "aborted")
+    ) {
+        return Some(progress_status_line("Interrupted", work_duration_ms));
+    }
     if is_last {
         match thread_status.map(normalized_status_key).as_deref() {
             Some("running" | "working" | "streaming" | "in_progress" | "busy") => {

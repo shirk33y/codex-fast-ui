@@ -1630,6 +1630,7 @@ fn thread_response_keeps_persisted_system_error_detail() {
             user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: Some("turn-1".to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: None,
         }],
@@ -1848,6 +1849,7 @@ fn app_server_user_message_preserves_structured_content() {
 fn app_server_turn_uses_text_projection_but_keeps_response_items() {
     let turn = turn_from_value(&json!({
         "id": "turn-1",
+        "status": "interrupted",
         "durationMs": 500,
         "items": [
             {
@@ -1881,6 +1883,7 @@ fn app_server_turn_uses_text_projection_but_keeps_response_items() {
             },
         ]
     );
+    assert_eq!(turn.status.as_deref(), Some("interrupted"));
     assert_eq!(turn.work_duration_ms, Some(500));
     assert_eq!(turn.items.len(), 1);
 }

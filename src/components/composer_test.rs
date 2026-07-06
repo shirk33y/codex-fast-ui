@@ -66,6 +66,7 @@ fn estimate_context_usage_counts_visible_content() {
             },
         ],
         turn_id: None,
+        status: None,
         work_duration_ms: None,
         active_started_at_ms: None,
     }];

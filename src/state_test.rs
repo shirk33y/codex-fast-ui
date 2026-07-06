@@ -290,3 +290,207 @@ fn custom_tool_call_preserves_dynamic_arguments() {
         })
     );
 }
+
+#[test]
+fn task_started_does_not_create_visible_turn_state() {
+    let records = vec![
+        record("turn_context", json!({"turn_id": "turn-1"})),
+        record(
+            "event_msg",
+            json!({"type": "task_started", "turn_id": "turn-1"}),
+        ),
+    ];
+
+    assert!(group_turns(&records).is_empty());
+    assert_eq!(
+        map_event_to_item("task_started", &json!({"turn_id": "turn-1"})),
+        None
+    );
+}
+
+#[test]
+fn turn_aborted_marks_current_turn_interrupted_with_duration() {
+    let records = vec![
+        record("turn_context", json!({"turn_id": "turn-1"})),
+        record(
+            "event_msg",
+            json!({"type": "user_message", "message": "stop"}),
+        ),
+        record(
+            "response_item",
+            json!({
+                "type": "message",
+                "role": "assistant",
+                "id": "msg-1",
+                "content": [{"type": "output_text", "text": "partial"}]
+            }),
+        ),
+        record(
+            "event_msg",
+            json!({"type": "turn_aborted", "turn_id": "turn-1", "duration_ms": 4_321}),
+        ),
+    ];
+
+    let turns = group_turns(&records);
+
+    assert_eq!(turns.len(), 1);
+    assert_eq!(turns[0].status.as_deref(), Some("interrupted"));
+    assert_eq!(turns[0].work_duration_ms, Some(4_321));
+}
+
+#[test]
+fn late_turn_aborted_does_not_interrupt_active_turn() {
+    let records = vec![
+        record("turn_context", json!({"turn_id": "turn-1"})),
+        record(
+            "event_msg",
+            json!({"type": "user_message", "message": "first"}),
+        ),
+        record(
+            "response_item",
+            json!({
+                "type": "message",
+                "role": "assistant",
+                "id": "msg-1",
+                "content": [{"type": "output_text", "text": "one"}]
+            }),
+        ),
+        record("turn_context", json!({"turn_id": "turn-2"})),
+        record(
+            "event_msg",
+            json!({"type": "user_message", "message": "second"}),
+        ),
+        record(
+            "response_item",
+            json!({
+                "type": "message",
+                "role": "assistant",
+                "id": "msg-2",
+                "content": [{"type": "output_text", "text": "two"}]
+            }),
+        ),
+        record(
+            "event_msg",
+            json!({"type": "turn_aborted", "turn_id": "turn-1", "duration_ms": 9_000}),
+        ),
+    ];
+
+    let turns = group_turns(&records);
+
+    assert_eq!(turns.len(), 2);
+    assert_eq!(turns[0].status.as_deref(), Some("interrupted"));
+    assert_eq!(turns[0].work_duration_ms, Some(9_000));
+    assert_eq!(turns[1].status, None);
+    assert_eq!(turns[1].work_duration_ms, None);
+}
+
+#[test]
+fn mcp_tool_call_end_preserves_invocation_result_context_and_duration() {
+    let item = map_event_to_item(
+        "mcp_tool_call_end",
+        &json!({
+            "call_id": "call-1",
+            "invocation": {
+                "server": "github",
+                "tool": "read_issue",
+                "arguments": {"owner": "openai", "repo": "codex"}
+            },
+            "duration": {"secs": 2, "nanos": 345_000_000},
+            "result": {
+                "Ok": {
+                    "content": [{"type": "text", "text": "issue"}],
+                    "structuredContent": {"number": 7},
+                    "meta": {"cached": true}
+                }
+            },
+            "connector_id": "conn-1",
+            "link_id": "link-1",
+            "mcp_app_resource_uri": "mcp://resource",
+            "app_name": "GitHub",
+            "template_id": "template-1",
+            "action_name": "Read issue",
+            "plugin_id": "plugin-1"
+        }),
+    );
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::McpToolCall {
+            id: "call-1".to_string(),
+            server: "github".to_string(),
+            tool: "read_issue".to_string(),
+            status: "completed".to_string(),
+            arguments: json!({"owner": "openai", "repo": "codex"}),
+            app_context: Some(McpToolCallAppContext {
+                connector_id: "conn-1".to_string(),
+                link_id: Some("link-1".to_string()),
+                resource_uri: Some("mcp://resource".to_string()),
+                app_name: Some("GitHub".to_string()),
+                template_id: Some("template-1".to_string()),
+                action_name: Some("Read issue".to_string()),
+            }),
+            mcp_app_resource_uri: Some("mcp://resource".to_string()),
+            plugin_id: Some("plugin-1".to_string()),
+            result: Some(json!({
+                "content": [{"type": "text", "text": "issue"}],
+                "structuredContent": {"number": 7},
+                "meta": {"cached": true}
+            })),
+            error: None,
+            duration_ms: Some(2_345),
+        })
+    );
+}
+
+#[test]
+fn mcp_tool_call_end_preserves_error_result() {
+    let item = map_event_to_item(
+        "mcp_tool_call_end",
+        &json!({
+            "call_id": "call-err",
+            "invocation": {"server": "fs", "tool": "read", "arguments": {"path": "missing"}},
+            "duration_ms": 15,
+            "result": {"Err": "file missing"}
+        }),
+    );
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::McpToolCall {
+            id: "call-err".to_string(),
+            server: "fs".to_string(),
+            tool: "read".to_string(),
+            status: "failed".to_string(),
+            arguments: json!({"path": "missing"}),
+            app_context: None,
+            mcp_app_resource_uri: None,
+            plugin_id: None,
+            result: None,
+            error: Some(json!({"message": "file missing"})),
+            duration_ms: Some(15),
+        })
+    );
+}
+
+#[test]
+fn warning_and_error_events_are_visible_raw_items() {
+    assert_eq!(
+        map_event_to_item(
+            "warning",
+            &json!({"turn_id": "turn-1", "message": "rate limit soon"})
+        ),
+        Some(ThreadItem::Raw {
+            id: Some("turn-1".to_string()),
+            label: "warning".to_string(),
+            data: json!({"turn_id": "turn-1", "message": "rate limit soon"}),
+        })
+    );
+    assert_eq!(
+        map_event_to_item("error", &json!({"message": "boom"})),
+        Some(ThreadItem::Raw {
+            id: None,
+            label: "error".to_string(),
+            data: json!({"message": "boom"}),
+        })
+    );
+}

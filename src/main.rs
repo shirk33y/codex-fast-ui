@@ -701,6 +701,7 @@ fn append_local_lifecycle_notices(
             user_inputs: Vec::new(),
             items,
             turn_id: Some("local-lifecycle".to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: None,
         });
@@ -859,6 +860,7 @@ fn apply_optimistic_user_turn(
         user_inputs: content,
         items: Vec::new(),
         turn_id: turn_id.map(str::to_string),
+        status: None,
         work_duration_ms: None,
         active_started_at_ms: None,
     });
@@ -1016,7 +1018,7 @@ fn live_stream_refresh_plan(
 
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
     match frame.method.as_str() {
-        "turn/started" | "item/agentMessage/delta" => true,
+        "turn/started" | "turn/aborted" | "item/agentMessage/delta" => true,
         "item/plan/delta" | "item/reasoning/textDelta" | "item/reasoning/summaryTextDelta" => frame
             .params
             .get("delta")
@@ -1108,6 +1110,7 @@ fn apply_live_stream_frame_to_snapshot(
             mark_turn_active(turn);
             true
         }
+        "turn/aborted" => apply_live_turn_aborted(snapshot, &frame.params),
         "item/agentMessage/delta" => append_live_agent_delta(snapshot, &frame.params),
         "item/plan/delta" => append_live_plan_delta(snapshot, &frame.params),
         "item/reasoning/textDelta" => {
@@ -1133,6 +1136,28 @@ fn apply_live_stream_frame_to_snapshot(
         }
         _ => false,
     }
+}
+
+fn apply_live_turn_aborted(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Value) -> bool {
+    let turn_id = params
+        .get("turn")
+        .and_then(|turn| turn.get("id"))
+        .and_then(serde_json::Value::as_str)
+        .or_else(|| params.get("turnId").and_then(serde_json::Value::as_str));
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    turn.status = Some("interrupted".to_string());
+    turn.active_started_at_ms = None;
+    if let Some(duration_ms) = params
+        .get("turn")
+        .and_then(|turn| turn.get("durationMs"))
+        .and_then(serde_json::Value::as_i64)
+        .or_else(|| params.get("durationMs").and_then(serde_json::Value::as_i64))
+    {
+        turn.work_duration_ms = Some(duration_ms);
+    }
+    true
 }
 
 fn append_live_agent_delta(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Value) -> bool {
@@ -1443,6 +1468,7 @@ fn ensure_live_turn<'a>(
             user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: Some(turn_id.to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: Some(now_millis()),
         });
@@ -1454,6 +1480,7 @@ fn ensure_live_turn<'a>(
             user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: None,
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: Some(now_millis()),
         });

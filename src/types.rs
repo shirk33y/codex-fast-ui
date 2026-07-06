@@ -26,6 +26,8 @@ pub struct Turn {
     pub user_inputs: Vec<UserInput>,
     pub items: Vec<ThreadItem>,
     pub turn_id: Option<String>,
+    #[serde(default)]
+    pub status: Option<String>,
     pub work_duration_ms: Option<i64>,
     #[serde(default)]
     pub active_started_at_ms: Option<i64>,

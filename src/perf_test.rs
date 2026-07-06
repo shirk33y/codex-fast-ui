@@ -441,6 +441,7 @@ fn sample_turns() -> Vec<Turn> {
                 sample_items()
             },
             turn_id: Some(format!("turn-{idx}")),
+            status: None,
             work_duration_ms: Some((idx * 13) as i64),
             active_started_at_ms: None,
         })

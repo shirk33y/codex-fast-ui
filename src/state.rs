@@ -75,6 +75,7 @@ pub(crate) fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
     let mut turns: Vec<Turn> = Vec::new();
     let mut current_items: Vec<ThreadItem> = Vec::new();
     let mut current_turn_id: Option<String> = None;
+    let mut current_turn_status: Option<String> = None;
     let mut current_work_duration_ms: Option<i64> = None;
     let mut last_user_text: Option<String> = None;
 
@@ -97,6 +98,7 @@ pub(crate) fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
                     &mut current_items,
                     &mut last_user_text,
                     &mut current_turn_id,
+                    &mut current_turn_status,
                     &mut current_work_duration_ms,
                 );
                 current_turn_id = record.payload["turn_id"].as_str().map(String::from);
@@ -110,6 +112,7 @@ pub(crate) fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
                             &mut current_items,
                             &mut last_user_text,
                             &mut current_turn_id,
+                            &mut current_turn_status,
                             &mut current_work_duration_ms,
                         );
                         let raw_text = record.payload["message"]
@@ -124,7 +127,14 @@ pub(crate) fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
                             }
                         });
                     }
-                    "token_count" | "task_started" | "turn_aborted" => {}
+                    "token_count" | "task_started" => {}
+                    "turn_aborted" => apply_turn_aborted(
+                        &mut turns,
+                        &current_turn_id,
+                        &mut current_turn_status,
+                        &mut current_work_duration_ms,
+                        &record.payload,
+                    ),
                     "task_complete" => {
                         current_work_duration_ms = record.payload["duration_ms"].as_i64();
                     }
@@ -183,6 +193,7 @@ pub(crate) fn group_turns(records: &[SessionRecord]) -> Vec<Turn> {
         &mut current_items,
         &mut last_user_text,
         &mut current_turn_id,
+        &mut current_turn_status,
         &mut current_work_duration_ms,
     );
     turns
@@ -193,6 +204,7 @@ fn flush_turn(
     items: &mut Vec<ThreadItem>,
     user_text: &mut Option<String>,
     turn_id: &mut Option<String>,
+    status: &mut Option<String>,
     work_duration_ms: &mut Option<i64>,
 ) {
     if !items.is_empty() || user_text.is_some() {
@@ -201,9 +213,46 @@ fn flush_turn(
             user_inputs: Vec::new(),
             items: std::mem::take(items),
             turn_id: turn_id.take(),
+            status: status.take(),
             work_duration_ms: work_duration_ms.take(),
             active_started_at_ms: None,
         });
+    }
+}
+
+fn apply_turn_aborted(
+    turns: &mut [Turn],
+    current_turn_id: &Option<String>,
+    current_status: &mut Option<String>,
+    current_work_duration_ms: &mut Option<i64>,
+    payload: &serde_json::Value,
+) {
+    let turn_id = payload["turn_id"].as_str();
+    let duration_ms = payload["duration_ms"].as_i64();
+    if let Some(turn_id) = turn_id {
+        if current_turn_id.as_deref() == Some(turn_id) {
+            *current_status = Some("interrupted".to_string());
+            if let Some(duration_ms) = duration_ms {
+                *current_work_duration_ms = Some(duration_ms);
+            }
+            return;
+        }
+        if let Some(turn) = turns
+            .iter_mut()
+            .find(|turn| turn.turn_id.as_deref() == Some(turn_id))
+        {
+            turn.status = Some("interrupted".to_string());
+            if let Some(duration_ms) = duration_ms {
+                turn.work_duration_ms = Some(duration_ms);
+            }
+            return;
+        }
+    }
+    if current_turn_id.is_some() {
+        *current_status = Some("interrupted".to_string());
+        if let Some(duration_ms) = duration_ms {
+            *current_work_duration_ms = Some(duration_ms);
+        }
     }
 }
 
@@ -382,20 +431,98 @@ fn map_event_to_item(event_type: &str, payload: &serde_json::Value) -> Option<Th
             id: payload["turn_id"].as_str().unwrap_or("").to_string(),
         }),
         "mcp_tool_call_end" => Some(ThreadItem::McpToolCall {
-            id: payload["turn_id"].as_str().unwrap_or("").to_string(),
-            server: payload["server"].as_str().unwrap_or("").to_string(),
-            tool: payload["tool"].as_str().unwrap_or("").to_string(),
-            status: "completed".to_string(),
-            arguments: serde_json::Value::Null,
-            app_context: None,
-            mcp_app_resource_uri: None,
-            plugin_id: None,
-            result: None,
-            error: None,
-            duration_ms: None,
+            id: payload["call_id"]
+                .as_str()
+                .or_else(|| payload["id"].as_str())
+                .or_else(|| payload["turn_id"].as_str())
+                .unwrap_or("")
+                .to_string(),
+            server: payload["invocation"]["server"]
+                .as_str()
+                .or_else(|| payload["server"].as_str())
+                .unwrap_or("")
+                .to_string(),
+            tool: payload["invocation"]["tool"]
+                .as_str()
+                .or_else(|| payload["tool"].as_str())
+                .unwrap_or("")
+                .to_string(),
+            status: mcp_tool_status(payload).to_string(),
+            arguments: payload
+                .get("invocation")
+                .and_then(|invocation| invocation.get("arguments"))
+                .or_else(|| payload.get("arguments"))
+                .cloned()
+                .unwrap_or(serde_json::Value::Null),
+            app_context: mcp_app_context_from_event(payload),
+            mcp_app_resource_uri: payload["mcp_app_resource_uri"].as_str().map(String::from),
+            plugin_id: payload["plugin_id"].as_str().map(String::from),
+            result: mcp_tool_result(payload),
+            error: mcp_tool_error(payload),
+            duration_ms: event_duration_ms(payload),
+        }),
+        "warning" | "error" => Some(ThreadItem::Raw {
+            id: payload["turn_id"].as_str().map(String::from),
+            label: event_type.to_string(),
+            data: payload.clone(),
         }),
         _ => None,
     }
+}
+
+fn mcp_tool_status(payload: &serde_json::Value) -> &'static str {
+    if mcp_tool_error(payload).is_some() {
+        "failed"
+    } else {
+        "completed"
+    }
+}
+
+fn mcp_tool_result(payload: &serde_json::Value) -> Option<serde_json::Value> {
+    let result = payload.get("result")?;
+    if let Some(ok) = result.get("Ok") {
+        return Some(ok.clone());
+    }
+    if result.get("Err").is_some() {
+        return None;
+    }
+    Some(result.clone())
+}
+
+fn mcp_tool_error(payload: &serde_json::Value) -> Option<serde_json::Value> {
+    let result = payload.get("result")?;
+    if let Some(error) = result.get("Err") {
+        return Some(serde_json::json!({ "message": error }));
+    }
+    result
+        .get("isError")
+        .and_then(|value| value.as_bool())
+        .unwrap_or(false)
+        .then(|| result.clone())
+}
+
+fn mcp_app_context_from_event(payload: &serde_json::Value) -> Option<McpToolCallAppContext> {
+    let connector_id = payload["connector_id"].as_str()?;
+    Some(McpToolCallAppContext {
+        connector_id: connector_id.to_string(),
+        link_id: payload["link_id"].as_str().map(String::from),
+        resource_uri: payload["mcp_app_resource_uri"].as_str().map(String::from),
+        app_name: payload["app_name"].as_str().map(String::from),
+        template_id: payload["template_id"].as_str().map(String::from),
+        action_name: payload["action_name"].as_str().map(String::from),
+    })
+}
+
+fn event_duration_ms(payload: &serde_json::Value) -> Option<i64> {
+    payload["duration_ms"]
+        .as_i64()
+        .or_else(|| payload["durationMs"].as_i64())
+        .or_else(|| {
+            let duration = payload.get("duration")?;
+            let secs = duration["secs"].as_i64()?;
+            let nanos = duration["nanos"].as_i64().unwrap_or_default();
+            Some(secs.saturating_mul(1_000).saturating_add(nanos / 1_000_000))
+        })
 }
 
 fn format_plan(args: &serde_json::Value) -> String {

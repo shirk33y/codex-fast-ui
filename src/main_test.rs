@@ -476,6 +476,7 @@ fn local_lifecycle_notices_are_appended_to_selected_thread_only() {
         user_inputs: Vec::new(),
         items: Vec::new(),
         turn_id: Some("turn-1".to_string()),
+        status: None,
         work_duration_ms: None,
         active_started_at_ms: None,
     }];
@@ -695,6 +696,7 @@ fn live_stream_item_completion_replaces_delta_item_without_duplicate() {
             user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: Some("turn-1".to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: None,
         }],
@@ -813,6 +815,7 @@ fn live_stream_delta_after_snapshot_updates_existing_assistant_message() {
                 phase: None,
             }],
             turn_id: Some("turn-1".to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: None,
         }],
@@ -852,6 +855,7 @@ fn live_stream_delta_marks_existing_optimistic_turn_active() {
             user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: Some("turn-1".to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: None,
         }],
@@ -893,6 +897,7 @@ fn live_stream_anonymous_delta_after_snapshot_uses_provisional_message() {
                 phase: None,
             }],
             turn_id: Some("turn-1".to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: None,
         }],
@@ -930,6 +935,7 @@ fn live_stream_frames_for_other_threads_do_not_mutate_snapshot() {
             user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: Some("turn-1".to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: None,
         }],
@@ -971,6 +977,7 @@ fn live_stream_delta_for_new_turn_is_not_dropped_by_stale_active_turn() {
                 phase: None,
             }],
             turn_id: Some("turn-old".to_string()),
+            status: None,
             work_duration_ms: None,
             active_started_at_ms: None,
         }],
@@ -1162,6 +1169,14 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
             "delta": "stdout"
         }),
     };
+    let turn_aborted = AppServerPushedFrame {
+        id: None,
+        method: "turn/aborted".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turn": {"id": "turn-1", "durationMs": 2_500}
+        }),
+    };
 
     assert!(live_stream_frame_applies_locally(&delta));
     assert!(live_stream_frame_applies_locally(&completed));
@@ -1183,6 +1198,7 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
         .refresh_snapshot
     );
     assert!(live_stream_frame_applies_locally(&command_delta));
+    assert!(live_stream_frame_applies_locally(&turn_aborted));
     assert!(
         !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![command_delta],
@@ -1191,6 +1207,48 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
         })
         .refresh_snapshot
     );
+    assert!(
+        !live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![turn_aborted],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+}
+
+#[test]
+fn live_stream_turn_aborted_marks_turn_interrupted() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("stop".to_string()),
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frame = AppServerPushedFrame {
+        id: None,
+        method: "turn/aborted".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turn": {"id": "turn-1", "durationMs": 2_500}
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &frame));
+
+    assert_eq!(snapshot.turns[0].status.as_deref(), Some("interrupted"));
+    assert_eq!(snapshot.turns[0].work_duration_ms, Some(2_500));
+    assert_eq!(snapshot.turns[0].active_started_at_ms, None);
 }
 
 #[test]

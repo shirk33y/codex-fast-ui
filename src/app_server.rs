@@ -1770,6 +1770,7 @@ fn turn_from_value(turn: &Value) -> Option<Turn> {
         user_inputs: user_inputs.unwrap_or_default(),
         items: response_items,
         turn_id: turn["id"].as_str().map(String::from),
+        status: turn["status"].as_str().map(String::from),
         work_duration_ms: turn["durationMs"].as_i64(),
         active_started_at_ms: None,
     })
