@@ -2065,6 +2065,92 @@ fn live_stream_command_output_delta_appends_before_completion() {
 }
 
 #[test]
+fn live_stream_connection_scoped_command_and_process_notifications_reduce_locally() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "command/exec/outputDelta".to_string(),
+            params: json!({
+                "processId": "shell-1",
+                "stream": "stdout",
+                "deltaBase64": "aGVs",
+                "capReached": false
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "command/exec/outputDelta".to_string(),
+            params: json!({
+                "processId": "shell-1",
+                "stream": "stdout",
+                "deltaBase64": "bG8K",
+                "capReached": true
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "process/outputDelta".to_string(),
+            params: json!({
+                "processHandle": "proc-1",
+                "stream": "stdout",
+                "deltaBase64": "cnVuCg==",
+                "capReached": false
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "process/exited".to_string(),
+            params: json!({
+                "processHandle": "proc-1",
+                "exitCode": 1,
+                "stdout": "",
+                "stdoutCapReached": false,
+                "stderr": "fail\n",
+                "stderrCapReached": true
+            }),
+        },
+    ];
+
+    for frame in &frames {
+        assert!(live_stream_frame_applies_locally(frame));
+        assert!(
+            !live_stream_refresh_plan(&AppServerStreamResponse {
+                frames: vec![frame.clone()],
+                closed: false,
+                error: None,
+            })
+            .refresh_snapshot
+        );
+    }
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
+
+    assert_eq!(snapshot.turns.len(), 1);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::CommandExecution { id, status, output, .. }
+            if id == "command-exec:shell-1"
+                && status == "running"
+                && output.as_deref() == Some("hello\n[stdout output truncated]\n")
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[1],
+        ThreadItem::CommandExecution { id, status, output, exit_code, .. }
+            if id == "process:proc-1"
+                && status == "failed"
+                && *exit_code == Some(1)
+                && output.as_deref() == Some("run\nfail\n[stderr output truncated]\n")
+    ));
+}
+
+#[test]
 fn live_stream_plan_delta_appends_before_completion() {
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),
@@ -2316,6 +2402,60 @@ fn live_stream_file_change_patch_updated_uses_v2_changes_without_refresh() {
 }
 
 #[test]
+fn live_stream_legacy_file_change_output_delta_accumulates_visible_raw_item() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let first = AppServerPushedFrame {
+        id: None,
+        method: "item/fileChange/outputDelta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "patch-legacy",
+            "delta": "Applying "
+        }),
+    };
+    let second = AppServerPushedFrame {
+        id: None,
+        method: "item/fileChange/outputDelta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "patch-legacy",
+            "delta": "patch\n"
+        }),
+    };
+
+    for frame in [&first, &second] {
+        assert!(live_stream_frame_applies_locally(frame));
+        assert!(
+            !live_stream_refresh_plan(&AppServerStreamResponse {
+                frames: vec![frame.clone()],
+                closed: false,
+                error: None,
+            })
+            .refresh_snapshot
+        );
+        assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, frame));
+    }
+
+    assert_eq!(snapshot.turns[0].items.len(), 1);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Raw { id, label, data }
+            if id.as_deref() == Some("file-change-output:patch-legacy")
+                && label == "file change output"
+                && data["output"] == "Applying patch\n"
+    ));
+}
+
+#[test]
 fn live_stream_file_change_started_and_completed_update_same_item() {
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),
@@ -2390,6 +2530,188 @@ fn live_stream_file_change_started_and_completed_update_same_item() {
                 && entries.len() == 1
                 && entries[0].additions == 2
                 && entries[0].deletions == 1
+    ));
+}
+
+#[test]
+fn live_stream_mcp_progress_is_visible_until_completion_preserves_result_fields() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let started = AppServerPushedFrame {
+        id: None,
+        method: "item/started".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "item": {
+                "id": "mcp-1",
+                "type": "mcpToolCall",
+                "server": "docs",
+                "tool": "lookup",
+                "status": "inProgress",
+                "arguments": {"query": "codex"}
+            }
+        }),
+    };
+    let progress = AppServerPushedFrame {
+        id: None,
+        method: "item/mcpToolCall/progress".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "mcp-1",
+            "message": "Reading index"
+        }),
+    };
+    let completed = AppServerPushedFrame {
+        id: None,
+        method: "item/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "item": {
+                "id": "mcp-1",
+                "type": "mcpToolCall",
+                "server": "docs",
+                "tool": "lookup",
+                "status": "completed",
+                "arguments": {"query": "codex"},
+                "result": {"content": [{"type": "text", "text": "found"}]},
+                "durationMs": 42
+            }
+        }),
+    };
+
+    for frame in [&started, &progress, &completed] {
+        assert!(live_stream_frame_applies_locally(frame));
+        assert!(
+            !live_stream_refresh_plan(&AppServerStreamResponse {
+                frames: vec![frame.clone()],
+                closed: false,
+                error: None,
+            })
+            .refresh_snapshot
+        );
+        assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, frame));
+    }
+
+    assert_eq!(snapshot.turns[0].items.len(), 2);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::McpToolCall { id, server, tool, status, result, duration_ms, .. }
+            if id == "mcp-1"
+                && server == "docs"
+                && tool == "lookup"
+                && status == "completed"
+                && result.as_ref().is_some_and(|result| result["content"][0]["text"] == "found")
+                && *duration_ms == Some(42)
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[1],
+        ThreadItem::Raw { id, label, data }
+            if id.as_deref() == Some("mcp-progress:mcp-1")
+                && label == "mcp progress"
+                && data["message"] == "Reading index"
+    ));
+}
+
+#[test]
+fn live_stream_lifecycle_model_and_deprecation_notifications_reduce_locally() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/compacted".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1"
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "model/rerouted".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "fromModel": "gpt-5",
+                "toModel": "gpt-5-mini",
+                "reason": "highRiskCyberActivity"
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "model/safetyBuffering/updated".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "model": "gpt-5",
+                "useCases": ["cyber"],
+                "reasons": ["verification"],
+                "showBufferingUi": true,
+                "fasterModel": "gpt-5-mini"
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "deprecationNotice".to_string(),
+            params: json!({
+                "summary": "thread/compacted is deprecated",
+                "details": "Use contextCompaction items."
+            }),
+        },
+    ];
+
+    for frame in &frames {
+        assert!(live_stream_frame_applies_locally(frame));
+        assert!(
+            !live_stream_refresh_plan(&AppServerStreamResponse {
+                frames: vec![frame.clone()],
+                closed: false,
+                error: None,
+            })
+            .refresh_snapshot
+        );
+    }
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
+
+    assert_eq!(snapshot.turns.len(), 1);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::ContextCompaction { id } if id == "context-compaction:turn-1"
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[1],
+        ThreadItem::LifecycleNotice { id, text }
+            if id == "model-rerouted:turn-1"
+                && text == "Model rerouted from gpt-5 to gpt-5-mini"
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[2],
+        ThreadItem::Raw { id, label, data }
+            if id.as_deref() == Some("model-safety-buffering:turn-1")
+                && label == "model safety buffering"
+                && data["message"] == "Safety buffering active for gpt-5; faster model available: gpt-5-mini"
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[3],
+        ThreadItem::Raw { id, label, data }
+            if id.as_deref() == Some("deprecation-notice:thread/compacted is deprecated")
+                && label == "deprecation notice"
+                && data["message"] == "thread/compacted is deprecated"
+                && data["details"] == "Use contextCompaction items."
     ));
 }
 

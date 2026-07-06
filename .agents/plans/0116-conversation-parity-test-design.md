@@ -181,6 +181,31 @@ Current reducer coverage added for this map:
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1454-L1475`,
   and
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/common.rs#L1625-L1670`.
+- Live app-server connection-scoped command/process notifications:
+  `command/exec/outputDelta`, `process/outputDelta`, and `process/exited` are
+  reduced locally into provisional `CommandExecution` items keyed by
+  `processId` / `processHandle`, with base64 output decoded incrementally,
+  cap markers preserved, and `process/exited` status/exit code/buffered output
+  applied without forcing a `thread/read` refresh. Upstream payload and
+  lifecycle references:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1106-L1155`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1160-L1233`,
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/common.rs#L1648-L1652`.
+- Live app-server compatibility/lifecycle notifications: deprecated
+  `item/fileChange/outputDelta` accumulates visible raw apply-patch text,
+  `item/mcpToolCall/progress` keeps MCP calls running and surfaces progress
+  text while preserving final `item/completed` result/error/duration data,
+  `thread/compacted` inserts the context compaction lifecycle item,
+  `model/rerouted` inserts a lifecycle divider, `model/safetyBuffering/updated`
+  keeps the transient buffering state visible as raw diagnostic data, and
+  `deprecationNotice` renders a visible diagnostic item. Upstream method and
+  payload references:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/common.rs#L1648-L1675`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1359-L1360`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1383-L1384`,
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1416-L1419`.
 
 ## Real-model capture prompt
 

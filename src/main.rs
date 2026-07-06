@@ -8,6 +8,7 @@ mod state;
 mod thread_notifications;
 mod types;
 
+use base64::Engine as _;
 use components::shell::AppNotice;
 use dioxus::prelude::*;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
@@ -1074,8 +1075,29 @@ fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -
             .get("delta")
             .and_then(serde_json::Value::as_str)
             .is_some_and(|delta| !delta.is_empty()),
+        "command/exec/outputDelta" => {
+            live_base64_output_delta(&frame.params).is_some()
+                || live_output_cap_reached(&frame.params)
+        }
+        "process/outputDelta" => {
+            live_base64_output_delta(&frame.params).is_some()
+                || live_output_cap_reached(&frame.params)
+        }
+        "process/exited" => process_exited_frame_applies_locally(&frame.params),
         "item/commandExecution/terminalInteraction" => frame.params.get("stdin").is_some(),
+        "item/fileChange/outputDelta" => frame
+            .params
+            .get("delta")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|delta| !delta.is_empty()),
         "item/fileChange/patchUpdated" => frame.params.get("changes").is_some(),
+        "item/mcpToolCall/progress" => mcp_tool_call_progress_frame_applies_locally(&frame.params),
+        "thread/compacted" => context_compacted_frame_applies_locally(&frame.params),
+        "model/rerouted" => model_rerouted_frame_applies_locally(&frame.params),
+        "model/safetyBuffering/updated" => {
+            model_safety_buffering_frame_applies_locally(&frame.params)
+        }
+        "deprecationNotice" => deprecation_notice_frame_applies_locally(&frame.params),
         "item/started" | "item/updated" | "item/completed" => frame
             .params
             .get("item")
@@ -1246,12 +1268,27 @@ fn apply_live_stream_frame_to_snapshot(
         "item/commandExecution/outputDelta" => {
             append_live_command_output_delta(snapshot, &frame.params)
         }
+        "command/exec/outputDelta" => {
+            append_live_command_exec_output_delta(snapshot, &frame.params)
+        }
+        "process/outputDelta" => append_live_process_output_delta(snapshot, &frame.params),
+        "process/exited" => apply_live_process_exited(snapshot, &frame.params),
         "item/commandExecution/terminalInteraction" => {
             append_live_terminal_interaction(snapshot, &frame.params)
+        }
+        "item/fileChange/outputDelta" => {
+            append_live_file_change_output_delta(snapshot, &frame.params)
         }
         "item/fileChange/patchUpdated" => {
             apply_live_file_change_patch_updated(snapshot, &frame.params)
         }
+        "item/mcpToolCall/progress" => apply_live_mcp_tool_call_progress(snapshot, &frame.params),
+        "thread/compacted" => apply_live_context_compacted(snapshot, &frame.params),
+        "model/rerouted" => apply_live_model_rerouted(snapshot, &frame.params),
+        "model/safetyBuffering/updated" => {
+            apply_live_model_safety_buffering(snapshot, &frame.params)
+        }
+        "deprecationNotice" => apply_live_deprecation_notice(snapshot, &frame.params),
         "item/started" | "item/updated" | "item/completed" => {
             apply_live_item_snapshot(snapshot, &frame.params, frame.method.as_str())
         }
@@ -1279,6 +1316,60 @@ fn turn_moderation_metadata_frame_applies_locally(params: &serde_json::Value) ->
 
 fn server_request_resolved_frame_applies_locally(params: &serde_json::Value) -> bool {
     params.get("requestId").is_some()
+}
+
+fn process_exited_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params
+        .get("processHandle")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|handle| !handle.trim().is_empty())
+        && params
+            .get("exitCode")
+            .and_then(serde_json::Value::as_i64)
+            .is_some()
+}
+
+fn mcp_tool_call_progress_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|item_id| !item_id.trim().is_empty())
+        && params
+            .get("message")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|message| !message.trim().is_empty())
+}
+
+fn context_compacted_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params
+        .get("turnId")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|turn_id| !turn_id.trim().is_empty())
+}
+
+fn model_rerouted_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params
+        .get("fromModel")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|model| !model.trim().is_empty())
+        && params
+            .get("toModel")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|model| !model.trim().is_empty())
+}
+
+fn model_safety_buffering_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params
+        .get("model")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|model| !model.trim().is_empty())
+}
+
+fn deprecation_notice_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params
+        .get("summary")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|summary| !summary.trim().is_empty())
 }
 
 fn apply_live_turn_plan_updated(
@@ -1787,6 +1878,157 @@ fn append_live_command_output_delta(
     false
 }
 
+fn append_live_command_exec_output_delta(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(process_id) = params
+        .get("processId")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|process_id| !process_id.is_empty())
+    else {
+        return false;
+    };
+    let Some(delta) = live_stream_output_delta(params) else {
+        return false;
+    };
+    let Some(turn) = ensure_live_turn(snapshot, None) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    let item_id = format!("command-exec:{process_id}");
+    append_command_output(turn, &item_id, &delta)
+}
+
+fn append_live_process_output_delta(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(process_handle) = params
+        .get("processHandle")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|process_handle| !process_handle.is_empty())
+    else {
+        return false;
+    };
+    let Some(delta) = live_stream_output_delta(params) else {
+        return false;
+    };
+    let Some(turn) = ensure_live_turn(snapshot, None) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    let item_id = format!("process:{process_handle}");
+    append_command_output(turn, &item_id, &delta)
+}
+
+fn apply_live_process_exited(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(process_handle) = params
+        .get("processHandle")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|process_handle| !process_handle.is_empty())
+    else {
+        return false;
+    };
+    let Some(exit_code) = params
+        .get("exitCode")
+        .and_then(serde_json::Value::as_i64)
+        .and_then(|exit_code| i32::try_from(exit_code).ok())
+    else {
+        return false;
+    };
+    let Some(turn) = ensure_live_turn(snapshot, None) else {
+        return false;
+    };
+    let item_id = format!("process:{process_handle}");
+    let item = command_execution_item_mut(turn, &item_id);
+    if let ThreadItem::CommandExecution {
+        status,
+        output,
+        exit_code: item_exit_code,
+        ..
+    } = item
+    {
+        *status = if exit_code == 0 {
+            "completed".to_string()
+        } else {
+            "failed".to_string()
+        };
+        *item_exit_code = Some(exit_code);
+        append_buffered_process_output(output, params);
+        return true;
+    }
+    false
+}
+
+fn append_command_output(turn: &mut Turn, item_id: &str, delta: &str) -> bool {
+    let item = command_execution_item_mut(turn, item_id);
+    if let ThreadItem::CommandExecution { output, .. } = item {
+        output.get_or_insert_with(String::new).push_str(delta);
+        return true;
+    }
+    false
+}
+
+fn append_buffered_process_output(output: &mut Option<String>, params: &serde_json::Value) {
+    let output = output.get_or_insert_with(String::new);
+    for key in ["stdout", "stderr"] {
+        if let Some(text) = params.get(key).and_then(serde_json::Value::as_str) {
+            output.push_str(text);
+        }
+        let cap_key = format!("{key}CapReached");
+        if params
+            .get(&cap_key)
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false)
+        {
+            output.push_str(&format!("[{key} output truncated]\n"));
+        }
+    }
+}
+
+fn live_stream_output_delta(params: &serde_json::Value) -> Option<String> {
+    let mut output = live_base64_output_delta(params).unwrap_or_default();
+    if live_output_cap_reached(params) {
+        let stream = params
+            .get("stream")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("output");
+        output.push_str(&format!("[{stream} output truncated]\n"));
+    }
+    if output.is_empty() {
+        None
+    } else {
+        Some(output)
+    }
+}
+
+fn live_base64_output_delta(params: &serde_json::Value) -> Option<String> {
+    let encoded = params
+        .get("deltaBase64")
+        .and_then(serde_json::Value::as_str)?;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(encoded)
+        .ok()?;
+    if bytes.is_empty() {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&bytes).to_string())
+}
+
+fn live_output_cap_reached(params: &serde_json::Value) -> bool {
+    params
+        .get("capReached")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false)
+}
+
 fn append_live_terminal_interaction(
     snapshot: &mut LiveThreadSnapshot,
     params: &serde_json::Value,
@@ -1822,6 +2064,54 @@ fn append_live_terminal_interaction(
     false
 }
 
+fn append_live_file_change_output_delta(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let delta = params
+        .get("delta")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    if delta.is_empty() {
+        return false;
+    }
+    let item_id = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| !id.is_empty())
+        .unwrap_or("live-file-change-output");
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    let raw_id = format!("file-change-output:{item_id}");
+    let mut output = turn
+        .items
+        .iter()
+        .find_map(|item| match item {
+            ThreadItem::Raw { id, data, .. } if id.as_deref() == Some(raw_id.as_str()) => data
+                .get("output")
+                .and_then(serde_json::Value::as_str)
+                .map(String::from),
+            _ => None,
+        })
+        .unwrap_or_default();
+    output.push_str(delta);
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(raw_id),
+            label: "file change output".to_string(),
+            data: serde_json::json!({
+                "output": output,
+                "event": params,
+            }),
+        },
+    );
+    true
+}
+
 fn apply_live_file_change_patch_updated(
     snapshot: &mut LiveThreadSnapshot,
     params: &serde_json::Value,
@@ -1842,6 +2132,185 @@ fn apply_live_file_change_patch_updated(
     upsert_turn_item(
         turn,
         app_server::file_change_item_from_changes(item_id, changes),
+    );
+    true
+}
+
+fn apply_live_mcp_tool_call_progress(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(message) = params
+        .get("message")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|message| !message.is_empty())
+    else {
+        return false;
+    };
+    let Some(item_id) = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|item_id| !item_id.is_empty())
+    else {
+        return false;
+    };
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    if let Some(ThreadItem::McpToolCall { status, .. }) = turn
+        .items
+        .iter_mut()
+        .find(|item| item_id_matches(item, item_id))
+    {
+        *status = "running".to_string();
+    }
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(format!("mcp-progress:{item_id}")),
+            label: "mcp progress".to_string(),
+            data: serde_json::json!({
+                "message": message,
+                "event": params,
+            }),
+        },
+    );
+    true
+}
+
+fn apply_live_context_compacted(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    upsert_turn_item(
+        turn,
+        ThreadItem::ContextCompaction {
+            id: turn_id
+                .map(|turn_id| format!("context-compaction:{turn_id}"))
+                .unwrap_or_else(|| "context-compaction".to_string()),
+        },
+    );
+    true
+}
+
+fn apply_live_model_rerouted(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(from_model) = params
+        .get("fromModel")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|model| !model.is_empty())
+    else {
+        return false;
+    };
+    let Some(to_model) = params
+        .get("toModel")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|model| !model.is_empty())
+    else {
+        return false;
+    };
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    upsert_turn_item(
+        turn,
+        ThreadItem::LifecycleNotice {
+            id: turn_id
+                .map(|turn_id| format!("model-rerouted:{turn_id}"))
+                .unwrap_or_else(|| "model-rerouted".to_string()),
+            text: format!("Model rerouted from {from_model} to {to_model}"),
+        },
+    );
+    true
+}
+
+fn apply_live_model_safety_buffering(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(model) = params
+        .get("model")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|model| !model.is_empty())
+    else {
+        return false;
+    };
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    let faster_model = params
+        .get("fasterModel")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|model| !model.is_empty());
+    let text = faster_model.map_or_else(
+        || format!("Safety buffering active for {model}"),
+        |faster_model| {
+            format!("Safety buffering active for {model}; faster model available: {faster_model}")
+        },
+    );
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(
+                turn_id
+                    .map(|turn_id| format!("model-safety-buffering:{turn_id}"))
+                    .unwrap_or_else(|| "model-safety-buffering".to_string()),
+            ),
+            label: "model safety buffering".to_string(),
+            data: serde_json::json!({
+                "message": text,
+                "event": params,
+            }),
+        },
+    );
+    true
+}
+
+fn apply_live_deprecation_notice(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(summary) = params
+        .get("summary")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|summary| !summary.is_empty())
+    else {
+        return false;
+    };
+    let details = params
+        .get("details")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|details| !details.is_empty());
+    let turn = live_diagnostic_turn_mut(snapshot);
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(format!("deprecation-notice:{summary}")),
+            label: "deprecation notice".to_string(),
+            data: serde_json::json!({
+                "message": summary,
+                "details": details,
+                "event": params,
+            }),
+        },
     );
     true
 }
