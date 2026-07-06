@@ -28,6 +28,13 @@ selection, progress, validation, and rendering. Revisit a Rust port only if the
 dependency or packaging cost is worse than reimplementing web auth and Windsurf
 decoding.
 
+After reviewing the cloned Rust/CLI candidates, the best fast-ui-native starting
+point is `cross_agent_session_resumer` / `casr`: it has a public Rust library,
+canonical IR, provider discovery, and per-provider read/write implementations.
+Use `coding_agent_session_search` / `cass` as the broad parser/test reference,
+not as the primary dependency, because it is a large search/index application.
+See `.agents/plans/0121-session-importer-rust-candidate-review.md`.
+
 ## Deliverable
 
 Create a plan covering:
