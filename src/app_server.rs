@@ -64,6 +64,8 @@ pub struct PromptSubmitRequest {
     #[serde(default)]
     pub client_request_id: Option<String>,
     pub prompt: String,
+    #[serde(default)]
+    pub attachments: Vec<UserInput>,
     pub model: Option<String>,
     pub effort: Option<String>,
     pub cwd: Option<String>,
@@ -94,6 +96,8 @@ pub struct TurnSteerRequest {
     pub thread_id: String,
     pub expected_turn_id: String,
     pub prompt: String,
+    #[serde(default)]
+    pub attachments: Vec<UserInput>,
     pub client_user_message_id: Option<String>,
 }
 
@@ -101,6 +105,7 @@ pub struct TurnSteerRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TurnSteerResponse {
     pub turn_id: Option<String>,
+    pub pushed_frames: Vec<AppServerPushedFrame>,
     pub error: Option<String>,
 }
 
@@ -188,9 +193,10 @@ pub async fn submit_prompt(request: PromptSubmitRequest) -> ServerFnResult<Promp
         effort = ?request.effort.as_deref(),
         cwd = ?request.cwd.as_deref(),
         prompt_len = prompt.len(),
+        attachments = request.attachments.len(),
         "submit prompt"
     );
-    if prompt.is_empty() {
+    if prompt.is_empty() && request.attachments.is_empty() {
         return Ok(PromptSubmitResponse {
             thread_id: request.thread_id,
             turn_id: None,
@@ -321,11 +327,13 @@ pub async fn steer_turn(request: TurnSteerRequest) -> ServerFnResult<TurnSteerRe
         thread_id = %request.thread_id,
         expected_turn_id = %request.expected_turn_id,
         prompt_len = prompt.len(),
+        attachments = request.attachments.len(),
         "steer turn"
     );
-    if prompt.is_empty() {
+    if prompt.is_empty() && request.attachments.is_empty() {
         return Ok(TurnSteerResponse {
             turn_id: None,
+            pushed_frames: Vec::new(),
             error: Some("Steer message is empty.".to_string()),
         });
     }
@@ -333,12 +341,14 @@ pub async fn steer_turn(request: TurnSteerRequest) -> ServerFnResult<TurnSteerRe
     match steer_turn_via_app_server(&request).await {
         Ok(turn_id) => Ok(TurnSteerResponse {
             turn_id,
+            pushed_frames: Vec::new(),
             error: None,
         }),
         Err(err) => {
             tracing::warn!(thread_id = %request.thread_id, expected_turn_id = %request.expected_turn_id, error = %err, "steer turn failed");
             Ok(TurnSteerResponse {
                 turn_id: None,
+                pushed_frames: Vec::new(),
                 error: Some(user_facing_error_message(err)),
             })
         }
@@ -606,6 +616,7 @@ async fn submit_prompt_via_app_server(
         effort = ?request.effort.as_deref(),
         cwd = ?request.cwd.as_deref(),
         prompt_len = request.prompt.trim().len(),
+        attachments = request.attachments.len(),
         "app-server turn/start"
     );
     let client = AppServerClient::connect(&app_server_url()).await?;
@@ -780,6 +791,7 @@ fn app_server_frames_end_turn(frames: &[AppServerPushedFrame]) -> bool {
 }
 
 #[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+#[allow(dead_code)]
 async fn stream_turn_updates_via_app_server(
     _thread_id: &str,
 ) -> Result<AppServerStreamResponse, String> {
@@ -801,6 +813,7 @@ async fn respond_to_pending_request_via_app_server(
 }
 
 #[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+#[allow(dead_code)]
 async fn respond_to_pending_request_via_app_server(
     _action: PendingRequestAction,
 ) -> Result<(), String> {
@@ -1622,6 +1635,7 @@ fn thread_action_resume_request(thread_id: &str) -> PromptSubmitRequest {
         thread_id: Some(thread_id.to_string()),
         client_request_id: None,
         prompt: String::new(),
+        attachments: Vec::new(),
         model: None,
         effort: None,
         cwd: None,
@@ -1707,6 +1721,7 @@ fn normalized_epoch_seconds(timestamp: i64) -> i64 {
     }
 }
 
+#[allow(dead_code)]
 fn turns_from_thread(thread: &Value) -> Vec<Turn> {
     thread["turns"]
         .as_array()
@@ -1728,13 +1743,16 @@ fn turn_from_value(turn: &Value) -> Option<Turn> {
         .as_array()
         .map(|items| items.iter().filter_map(item_from_value).collect())
         .unwrap_or_default();
-    let user_message = items.iter().find_map(|item| {
+    let user_inputs = items.iter().find_map(|item| {
         if let ThreadItem::UserMessage { content, .. } = item {
-            Some(user_input_text(content))
+            Some(content.clone())
         } else {
             None
         }
     });
+    let user_message = user_inputs
+        .as_ref()
+        .map(|content| user_input_text(content.as_slice()));
     let response_items = items
         .into_iter()
         .filter(|item| !matches!(item, ThreadItem::UserMessage { .. }))
@@ -1744,6 +1762,7 @@ fn turn_from_value(turn: &Value) -> Option<Turn> {
     }
     Some(Turn {
         user_message,
+        user_inputs: user_inputs.unwrap_or_default(),
         items: response_items,
         turn_id: turn["id"].as_str().map(String::from),
         work_duration_ms: turn["durationMs"].as_i64(),
@@ -2061,6 +2080,7 @@ fn model_from_value(value: &Value) -> ModelSummary {
     }
 }
 
+#[allow(dead_code)]
 fn fallback_models() -> Vec<ModelSummary> {
     vec![ModelSummary {
         id: String::new(),
@@ -2176,16 +2196,71 @@ fn thread_resume_params(thread_id: &str, request: &PromptSubmitRequest) -> Value
 }
 
 fn turn_start_params(thread_id: &str, request: &PromptSubmitRequest) -> Value {
+    let input = prompt_submit_input(request);
     serde_json::json!({
         "threadId": thread_id,
-        "input": [{
-            "type": "text",
-            "text": request.prompt.as_str(),
-        }],
+        "input": input,
         "cwd": nullable_text(request.cwd.as_deref()),
         "model": nullable_text(request.model.as_deref()),
         "effort": nullable_text(request.effort.as_deref()),
     })
+}
+
+fn prompt_submit_input(request: &PromptSubmitRequest) -> Vec<Value> {
+    let mut input = Vec::new();
+    if !request.prompt.is_empty() {
+        input.push(user_input_app_server_value(&UserInput::Text {
+            text: request.prompt.clone(),
+            text_elements: Vec::new(),
+        }));
+    }
+    input.extend(request.attachments.iter().map(user_input_app_server_value));
+    input
+}
+
+fn user_input_app_server_value(input: &UserInput) -> Value {
+    match input {
+        UserInput::Text {
+            text,
+            text_elements,
+        } => serde_json::json!({
+            "type": "text",
+            "text": text,
+            "textElements": text_elements,
+        }),
+        UserInput::Image { url, detail } => serde_json::json!({
+            "type": "image",
+            "url": url,
+            "detail": detail,
+        }),
+        UserInput::LocalImage { path, detail } => serde_json::json!({
+            "type": "localImage",
+            "path": path,
+            "detail": detail,
+        }),
+        UserInput::Skill { name, path } => serde_json::json!({
+            "type": "skill",
+            "name": name,
+            "path": path,
+        }),
+        UserInput::Mention { name, path } => serde_json::json!({
+            "type": "mention",
+            "name": name,
+            "path": path,
+        }),
+        UserInput::Other { kind, data } => {
+            let mut value = data.clone();
+            if let Some(object) = value.as_object_mut() {
+                object.insert("type".to_string(), Value::String(kind.clone()));
+                value
+            } else {
+                serde_json::json!({
+                    "type": kind,
+                    "data": data,
+                })
+            }
+        }
+    }
 }
 
 fn app_server_params_summary(params: &Value) -> Value {

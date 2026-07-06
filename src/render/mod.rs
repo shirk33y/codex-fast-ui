@@ -16,7 +16,7 @@ pub fn render_item(item: &ThreadItem) -> Element {
     match item {
         ThreadItem::UserMessage { content, .. } => {
             let text = user_input_text(content);
-            rsx! { UserMessageView { text: text.clone() } }
+            rsx! { UserMessageView { text: text.clone(), content: content.clone() } }
         }
         ThreadItem::HookPrompt { fragments, .. } => {
             rsx! { HookPromptView { fragments: fragments.clone() } }

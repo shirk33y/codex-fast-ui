@@ -431,6 +431,7 @@ fn test_prompt_request(thread_id: Option<&str>) -> PromptSubmitRequest {
         thread_id: thread_id.map(str::to_string),
         client_request_id: None,
         prompt: "hello".to_string(),
+        attachments: Vec::new(),
         model: Some("gpt-test".to_string()),
         effort: Some("medium".to_string()),
         cwd: Some("/repo".to_string()),
@@ -444,6 +445,7 @@ fn test_steer_request() -> TurnSteerRequest {
         expected_turn_id: "turn-1".to_string(),
         client_user_message_id: None,
         prompt: "keep going".to_string(),
+        attachments: Vec::new(),
     }
 }
 
@@ -1280,6 +1282,7 @@ fn turn_start_params_preserve_prompt_and_omit_empty_options() {
             thread_id: Some("thread-1".to_string()),
             client_request_id: Some("client-1".to_string()),
             prompt: "  hello  ".to_string(),
+            attachments: Vec::new(),
             model: Some("".to_string()),
             effort: Some("high".to_string()),
             cwd: None,
@@ -1294,11 +1297,45 @@ fn turn_start_params_preserve_prompt_and_omit_empty_options() {
 }
 
 #[test]
+fn turn_start_params_include_prompt_attachments() {
+    let params = turn_start_params(
+        "thread-1",
+        &PromptSubmitRequest {
+            thread_id: Some("thread-1".to_string()),
+            client_request_id: Some("client-1".to_string()),
+            prompt: "look at this".to_string(),
+            attachments: vec![
+                UserInput::Image {
+                    url: "data:image/png;base64,abc".to_string(),
+                    detail: None,
+                },
+                UserInput::LocalImage {
+                    path: "/workspace/screenshot.png".to_string(),
+                    detail: Some(json!("low")),
+                },
+            ],
+            model: None,
+            effort: None,
+            cwd: None,
+        },
+    );
+
+    assert_eq!(params["input"][0]["type"], "text");
+    assert_eq!(params["input"][0]["text"], "look at this");
+    assert_eq!(params["input"][1]["type"], "image");
+    assert_eq!(params["input"][1]["url"], "data:image/png;base64,abc");
+    assert_eq!(params["input"][2]["type"], "localImage");
+    assert_eq!(params["input"][2]["path"], "/workspace/screenshot.png");
+    assert_eq!(params["input"][2]["detail"], "low");
+}
+
+#[test]
 fn thread_start_params_disable_approval_prompts() {
     let params = thread_start_params(&PromptSubmitRequest {
         thread_id: None,
         client_request_id: Some("client-1".to_string()),
         prompt: "hello".to_string(),
+        attachments: Vec::new(),
         model: Some("gpt-5".to_string()),
         effort: None,
         cwd: Some("/workspace".to_string()),
@@ -1316,6 +1353,7 @@ fn thread_resume_params_load_existing_thread_with_context() {
             thread_id: Some("thread-1".to_string()),
             client_request_id: Some("client-1".to_string()),
             prompt: "hello".to_string(),
+            attachments: Vec::new(),
             model: Some("gpt-5".to_string()),
             effort: None,
             cwd: Some("/workspace".to_string()),
@@ -1348,6 +1386,7 @@ fn app_server_params_summary_keeps_context_without_prompt_text() {
             thread_id: Some("thread-1".to_string()),
             client_request_id: Some("client-1".to_string()),
             prompt: "secret prompt".to_string(),
+            attachments: Vec::new(),
             model: Some("gpt-5".to_string()),
             effort: Some("high".to_string()),
             cwd: Some("/workspace".to_string()),
@@ -1422,6 +1461,7 @@ fn turn_steer_params_preserve_text_and_keep_expected_turn() {
         thread_id: "thread-1".to_string(),
         expected_turn_id: "turn-1".to_string(),
         prompt: "  focus tests  ".to_string(),
+        attachments: Vec::new(),
         client_user_message_id: Some("client-1".to_string()),
     });
 
@@ -1440,6 +1480,7 @@ fn turn_steer_params_null_empty_client_message_id() {
         thread_id: "thread-1".to_string(),
         expected_turn_id: "turn-1".to_string(),
         prompt: "message".to_string(),
+        attachments: Vec::new(),
         client_user_message_id: Some("  ".to_string()),
     });
 
@@ -1585,6 +1626,7 @@ fn thread_response_keeps_persisted_system_error_detail() {
         },
         turns: vec![Turn {
             user_message: Some("fail".to_string()),
+            user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: Some("turn-1".to_string()),
             work_duration_ms: None,
@@ -1824,6 +1866,19 @@ fn app_server_turn_uses_text_projection_but_keeps_response_items() {
     .expect("turn");
 
     assert_eq!(turn.user_message.as_deref(), Some("open file"));
+    assert_eq!(
+        turn.user_inputs,
+        vec![
+            UserInput::Text {
+                text: "open file".to_string(),
+                text_elements: Vec::new(),
+            },
+            UserInput::Image {
+                url: "https://example.com/image.png".to_string(),
+                detail: None,
+            },
+        ]
+    );
     assert_eq!(turn.work_duration_ms, Some(500));
     assert_eq!(turn.items.len(), 1);
 }

@@ -34,6 +34,15 @@ fn copy_text_impl(text: String) -> Result<(), String> {
 
 #[cfg(target_arch = "wasm32")]
 pub fn focus_prompt() {
+    focus_element_by_id("composer-prompt");
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[allow(dead_code)]
+pub fn focus_prompt() {}
+
+#[cfg(target_arch = "wasm32")]
+pub fn focus_element_by_id(id: &str) {
     use wasm_bindgen::JsCast;
 
     let Some(window) = web_sys::window() else {
@@ -42,7 +51,7 @@ pub fn focus_prompt() {
     let Some(document) = window.document() else {
         return;
     };
-    let Some(element) = document.get_element_by_id("composer-prompt") else {
+    let Some(element) = document.get_element_by_id(id) else {
         return;
     };
     let Ok(element) = element.dyn_into::<web_sys::HtmlElement>() else {
@@ -52,7 +61,29 @@ pub fn focus_prompt() {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub fn focus_prompt() {}
+pub fn focus_element_by_id(_id: &str) {}
+
+#[cfg(target_arch = "wasm32")]
+pub fn click_element_by_id(id: &str) {
+    use wasm_bindgen::JsCast;
+
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Some(document) = window.document() else {
+        return;
+    };
+    let Some(element) = document.get_element_by_id(id) else {
+        return;
+    };
+    let Ok(element) = element.dyn_into::<web_sys::HtmlElement>() else {
+        return;
+    };
+    element.click();
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn click_element_by_id(_id: &str) {}
 
 #[cfg(target_arch = "wasm32")]
 pub fn scroll_conversation_to_bottom() {
@@ -74,4 +105,5 @@ pub fn scroll_conversation_to_bottom() {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+#[allow(dead_code)]
 pub fn scroll_conversation_to_bottom() {}

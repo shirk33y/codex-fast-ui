@@ -9,6 +9,7 @@ comrak = "0.52"
 serde = { version = "1", features = ["derive"] }
 similar = "2.5"
 serde_json = "1"
+base64 = "0.22"
 getrandom = { version = "0.3", features = ["wasm_js"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }

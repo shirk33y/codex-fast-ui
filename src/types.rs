@@ -22,6 +22,8 @@ pub struct SessionRecord {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Turn {
     pub user_message: Option<String>,
+    #[serde(default)]
+    pub user_inputs: Vec<UserInput>,
     pub items: Vec<ThreadItem>,
     pub turn_id: Option<String>,
     pub work_duration_ms: Option<i64>,
@@ -352,12 +354,14 @@ pub enum ThreadItem {
 
 /// Item type for run status derivation (matches simple-codex-client pattern)
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct Item {
     pub kind: ItemKind,
     pub duration_ms: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub enum ItemKind {
     ToolCall {
         name: String,

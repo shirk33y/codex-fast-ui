@@ -12,7 +12,7 @@ use dioxus::prelude::*;
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use tracing_subscriber::EnvFilter;
-use types::{ConversationSummary, ModelSummary, PendingRequestAction, ThreadItem, Turn};
+use types::{ConversationSummary, ModelSummary, PendingRequestAction, ThreadItem, Turn, UserInput};
 
 const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
 const DEFAULT_MODEL: &str = "opencode-zen/big-pickle";
@@ -135,7 +135,7 @@ fn AppContent() -> Element {
     let mut selected_effort = use_signal(load_selected_effort);
     let mut composer_status = use_signal(|| None::<String>);
     let mut composer_error = use_signal(|| None::<String>);
-    let mut live_thread_snapshot = use_signal(|| None::<LiveThreadSnapshot>);
+    let live_thread_snapshot = use_signal(|| None::<LiveThreadSnapshot>);
     let local_lifecycle_notices = use_signal(Vec::<LocalLifecycleNotice>::new);
     let mut protected_thread_id = use_signal(|| None::<String>);
     let sending_prompt = use_signal(|| false);
@@ -375,6 +375,12 @@ fn AppContent() -> Element {
                 .map(|conversation| conversation.cwd.clone())
         })
     });
+    let submit_snapshot_seed = (
+        title.clone(),
+        turns.clone(),
+        thread_status.clone(),
+        thread_cwd.clone(),
+    );
 
     rsx! {
         components::shell::AppShell {
@@ -399,7 +405,6 @@ fn AppContent() -> Element {
                 tracing::debug!(url = ?current_browser_url(), "ui new chat selected");
                 composer_error.set(None);
                 composer_status.set(None);
-                live_thread_snapshot.set(None);
                 protected_thread_id.set(None);
                 new_chat_active.set(true);
                 selected_thread_id.set(Some(NEW_CHAT_THREAD_ID.to_string()));
@@ -408,7 +413,6 @@ fn AppContent() -> Element {
             on_select_thread: move |thread_id: String| {
                 composer_error.set(None);
                 composer_status.set(None);
-                live_thread_snapshot.set(None);
                 protected_thread_id.set(None);
                 new_chat_active.set(false);
                 selected_thread_id.set(Some(thread_id));
@@ -442,10 +446,13 @@ fn AppContent() -> Element {
                     );
                 }
             },
-            on_submit_prompt: move |prompt: String| {
+            on_submit_prompt: move |submission: components::composer::PromptSubmission| {
                 let client_request_id = next_client_request_id();
                 let selected_thread_id_snapshot = selected_thread_id.read().clone();
                 let new_chat_active_snapshot = new_chat_active();
+                let submitted_prompt = submission.prompt.clone();
+                let submitted_attachments = submission.attachments.clone();
+                let seed_snapshot = submit_snapshot_seed.clone();
                 let submit_thread_id = thread_id_for_submit(
                     selected_thread_id_snapshot.clone(),
                     new_chat_active_snapshot,
@@ -459,13 +466,15 @@ fn AppContent() -> Element {
                     cwd = ?current_cwd.as_deref(),
                     model = ?optional_string(selected_model.read().clone()).as_deref(),
                     effort = ?optional_string(selected_effort.read().clone()).as_deref(),
-                    prompt_len = prompt.trim().len(),
+                    prompt_len = submission.prompt.trim().len(),
+                    attachments = submission.attachments.len(),
                     "ui submit prompt"
                 );
                 let request = app_server::PromptSubmitRequest {
                     thread_id: submit_thread_id,
                     client_request_id: Some(client_request_id),
-                    prompt,
+                    prompt: submission.prompt,
+                    attachments: submission.attachments,
                     model: optional_string(selected_model.read().clone()),
                     effort: optional_string(default_effort_if_empty(selected_effort.read().clone())),
                     cwd: current_cwd.clone(),
@@ -476,7 +485,6 @@ fn AppContent() -> Element {
                 let mut live_thread_snapshot = live_thread_snapshot;
                 let mut new_chat_active = new_chat_active;
                 let mut protected_thread_id = protected_thread_id;
-                let refresh_nonce = refresh_nonce;
                 let mut composer_status = composer_status;
                 let mut composer_error = composer_error;
                 let mut sending_prompt = sending_prompt;
@@ -484,7 +492,6 @@ fn AppContent() -> Element {
                     composer_error.set(None);
                     composer_status.set(Some("Submitting...".to_string()));
                     sending_prompt.set(true);
-                    bump_refresh(refresh_nonce);
                     match app_server::submit_prompt(request).await {
                         Ok(response) => {
                             sending_prompt.set(false);
@@ -501,6 +508,25 @@ fn AppContent() -> Element {
                                 }
                                 selected_thread_id.set(Some(thread_id.clone()));
                                 new_chat_active.set(false);
+                            }
+                            if let Some(thread_id) = active_thread_id.as_deref() {
+                                let (title, turns, status, cwd) = seed_snapshot.clone();
+                                seed_live_thread_snapshot(
+                                    thread_id,
+                                    &mut live_thread_snapshot,
+                                    title,
+                                    turns,
+                                    None,
+                                    status,
+                                    cwd,
+                                );
+                                apply_optimistic_user_turn_to_signal(
+                                    thread_id,
+                                    &mut live_thread_snapshot,
+                                    response.turn_id.as_deref(),
+                                    &submitted_prompt,
+                                    &submitted_attachments,
+                                );
                             }
                             let auto_actions = app_server::auto_response_actions_from_frames(
                                 &response.pushed_frames,
@@ -527,11 +553,6 @@ fn AppContent() -> Element {
                                 }
                             }
                             if let Some(thread_id) = active_thread_id.as_deref() {
-                                refresh_live_thread_snapshot(
-                                    thread_id,
-                                    &mut live_thread_snapshot,
-                                )
-                                .await;
                                 apply_live_stream_frames_to_signal(
                                     thread_id,
                                     &mut live_thread_snapshot,
@@ -569,7 +590,6 @@ fn AppContent() -> Element {
                             if let Some(error) = refresh_for_live_turn(
                                 active_thread_id.as_deref(),
                                 &mut live_thread_snapshot,
-                                selected_thread_id,
                             )
                             .await
                             {
@@ -605,7 +625,6 @@ fn AppContent() -> Element {
                             if let Some(error) = refresh_for_live_turn(
                                 active_thread_id.as_deref(),
                                 &mut live_thread_snapshot,
-                                selected_thread_id,
                             )
                             .await
                             {
@@ -678,6 +697,7 @@ fn append_local_lifecycle_notices(
     if !items.is_empty() {
         turns.push(Turn {
             user_message: None,
+            user_inputs: Vec::new(),
             items,
             turn_id: Some("local-lifecycle".to_string()),
             work_duration_ms: None,
@@ -736,6 +756,109 @@ fn live_snapshot_for_selected(
         snapshot.status.clone(),
         snapshot.cwd.clone(),
     ))
+}
+
+fn seed_live_thread_snapshot(
+    thread_id: &str,
+    snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+    title: Option<String>,
+    turns: Vec<Turn>,
+    error: Option<String>,
+    status: Option<String>,
+    cwd: Option<String>,
+) {
+    if snapshot
+        .peek()
+        .as_ref()
+        .is_some_and(|existing| existing.thread_id == thread_id)
+    {
+        return;
+    }
+    snapshot.set(Some(LiveThreadSnapshot {
+        thread_id: thread_id.to_string(),
+        title,
+        turns,
+        error,
+        status,
+        cwd,
+    }));
+}
+
+fn apply_optimistic_user_turn_to_signal(
+    thread_id: &str,
+    snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+    turn_id: Option<&str>,
+    prompt: &str,
+    attachments: &[UserInput],
+) -> bool {
+    let Some(mut live_snapshot) = snapshot.peek().clone() else {
+        return false;
+    };
+    if live_snapshot.thread_id != thread_id {
+        return false;
+    }
+    let changed = apply_optimistic_user_turn(&mut live_snapshot, turn_id, prompt, attachments);
+    if changed {
+        snapshot.set(Some(live_snapshot));
+    }
+    changed
+}
+
+fn apply_optimistic_user_turn(
+    snapshot: &mut LiveThreadSnapshot,
+    turn_id: Option<&str>,
+    prompt: &str,
+    attachments: &[UserInput],
+) -> bool {
+    let content = prompt_submission_user_inputs(prompt, attachments);
+    if content.is_empty() {
+        return false;
+    }
+    let user_message = types::user_input_text(&content);
+    if let Some(turn_id) = turn_id {
+        if let Some(turn) = snapshot
+            .turns
+            .iter_mut()
+            .find(|turn| turn.turn_id.as_deref() == Some(turn_id))
+        {
+            if turn.user_inputs == content
+                && turn.user_message.as_deref() == Some(user_message.as_str())
+            {
+                return false;
+            }
+            turn.user_message = Some(user_message);
+            turn.user_inputs = content;
+            return true;
+        }
+    }
+    if snapshot.turns.last().is_some_and(|turn| {
+        turn.turn_id.as_deref() == turn_id
+            && turn.user_inputs == content
+            && turn.user_message.as_deref() == Some(user_message.as_str())
+            && turn.items.is_empty()
+    }) {
+        return false;
+    }
+    snapshot.turns.push(Turn {
+        user_message: Some(user_message),
+        user_inputs: content,
+        items: Vec::new(),
+        turn_id: turn_id.map(str::to_string),
+        work_duration_ms: None,
+    });
+    true
+}
+
+fn prompt_submission_user_inputs(prompt: &str, attachments: &[UserInput]) -> Vec<UserInput> {
+    let mut content = Vec::new();
+    if !prompt.is_empty() {
+        content.push(UserInput::Text {
+            text: prompt.to_string(),
+            text_elements: Vec::new(),
+        });
+    }
+    content.extend(attachments.iter().cloned());
+    content
 }
 
 async fn refresh_live_thread_snapshot(
@@ -810,11 +933,13 @@ fn restart_thread_resource(thread_resource: &mut impl ThreadResourceRefresh) {
 async fn refresh_for_live_turn(
     thread_id: Option<&str>,
     live_thread_snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
-    selected_thread_id: Signal<Option<String>>,
 ) -> Option<String> {
     let Some(thread_id) = thread_id.map(str::to_string) else {
         return None;
     };
+    if !live_refresh_should_continue(&thread_id, None) {
+        return None;
+    }
     let Ok(mut events) = app_server::stream_turn_events(thread_id.clone()).await else {
         refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
         return Some("Failed to open app-server stream.".to_string());
@@ -849,9 +974,6 @@ async fn refresh_for_live_turn(
         if refresh_plan.stop_stream {
             break;
         }
-        if !live_refresh_should_continue(&thread_id, selected_thread_id.peek().as_deref()) {
-            break;
-        }
     }
     None
 }
@@ -879,7 +1001,8 @@ fn live_stream_refresh_plan(
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
     match frame.method.as_str() {
         "turn/started" | "item/agentMessage/delta" => true,
-        "item/updated" | "item/completed" => frame
+        "item/updated" => true,
+        "item/completed" => frame
             .params
             .get("item")
             .and_then(app_server::item_from_value)
@@ -991,6 +1114,7 @@ fn apply_live_item_snapshot(snapshot: &mut LiveThreadSnapshot, params: &serde_js
                 return false;
             };
             turn.user_message = Some(types::user_input_text(&content));
+            turn.user_inputs = content;
             true
         }
         item => {
@@ -1017,6 +1141,7 @@ fn ensure_live_turn<'a>(
         }
         snapshot.turns.push(Turn {
             user_message: None,
+            user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: Some(turn_id.to_string()),
             work_duration_ms: None,
@@ -1026,6 +1151,7 @@ fn ensure_live_turn<'a>(
     if snapshot.turns.is_empty() {
         snapshot.turns.push(Turn {
             user_message: None,
+            user_inputs: Vec::new(),
             items: Vec::new(),
             turn_id: None,
             work_duration_ms: None,
@@ -1103,8 +1229,8 @@ fn stream_frames_end_turn(frames: &[app_server::AppServerPushedFrame]) -> bool {
     frames.iter().any(|frame| frame.method == "turn/completed")
 }
 
-fn live_refresh_should_continue(active_thread_id: &str, selected_thread_id: Option<&str>) -> bool {
-    selected_thread_id == Some(active_thread_id)
+fn live_refresh_should_continue(active_thread_id: &str, _selected_thread_id: Option<&str>) -> bool {
+    !active_thread_id.trim().is_empty()
 }
 
 #[cfg(target_arch = "wasm32")]

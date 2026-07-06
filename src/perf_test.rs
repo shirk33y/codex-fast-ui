@@ -406,6 +406,7 @@ fn sample_turns() -> Vec<Turn> {
             } else {
                 None
             },
+            user_inputs: Vec::new(),
             items: if idx % 5 == 0 {
                 Vec::new()
             } else {

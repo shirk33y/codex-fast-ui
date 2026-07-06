@@ -1,5 +1,5 @@
 use super::sidebar::Sidebar;
-use crate::components::composer::{estimate_context_usage, Composer};
+use crate::components::composer::{estimate_context_usage, Composer, PromptSubmission};
 use crate::types::{
     ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
     PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, Turn,
@@ -44,13 +44,13 @@ pub fn AppShell(
     on_sidebar_search: EventHandler<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
-    on_submit_prompt: EventHandler<String>,
+    on_submit_prompt: EventHandler<PromptSubmission>,
     on_respond_pending_request: EventHandler<PendingRequestAction>,
 ) -> Element {
     // Filter out empty turns
     let visible_turns: Vec<&Turn> = turns
         .iter()
-        .filter(|t| t.user_message.is_some() || !t.items.is_empty())
+        .filter(|t| t.user_message.is_some() || !t.user_inputs.is_empty() || !t.items.is_empty())
         .collect();
     let conversations_empty = conversations.is_empty();
     let list_error_for_empty = list_error.clone();
@@ -123,7 +123,7 @@ pub fn AppShell(
                         }
                     } else if show_centered_composer {
                         div { class: "flex h-full items-center justify-center px-4 py-12",
-                            div { class: "w-full max-w-5xl",
+                            div { class: "w-full max-w-3xl",
                                 Composer {
                                     models: models.clone(),
                                     selected_model: selected_model.clone(),
@@ -153,8 +153,12 @@ pub fn AppShell(
                         }
                     } else {
                         div { class: "mx-auto max-w-5xl px-4 py-1.5",
-                            for turn in visible_turns {
-                                TurnView { turn: turn.clone() }
+                            for (turn_index, turn) in visible_turns.iter().copied().enumerate() {
+                                TurnView {
+                                    turn: turn.clone(),
+                                    is_last: turn_index + 1 == visible_turns.len(),
+                                    thread_status: thread_status.clone(),
+                                }
                             }
                         }
                     }
@@ -172,8 +176,10 @@ pub fn AppShell(
                     }
                 }
 
-                div { class: "border-t border-line-soft bg-conversation-shell",
-                    div { class: "mx-auto max-w-5xl px-4 py-1.5",
+                div { class: "bg-conversation-shell",
+                    div {
+                        class: "mx-auto max-w-5xl px-4",
+                        style: "padding-top: 2.25rem; padding-bottom: 0.75rem;",
                         if !show_centered_composer {
                             if !pending_requests.is_empty() {
                                 PendingRequestsView {
@@ -226,9 +232,11 @@ fn composer_is_disabled(error: Option<&str>, list_error: Option<&str>) -> bool {
 }
 
 fn visible_header_thread_status(status: Option<&str>) -> Option<&str> {
-    match status {
-        Some("idle") | None => None,
-        Some(status) => Some(status),
+    let status = status?.trim();
+    if status.is_empty() || status.eq_ignore_ascii_case("idle") || is_progress_status(status) {
+        None
+    } else {
+        Some(status)
     }
 }
 
@@ -529,17 +537,97 @@ mod shell_test;
 
 /// Renders a single conversation turn: user message + all response items.
 #[component]
-fn TurnView(turn: Turn) -> Element {
+fn TurnView(turn: Turn, is_last: bool, thread_status: Option<String>) -> Element {
+    let status_line = turn_status_line(is_last, thread_status.as_deref(), turn.work_duration_ms);
     rsx! {
         div {
             class: "py-0.5",
             style: "content-visibility: auto; contain-intrinsic-size: 280px;",
-            if let Some(user_text) = &turn.user_message {
-                crate::render::UserMessageView { text: user_text.clone() }
+            if turn.user_message.is_some() || !turn.user_inputs.is_empty() {
+                crate::render::UserMessageView {
+                    text: turn.user_message.clone().unwrap_or_default(),
+                    content: turn.user_inputs.clone(),
+                }
             }
             for item in &turn.items {
                 {crate::render::render_item(item)}
             }
+            if let Some(status_line) = status_line {
+                div { "data-testid": "turn-status-line",
+                    crate::render::StatusLine {
+                        label: status_line,
+                    }
+                }
+            }
         }
+    }
+}
+
+fn turn_status_line(
+    is_last: bool,
+    thread_status: Option<&str>,
+    work_duration_ms: Option<i64>,
+) -> Option<String> {
+    if is_last {
+        match thread_status.map(normalized_status_key).as_deref() {
+            Some("running" | "working" | "streaming" | "in_progress" | "busy") => {
+                return Some(progress_status_line("Working", work_duration_ms));
+            }
+            Some("streaming response") => {
+                return Some(progress_status_line("Working", work_duration_ms))
+            }
+            Some("thinking") => return Some(progress_status_line("Thinking", work_duration_ms)),
+            Some("waiting on approval" | "waiting_for_approval") => {
+                return Some("Waiting on approval".to_string());
+            }
+            Some("waiting on input" | "waiting_on_input") => {
+                return Some("Waiting on input".to_string());
+            }
+            Some("system error") => return Some("System error".to_string()),
+            _ => {}
+        }
+    }
+    work_duration_ms
+        .filter(|duration_ms| *duration_ms > 60_000)
+        .map(|duration_ms| format!("Worked for {}", fmt_duration(duration_ms)))
+}
+
+fn progress_status_line(label: &str, work_duration_ms: Option<i64>) -> String {
+    match work_duration_ms {
+        Some(duration_ms) if duration_ms >= 1_000 => {
+            format!("{label} for {}", fmt_duration(duration_ms))
+        }
+        None => label.to_string(),
+        _ => label.to_string(),
+    }
+}
+
+fn is_progress_status(status: &str) -> bool {
+    matches!(
+        normalized_status_key(status).as_str(),
+        "running"
+            | "working"
+            | "streaming"
+            | "streaming response"
+            | "thinking"
+            | "in_progress"
+            | "busy"
+    )
+}
+
+fn normalized_status_key(status: &str) -> String {
+    status
+        .trim()
+        .trim_end_matches('.')
+        .trim()
+        .to_ascii_lowercase()
+}
+
+fn fmt_duration(ms: i64) -> String {
+    let seconds = ms.max(0) / 1000;
+    if seconds >= 60 {
+        format!("{}m {}s", seconds / 60, seconds % 60)
+    } else {
+        format!("{seconds}s")
     }
 }

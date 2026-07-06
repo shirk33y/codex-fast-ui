@@ -35,7 +35,7 @@ find codex-rs/tui/src/history_cell -name '*.rs' | sort | while read -r f; do
     name=$(basename "$f" .rs)
     echo "  $name" 
     # Extract struct names
-    grep -E 'pub struct |impl HistoryCell |pub(crate) struct ' "$f" 2>/dev/null | head -8
+    grep -E 'pub struct |impl HistoryCell |pub(crate) struct ' "$f" 2>/dev/null | head -8 || true
 done
 echo ""
 
@@ -57,8 +57,8 @@ echo ""
 # 4. Plan rendering
 ###############################################################################
 echo "=== 4. Plan Rendering ==="
-find codex-rs/tui/src -name '*plan*' -o -name '*plan*' 2>/dev/null | grep -v target | head -10
-grep -l -r 'ProposedPlanCell\|PlanUpdateCell\|ProposedPlanStream' codex-rs/tui/src --include='*.rs' | head -10
+find codex-rs/tui/src -name '*plan*' -o -name '*plan*' 2>/dev/null | grep -v target | head -10 || true
+grep -l -r 'ProposedPlanCell\|PlanUpdateCell\|ProposedPlanStream' codex-rs/tui/src --include='*.rs' | head -10 || true
 echo ""
 
 ###############################################################################
@@ -94,7 +94,7 @@ echo ""
 echo "=== 8. Exec Cell (Command Execution Rendering) ==="
 find codex-rs/tui/src/exec_cell -name '*.rs' 2>/dev/null | sort | while read -r f; do
     echo "  $f"
-    grep -E 'pub struct |pub enum ' "$f" 2>/dev/null | head -10
+    grep -E 'pub struct |pub enum ' "$f" 2>/dev/null | head -10 || true
 done
 echo ""
 

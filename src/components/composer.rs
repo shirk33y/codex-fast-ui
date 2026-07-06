@@ -1,4 +1,5 @@
-use crate::types::{user_input_text, ModelSummary, ThreadItem, Turn};
+use crate::types::{user_input_text, ModelSummary, ThreadItem, Turn, UserInput};
+use base64::Engine as _;
 use dioxus::html::{Key, Modifiers};
 use dioxus::prelude::*;
 
@@ -6,6 +7,18 @@ use dioxus::prelude::*;
 pub struct ContextUsage {
     pub used_tokens: u64,
     pub max_tokens: Option<u64>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PromptSubmission {
+    pub prompt: String,
+    pub attachments: Vec<UserInput>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct AttachmentDraft {
+    name: String,
+    data_url: String,
 }
 
 #[component]
@@ -20,52 +33,78 @@ pub fn Composer(
     error: Option<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
-    on_submit_prompt: EventHandler<String>,
+    on_submit_prompt: EventHandler<PromptSubmission>,
 ) -> Element {
     let mut prompt_text = use_signal(String::new);
+    let mut attachment_drafts = use_signal(Vec::<AttachmentDraft>::new);
     let current_text = prompt_text.read().clone();
-    let can_submit = !current_text.trim().is_empty() && !sending && !disabled;
+    let current_attachments = attachment_drafts.read().clone();
+    let can_submit =
+        can_submit_prompt(&current_text, &current_attachments) && !sending && !disabled;
     let chart_style = context_chart_style(&context_usage);
     let context_title = context_title(&context_usage);
     let model_options = model_select_options(&models);
     let effort_options = effort_select_options(&models, &selected_model);
+    let _ = status;
 
     rsx! {
         div {
             class: "space-y-1.5",
             "data-testid": "composer",
             "data-cfu-sending": if sending { "true" } else { "false" },
-            if status.is_some() || error.is_some() {
+            if let Some(error) = error {
                 div { class: "flex items-center justify-between gap-3 px-1 text-xs",
-                    if let Some(status) = status {
-                        div { class: "min-w-0 truncate text-muted", "{status}" }
-                    }
-                    if let Some(error) = error {
-                        div { class: "min-w-0 truncate text-bad", "{error}" }
-                    }
+                    div { class: "min-w-0 truncate text-bad", "{error}" }
                 }
             }
             div { class: "rounded-lg border border-line bg-input-surface shadow-[0_8px_24px_rgba(0,0,0,0.22)]",
-                div { class: "flex items-end gap-2 px-2 py-2",
-                    button {
-                        class: "flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-panel-soft hover:text-ink",
-                        aria_label: "Attach context",
-                        "data-testid": "composer-attach-button",
-                        svg {
-                            class: "size-4",
-                            view_box: "0 0 24 24",
-                            fill: "none",
-                            stroke: "currentColor",
-                            stroke_width: "2",
-                            line { x1: "12", y1: "5", x2: "12", y2: "19" }
-                            line { x1: "5", y1: "12", x2: "19", y2: "12" }
+                input {
+                    id: "composer-file-input",
+                    class: "hidden",
+                    r#type: "file",
+                    accept: "image/*",
+                    multiple: true,
+                    "data-testid": "composer-file-input",
+                    onchange: move |event| {
+                        let files = event.files();
+                        spawn({
+                            let mut attachment_drafts = attachment_drafts;
+                            async move {
+                                for file in files {
+                                    let name = file.name();
+                                    if let Ok(bytes) = file.read_bytes().await {
+                                        attachment_drafts.write().push(AttachmentDraft {
+                                            data_url: file_data_url(&name, &bytes),
+                                            name,
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    },
+                }
+                if !current_attachments.is_empty() {
+                    div { class: "flex flex-wrap gap-2 px-2 pt-2", "data-testid": "composer-attachments",
+                        for (index, attachment) in current_attachments.iter().cloned().enumerate() {
+                            ComposerAttachmentPreview {
+                                attachment,
+                                on_remove: move |_| {
+                                    let mut drafts = attachment_drafts.write();
+                                    if index < drafts.len() {
+                                        drafts.remove(index);
+                                    }
+                                },
+                            }
                         }
                     }
+                }
+                div { class: "px-3 pt-2",
                     textarea {
                         id: "composer-prompt",
-                        class: "max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 text-ink outline-none placeholder:text-muted",
+                        class: "max-h-40 w-full resize-none bg-transparent py-1.5 text-sm leading-5 text-ink outline-none placeholder:text-muted",
+                        style: "min-height: 4.75rem;",
                         "data-testid": "composer-prompt",
-                        rows: "1",
+                        rows: "3",
                         value: "{current_text}",
                         placeholder: "Ask Codex",
                         disabled,
@@ -81,44 +120,37 @@ pub fn Composer(
                             {
                                 event.prevent_default();
                                 let prompt = { prompt_text.peek().clone() };
-                                if prompt.trim().is_empty() {
+                                let drafts = { attachment_drafts.peek().clone() };
+                                if !can_submit_prompt(&prompt, &drafts) {
                                     return;
                                 }
                                 prompt_text.set(String::new());
-                                on_submit_prompt.call(prompt);
+                                attachment_drafts.set(Vec::new());
+                                on_submit_prompt.call(PromptSubmission {
+                                    prompt,
+                                    attachments: attachment_inputs(drafts),
+                                });
                             }
                         },
-                    }
-                    button {
-                        class: if can_submit {
-                            "flex size-8 shrink-0 items-center justify-center rounded-md bg-ink text-page hover:bg-faint"
-                        } else {
-                            "flex size-8 shrink-0 items-center justify-center rounded-md bg-panel-soft text-muted"
-                        },
-                        disabled: !can_submit,
-                        aria_label: "Send prompt",
-                        "data-testid": "composer-send-button",
-                        onclick: move |_| {
-                            let prompt = { prompt_text.peek().clone() };
-                            if prompt.trim().is_empty() {
-                                return;
-                            }
-                            prompt_text.set(String::new());
-                            on_submit_prompt.call(prompt);
-                        },
-                        if sending {
-                            span { class: "size-3 rounded-full border border-page/30 border-t-page animate-spin" }
-                        } else {
-                            svg {
-                                class: "size-4",
-                                view_box: "0 0 24 24",
-                                fill: "currentColor",
-                                path { d: "M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" }
-                            }
-                        }
                     }
                 }
-                div { class: "flex items-center justify-end gap-2 border-t border-line-soft px-2 py-1.5",
+                div { class: "flex items-center justify-between gap-2 px-2 pb-2 pt-1.5",
+                    button {
+                        class: "flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-panel-soft hover:text-ink",
+                        type: "button",
+                        aria_label: "Attach image",
+                        "data-testid": "composer-attach-button",
+                        onclick: move |_| crate::platform::click_element_by_id("composer-file-input"),
+                        svg {
+                            class: "size-4",
+                            view_box: "0 0 24 24",
+                            fill: "none",
+                            stroke: "currentColor",
+                            stroke_width: "2",
+                            line { x1: "12", y1: "5", x2: "12", y2: "19" }
+                            line { x1: "5", y1: "12", x2: "19", y2: "12" }
+                        }
+                    }
                     div { class: "ml-auto flex min-w-0 items-center justify-end gap-2",
                         ComposerPopupSelect {
                             label: "Model",
@@ -126,7 +158,7 @@ pub fn Composer(
                             selected_label: selected_model_placeholder(&models, &selected_model),
                             options: model_options,
                             searchable: true,
-                            width_class: "w-52",
+                            width_style: "width: max-content; max-width: 12rem;",
                             on_select: on_select_model,
                         }
                         ComposerPopupSelect {
@@ -135,7 +167,7 @@ pub fn Composer(
                             selected_label: selected_effort_label(&selected_effort),
                             options: effort_options,
                             searchable: false,
-                            width_class: "w-28",
+                            width_style: "width: max-content; max-width: 7rem;",
                             on_select: on_select_effort,
                         }
                         div {
@@ -146,10 +178,110 @@ pub fn Composer(
                             "data-testid": "context-usage-chart",
                             div { class: "absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-input-surface" }
                         }
+                        button {
+                            class: if can_submit {
+                                "flex size-8 shrink-0 items-center justify-center rounded-md bg-ink text-page hover:bg-faint"
+                            } else {
+                                "flex size-8 shrink-0 items-center justify-center rounded-md bg-panel-soft text-muted"
+                            },
+                            disabled: !can_submit,
+                            type: "button",
+                            aria_label: "Send prompt",
+                            "data-testid": "composer-send-button",
+                            onclick: move |_| {
+                                let prompt = { prompt_text.peek().clone() };
+                                let drafts = { attachment_drafts.peek().clone() };
+                                if !can_submit_prompt(&prompt, &drafts) {
+                                    return;
+                                }
+                                prompt_text.set(String::new());
+                                attachment_drafts.set(Vec::new());
+                                on_submit_prompt.call(PromptSubmission {
+                                    prompt,
+                                    attachments: attachment_inputs(drafts),
+                                });
+                            },
+                            if sending {
+                                span { class: "size-3 rounded-full border border-page/30 border-t-page animate-spin" }
+                            } else {
+                                svg {
+                                    class: "size-4",
+                                    view_box: "0 0 24 24",
+                                    fill: "currentColor",
+                                    path { d: "M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" }
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+#[component]
+fn ComposerAttachmentPreview(attachment: AttachmentDraft, on_remove: EventHandler<()>) -> Element {
+    rsx! {
+        div {
+            class: "group relative h-16 w-16 overflow-hidden rounded-lg border border-line-soft bg-panel",
+            title: "{attachment.name}",
+            "data-testid": "composer-attachment-preview",
+            img {
+                class: "h-full w-full object-cover",
+                src: "{attachment.data_url}",
+                alt: "{attachment.name}",
+            }
+            button {
+                class: "absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-code/90 text-faint opacity-90 hover:text-ink",
+                type: "button",
+                aria_label: "Remove attachment",
+                "data-testid": "composer-attachment-remove",
+                onclick: move |_| on_remove.call(()),
+                svg {
+                    class: "size-3",
+                    view_box: "0 0 20 20",
+                    fill: "currentColor",
+                    path { d: "M5.28 4.22a.75.75 0 0 0-1.06 1.06L8.94 10l-4.72 4.72a.75.75 0 1 0 1.06 1.06L10 11.06l4.72 4.72a.75.75 0 1 0 1.06-1.06L11.06 10l4.72-4.72a.75.75 0 1 0-1.06-1.06L10 8.94 5.28 4.22Z" }
+                }
+            }
+        }
+    }
+}
+
+fn can_submit_prompt(prompt: &str, attachments: &[AttachmentDraft]) -> bool {
+    !prompt.trim().is_empty() || !attachments.is_empty()
+}
+
+fn attachment_inputs(attachments: Vec<AttachmentDraft>) -> Vec<UserInput> {
+    attachments
+        .into_iter()
+        .map(|attachment| UserInput::Image {
+            url: attachment.data_url,
+            detail: None,
+        })
+        .collect()
+}
+
+fn file_data_url(name: &str, bytes: &[u8]) -> String {
+    let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
+    format!("data:{};base64,{encoded}", image_mime_for_name(name))
+}
+
+fn image_mime_for_name(name: &str) -> &'static str {
+    match name
+        .rsplit('.')
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "avif" => "image/avif",
+        "gif" => "image/gif",
+        "jpg" | "jpeg" => "image/jpeg",
+        "png" => "image/png",
+        "webp" => "image/webp",
+        "svg" => "image/svg+xml",
+        _ => "application/octet-stream",
     }
 }
 
@@ -166,7 +298,7 @@ fn ComposerPopupSelect(
     selected_label: String,
     options: Vec<SelectChoice>,
     searchable: bool,
-    width_class: &'static str,
+    width_style: &'static str,
     on_select: EventHandler<String>,
 ) -> Element {
     let mut open = use_signal(|| false);
@@ -180,9 +312,21 @@ fn ComposerPopupSelect(
         selected_label
     };
     let search_id = format!("composer-{}-search", label.to_ascii_lowercase());
+    {
+        let search_id = search_id.clone();
+        use_effect(move || {
+            if !open() || !searchable {
+                return;
+            }
+            crate::platform::focus_element_by_id(&search_id);
+        });
+    }
 
     rsx! {
-        div { class: "relative {width_class}", "data-testid": "composer-select",
+        div {
+            class: "relative inline-block",
+            style: "{width_style}",
+            "data-testid": "composer-select",
             if is_open {
                 button {
                     class: "fixed inset-0 z-40 cursor-default bg-transparent",
@@ -196,7 +340,7 @@ fn ComposerPopupSelect(
                 }
             }
             if is_open && searchable {
-                div { class: "relative z-50 flex h-7 items-center gap-1 rounded-md bg-panel-soft px-1.5 text-xs text-ink",
+                div { class: "relative z-50 flex h-7 w-52 items-center gap-1 rounded-md bg-panel-soft px-1.5 text-xs text-ink",
                     input {
                         id: "{search_id}",
                         class: "min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-muted",
@@ -318,7 +462,11 @@ fn context_title(usage: &ContextUsage) -> String {
 }
 
 fn turn_visible_chars(turn: &Turn) -> usize {
-    let user_chars = turn.user_message.as_deref().map(str::len).unwrap_or(0);
+    let user_chars = if turn.user_inputs.is_empty() {
+        turn.user_message.as_deref().map(str::len).unwrap_or(0)
+    } else {
+        user_input_text(&turn.user_inputs).len()
+    };
     user_chars + turn.items.iter().map(item_visible_chars).sum::<usize>()
 }
 

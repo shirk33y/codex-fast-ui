@@ -4,6 +4,7 @@ use crate::types::ThreadItem;
 pub enum RunStatusKind {
     Running,
     Ran,
+    #[allow(dead_code)]
     Thinking,
     Thought,
     Error,

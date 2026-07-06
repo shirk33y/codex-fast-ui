@@ -1,6 +1,6 @@
 use super::{
     composer_is_disabled, empty_thread_message, header_copy_text, notice_class, status_dot_class,
-    visible_header_thread_status, AppNoticeTone,
+    turn_status_line, visible_header_thread_status, AppNoticeTone,
 };
 
 #[test]
@@ -39,10 +39,68 @@ fn notice_class_distinguishes_info_and_error() {
 fn visible_header_thread_status_hides_idle() {
     assert_eq!(visible_header_thread_status(None), None);
     assert_eq!(visible_header_thread_status(Some("idle")), None);
+    assert_eq!(visible_header_thread_status(Some("running")), None);
+    assert_eq!(visible_header_thread_status(Some("streaming")), None);
     assert_eq!(
-        visible_header_thread_status(Some("running")),
-        Some("running")
+        visible_header_thread_status(Some("Streaming response...")),
+        None
     );
+    assert_eq!(visible_header_thread_status(Some("thinking")), None);
+    assert_eq!(visible_header_thread_status(Some("working")), None);
+    assert_eq!(
+        visible_header_thread_status(Some("system error")),
+        Some("system error")
+    );
+}
+
+#[test]
+fn turn_status_line_prefers_live_status_for_last_turn() {
+    assert_eq!(
+        turn_status_line(true, Some("running"), Some(12_000)).as_deref(),
+        Some("Working for 12s")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("streaming response..."), Some(1_257_000)).as_deref(),
+        Some("Working for 20m 57s")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("running"), None).as_deref(),
+        Some("Working")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("running"), Some(999)).as_deref(),
+        Some("Working")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("thinking"), None).as_deref(),
+        Some("Thinking")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("waiting on approval"), None).as_deref(),
+        Some("Waiting on approval")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("waiting on input"), None).as_deref(),
+        Some("Waiting on input")
+    );
+}
+
+#[test]
+fn turn_status_line_shows_work_duration_after_completion() {
+    assert_eq!(
+        turn_status_line(true, Some("idle"), Some(91_000)).as_deref(),
+        Some("Worked for 1m 31s")
+    );
+    assert_eq!(
+        turn_status_line(false, Some("running"), Some(5_000)).as_deref(),
+        None
+    );
+    assert_eq!(turn_status_line(true, Some("idle"), None), None);
+}
+
+#[test]
+fn turn_status_line_clamps_negative_duration() {
+    assert_eq!(turn_status_line(false, None, Some(-1_000)), None);
 }
 
 #[test]

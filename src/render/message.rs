@@ -2,24 +2,163 @@ use dioxus::prelude::*;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
-use crate::types::HookPromptFragment;
+use crate::types::{HookPromptFragment, UserInput};
 
 static MARKDOWN_CACHE: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
 static SYNTAX_HIGHLIGHTER: OnceLock<comrak::plugins::syntect::SyntectAdapter> = OnceLock::new();
+const USER_PROMPT_COLLAPSE_CHARS: usize = 900;
+const USER_PROMPT_COLLAPSE_LINES: usize = 14;
 
 /// User message bubble (right-aligned, ChatGPT-style).
 #[component]
-pub fn UserMessageView(text: String) -> Element {
-    if text.trim().is_empty() {
+pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
+    let attachments = user_message_attachments(&content);
+    if text.trim().is_empty() && attachments.is_empty() {
         return rsx! {};
     }
+    let mut expanded = use_signal(|| false);
+    let collapsible = should_collapse_user_prompt(&text);
+    let display_text = if collapsible && !expanded() {
+        collapsed_user_prompt(&text)
+    } else {
+        text.clone()
+    };
+
     rsx! {
-        article { class: "flex justify-end py-1.5 px-4", "data-role": "user",
-            div { class: "max-w-[78%] rounded-md bg-panel-soft px-3 py-1.5 text-[14px] leading-6 text-ink",
-                "{text}"
+        article { class: "flex justify-end py-1.5 px-4", "data-role": "user", "data-testid": "user-message",
+            div { class: "flex max-w-[78%] flex-col items-end gap-2",
+                if !attachments.is_empty() {
+                    div { class: "flex max-w-full flex-wrap justify-end gap-2", "data-testid": "user-attachments",
+                        for attachment in attachments {
+                            UserAttachmentThumb { attachment }
+                        }
+                    }
+                }
+                if !text.trim().is_empty() {
+                    div { class: "rounded-lg bg-panel-soft px-3 py-2 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
+                        div { class: "whitespace-pre-wrap break-words", "{display_text}" }
+                        if collapsible {
+                            button {
+                                class: "mt-1 inline-flex items-center gap-1 text-sm text-muted hover:text-ink",
+                                type: "button",
+                                "data-testid": "user-message-toggle",
+                                onclick: move |_| {
+                                    let next = !expanded();
+                                    expanded.set(next);
+                                },
+                                if expanded() {
+                                    "Show less"
+                                } else {
+                                    "Show more"
+                                }
+                                svg {
+                                    class: if expanded() { "size-3 rotate-180" } else { "size-3" },
+                                    view_box: "0 0 20 20",
+                                    fill: "currentColor",
+                                    path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UserAttachment {
+    pub label: String,
+    pub source: Option<String>,
+}
+
+#[component]
+fn UserAttachmentThumb(attachment: UserAttachment) -> Element {
+    rsx! {
+        div {
+            class: "relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-panel text-[11px] leading-4 text-muted",
+            title: "{attachment.label}",
+            "data-testid": "user-attachment",
+            if let Some(source) = attachment.source {
+                img {
+                    class: "h-full w-full object-cover",
+                    src: "{source}",
+                    alt: "{attachment.label}",
+                    loading: "lazy",
+                }
+            } else {
+                span { class: "line-clamp-2 px-1 text-center break-words", "{attachment.label}" }
+            }
+        }
+    }
+}
+
+pub fn user_message_attachments(content: &[UserInput]) -> Vec<UserAttachment> {
+    content
+        .iter()
+        .filter_map(|input| match input {
+            UserInput::Image { url, .. } => Some(UserAttachment {
+                label: attachment_label(url),
+                source: non_empty_image_source(url),
+            }),
+            UserInput::LocalImage { path, .. } => Some(UserAttachment {
+                label: attachment_label(path),
+                source: non_empty_image_source(path),
+            }),
+            _ => None,
+        })
+        .collect()
+}
+
+fn non_empty_image_source(value: &str) -> Option<String> {
+    let value = value.trim();
+    if value.is_empty() {
+        None
+    } else if value.starts_with("data:")
+        || value.starts_with("http://")
+        || value.starts_with("https://")
+    {
+        Some(value.to_string())
+    } else {
+        None
+    }
+}
+
+fn attachment_label(value: &str) -> String {
+    value
+        .trim()
+        .rsplit(['/', '\\'])
+        .next()
+        .filter(|label| !label.is_empty())
+        .unwrap_or("image")
+        .to_string()
+}
+
+pub fn should_collapse_user_prompt(text: &str) -> bool {
+    text.chars().count() > USER_PROMPT_COLLAPSE_CHARS
+        || text.lines().count() > USER_PROMPT_COLLAPSE_LINES
+}
+
+pub fn collapsed_user_prompt(text: &str) -> String {
+    let mut output = String::new();
+    let mut chars = 0;
+    for (line_index, line) in text.lines().enumerate() {
+        if line_index >= USER_PROMPT_COLLAPSE_LINES || chars >= USER_PROMPT_COLLAPSE_CHARS {
+            break;
+        }
+        if line_index > 0 {
+            output.push('\n');
+            chars += 1;
+        }
+        let remaining = USER_PROMPT_COLLAPSE_CHARS.saturating_sub(chars);
+        if line.chars().count() > remaining {
+            output.extend(line.chars().take(remaining));
+            break;
+        }
+        output.push_str(line);
+        chars += line.chars().count();
+    }
+    output.trim_end().to_string()
 }
 
 #[component]

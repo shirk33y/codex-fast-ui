@@ -1,10 +1,10 @@
 use super::{
-    context_chart_style, context_percent, effort_label, effort_select_options,
-    estimate_context_usage, filter_select_options, model_request_value, model_select_options,
-    normalize_prompt_text, selected_effort_label, selected_model_placeholder, ContextUsage,
-    SelectChoice,
+    attachment_inputs, can_submit_prompt, context_chart_style, context_percent, effort_label,
+    effort_select_options, estimate_context_usage, file_data_url, filter_select_options,
+    image_mime_for_name, model_request_value, model_select_options, normalize_prompt_text,
+    selected_effort_label, selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
 };
-use crate::types::{ModelSummary, ThreadItem, Turn};
+use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
 
 #[test]
 fn context_percent_caps_at_full() {
@@ -47,6 +47,7 @@ fn context_chart_shows_a_visible_sliver_at_zero_percent() {
 fn estimate_context_usage_counts_visible_content() {
     let turns = vec![Turn {
         user_message: Some("12345678".to_string()),
+        user_inputs: Vec::new(),
         items: vec![
             ThreadItem::AgentMessage {
                 id: "a".to_string(),
@@ -71,6 +72,32 @@ fn estimate_context_usage_counts_visible_content() {
 
     assert_eq!(usage.used_tokens, 7);
     assert_eq!(usage.max_tokens, Some(100));
+}
+
+#[test]
+fn composer_allows_attachment_only_submit() {
+    let drafts = vec![AttachmentDraft {
+        name: "screen.png".to_string(),
+        data_url: "data:image/png;base64,abc".to_string(),
+    }];
+
+    assert!(can_submit_prompt("   ", &drafts));
+    assert_eq!(
+        attachment_inputs(drafts),
+        vec![UserInput::Image {
+            url: "data:image/png;base64,abc".to_string(),
+            detail: None,
+        }]
+    );
+}
+
+#[test]
+fn composer_image_data_url_uses_filename_mime() {
+    assert_eq!(image_mime_for_name("photo.JPG"), "image/jpeg");
+    assert_eq!(
+        file_data_url("screen.png", b"abc"),
+        "data:image/png;base64,YWJj"
+    );
 }
 
 #[test]

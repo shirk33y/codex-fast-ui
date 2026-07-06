@@ -1,14 +1,9 @@
 use crate::types::*;
-use dioxus::prelude::*;
 use std::collections::HashMap;
 
 #[cfg(test)]
 #[path = "state_test.rs"]
 mod state_test;
-
-pub fn use_session_data() -> Resource<Result<Vec<Turn>, String>> {
-    use_resource(|| async move { load_session_file().await })
-}
 
 pub async fn load_session_file() -> Result<Vec<Turn>, String> {
     let json_data = fetch_file().await?;
@@ -203,6 +198,7 @@ fn flush_turn(
     if !items.is_empty() || user_text.is_some() {
         turns.push(Turn {
             user_message: user_text.take(),
+            user_inputs: Vec::new(),
             items: std::mem::take(items),
             turn_id: turn_id.take(),
             work_duration_ms: work_duration_ms.take(),
