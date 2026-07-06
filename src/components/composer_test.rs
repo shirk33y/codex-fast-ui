@@ -1,8 +1,9 @@
 use super::{
-    attachment_inputs, can_submit_prompt, context_chart_style, context_percent, effort_label,
-    effort_select_options, estimate_context_usage, file_data_url, filter_select_options,
-    image_mime_for_name, model_request_value, model_select_options, normalize_prompt_text,
-    selected_effort_label, selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
+    attachment_draft_from_file, attachment_inputs, can_submit_prompt, context_chart_style,
+    context_percent, effort_label, effort_select_options, estimate_context_usage, file_data_url,
+    filter_select_options, image_mime_for_name, model_request_value, model_select_options,
+    normalize_prompt_text, select_empty_state_label, selected_effort_label,
+    selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
 };
 use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
 
@@ -98,6 +99,17 @@ fn composer_image_data_url_uses_filename_mime() {
     assert_eq!(
         file_data_url("screen.png", b"abc"),
         "data:image/png;base64,YWJj"
+    );
+}
+
+#[test]
+fn composer_image_upload_builds_preview_draft() {
+    assert_eq!(
+        attachment_draft_from_file("diagram.webp", b"preview"),
+        AttachmentDraft {
+            name: "diagram.webp".to_string(),
+            data_url: "data:image/webp;base64,cHJldmlldw==".to_string(),
+        }
     );
 }
 
@@ -200,6 +212,27 @@ fn filter_select_options_matches_label_or_value() {
         filter_select_options(&options, "pickle", 12),
         [options[0].clone()]
     );
+}
+
+#[test]
+fn filter_select_options_returns_empty_for_no_match() {
+    let options = vec![SelectChoice {
+        value: "gpt-5.4-mini".to_string(),
+        label: "GPT 5.4 Mini".to_string(),
+    }];
+
+    assert!(filter_select_options(&options, "not-a-real-model", 12).is_empty());
+}
+
+#[test]
+fn select_empty_state_only_appears_for_non_empty_queries_without_matches() {
+    assert_eq!(
+        select_empty_state_label("not-a-real-model", 0),
+        Some("No results")
+    );
+    assert_eq!(select_empty_state_label("", 0), None);
+    assert_eq!(select_empty_state_label("   ", 0), None);
+    assert_eq!(select_empty_state_label("gpt", 1), None);
 }
 
 #[test]

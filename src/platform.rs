@@ -86,6 +86,28 @@ pub fn click_element_by_id(id: &str) {
 pub fn click_element_by_id(_id: &str) {}
 
 #[cfg(target_arch = "wasm32")]
+pub fn clear_input_value_by_id(id: &str) {
+    use wasm_bindgen::JsCast;
+
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Some(document) = window.document() else {
+        return;
+    };
+    let Some(element) = document.get_element_by_id(id) else {
+        return;
+    };
+    let Ok(input) = element.dyn_into::<web_sys::HtmlInputElement>() else {
+        return;
+    };
+    input.set_value("");
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn clear_input_value_by_id(_id: &str) {}
+
+#[cfg(target_arch = "wasm32")]
 pub fn scroll_conversation_to_bottom() {
     use wasm_bindgen::JsCast;
 

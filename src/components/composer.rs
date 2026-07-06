@@ -60,25 +60,29 @@ pub fn Composer(
             div { class: "rounded-lg border border-line bg-input-surface shadow-[0_8px_24px_rgba(0,0,0,0.22)]",
                 input {
                     id: "composer-file-input",
-                    class: "hidden",
+                    class: "sr-only",
                     r#type: "file",
                     accept: "image/*",
                     multiple: true,
+                    name: "attachments",
                     "data-testid": "composer-file-input",
                     onchange: move |event| {
                         let files = event.files();
+                        if files.is_empty() {
+                            return;
+                        }
                         spawn({
                             let mut attachment_drafts = attachment_drafts;
                             async move {
                                 for file in files {
                                     let name = file.name();
                                     if let Ok(bytes) = file.read_bytes().await {
-                                        attachment_drafts.write().push(AttachmentDraft {
-                                            data_url: file_data_url(&name, &bytes),
-                                            name,
-                                        });
+                                        attachment_drafts
+                                            .write()
+                                            .push(attachment_draft_from_file(&name, &bytes));
                                     }
                                 }
+                                crate::platform::clear_input_value_by_id("composer-file-input");
                             }
                         });
                     },
@@ -135,12 +139,19 @@ pub fn Composer(
                     }
                 }
                 div { class: "flex items-center justify-between gap-2 px-2 pb-2 pt-1.5",
-                    button {
+                    label {
                         class: "flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-panel-soft hover:text-ink",
-                        type: "button",
+                        r#for: "composer-file-input",
+                        role: "button",
+                        tabindex: "0",
                         aria_label: "Attach image",
                         "data-testid": "composer-attach-button",
-                        onclick: move |_| crate::platform::click_element_by_id("composer-file-input"),
+                        onkeydown: move |event| {
+                            if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
+                                event.prevent_default();
+                                crate::platform::click_element_by_id("composer-file-input");
+                            }
+                        },
                         svg {
                             class: "size-4",
                             view_box: "0 0 24 24",
@@ -223,7 +234,7 @@ pub fn Composer(
 fn ComposerAttachmentPreview(attachment: AttachmentDraft, on_remove: EventHandler<()>) -> Element {
     rsx! {
         div {
-            class: "group relative h-16 w-16 overflow-hidden rounded-lg border border-line-soft bg-panel",
+            class: "group relative h-20 w-20 overflow-hidden rounded-lg border border-line-soft bg-panel",
             title: "{attachment.name}",
             "data-testid": "composer-attachment-preview",
             img {
@@ -232,7 +243,7 @@ fn ComposerAttachmentPreview(attachment: AttachmentDraft, on_remove: EventHandle
                 alt: "{attachment.name}",
             }
             button {
-                class: "absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-code/90 text-faint opacity-90 hover:text-ink",
+                class: "absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-ink text-page shadow-lg hover:bg-faint",
                 type: "button",
                 aria_label: "Remove attachment",
                 "data-testid": "composer-attachment-remove",
@@ -260,6 +271,13 @@ fn attachment_inputs(attachments: Vec<AttachmentDraft>) -> Vec<UserInput> {
             detail: None,
         })
         .collect()
+}
+
+fn attachment_draft_from_file(name: &str, bytes: &[u8]) -> AttachmentDraft {
+    AttachmentDraft {
+        name: name.to_string(),
+        data_url: file_data_url(name, bytes),
+    }
 }
 
 fn file_data_url(name: &str, bytes: &[u8]) -> String {
@@ -306,6 +324,7 @@ fn ComposerPopupSelect(
     let is_open = open();
     let query_value = query.read().clone();
     let visible_options = filter_select_options(&options, &query_value, 12);
+    let empty_state_label = select_empty_state_label(&query_value, visible_options.len());
     let button_label = if selected_label.trim().is_empty() {
         label.to_string()
     } else {
@@ -339,59 +358,66 @@ fn ComposerPopupSelect(
                     },
                 }
             }
-            if is_open && searchable {
-                div { class: "relative z-50 flex h-7 w-52 items-center gap-1 rounded-md bg-panel-soft px-1.5 text-xs text-ink",
-                    input {
-                        id: "{search_id}",
-                        class: "min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-muted",
-                        value: "{query_value}",
-                        placeholder: "{button_label}",
-                        autofocus: true,
-                        aria_label: "Search {label}",
-                        "data-testid": "composer-select-search",
-                        oninput: move |event| query.set(event.value()),
-                        onkeydown: move |event| {
-                            if event.key() == Key::Escape {
-                                query.set(String::new());
-                                open.set(false);
-                            }
-                        },
-                    }
-                    SelectChevron { open: true }
-                }
-            } else {
-                button {
-                    class: "relative z-30 inline-flex h-7 w-full items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
-                    type: "button",
-                    aria_label: "{label}",
-                    "data-testid": "composer-select-trigger",
-                    onclick: move |_| {
-                        query.set(String::new());
-                        open.set(true);
-                    },
-                    span { class: "min-w-0 flex-1 truncate", "{button_label}" }
-                    SelectChevron { open: false }
-                }
+            button {
+                class: "relative z-30 inline-flex h-7 w-full items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
+                type: "button",
+                aria_label: "{label}",
+                "data-testid": "composer-select-trigger",
+                onclick: move |_| {
+                    query.set(String::new());
+                    open.set(true);
+                },
+                span { class: "min-w-0 flex-1 truncate", "{button_label}" }
+                SelectChevron { open: is_open }
             }
             if is_open {
                 div {
                     class: "absolute bottom-8 right-0 z-50 w-72 rounded-md border border-line bg-panel p-1 shadow-lg",
                     "data-testid": "composer-popup-select",
+                    if searchable {
+                        div { class: "mb-1 flex h-8 items-center gap-1 rounded-md bg-panel-soft px-2 text-xs text-ink",
+                            input {
+                                id: "{search_id}",
+                                class: "min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-muted",
+                                value: "{query_value}",
+                                placeholder: "Search {label}",
+                                autofocus: true,
+                                aria_label: "Search {label}",
+                                "data-testid": "composer-select-search",
+                                oninput: move |event| query.set(event.value()),
+                                onkeydown: move |event| {
+                                    if event.key() == Key::Escape {
+                                        query.set(String::new());
+                                        open.set(false);
+                                    }
+                                },
+                            }
+                            SelectChevron { open: true }
+                        }
+                    }
                     div { class: "max-h-72 overflow-y-auto py-0.5",
-                        for choice in visible_options {
-                            button {
-                                class: if choice.value == selected_value {
-                                    "flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-ink bg-panel-soft"
-                                } else {
-                                    "flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-muted hover:bg-panel-soft hover:text-ink"
-                                },
-                                type: "button",
-                                onclick: move |_| {
-                                    on_select.call(choice.value.clone());
-                                    query.set(String::new());
-                                    open.set(false);
-                                },
-                                span { class: "min-w-0 truncate", "{choice.label}" }
+                        if let Some(label) = empty_state_label {
+                            div {
+                                class: "px-2 py-1.5 text-xs text-muted",
+                                "data-testid": "composer-select-no-results",
+                                "{label}"
+                            }
+                        } else {
+                            for choice in visible_options {
+                                button {
+                                    class: if choice.value == selected_value {
+                                        "flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-ink bg-panel-soft"
+                                    } else {
+                                        "flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-muted hover:bg-panel-soft hover:text-ink"
+                                    },
+                                    type: "button",
+                                    onclick: move |_| {
+                                        on_select.call(choice.value.clone());
+                                        query.set(String::new());
+                                        open.set(false);
+                                    },
+                                    span { class: "min-w-0 truncate", "{choice.label}" }
+                                }
                             }
                         }
                     }
@@ -569,6 +595,14 @@ pub fn filter_select_options(
         .take(limit)
         .cloned()
         .collect()
+}
+
+fn select_empty_state_label(query: &str, visible_options: usize) -> Option<&'static str> {
+    if visible_options == 0 && !query.trim().is_empty() {
+        Some("No results")
+    } else {
+        None
+    }
 }
 
 pub fn selected_effort_label(selected_effort: &str) -> String {
