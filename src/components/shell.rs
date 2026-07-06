@@ -5,9 +5,21 @@ use crate::types::{
     PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, Turn,
 };
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use gloo_timers::callback::Interval;
+#[cfg(target_arch = "wasm32")]
+use js_sys::Date;
 use std::collections::HashMap;
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::{SystemTime, UNIX_EPOCH};
+
+#[cfg(target_arch = "wasm32")]
+const STATUS_TIME_REFRESH_MS: u32 = 1_000;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum AppNoticeTone {
     Info,
     Error,
@@ -60,6 +72,22 @@ pub fn AppShell(
         && list_error.is_none()
         && (new_chat_active || conversations_empty);
     let composer_disabled = composer_is_disabled(error.as_deref(), list_error.as_deref());
+    #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
+    let mut status_now_ms = use_signal(now_millis);
+    #[cfg(target_arch = "wasm32")]
+    let _status_time_refresh = use_hook({
+        let mut status_now_ms = status_now_ms;
+        move || {
+            Rc::new(Interval::new(STATUS_TIME_REFRESH_MS, move || {
+                status_now_ms.set(now_millis());
+            }))
+        }
+    });
+    #[cfg(target_arch = "wasm32")]
+    use_drop(move || {
+        drop(_status_time_refresh);
+    });
+    let current_time_ms = status_now_ms();
 
     rsx! {
         div { class: "flex h-screen bg-page text-ink",
@@ -158,6 +186,7 @@ pub fn AppShell(
                                     turn: turn.clone(),
                                     is_last: turn_index + 1 == visible_turns.len(),
                                     thread_status: thread_status.clone(),
+                                    current_time_ms,
                                 }
                             }
                         }
@@ -537,8 +566,23 @@ mod shell_test;
 
 /// Renders a single conversation turn: user message + all response items.
 #[component]
-fn TurnView(turn: Turn, is_last: bool, thread_status: Option<String>) -> Element {
-    let status_line = turn_status_line(is_last, thread_status.as_deref(), turn.work_duration_ms);
+fn TurnView(
+    turn: Turn,
+    is_last: bool,
+    thread_status: Option<String>,
+    current_time_ms: i64,
+) -> Element {
+    let active_elapsed_ms = if is_last {
+        turn_active_elapsed_ms(turn.active_started_at_ms, current_time_ms)
+    } else {
+        None
+    };
+    let status_line = turn_status_line(
+        is_last,
+        thread_status.as_deref(),
+        turn.work_duration_ms,
+        active_elapsed_ms,
+    );
     rsx! {
         div {
             class: "py-0.5",
@@ -550,7 +594,7 @@ fn TurnView(turn: Turn, is_last: bool, thread_status: Option<String>) -> Element
                 }
             }
             for item in &turn.items {
-                {crate::render::render_item(item)}
+                {crate::render::render_item_with_timing(item, active_elapsed_ms)}
             }
             if let Some(status_line) = status_line {
                 div { "data-testid": "turn-status-line",
@@ -567,21 +611,36 @@ fn turn_status_line(
     is_last: bool,
     thread_status: Option<&str>,
     work_duration_ms: Option<i64>,
+    active_elapsed_ms: Option<i64>,
 ) -> Option<String> {
     if is_last {
         match thread_status.map(normalized_status_key).as_deref() {
             Some("running" | "working" | "streaming" | "in_progress" | "busy") => {
-                return Some(progress_status_line("Working", work_duration_ms));
+                return Some(progress_status_line(
+                    "Working",
+                    active_elapsed_ms.or(work_duration_ms),
+                ));
             }
             Some("streaming response") => {
-                return Some(progress_status_line("Working", work_duration_ms))
+                return Some(progress_status_line(
+                    "Working",
+                    active_elapsed_ms.or(work_duration_ms),
+                ))
             }
-            Some("thinking") => return Some(progress_status_line("Thinking", work_duration_ms)),
+            Some("thinking") => {
+                return Some(progress_status_line(
+                    "Thinking",
+                    active_elapsed_ms.or(work_duration_ms),
+                ));
+            }
             Some("waiting on approval" | "waiting_for_approval") => {
-                return Some("Waiting on approval".to_string());
+                return Some(progress_status_line(
+                    "Reviewing approval request",
+                    active_elapsed_ms,
+                ));
             }
             Some("waiting on input" | "waiting_on_input") => {
-                return Some("Waiting on input".to_string());
+                return Some(progress_status_line("Waiting on input", active_elapsed_ms));
             }
             Some("system error") => return Some("System error".to_string()),
             _ => {}
@@ -594,11 +653,8 @@ fn turn_status_line(
 
 fn progress_status_line(label: &str, work_duration_ms: Option<i64>) -> String {
     match work_duration_ms {
-        Some(duration_ms) if duration_ms >= 1_000 => {
-            format!("{label} for {}", fmt_duration(duration_ms))
-        }
+        Some(duration_ms) => format!("{label} for {}", fmt_duration(duration_ms)),
         None => label.to_string(),
-        _ => label.to_string(),
     }
 }
 
@@ -624,10 +680,22 @@ fn normalized_status_key(status: &str) -> String {
 }
 
 fn fmt_duration(ms: i64) -> String {
-    let seconds = ms.max(0) / 1000;
-    if seconds >= 60 {
-        format!("{}m {}s", seconds / 60, seconds % 60)
-    } else {
-        format!("{seconds}s")
-    }
+    crate::duration::fmt_elapsed_compact_ms(ms)
+}
+
+fn turn_active_elapsed_ms(active_started_at_ms: Option<i64>, current_time_ms: i64) -> Option<i64> {
+    active_started_at_ms.map(|started_at_ms| current_time_ms.saturating_sub(started_at_ms).max(0))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn now_millis() -> i64 {
+    Date::now() as i64
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn now_millis() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis() as i64)
+        .unwrap_or_default()
 }

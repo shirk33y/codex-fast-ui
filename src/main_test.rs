@@ -477,6 +477,7 @@ fn local_lifecycle_notices_are_appended_to_selected_thread_only() {
         items: Vec::new(),
         turn_id: Some("turn-1".to_string()),
         work_duration_ms: None,
+        active_started_at_ms: None,
     }];
     let notices = vec![
         LocalLifecycleNotice {
@@ -695,6 +696,7 @@ fn live_stream_item_completion_replaces_delta_item_without_duplicate() {
             items: Vec::new(),
             turn_id: Some("turn-1".to_string()),
             work_duration_ms: None,
+            active_started_at_ms: None,
         }],
         error: None,
         status: Some("active".to_string()),
@@ -750,6 +752,7 @@ fn live_stream_delta_after_snapshot_updates_existing_assistant_message() {
             }],
             turn_id: Some("turn-1".to_string()),
             work_duration_ms: None,
+            active_started_at_ms: None,
         }],
         error: None,
         status: Some("active".to_string()),
@@ -774,6 +777,44 @@ fn live_stream_delta_after_snapshot_updates_existing_assistant_message() {
         &snapshot.turns[0].items[0],
         ThreadItem::AgentMessage { id, text, .. } if id == "agent-1" && text == "Already streamed plus new"
     ));
+    assert!(snapshot.turns[0].active_started_at_ms.is_some());
+}
+
+#[test]
+fn live_stream_delta_marks_existing_optimistic_turn_active() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("continue".to_string()),
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            work_duration_ms: None,
+            active_started_at_ms: None,
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frames = vec![AppServerPushedFrame {
+        id: None,
+        method: "item/agentMessage/delta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "agent-1",
+            "delta": "live"
+        }),
+    }];
+
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
+
+    assert!(snapshot.turns[0].active_started_at_ms.is_some());
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::AgentMessage { id, text, .. } if id == "agent-1" && text == "live"
+    ));
 }
 
 #[test]
@@ -791,6 +832,7 @@ fn live_stream_anonymous_delta_after_snapshot_uses_provisional_message() {
             }],
             turn_id: Some("turn-1".to_string()),
             work_duration_ms: None,
+            active_started_at_ms: None,
         }],
         error: None,
         status: Some("active".to_string()),
@@ -827,6 +869,7 @@ fn live_stream_frames_for_other_threads_do_not_mutate_snapshot() {
             items: Vec::new(),
             turn_id: Some("turn-1".to_string()),
             work_duration_ms: None,
+            active_started_at_ms: None,
         }],
         error: None,
         status: Some("active".to_string()),
@@ -867,6 +910,7 @@ fn live_stream_delta_for_new_turn_is_not_dropped_by_stale_active_turn() {
             }],
             turn_id: Some("turn-old".to_string()),
             work_duration_ms: None,
+            active_started_at_ms: None,
         }],
         error: None,
         status: Some("active".to_string()),
@@ -887,6 +931,7 @@ fn live_stream_delta_for_new_turn_is_not_dropped_by_stale_active_turn() {
 
     assert_eq!(snapshot.turns.len(), 2);
     assert_eq!(snapshot.turns[1].turn_id.as_deref(), Some("turn-new"));
+    assert!(snapshot.turns[1].active_started_at_ms.is_some());
     assert!(matches!(
         &snapshot.turns[1].items[0],
         ThreadItem::AgentMessage { id, text, .. } if id == "agent-new" && text == "new answer"

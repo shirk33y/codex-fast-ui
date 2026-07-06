@@ -1,16 +1,17 @@
 use crate::types::ThreadItem;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum RunStatusKind {
     Running,
     Ran,
-    #[allow(dead_code)]
     Thinking,
     Thought,
     Error,
 }
 
 #[derive(Clone, Debug, PartialEq)]
+#[allow(dead_code)]
 pub struct RunStatus {
     pub kind: RunStatusKind,
     pub label: String,
@@ -19,6 +20,7 @@ pub struct RunStatus {
 
 /// Port of simple-codex-client's deriveRunStatus
 /// Extracts tool command and derives dynamic status from ThreadItem enum
+#[allow(dead_code)]
 pub fn derive_run_status(thread_item: &ThreadItem) -> Option<RunStatus> {
     match thread_item {
         ThreadItem::CommandExecution {

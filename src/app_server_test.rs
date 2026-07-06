@@ -1630,6 +1630,7 @@ fn thread_response_keeps_persisted_system_error_detail() {
             items: Vec::new(),
             turn_id: Some("turn-1".to_string()),
             work_duration_ms: None,
+            active_started_at_ms: None,
         }],
         error: Some("simulated failure".to_string()),
     });

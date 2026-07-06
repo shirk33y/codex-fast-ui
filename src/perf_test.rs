@@ -68,7 +68,7 @@ fn percentile(samples: &[Duration], pct: usize) -> Duration {
     samples[idx]
 }
 
-fn measure<'a, T, F>(label: &'static str, samples: &'a [T], mut f: F) -> Metric
+fn measure<T, F>(label: &'static str, samples: &[T], mut f: F) -> Metric
 where
     F: FnMut(&T) -> usize,
 {
@@ -414,6 +414,7 @@ fn sample_turns() -> Vec<Turn> {
             },
             turn_id: Some(format!("turn-{idx}")),
             work_duration_ms: Some((idx * 13) as i64),
+            active_started_at_ms: None,
         })
         .collect()
 }

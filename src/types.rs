@@ -27,6 +27,8 @@ pub struct Turn {
     pub items: Vec<ThreadItem>,
     pub turn_id: Option<String>,
     pub work_duration_ms: Option<i64>,
+    #[serde(default)]
+    pub active_started_at_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -224,6 +226,7 @@ pub struct PendingUserInputAnswer {
     pub answers: Vec<String>,
 }
 
+#[cfg_attr(not(feature = "server"), allow(dead_code))]
 pub fn pending_user_input_answer_map(
     answers: &[PendingUserInputAnswer],
 ) -> HashMap<String, serde_json::Value> {
@@ -240,7 +243,7 @@ pub fn pending_user_input_answer_map(
 
 /// Canonical thread item types matching Codex protocol v2.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[allow(dead_code)]
+#[allow(dead_code, clippy::large_enum_variant)]
 pub enum ThreadItem {
     UserMessage {
         id: String,

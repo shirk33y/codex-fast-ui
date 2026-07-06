@@ -2,6 +2,7 @@ use similar::{ChangeTag, TextDiff};
 
 /// One line of a diff: sign, text, and tailwind color class
 #[derive(Clone, Debug, PartialEq)]
+#[allow(dead_code)]
 pub struct DiffLine {
     pub sign: char,
     pub text: String,
@@ -10,6 +11,7 @@ pub struct DiffLine {
 
 /// Render a line-by-line colored diff between old and new text.
 /// Returns a list of DiffLine entries (no HTML, just data; views apply classes).
+#[allow(dead_code)]
 pub fn render_colored_diff(old: &str, new: &str) -> Vec<DiffLine> {
     let diff = TextDiff::from_lines(old, new);
     let mut out = Vec::new();

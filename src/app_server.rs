@@ -1,3 +1,8 @@
+#![cfg_attr(
+    not(all(feature = "server", not(target_arch = "wasm32"))),
+    allow(dead_code)
+)]
+
 use crate::types::{
     user_input_text, ConversationSummary, FileChangeEntry, HookPromptFragment,
     McpToolCallAppContext, ModelSummary, PendingAppRequest, PendingAppRequestKind,
@@ -1766,6 +1771,7 @@ fn turn_from_value(turn: &Value) -> Option<Turn> {
         items: response_items,
         turn_id: turn["id"].as_str().map(String::from),
         work_duration_ms: turn["durationMs"].as_i64(),
+        active_started_at_ms: None,
     })
 }
 

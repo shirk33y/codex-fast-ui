@@ -12,7 +12,13 @@ pub use reasoning::*;
 pub use tool::*;
 
 /// Main dispatcher: renders any ThreadItem as the appropriate component.
+#[allow(dead_code)]
 pub fn render_item(item: &ThreadItem) -> Element {
+    render_item_with_timing(item, None)
+}
+
+/// Renders a ThreadItem with optional active-turn elapsed time for live status rows.
+pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>) -> Element {
     match item {
         ThreadItem::UserMessage { content, .. } => {
             let text = user_input_text(content);
@@ -46,6 +52,7 @@ pub fn render_item(item: &ThreadItem) -> Element {
                 output: output.clone(),
                 exit_code: *exit_code,
                 duration_ms: *duration_ms,
+                active_elapsed_ms,
             } }
         }
         ThreadItem::FileChange {
@@ -69,6 +76,7 @@ pub fn render_item(item: &ThreadItem) -> Element {
                 result: result.as_ref().map(json_display_text),
                 error: error.as_ref().map(json_display_text),
                 duration_ms: *duration_ms,
+                active_elapsed_ms,
             } }
         }
         ThreadItem::DynamicToolCall {
@@ -76,6 +84,7 @@ pub fn render_item(item: &ThreadItem) -> Element {
             tool,
             status,
             success,
+            duration_ms,
             ..
         } => {
             rsx! { DynamicToolCallView {
@@ -83,6 +92,8 @@ pub fn render_item(item: &ThreadItem) -> Element {
                 tool: tool.clone(),
                 status: status.clone(),
                 success: *success,
+                duration_ms: *duration_ms,
+                active_elapsed_ms,
             } }
         }
         ThreadItem::WebSearch { query, .. } => {

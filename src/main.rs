@@ -1,5 +1,6 @@
 mod app_server;
 mod components;
+mod duration;
 mod hooks;
 mod platform;
 mod render;
@@ -701,6 +702,7 @@ fn append_local_lifecycle_notices(
             items,
             turn_id: Some("local-lifecycle".to_string()),
             work_duration_ms: None,
+            active_started_at_ms: None,
         });
     }
     turns
@@ -725,6 +727,19 @@ fn next_client_request_id() -> String {
 #[cfg(not(target_arch = "wasm32"))]
 fn next_client_request_id() -> String {
     "ui-test".to_string()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn now_millis() -> i64 {
+    js_sys::Date::now() as i64
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn now_millis() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_millis() as i64)
+        .unwrap_or_default()
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -845,6 +860,7 @@ fn apply_optimistic_user_turn(
         items: Vec::new(),
         turn_id: turn_id.map(str::to_string),
         work_duration_ms: None,
+        active_started_at_ms: None,
     });
     true
 }
@@ -916,6 +932,7 @@ fn bump_refresh(mut refresh_nonce: Signal<u64>) {
     refresh_nonce.set(next);
 }
 
+#[allow(dead_code)]
 trait ThreadResourceRefresh {
     fn refresh_thread(&mut self);
 }
@@ -926,6 +943,7 @@ impl<T: 'static> ThreadResourceRefresh for Resource<T> {
     }
 }
 
+#[allow(dead_code)]
 fn restart_thread_resource(thread_resource: &mut impl ThreadResourceRefresh) {
     thread_resource.refresh_thread();
 }
@@ -934,9 +952,7 @@ async fn refresh_for_live_turn(
     thread_id: Option<&str>,
     live_thread_snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
 ) -> Option<String> {
-    let Some(thread_id) = thread_id.map(str::to_string) else {
-        return None;
-    };
+    let thread_id = thread_id.map(str::to_string)?;
     if !live_refresh_should_continue(&thread_id, None) {
         return None;
     }
@@ -1070,7 +1086,11 @@ fn apply_live_stream_frame_to_snapshot(
                         .get("turnId")
                         .and_then(serde_json::Value::as_str)
                 });
-            ensure_live_turn(snapshot, turn_id).is_some()
+            let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+                return false;
+            };
+            mark_turn_active(turn);
+            true
         }
         "item/agentMessage/delta" => append_live_agent_delta(snapshot, &frame.params),
         "item/updated" | "item/completed" => apply_live_item_snapshot(snapshot, &frame.params),
@@ -1095,6 +1115,7 @@ fn append_live_agent_delta(snapshot: &mut LiveThreadSnapshot, params: &serde_jso
     let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
         return false;
     };
+    mark_turn_active(turn);
     let item = agent_message_item_mut(turn, item_id);
     if let ThreadItem::AgentMessage { text, .. } = item {
         text.push_str(delta);
@@ -1145,6 +1166,7 @@ fn ensure_live_turn<'a>(
             items: Vec::new(),
             turn_id: Some(turn_id.to_string()),
             work_duration_ms: None,
+            active_started_at_ms: Some(now_millis()),
         });
         return snapshot.turns.last_mut();
     }
@@ -1155,9 +1177,16 @@ fn ensure_live_turn<'a>(
             items: Vec::new(),
             turn_id: None,
             work_duration_ms: None,
+            active_started_at_ms: Some(now_millis()),
         });
     }
     snapshot.turns.last_mut()
+}
+
+fn mark_turn_active(turn: &mut Turn) {
+    if turn.active_started_at_ms.is_none() {
+        turn.active_started_at_ms = Some(now_millis());
+    }
 }
 
 fn agent_message_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut ThreadItem {
@@ -1402,6 +1431,7 @@ fn sync_current_url_thread_id_once(
 ) {
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 fn should_apply_initial_url_thread_id(
     selected_thread_id: Option<&str>,
     url_thread_id: Option<&str>,

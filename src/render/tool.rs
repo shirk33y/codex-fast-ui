@@ -2,31 +2,13 @@ use dioxus::prelude::*;
 
 use crate::hooks::terminal::{strip_ansi, terminal_preview};
 
-fn fmt_duration(ms: i64) -> String {
-    let s = ms / 1000;
-    if s >= 60 {
-        format!("{}m {}s", s / 60, s % 60)
-    } else {
-        format!("{}s", s)
-    }
-}
-
-fn fmt_duration_u64(ms: u64) -> String {
-    let s = ms / 1000;
-    if s >= 60 {
-        format!("{}m {}s", s / 60, s % 60)
-    } else {
-        format!("{}s", s)
-    }
-}
-
 #[component]
 pub fn WorkSummaryView(duration_ms: Option<i64>, command_count: usize) -> Element {
     if command_count == 0 {
         return rsx! {};
     }
     let label = duration_ms
-        .map(|ms| format!("Worked for {}", fmt_duration(ms)))
+        .map(|ms| format!("Worked for {}", crate::duration::fmt_elapsed_compact_ms(ms)))
         .unwrap_or_else(|| "Worked".to_string());
 
     rsx! {
@@ -52,6 +34,7 @@ pub fn CommandExecView(
     output: Option<String>,
     exit_code: Option<i32>,
     duration_ms: Option<i64>,
+    active_elapsed_ms: Option<i64>,
 ) -> Element {
     let clean_output = output
         .as_deref()
@@ -76,8 +59,9 @@ pub fn CommandExecView(
         .as_ref()
         .map(|preview| preview.truncated)
         .unwrap_or(false);
-    let dur = duration_ms.map(fmt_duration);
-    let label = command_status_label(&command, &status, exit_code);
+    let live_elapsed_ms = running_duration_ms(&status, duration_ms, active_elapsed_ms);
+    let dur = display_duration_ms(&status, duration_ms);
+    let label = command_status_label(&command, &status, exit_code, live_elapsed_ms);
     let dot_class = tool_dot_class(&status, exit_code);
     let default_open = matches!(status.as_str(), "running" | "in_progress");
     let output_class = if output_is_full {
@@ -142,7 +126,12 @@ pub fn CommandExecView(
     }
 }
 
-fn command_status_label(command: &str, status: &str, exit_code: Option<i32>) -> String {
+fn command_status_label(
+    command: &str,
+    status: &str,
+    exit_code: Option<i32>,
+    active_elapsed_ms: Option<i64>,
+) -> String {
     let command = command.trim();
     let command = if command.is_empty() {
         "command"
@@ -150,7 +139,7 @@ fn command_status_label(command: &str, status: &str, exit_code: Option<i32>) -> 
         command.lines().next().unwrap_or(command)
     };
     match status {
-        "running" | "in_progress" => format!("Running: {command}"),
+        "running" | "in_progress" => format_running_label("Running command", active_elapsed_ms),
         "failed" | "error" => format!("Failed: {command}"),
         _ if exit_code.unwrap_or(0) != 0 => format!("Failed: {command}"),
         _ => format!("Ran: {command}"),
@@ -175,6 +164,7 @@ pub fn McpToolCallView(
     result: Option<String>,
     error: Option<String>,
     duration_ms: Option<i64>,
+    active_elapsed_ms: Option<i64>,
 ) -> Element {
     let title = format!("{} / {}", server, tool);
     let has_body = result
@@ -182,7 +172,9 @@ pub fn McpToolCallView(
         .or(error.as_deref())
         .map(|s| !s.trim().is_empty())
         .unwrap_or(false);
-    let dur = duration_ms.map(fmt_duration);
+    let live_elapsed_ms = running_duration_ms(&status, duration_ms, active_elapsed_ms);
+    let dur = display_duration_ms(&status, duration_ms);
+    let label = tool_status_label(&title, &status, live_elapsed_ms);
 
     rsx! {
         article { class: "cfu-live-chunk px-2 py-0.5",
@@ -190,7 +182,7 @@ pub fn McpToolCallView(
                 details { class: "group rounded-md border border-line-soft bg-panel/45",
                     summary { class: "flex cursor-pointer items-center gap-2 px-2 py-1.5 text-xs text-muted hover:text-ink transition-colors list-none [-webkit-details-marker]:hidden",
                         span { class: "{tool_dot_class(&status, None)}" }
-                        span { class: "min-w-0 flex-1 truncate", "{tool_status_label(&title, &status)}" }
+                        span { class: "min-w-0 flex-1 truncate", "{label}" }
                         if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
                         svg { class: "size-4 shrink-0 transition-transform group-open:rotate-180", view_box: "0 0 20 20", fill: "currentColor",
                             path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
@@ -204,7 +196,7 @@ pub fn McpToolCallView(
             } else {
                 div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
                     span { class: "{tool_dot_class(&status, None)}" }
-                    span { class: "min-w-0 truncate", "{tool_status_label(&title, &status)}" }
+                    span { class: "min-w-0 truncate", "{label}" }
                     if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
                 }
             }
@@ -219,6 +211,8 @@ pub fn DynamicToolCallView(
     tool: String,
     status: String,
     success: Option<bool>,
+    duration_ms: Option<i64>,
+    active_elapsed_ms: Option<i64>,
 ) -> Element {
     let title = if let Some(ns) = namespace {
         format!("{}/{}", ns, tool)
@@ -234,24 +228,59 @@ pub fn DynamicToolCallView(
     } else {
         status.as_str()
     };
+    let live_elapsed_ms = running_duration_ms(normalized_status, duration_ms, active_elapsed_ms);
+    let dur = display_duration_ms(normalized_status, duration_ms);
+    let label = tool_status_label(&title, normalized_status, live_elapsed_ms);
 
     rsx! {
         article { class: "cfu-live-chunk px-2 py-0.5",
             div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
                 span { class: "{tool_dot_class(normalized_status, None)}" }
-                span { class: "min-w-0 truncate", "{tool_status_label(&title, normalized_status)}" }
+                span { class: "min-w-0 truncate", "{label}" }
+                if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
             }
         }
     }
 }
 
-fn tool_status_label(title: &str, status: &str) -> String {
+fn tool_status_label(title: &str, status: &str, active_elapsed_ms: Option<i64>) -> String {
     match status {
-        "running" | "in_progress" => format!("Running: {title}"),
+        "running" | "in_progress" => {
+            format_running_label(&format!("Running: {title}"), active_elapsed_ms)
+        }
         "failed" | "error" => format!("Failed: {title}"),
         "completed" | "success" => format!("Ran: {title}"),
         _ => title.to_string(),
     }
+}
+
+fn running_duration_ms(
+    status: &str,
+    duration_ms: Option<i64>,
+    active_elapsed_ms: Option<i64>,
+) -> Option<i64> {
+    matches!(status, "running" | "in_progress")
+        .then_some(duration_ms.or(active_elapsed_ms))
+        .flatten()
+}
+
+fn display_duration_ms(status: &str, duration_ms: Option<i64>) -> Option<String> {
+    if matches!(status, "running" | "in_progress") {
+        return None;
+    }
+    let ms = duration_ms?;
+    Some(crate::duration::fmt_elapsed_compact_ms(ms))
+}
+
+fn format_running_label(label: &str, active_elapsed_ms: Option<i64>) -> String {
+    active_elapsed_ms
+        .map(|ms| {
+            format!(
+                "{label} for {}",
+                crate::duration::fmt_elapsed_compact_ms(ms)
+            )
+        })
+        .unwrap_or_else(|| label.to_string())
 }
 
 /// Web search — thin label.
@@ -275,7 +304,7 @@ pub fn WebSearchView(query: String) -> Element {
 /// Sleep view.
 #[component]
 pub fn SleepView(duration_ms: u64) -> Element {
-    let display = fmt_duration_u64(duration_ms);
+    let display = crate::duration::fmt_elapsed_compact_ms_u64(duration_ms);
     rsx! {
         article { class: "px-2",
             div { class: "flex items-center gap-2 rounded px-2 py-1.5 text-sm text-muted",
@@ -296,11 +325,11 @@ mod tool_test {
     #[test]
     fn command_status_label_uses_first_command_line() {
         assert_eq!(
-            command_status_label("cargo test\nnext", "running", None),
-            "Running: cargo test"
+            command_status_label("cargo test\nnext", "running", None, Some(61_000)),
+            "Running command for 1m 01s"
         );
         assert_eq!(
-            command_status_label("cargo test", "completed", Some(1)),
+            command_status_label("cargo test", "completed", Some(1), None),
             "Failed: cargo test"
         );
     }
@@ -308,15 +337,15 @@ mod tool_test {
     #[test]
     fn tool_status_label_adds_dynamic_prefixes() {
         assert_eq!(
-            tool_status_label("web/search", "running"),
-            "Running: web/search"
+            tool_status_label("web/search", "running", Some(3_605_000)),
+            "Running: web/search for 1h 00m 05s"
         );
         assert_eq!(
-            tool_status_label("web/search", "completed"),
+            tool_status_label("web/search", "completed", None),
             "Ran: web/search"
         );
         assert_eq!(
-            tool_status_label("web/search", "failed"),
+            tool_status_label("web/search", "failed", None),
             "Failed: web/search"
         );
     }

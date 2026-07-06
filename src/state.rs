@@ -202,6 +202,7 @@ fn flush_turn(
             items: std::mem::take(items),
             turn_id: turn_id.take(),
             work_duration_ms: work_duration_ms.take(),
+            active_started_at_ms: None,
         });
     }
 }

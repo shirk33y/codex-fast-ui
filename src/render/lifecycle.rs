@@ -85,11 +85,7 @@ fn FileResourceCard(entry: FileChangeEntry) -> Element {
 #[component]
 fn FileDiffCard(entry: FileChangeEntry) -> Element {
     let name = file_name(&entry.path);
-    let action = if entry.change_type == "add" {
-        "Edited"
-    } else {
-        "Edited"
-    };
+    let action = "Edited";
     rsx! {
         div { class: "rounded border border-line bg-panel text-sm text-ink",
             div { class: "flex items-center justify-between px-3 py-2",

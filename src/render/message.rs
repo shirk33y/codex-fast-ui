@@ -204,15 +204,19 @@ pub fn AgentMessageView(text: String, _phase: Option<String>) -> Element {
 pub fn render_markdown(text: &str) -> String {
     use comrak::options::{Extension, Parse, Render};
 
-    let mut extension = Extension::default();
-    extension.strikethrough = true;
-    extension.tagfilter = true;
-    extension.table = true;
-    extension.autolink = true;
+    let extension = Extension {
+        strikethrough: true,
+        tagfilter: true,
+        table: true,
+        autolink: true,
+        ..Default::default()
+    };
 
-    let mut render = Render::default();
-    render.hardbreaks = true;
-    render.github_pre_lang = true;
+    let render = Render {
+        hardbreaks: true,
+        github_pre_lang: true,
+        ..Default::default()
+    };
 
     let options = comrak::Options {
         extension,

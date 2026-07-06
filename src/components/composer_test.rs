@@ -66,6 +66,7 @@ fn estimate_context_usage_counts_visible_content() {
         ],
         turn_id: None,
         work_duration_ms: None,
+        active_started_at_ms: None,
     }];
 
     let usage = estimate_context_usage(&turns, Some(100));

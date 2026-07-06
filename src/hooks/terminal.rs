@@ -45,6 +45,7 @@ pub fn strip_ansi(input: &str) -> String {
 
 /// Port of opencode's collapseToolOutput
 /// Truncates terminal output to max 10 lines / 2000 chars
+#[allow(dead_code)]
 pub fn collapse_tool_output(input: &str) -> (String, bool) {
     let lines: Vec<&str> = input.lines().collect();
     let max_lines = 10;
@@ -108,6 +109,7 @@ pub fn terminal_preview(input: &str, max_lines: usize, max_chars: usize) -> Term
     }
 }
 
+#[allow(dead_code)]
 fn head_chars(input: &str, max_chars: usize) -> String {
     input.chars().take(max_chars).collect()
 }
