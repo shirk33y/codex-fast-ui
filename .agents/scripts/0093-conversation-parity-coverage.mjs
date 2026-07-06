@@ -278,7 +278,7 @@ const threadItems = [...new Set([...upstreamItems, ...fastItems])].sort().map((v
   const fastModel = fastItems.includes(variant);
   const rendered = renderedItems.includes(variant);
   const tested = hasAny(fastTestText, [`ThreadItem::${variant}`, `"${lowerFirst(variant)}"`, variant]);
-  const stub = variant === "Reasoning" && /pub fn ReasoningView[\s\S]*?return rsx!\s*{\s*}/.test(fastReasoning);
+  const stub = variant === "Reasoning" && isEmptyReasoningRenderer(extractFunctionBody(fastReasoning, "ReasoningView"));
   const localOnly = !upstreamPresent && fastModel;
   return {
     variant,
@@ -549,6 +549,12 @@ function extractFunctionBody(source, name) {
 
 function extractQuotedMethods(source) {
   return [...new Set([...source.matchAll(/"([A-Za-z0-9_./-]+\/[A-Za-z0-9_./-]+|error|warning|guardianWarning|deprecationNotice|configWarning)"/g)].map((m) => m[1]))].sort();
+}
+
+function isEmptyReasoningRenderer(body) {
+  const trimmed = body.trim();
+  if (!trimmed) return true;
+  return /rsx!\s*{\s*}/.test(trimmed) && !/rsx!\s*{\s*[^}\s]/.test(trimmed);
 }
 
 function readDesktopText(dir) {
