@@ -2213,7 +2213,7 @@ fn fallback_models() -> Vec<ModelSummary> {
     }]
 }
 
-fn thread_status_label(status: &Value) -> String {
+pub(crate) fn thread_status_label(status: &Value) -> String {
     if let Some(status) = status.as_str() {
         return status.to_string();
     }

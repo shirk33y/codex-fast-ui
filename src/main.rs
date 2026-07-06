@@ -5,12 +5,18 @@ mod hooks;
 mod platform;
 mod render;
 mod state;
+mod thread_notifications;
 mod types;
 
 use components::shell::AppNotice;
 use dioxus::prelude::*;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
+pub(crate) use thread_notifications::{
+    apply_live_thread_list_frames, conversation_title_from_name_or_preview,
+    conversations_for_sidebar, filter_conversations_for_search,
+    live_thread_list_frame_applies_locally,
+};
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use tracing_subscriber::EnvFilter;
 use types::{ConversationSummary, ModelSummary, PendingRequestAction, ThreadItem, Turn, UserInput};
@@ -305,10 +311,15 @@ fn AppContent() -> Element {
         }
     });
 
+    let cached_threads_snapshot = cached_threads.read().clone();
     let conversations: Vec<ConversationSummary> = match thread_list {
-        Some(Ok(list)) => list.conversations,
+        Some(Ok(list)) => conversations_for_sidebar(
+            Some(&list),
+            &cached_threads_snapshot,
+            sidebar_search_query.read().as_str(),
+        ),
         _ => filter_conversations_for_search(
-            &cached_threads.read(),
+            &cached_threads_snapshot,
             sidebar_search_query.read().as_str(),
         ),
     };
@@ -486,6 +497,7 @@ fn AppContent() -> Element {
                 let mut live_thread_snapshot = live_thread_snapshot;
                 let mut new_chat_active = new_chat_active;
                 let mut protected_thread_id = protected_thread_id;
+                let mut cached_threads = cached_threads;
                 let mut composer_status = composer_status;
                 let mut composer_error = composer_error;
                 let mut sending_prompt = sending_prompt;
@@ -554,6 +566,10 @@ fn AppContent() -> Element {
                                 }
                             }
                             if let Some(thread_id) = active_thread_id.as_deref() {
+                                apply_live_thread_list_frames_to_signal(
+                                    &mut cached_threads,
+                                    &response.pushed_frames,
+                                );
                                 apply_live_stream_frames_to_signal(
                                     thread_id,
                                     &mut live_thread_snapshot,
@@ -591,6 +607,7 @@ fn AppContent() -> Element {
                             if let Some(error) = refresh_for_live_turn(
                                 active_thread_id.as_deref(),
                                 &mut live_thread_snapshot,
+                                &mut cached_threads,
                             )
                             .await
                             {
@@ -611,6 +628,7 @@ fn AppContent() -> Element {
                 let mut composer_status = composer_status;
                 let mut composer_error = composer_error;
                 let mut live_thread_snapshot = live_thread_snapshot;
+                let mut cached_threads = cached_threads;
                 let active_thread_id = selected_thread_id.read().clone();
                 spawn(async move {
                     composer_error.set(None);
@@ -626,6 +644,7 @@ fn AppContent() -> Element {
                             if let Some(error) = refresh_for_live_turn(
                                 active_thread_id.as_deref(),
                                 &mut live_thread_snapshot,
+                                &mut cached_threads,
                             )
                             .await
                             {
@@ -953,6 +972,7 @@ fn restart_thread_resource(thread_resource: &mut impl ThreadResourceRefresh) {
 async fn refresh_for_live_turn(
     thread_id: Option<&str>,
     live_thread_snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+    cached_threads: &mut Signal<Vec<ConversationSummary>>,
 ) -> Option<String> {
     let thread_id = thread_id.map(str::to_string)?;
     if !live_refresh_should_continue(&thread_id, None) {
@@ -982,6 +1002,7 @@ async fn refresh_for_live_turn(
         };
         if !stream_response.frames.is_empty() {
             respond_to_stream_requests(&stream_response.frames).await;
+            apply_live_thread_list_frames_to_signal(cached_threads, &stream_response.frames);
             apply_live_stream_frames_to_signal(
                 &thread_id,
                 live_thread_snapshot,
@@ -1026,6 +1047,13 @@ fn live_stream_refresh_plan(
 
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
     match frame.method.as_str() {
+        "thread/status/changed" | "thread/name/updated" | "thread/archived" | "thread/deleted" => {
+            live_thread_list_frame_applies_locally(frame)
+        }
+        "turn/plan/updated" => turn_plan_updated_frame_applies_locally(&frame.params),
+        "turn/diff/updated" => turn_diff_updated_frame_applies_locally(&frame.params),
+        "turn/moderationMetadata" => turn_moderation_metadata_frame_applies_locally(&frame.params),
+        "serverRequest/resolved" => server_request_resolved_frame_applies_locally(&frame.params),
         "turn/started" | "turn/completed" | "turn/aborted" | "item/agentMessage/delta" => true,
         "error" => live_stream_error_message(&frame.params).is_some(),
         "warning" | "guardianWarning" | "configWarning" | "model/verification" => {
@@ -1055,6 +1083,72 @@ fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -
             .is_some(),
         _ => false,
     }
+}
+
+fn apply_live_thread_list_frames_to_signal(
+    cached_threads: &mut Signal<Vec<ConversationSummary>>,
+    frames: &[app_server::AppServerPushedFrame],
+) -> bool {
+    let mut conversations = cached_threads.peek().clone();
+    let changed = apply_live_thread_list_frames(&mut conversations, frames);
+    if changed {
+        cached_threads.set(conversations.clone());
+        save_thread_cache(&conversations);
+    }
+    changed
+}
+
+fn apply_live_thread_metadata_frame_to_snapshot(
+    snapshot: &mut LiveThreadSnapshot,
+    frame: &app_server::AppServerPushedFrame,
+) -> bool {
+    if !live_frame_matches_snapshot(snapshot, frame) {
+        return false;
+    }
+    match frame.method.as_str() {
+        "thread/status/changed" => {
+            let status = app_server::thread_status_label(&frame.params["status"]);
+            if snapshot.status.as_deref() == Some(status.as_str()) {
+                return false;
+            }
+            snapshot.status = Some(status);
+            true
+        }
+        "thread/name/updated" => {
+            let title = conversation_title_from_name_or_preview(
+                frame
+                    .params
+                    .get("threadName")
+                    .and_then(serde_json::Value::as_str),
+                snapshot.title.as_deref().unwrap_or_default(),
+            );
+            if snapshot.title.as_deref() == Some(title.as_str()) {
+                return false;
+            }
+            snapshot.title = Some(title);
+            true
+        }
+        _ => false,
+    }
+}
+
+fn apply_live_thread_removed_frame_to_snapshot(
+    snapshot: &mut LiveThreadSnapshot,
+    frame: &app_server::AppServerPushedFrame,
+) -> bool {
+    if !live_frame_matches_snapshot(snapshot, frame) {
+        return false;
+    }
+    let status = match frame.method.as_str() {
+        "thread/archived" => "archived",
+        "thread/deleted" => "deleted",
+        _ => return false,
+    };
+    if snapshot.status.as_deref() == Some(status) {
+        return false;
+    }
+    snapshot.status = Some(status.to_string());
+    true
 }
 
 fn apply_live_stream_frames_to_signal(
@@ -1104,6 +1198,16 @@ fn apply_live_stream_frame_to_snapshot(
     frame: &app_server::AppServerPushedFrame,
 ) -> bool {
     match frame.method.as_str() {
+        "thread/status/changed" | "thread/name/updated" => {
+            apply_live_thread_metadata_frame_to_snapshot(snapshot, frame)
+        }
+        "thread/archived" | "thread/deleted" => {
+            apply_live_thread_removed_frame_to_snapshot(snapshot, frame)
+        }
+        "turn/plan/updated" => apply_live_turn_plan_updated(snapshot, &frame.params),
+        "turn/diff/updated" => apply_live_turn_diff_updated(snapshot, &frame.params),
+        "turn/moderationMetadata" => apply_live_turn_moderation_metadata(snapshot, &frame.params),
+        "serverRequest/resolved" => apply_live_server_request_resolved(&frame.params),
         "turn/started" => {
             let turn_id = frame
                 .params
@@ -1153,6 +1257,148 @@ fn apply_live_stream_frame_to_snapshot(
         }
         _ => false,
     }
+}
+
+fn turn_plan_updated_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params
+        .get("plan")
+        .and_then(serde_json::Value::as_array)
+        .is_some()
+}
+
+fn turn_diff_updated_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params
+        .get("diff")
+        .and_then(serde_json::Value::as_str)
+        .is_some()
+}
+
+fn turn_moderation_metadata_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params.get("metadata").is_some()
+}
+
+fn server_request_resolved_frame_applies_locally(params: &serde_json::Value) -> bool {
+    params.get("requestId").is_some()
+}
+
+fn apply_live_turn_plan_updated(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let text = format_live_plan_update(params);
+    if text.is_empty() {
+        return false;
+    }
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    upsert_turn_item(
+        turn,
+        ThreadItem::Plan {
+            id: turn_id
+                .map(|turn_id| format!("turn-plan:{turn_id}"))
+                .unwrap_or_else(|| "turn-plan".to_string()),
+            text,
+        },
+    );
+    true
+}
+
+fn apply_live_turn_diff_updated(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(diff) = params.get("diff").and_then(serde_json::Value::as_str) else {
+        return false;
+    };
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(
+                turn_id
+                    .map(|turn_id| format!("turn-diff:{turn_id}"))
+                    .unwrap_or_else(|| "turn-diff".to_string()),
+            ),
+            label: "turn diff".to_string(),
+            data: serde_json::json!({
+                "diff": diff,
+                "event": params,
+            }),
+        },
+    );
+    true
+}
+
+fn apply_live_turn_moderation_metadata(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(metadata) = params.get("metadata") else {
+        return false;
+    };
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(
+                turn_id
+                    .map(|turn_id| format!("turn-moderation:{turn_id}"))
+                    .unwrap_or_else(|| "turn-moderation".to_string()),
+            ),
+            label: "moderation metadata".to_string(),
+            data: metadata.clone(),
+        },
+    );
+    true
+}
+
+fn apply_live_server_request_resolved(params: &serde_json::Value) -> bool {
+    server_request_resolved_frame_applies_locally(params)
+}
+
+fn format_live_plan_update(params: &serde_json::Value) -> String {
+    let mut lines = Vec::new();
+    if let Some(explanation) = params
+        .get("explanation")
+        .and_then(serde_json::Value::as_str)
+    {
+        if !explanation.trim().is_empty() {
+            lines.push(explanation.trim().to_string());
+        }
+    }
+    if let Some(plan) = params.get("plan").and_then(serde_json::Value::as_array) {
+        for item in plan {
+            let step = item
+                .get("step")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("")
+                .trim();
+            if step.is_empty() {
+                continue;
+            }
+            let marker = match item
+                .get("status")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("")
+            {
+                "completed" => "[x]",
+                "inProgress" | "in_progress" => "[~]",
+                _ => "[ ]",
+            };
+            lines.push(format!("{marker} {step}"));
+        }
+    }
+    lines.join("\n")
 }
 
 fn apply_live_warning(
@@ -2077,21 +2323,6 @@ fn should_auto_select_thread(
         return false;
     }
     selected_thread_id.is_none() && thread_list.is_some()
-}
-
-fn filter_conversations_for_search(
-    conversations: &[ConversationSummary],
-    search_query: &str,
-) -> Vec<ConversationSummary> {
-    let search_query = search_query.trim();
-    if search_query.is_empty() {
-        return conversations.to_vec();
-    }
-    conversations
-        .iter()
-        .filter(|thread| thread.title.contains(search_query))
-        .cloned()
-        .collect()
 }
 
 fn protected_thread_is_listed(

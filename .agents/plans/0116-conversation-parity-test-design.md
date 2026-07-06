@@ -156,6 +156,31 @@ Current reducer coverage added for this map:
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/model.rs#L151-L155`,
   and
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/tests/suite/v2/safety_check_downgrade.rs#L246-L311`.
+- Live app-server thread metadata notifications: pushed
+  `thread/status/changed`, `thread/name/updated`, `thread/archived`, and
+  `thread/deleted` frames are applied locally to the cached sidebar list so a
+  stale `thread/list` resource does not hide the update. Status/name updates for
+  the selected thread also update the live snapshot title/status. Archive and
+  delete remove the thread from the sidebar cache and mark the selected snapshot
+  status as `archived` or `deleted`; backend list refresh remains the durable
+  source of truth. Upstream notification payload references:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L1438-L1479`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/common.rs#L3380-L3399`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/tests/suite/v2/thread_status.rs#L25-L129`,
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/tests/suite/v2/thread_name_websocket.rs#L33-L181`.
+- Live turn snapshot notifications: pushed `turn/plan/updated`,
+  `turn/diff/updated`, and experimental `turn/moderationMetadata` are reduced
+  locally instead of forcing a `thread/read` refresh. Plan updates overwrite the
+  live plan item for the turn; diff and moderation metadata use visible raw
+  fallback items until the local UI model gets a dedicated turn-diff/metadata
+  surface. `serverRequest/resolved` is treated as local cleanup no-op because
+  fast-ui currently auto-responds to pending requests and does not hold a
+  pending-request store in the live snapshot. Upstream payload references:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1352-L1362`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1454-L1475`,
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/common.rs#L1625-L1670`.
 
 ## Real-model capture prompt
 

@@ -1,14 +1,15 @@
 use super::{
     append_local_lifecycle_notices, apply_live_stream_frame_to_snapshot,
-    apply_live_stream_frames_to_snapshot, choose_default_model, choose_selected_thread_id,
-    default_effort_if_empty, filter_conversations_for_search, live_refresh_should_continue,
+    apply_live_stream_frames_to_snapshot, apply_live_thread_list_frames, choose_default_model,
+    choose_selected_thread_id, conversations_for_sidebar, default_effort_if_empty,
+    filter_conversations_for_search, live_refresh_should_continue,
     live_stream_frame_applies_locally, live_stream_refresh_plan, optional_string,
     protected_thread_is_listed, restart_thread_resource, should_apply_initial_url_thread_id,
     should_auto_select_thread, stream_frames_end_turn, thread_id_for_submit, thread_id_from_search,
     thread_resource_matches, top_app_notice, LiveThreadSnapshot, LocalLifecycleNotice,
     ThreadResourcePayload, ThreadResourceRefresh,
 };
-use crate::app_server::{AppServerPushedFrame, AppServerStreamResponse};
+use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
 use crate::types::{ConversationSummary, ModelSummary, ThreadItem, Turn};
 use serde_json::json;
 
@@ -162,6 +163,101 @@ fn cached_threads_filter_by_title_for_sidebar_search_fallback() {
 
     let unfiltered = filter_conversations_for_search(&threads, "  ");
     assert_eq!(unfiltered, threads);
+}
+
+#[test]
+fn sidebar_conversations_prefer_live_cached_overlay() {
+    let server_list = AppServerListResponse {
+        conversations: vec![ConversationSummary {
+            title: "Old title".to_string(),
+            status: "idle".to_string(),
+            ..summary("alpha")
+        }],
+        error: None,
+    };
+    let cached = vec![ConversationSummary {
+        title: "Renamed thread".to_string(),
+        status: "running".to_string(),
+        ..summary("alpha")
+    }];
+
+    let conversations = conversations_for_sidebar(Some(&server_list), &cached, "");
+    assert_eq!(conversations, cached);
+
+    let filtered = conversations_for_sidebar(Some(&server_list), &cached, "Renamed");
+    assert_eq!(filtered.len(), 1);
+    assert_eq!(filtered[0].title, "Renamed thread");
+}
+
+#[test]
+fn live_thread_notifications_reconcile_sidebar_cache() {
+    let mut conversations = vec![
+        ConversationSummary {
+            preview: "Alpha preview\nsecond line".to_string(),
+            status: "idle".to_string(),
+            ..summary("alpha")
+        },
+        summary("beta"),
+        summary("gamma"),
+    ];
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/status/changed".to_string(),
+            params: json!({
+                "threadId": "alpha",
+                "status": {
+                    "type": "active",
+                    "activeFlags": ["waitingOnApproval"]
+                }
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/name/updated".to_string(),
+            params: json!({
+                "threadId": "alpha",
+                "threadName": "Renamed alpha"
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/archived".to_string(),
+            params: json!({ "threadId": "beta" }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/deleted".to_string(),
+            params: json!({ "threadId": "gamma" }),
+        },
+    ];
+
+    assert!(frames.iter().all(live_stream_frame_applies_locally));
+    assert!(apply_live_thread_list_frames(&mut conversations, &frames));
+
+    assert_eq!(conversations.len(), 1);
+    assert_eq!(conversations[0].id, "alpha");
+    assert_eq!(conversations[0].title, "Renamed alpha");
+    assert_eq!(conversations[0].status, "waiting on approval");
+}
+
+#[test]
+fn live_thread_name_update_falls_back_to_preview_title() {
+    let mut conversations = vec![ConversationSummary {
+        preview: "Preview fallback\nwith detail".to_string(),
+        title: "Old title".to_string(),
+        ..summary("alpha")
+    }];
+    let frame = AppServerPushedFrame {
+        id: None,
+        method: "thread/name/updated".to_string(),
+        params: json!({ "threadId": "alpha" }),
+    };
+
+    assert!(live_stream_frame_applies_locally(&frame));
+    assert!(apply_live_thread_list_frames(&mut conversations, &[frame]));
+
+    assert_eq!(conversations[0].title, "Preview fallback");
 }
 
 #[test]
@@ -1733,6 +1829,179 @@ fn live_stream_model_verification_adds_tui_warning_item() {
                             && message.contains("https://chatgpt.com/cyber")
                     })
     ));
+}
+
+#[test]
+fn live_thread_metadata_notifications_update_selected_snapshot() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Old title".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("idle".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let status = AppServerPushedFrame {
+        id: None,
+        method: "thread/status/changed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "status": {
+                "type": "active",
+                "activeFlags": ["waitingOnUserInput"]
+            }
+        }),
+    };
+    let rename = AppServerPushedFrame {
+        id: None,
+        method: "thread/name/updated".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "threadName": "Renamed selected thread"
+        }),
+    };
+    let archived = AppServerPushedFrame {
+        id: None,
+        method: "thread/archived".to_string(),
+        params: json!({
+            "threadId": "thread-1"
+        }),
+    };
+    let deleted = AppServerPushedFrame {
+        id: None,
+        method: "thread/deleted".to_string(),
+        params: json!({
+            "threadId": "thread-1"
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &status));
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &rename));
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &archived
+    ));
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &deleted));
+
+    assert_eq!(snapshot.status.as_deref(), Some("deleted"));
+    assert_eq!(snapshot.title.as_deref(), Some("Renamed selected thread"));
+}
+
+#[test]
+fn live_turn_plan_diff_and_moderation_notifications_reduce_locally() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let plan = AppServerPushedFrame {
+        id: None,
+        method: "turn/plan/updated".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "explanation": "Current approach",
+            "plan": [
+                {"step": "Map event", "status": "completed"},
+                {"step": "Render update", "status": "inProgress"},
+                {"step": "Verify", "status": "pending"}
+            ]
+        }),
+    };
+    let diff = AppServerPushedFrame {
+        id: None,
+        method: "turn/diff/updated".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "diff": "--- a/src/lib.rs\n+++ b/src/lib.rs\n-old\n+new\n"
+        }),
+    };
+    let moderation = AppServerPushedFrame {
+        id: None,
+        method: "turn/moderationMetadata".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "metadata": {"category": "cyber", "severity": "low"}
+        }),
+    };
+
+    for frame in [&plan, &diff, &moderation] {
+        assert!(live_stream_frame_applies_locally(frame));
+        assert!(
+            !live_stream_refresh_plan(&AppServerStreamResponse {
+                frames: vec![frame.clone()],
+                closed: false,
+                error: None,
+            })
+            .refresh_snapshot
+        );
+        assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, frame));
+    }
+
+    assert_eq!(snapshot.turns.len(), 1);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Plan { id, text }
+            if id == "turn-plan:turn-1"
+                && text.contains("Current approach")
+                && text.contains("[x] Map event")
+                && text.contains("[~] Render update")
+                && text.contains("[ ] Verify")
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[1],
+        ThreadItem::Raw { id, label, data }
+            if id.as_deref() == Some("turn-diff:turn-1")
+                && label == "turn diff"
+                && data["diff"].as_str().is_some_and(|diff| diff.contains("+new"))
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[2],
+        ThreadItem::Raw { id, label, data }
+            if id.as_deref() == Some("turn-moderation:turn-1")
+                && label == "moderation metadata"
+                && data["category"] == "cyber"
+    ));
+}
+
+#[test]
+fn live_server_request_resolved_is_local_noop_cleanup() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let resolved = AppServerPushedFrame {
+        id: None,
+        method: "serverRequest/resolved".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "requestId": 42
+        }),
+    };
+
+    assert!(live_stream_frame_applies_locally(&resolved));
+    assert!(
+        !live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![resolved.clone()],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &resolved
+    ));
+    assert!(snapshot.turns.is_empty());
 }
 
 #[test]
