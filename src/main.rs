@@ -1028,8 +1028,8 @@ fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -
     match frame.method.as_str() {
         "turn/started" | "turn/completed" | "turn/aborted" | "item/agentMessage/delta" => true,
         "error" => live_stream_error_message(&frame.params).is_some(),
-        "warning" | "guardianWarning" | "configWarning" => {
-            live_stream_warning_message(&frame.params).is_some()
+        "warning" | "guardianWarning" | "configWarning" | "model/verification" => {
+            live_stream_warning_message(frame.method.as_str(), &frame.params).is_some()
         }
         "item/plan/delta" | "item/reasoning/textDelta" | "item/reasoning/summaryTextDelta" => frame
             .params
@@ -1125,7 +1125,7 @@ fn apply_live_stream_frame_to_snapshot(
         "turn/completed" => apply_live_turn_completed(snapshot, &frame.params),
         "turn/aborted" => apply_live_turn_aborted(snapshot, &frame.params),
         "error" => apply_live_error(snapshot, &frame.params),
-        "warning" | "guardianWarning" | "configWarning" => {
+        "warning" | "guardianWarning" | "configWarning" | "model/verification" => {
             apply_live_warning(snapshot, frame.method.as_str(), &frame.params)
         }
         "item/agentMessage/delta" => append_live_agent_delta(snapshot, &frame.params),
@@ -1160,7 +1160,7 @@ fn apply_live_warning(
     method: &str,
     params: &serde_json::Value,
 ) -> bool {
-    let Some(message) = live_stream_warning_message(params) else {
+    let Some(message) = live_stream_warning_message(method, params) else {
         return false;
     };
     let warning_id = format!("live-warning:{method}:{message}");
@@ -1230,7 +1230,10 @@ fn live_error_renders_as_warning(params: &serde_json::Value) -> bool {
         .is_some_and(|info| info.contains_key("serverOverloaded"))
 }
 
-fn live_stream_warning_message(params: &serde_json::Value) -> Option<String> {
+fn live_stream_warning_message(method: &str, params: &serde_json::Value) -> Option<String> {
+    if method == "model/verification" {
+        return live_model_verification_warning_message(params);
+    }
     params
         .get("message")
         .or_else(|| params.get("summary"))
@@ -1238,6 +1241,46 @@ fn live_stream_warning_message(params: &serde_json::Value) -> Option<String> {
         .map(str::trim)
         .filter(|message| !message.is_empty())
         .map(String::from)
+}
+
+fn live_model_verification_warning_message(params: &serde_json::Value) -> Option<String> {
+    let labels = params
+        .get("verifications")?
+        .as_array()?
+        .iter()
+        .filter_map(model_verification_label)
+        .collect::<Vec<_>>();
+    if labels.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "Because this model produced multiple flags for possible cybersecurity risk, extra safety checks are on: {}. Learn more at https://chatgpt.com/cyber.",
+        labels.join(", ")
+    ))
+}
+
+fn model_verification_label(value: &serde_json::Value) -> Option<String> {
+    let raw = value.as_str().or_else(|| value.get("type")?.as_str())?;
+    let label = match raw {
+        "trustedAccessForCyber" | "TrustedAccessForCyber" => "Trusted Access for Cyber".to_string(),
+        other => humanize_camel_case(other),
+    };
+    Some(label).filter(|label| !label.trim().is_empty())
+}
+
+fn humanize_camel_case(value: &str) -> String {
+    let mut result = String::new();
+    for (index, ch) in value.chars().enumerate() {
+        if index > 0 && ch.is_ascii_uppercase() {
+            result.push(' ');
+        }
+        if index == 0 {
+            result.extend(ch.to_uppercase());
+        } else {
+            result.push(ch);
+        }
+    }
+    result
 }
 
 fn live_stream_error_message(params: &serde_json::Value) -> Option<String> {

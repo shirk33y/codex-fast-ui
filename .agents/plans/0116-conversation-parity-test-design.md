@@ -147,6 +147,15 @@ Current reducer coverage added for this map:
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/notification.rs#L21-L38`,
   and
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/config.rs#L828-L840`.
+- Live app-server `model/verification`: pushed WS frame is applied locally as a
+  warning diagnostic item, keeps the turn idle, and avoids forcing a full
+  `thread/read` refresh. The local message preserves the TUI-visible warning
+  phrases for `TrustedAccessForCyber` while keeping the raw event payload for
+  inspection. Upstream TUI and app-server references:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L1203-L1222`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/model.rs#L151-L155`,
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/tests/suite/v2/safety_check_downgrade.rs#L246-L311`.
 
 ## Real-model capture prompt
 

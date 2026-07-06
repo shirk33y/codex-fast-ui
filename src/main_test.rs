@@ -1407,6 +1407,15 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
             "message": "Automatic approval review denied the requested action."
         }),
     };
+    let model_verification = AppServerPushedFrame {
+        id: None,
+        method: "model/verification".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "verifications": ["trustedAccessForCyber"]
+        }),
+    };
     let malformed_warning = AppServerPushedFrame {
         id: None,
         method: "configWarning".to_string(),
@@ -1440,6 +1449,7 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
     assert!(live_stream_frame_applies_locally(&error));
     assert!(!live_stream_frame_applies_locally(&malformed_error));
     assert!(live_stream_frame_applies_locally(&warning));
+    assert!(live_stream_frame_applies_locally(&model_verification));
     assert!(!live_stream_frame_applies_locally(&malformed_warning));
     assert!(
         !live_stream_refresh_plan(&AppServerStreamResponse {
@@ -1476,6 +1486,14 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
     assert!(
         !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![warning],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+    assert!(
+        !live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![model_verification],
             closed: false,
             error: None,
         })
@@ -1673,6 +1691,47 @@ fn live_stream_warning_adds_raw_item_without_starting_turn() {
         &snapshot.turns[0].items[0],
         ThreadItem::Raw { label, data, .. }
             if label == "warning" && data["message"] == "Invalid configuration; using defaults."
+    ));
+}
+
+#[test]
+fn live_stream_model_verification_adds_tui_warning_item() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("idle".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let warning = AppServerPushedFrame {
+        id: None,
+        method: "model/verification".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "verifications": ["trustedAccessForCyber"]
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &warning));
+
+    assert_eq!(snapshot.status.as_deref(), Some("idle"));
+    assert_eq!(snapshot.turns.len(), 1);
+    assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+    assert_eq!(snapshot.turns[0].status, None);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Raw { label, data, .. }
+            if label == "warning"
+                && data["message"]
+                    .as_str()
+                    .is_some_and(|message| {
+                        message.contains("multiple flags for possible cybersecurity risk")
+                            && message.contains("extra safety checks are on")
+                            && message.contains("Trusted Access for Cyber")
+                            && message.contains("https://chatgpt.com/cyber")
+                    })
     ));
 }
 
