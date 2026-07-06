@@ -74,12 +74,13 @@ pub struct UserAttachment {
 
 #[component]
 fn UserAttachmentThumb(attachment: UserAttachment) -> Element {
+    let source = attachment.source.clone();
     rsx! {
         div {
             class: "relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-panel text-[11px] leading-4 text-muted",
             title: "{attachment.label}",
             "data-testid": "user-attachment",
-            if let Some(source) = attachment.source {
+            if let Some(source) = source {
                 img {
                     class: "h-full w-full object-cover",
                     src: "{source}",
@@ -87,30 +88,39 @@ fn UserAttachmentThumb(attachment: UserAttachment) -> Element {
                     loading: "lazy",
                 }
             } else {
-                div { class: "flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-center",
+                div { class: "flex h-full w-full flex-col items-center justify-center gap-1 px-1 pb-5 text-center",
                     div {
                         class: "flex size-8 items-center justify-center rounded-md bg-panel-soft text-faint",
                         "data-testid": "user-attachment-icon",
-                        svg {
-                            class: "size-5",
-                            view_box: "0 0 24 24",
-                            fill: "none",
-                            stroke: "currentColor",
-                            stroke_width: "1.8",
-                            stroke_linecap: "round",
-                            stroke_linejoin: "round",
-                            path { d: "M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13Z" }
-                            path { d: "m7 16 3.2-3.2a1.1 1.1 0 0 1 1.55 0L14 15l1.25-1.25a1.1 1.1 0 0 1 1.55 0L19 16" }
-                            path { d: "M8.5 8.5h.01" }
-                        }
-                    }
-                    span {
-                        class: "line-clamp-2 w-full break-words px-1",
-                        "data-testid": "user-attachment-label",
-                        "{attachment.label}"
+                        AttachmentImageIcon {}
                     }
                 }
             }
+            div {
+                class: "absolute inset-x-0 bottom-0 flex items-center gap-1 bg-input-surface/90 px-1.5 py-1 text-[10px] leading-3 text-ink backdrop-blur",
+                "data-testid": "user-attachment-label",
+                AttachmentImageIcon {}
+                span { class: "min-w-0 flex-1 truncate", "{attachment.label}" }
+            }
+        }
+    }
+}
+
+#[component]
+fn AttachmentImageIcon() -> Element {
+    rsx! {
+        svg {
+            class: "size-3 shrink-0",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "2",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            "data-testid": "attachment-image-icon",
+            rect { x: "3", y: "3", width: "18", height: "18", rx: "2", ry: "2" }
+            circle { cx: "8.5", cy: "8.5", r: "1.5" }
+            path { d: "m21 15-5-5L5 21" }
         }
     }
 }

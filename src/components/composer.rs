@@ -242,6 +242,12 @@ fn ComposerAttachmentPreview(attachment: AttachmentDraft, on_remove: EventHandle
                 src: "{attachment.data_url}",
                 alt: "{attachment.name}",
             }
+            div {
+                class: "absolute inset-x-0 bottom-0 flex items-center gap-1 bg-input-surface/90 px-1.5 py-1 text-[10px] leading-3 text-ink backdrop-blur",
+                "data-testid": "composer-attachment-label",
+                AttachmentImageIcon {}
+                span { class: "min-w-0 flex-1 truncate", "{attachment.name}" }
+            }
             button {
                 class: "absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-ink text-page shadow-lg hover:bg-faint",
                 type: "button",
@@ -255,6 +261,25 @@ fn ComposerAttachmentPreview(attachment: AttachmentDraft, on_remove: EventHandle
                     path { d: "M5.28 4.22a.75.75 0 0 0-1.06 1.06L8.94 10l-4.72 4.72a.75.75 0 1 0 1.06 1.06L10 11.06l4.72 4.72a.75.75 0 1 0 1.06-1.06L11.06 10l4.72-4.72a.75.75 0 1 0-1.06-1.06L10 8.94 5.28 4.22Z" }
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn AttachmentImageIcon() -> Element {
+    rsx! {
+        svg {
+            class: "size-3 shrink-0",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "2",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            "data-testid": "attachment-image-icon",
+            rect { x: "3", y: "3", width: "18", height: "18", rx: "2", ry: "2" }
+            circle { cx: "8.5", cy: "8.5", r: "1.5" }
+            path { d: "m21 15-5-5L5 21" }
         }
     }
 }
