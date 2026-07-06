@@ -1,0 +1,114 @@
+# Conversation parity test design
+
+## Goal
+
+Build regression coverage that proves `codex-fast-ui` follows the upstream Codex
+conversation flow, especially live streaming, tool/status rows, subagents, and
+turn lifecycle rows. Real-model captures are evidence and discovery data; small
+Rust tests are the regression boundary.
+
+## Upstream references
+
+- App-server `ThreadItem` shape, including full `CollabAgentToolCall` and
+  `SubAgentActivity` fields:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/item.rs#L221-L396
+- Core-to-app-server conversion that preserves collab receiver IDs, prompt,
+  model, effort, and agent states:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/item.rs#L823-L980
+- App-server thread-history event handlers for dynamic tools, MCP, images,
+  collab agents, subagent activity, context compaction, and review mode:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L337-L355
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L851-L1110
+- Upstream collab reconstruction tests with expected full app-server item data:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L3440-L3585
+- TUI multi-agent display labels:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/multi_agents.rs#L281-L350
+- TUI agent label metadata:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/multi_agents.rs#L490-L496
+- Multi-agent transcript snapshot:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/snapshots/codex_tui__multi_agents__tests__collab_agent_transcript.snap#L5-L17
+- App-server collab wait snapshot:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__app_server_collab_wait_items_render_history.snap#L5-L12
+- Final turn work summary snapshot:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__final_worked_for_uses_cumulative_turn_duration.snap#L5-L12
+- Real TUI event fixture with small reasoning/message deltas:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/tests/fixtures/oss-story.jsonl#L35-L605
+
+## Honest assessment
+
+- One giant live prompt cannot be the only test. It is useful for discovery, but
+  real model behavior is nondeterministic, and many conversation events require
+  external preconditions: subagent spawning, approvals, MCP availability,
+  command execution, web search, compaction, and interruption.
+- The stable regression shape should be layered:
+  1. App-server item JSON parsing tests copied from upstream data shapes.
+  2. Reducer tests for pushed WS frames and incremental deltas.
+  3. Render-label tests for TUI labels and status text.
+  4. One headless E2E fake-server scenario that emits the full event stream.
+  5. Optional real-model captures, repeated three times, saved as artifacts and
+     diffed against expected event categories.
+- The real-model capture should use `gpt-5.4-mini` with low effort only. It
+  should be a periodic confidence check, not a pre-commit gate.
+
+## Event to UI map
+
+| Upstream event/item | UI behavior to preserve |
+| --- | --- |
+| `turn/started`, `task_started` | mark the selected turn active; composer status can show a running state |
+| `agent_message_delta` / `AgentMessageContentDelta` | append text immediately to the assistant row; never wait for completion |
+| `agent_message` / completed assistant item | replace the provisional streamed row without duplicating it |
+| reasoning deltas | update the last status line as `Thinking` and preserve hidden/collapsed reasoning data |
+| `CommandExecution` | render terminal-like collapsible block; running rows show elapsed time, completed rows show duration |
+| `WebSearch` | render `Searched the web for ...` style row |
+| `McpToolCall` and `DynamicToolCall` | render running/completed/failed rows with duration and expandable output/error |
+| `FileChange` | render file-change stack with document card and diff details |
+| `ContextCompaction` | render divider-style lifecycle row |
+| `CollabAgentToolCall` `SpawnAgent` | render `Spawned <agent> (<model> <effort>)` plus prompt detail |
+| `CollabAgentToolCall` `SendInput` | render `Sent input to <agent>` plus prompt detail |
+| `CollabAgentToolCall` `Wait` | render `Waiting for <n> agents` while running, `Finished waiting` when complete, with agent states |
+| `CollabAgentToolCall` `ResumeAgent` | render resume/running/completed/failure state with target agent |
+| `CollabAgentToolCall` `CloseAgent` | hide in-progress close rows; render completed close rows |
+| `SubAgentActivity` | render `Started`, `Interacted with`, or `Interrupted` plus agent path |
+| `task_complete` with `duration_ms` | append final `Worked for ...` divider once per turn |
+| `turn/aborted` / interrupt | stop active state, keep partial content, expose failure/stop status |
+
+## Real-model capture prompt
+
+Run three separate responses to the same prompt in CLI/app-server mode:
+
+```text
+You are testing a conversation UI. Please exercise the full Codex conversation
+surface in one turn: think briefly, inspect files, run a tiny command, create a
+small code block in your answer, mention that you would spawn a subagent if the
+tool is available, and finish with a concise summary. Prefer small incremental
+output chunks over a single final paragraph.
+```
+
+Capture requirements:
+
+- model: `gpt-5.4-mini`
+- effort: `low`
+- save raw event streams under `.agents/artifacts/0116-real-cli-captures/`
+- save a normalized event-category summary next to each raw stream
+- never run against the user's live port `10000`
+- do not make this a mandatory pre-commit gate
+
+## Deterministic tests to add first
+
+- `src/app_server_test.rs`: parse full upstream `collabAgentToolCall` and
+  `subAgentActivity` JSON shapes, including receiver IDs, prompt, model,
+  reasoning effort, and agent state.
+- `src/render/tool.rs`: label helpers for collab tools and subagent activity
+  copied from TUI behavior.
+- `src/main_test.rs`: existing incremental streaming tests should be extended
+  later with transformed `oss-story.jsonl` deltas so we prove many small chunks
+  update the snapshot before completion.
+- `.agents/scripts/0063-live-submit-refresh-e2e.sh`: later extend fake
+  app-server frames to include command execution, web search, context
+  compaction, collab wait, subagent activity, and final work summary.
+
+## First implementation slice
+
+Preserve full app-server collab/subagent fields in local types and parsing, then
+render semantic labels instead of raw `Agent: <tool>` / raw `kind`. This closes a
+known parity gap without changing visual styling.
