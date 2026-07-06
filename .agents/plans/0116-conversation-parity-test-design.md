@@ -49,6 +49,11 @@ Rust tests are the regression boundary.
      diffed against expected event categories.
 - The real-model capture should use `gpt-5.4-mini` with low effort only. It
   should be a periodic confidence check, not a pre-commit gate.
+- Avoid importing the full upstream TUI/core into `codex-fast-ui`. If we want to
+  reduce copied protocol shapes, start with a test-only or server-only adapter
+  around upstream `codex-app-server-protocol`, then map into the local small UI
+  model. `codex-tui` and `codex-app-server-client` pull too much runtime surface
+  for the web app.
 
 ## Event to UI map
 
@@ -93,6 +98,12 @@ Capture requirements:
 - never run against the user's live port `10000`
 - do not make this a mandatory pre-commit gate
 
+Use `.agents/scripts/0123-codex-long-conversation-capture.py` for the current
+app-server WS version of this check. It starts on `10130` by default, runs three
+turns with `gpt-5.4-mini` low effort, writes raw `frames.jsonl`, final
+`thread/read`, per-turn event counts, agent-delta sizes, and a coarse
+`incremental_deltas` / `batched_deltas` classification.
+
 ## Deterministic tests to add first
 
 - `src/app_server_test.rs`: parse full upstream `collabAgentToolCall` and
@@ -103,6 +114,11 @@ Capture requirements:
 - `src/main_test.rs`: existing incremental streaming tests should be extended
   later with transformed `oss-story.jsonl` deltas so we prove many small chunks
   update the snapshot before completion.
+- `src/main_test.rs`: file-change `item/started` and `item/completed` should
+  update the same local item without waiting for a final `thread/read` snapshot.
+- `src/components/shell_test.rs`: live status transitions should change
+  `Thinking for ...` to `Working for ...` on the same active turn without a
+  manual refresh.
 - `.agents/scripts/0063-live-submit-refresh-e2e.sh`: later extend fake
   app-server frames to include command execution, web search, context
   compaction, collab wait, subagent activity, and final work summary.

@@ -15,6 +15,20 @@ should stay as final smoke for wiring, layout, and real port/process issues.
   stream by chunks without forcing `thread/read` refresh.
 - Web search carries local UI status and renders TUI-style active/completed
   labels.
+- File-change `item/started` and `item/completed` frames update the same local
+  file-change item, so patch rows can appear during a live turn without
+  duplicating after completion.
+- Last-turn status text follows live status transitions (`Thinking for ...` to
+  `Working for ...`) without relying on a snapshot refresh.
+- `.agents/scripts/0123-codex-long-conversation-capture.py` captures real
+  app-server WS frames for three `gpt-5.4-mini` low-effort turns and records
+  per-turn delta timing to distinguish incremental streaming from batched output.
+- Real capture `0123-codex-long-conversation-capture/20260706-213414` saw
+  incremental app-server streaming in all three turns: 114/101/100 assistant
+  deltas, each spanning roughly 5-6 seconds, with first assistant delta before
+  `turn/completed`. If the browser still displays the full answer at once, the
+  likely bug is in client rendering/flush cadence or Dioxus update propagation,
+  not in app-server delivery.
 
 ## Upstream references
 
@@ -39,6 +53,9 @@ should stay as final smoke for wiring, layout, and real port/process issues.
   emits it in any real capture.
 - Add terminal interaction model/render tests for input and wait rows once the
   fast-ui data model has explicit interaction items.
+- Spike a test-only adapter around upstream `codex-app-server-protocol` instead
+  of copying more protocol structs by hand. Keep it out of the wasm runtime
+  dependency path unless build time and bundle impact are measured as acceptable.
 
 ## Final smoke
 

@@ -1505,6 +1505,84 @@ fn live_stream_file_change_patch_updated_uses_v2_changes_without_refresh() {
 }
 
 #[test]
+fn live_stream_file_change_started_and_completed_update_same_item() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let started = AppServerPushedFrame {
+        id: None,
+        method: "item/started".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "item": {
+                "id": "patch-1",
+                "type": "fileChange",
+                "changes": [
+                    {
+                        "path": "/repo/src/lib.rs",
+                        "kind": {"type": "update"},
+                        "diff": "--- a/src/lib.rs\n+++ b/src/lib.rs\n-old\n+new\n"
+                    }
+                ]
+            }
+        }),
+    };
+    let completed = AppServerPushedFrame {
+        id: None,
+        method: "item/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "item": {
+                "id": "patch-1",
+                "type": "fileChange",
+                "changes": [
+                    {
+                        "path": "/repo/src/lib.rs",
+                        "kind": {"type": "update"},
+                        "diff": "--- a/src/lib.rs\n+++ b/src/lib.rs\n-old\n+new\n+tail\n"
+                    }
+                ]
+            }
+        }),
+    };
+
+    assert!(live_stream_frame_applies_locally(&started));
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &started));
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::FileChange { id, status, entries }
+            if id == "patch-1"
+                && status == "Edited 1 file"
+                && entries.len() == 1
+                && entries[0].additions == 1
+                && entries[0].deletions == 1
+    ));
+
+    assert!(live_stream_frame_applies_locally(&completed));
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &completed
+    ));
+    assert_eq!(snapshot.turns[0].items.len(), 1);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::FileChange { id, status, entries }
+            if id == "patch-1"
+                && status == "Edited 1 file"
+                && entries.len() == 1
+                && entries[0].additions == 2
+                && entries[0].deletions == 1
+    ));
+}
+
+#[test]
 fn non_reduced_progress_frames_request_snapshot_refresh() {
     let delta = AppServerPushedFrame {
         id: None,

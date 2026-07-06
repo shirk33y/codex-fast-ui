@@ -96,6 +96,22 @@ fn turn_status_line_prefers_live_status_for_last_turn() {
 }
 
 #[test]
+fn turn_status_line_tracks_live_status_transitions_without_completion() {
+    assert_eq!(
+        turn_status_line(true, Some("thinking"), None, Some(4_000)).as_deref(),
+        Some("Thinking for 4s")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("streaming response..."), None, Some(7_000)).as_deref(),
+        Some("Working for 7s")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("running"), None, Some(9_000)).as_deref(),
+        Some("Working for 9s")
+    );
+}
+
+#[test]
 fn turn_status_line_shows_work_duration_after_completion() {
     assert_eq!(
         turn_status_line(true, Some("idle"), Some(91_000), None).as_deref(),
