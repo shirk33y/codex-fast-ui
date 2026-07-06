@@ -1018,7 +1018,7 @@ fn live_stream_refresh_plan(
 
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
     match frame.method.as_str() {
-        "turn/started" | "turn/aborted" | "item/agentMessage/delta" => true,
+        "turn/started" | "turn/completed" | "turn/aborted" | "item/agentMessage/delta" => true,
         "item/plan/delta" | "item/reasoning/textDelta" | "item/reasoning/summaryTextDelta" => frame
             .params
             .get("delta")
@@ -1110,6 +1110,7 @@ fn apply_live_stream_frame_to_snapshot(
             mark_turn_active(turn);
             true
         }
+        "turn/completed" => apply_live_turn_completed(snapshot, &frame.params),
         "turn/aborted" => apply_live_turn_aborted(snapshot, &frame.params),
         "item/agentMessage/delta" => append_live_agent_delta(snapshot, &frame.params),
         "item/plan/delta" => append_live_plan_delta(snapshot, &frame.params),
@@ -1157,6 +1158,43 @@ fn apply_live_turn_aborted(snapshot: &mut LiveThreadSnapshot, params: &serde_jso
     {
         turn.work_duration_ms = Some(duration_ms);
     }
+    true
+}
+
+fn apply_live_turn_completed(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let turn = params.get("turn");
+    let turn_id = turn
+        .and_then(|turn| turn.get("id"))
+        .and_then(serde_json::Value::as_str)
+        .or_else(|| params.get("turnId").and_then(serde_json::Value::as_str));
+    let Some(turn_item) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    turn_item.active_started_at_ms = None;
+    if let Some(duration_ms) = turn
+        .and_then(|turn| turn.get("durationMs"))
+        .and_then(serde_json::Value::as_i64)
+        .or_else(|| params.get("durationMs").and_then(serde_json::Value::as_i64))
+    {
+        turn_item.work_duration_ms = Some(duration_ms);
+    }
+    let status = turn
+        .and_then(|turn| turn.get("status"))
+        .and_then(serde_json::Value::as_str)
+        .or_else(|| params.get("status").and_then(serde_json::Value::as_str));
+    match status.map(normalized_turn_status_key).as_deref() {
+        Some("interrupted") => turn_item.status = Some("interrupted".to_string()),
+        Some("failed") => turn_item.status = Some("failed".to_string()),
+        _ => {
+            if turn_item.status.as_deref() != Some("interrupted") {
+                turn_item.status = None;
+            }
+        }
+    }
+    snapshot.status = Some("idle".to_string());
     true
 }
 
@@ -1437,7 +1475,7 @@ fn apply_live_item_status(item: &mut ThreadItem, method: &str) {
             status: item_status,
             ..
         } => {
-            if item_status.trim().is_empty() {
+            if method == "item/completed" || item_status.trim().is_empty() {
                 *item_status = status.to_string();
             }
         }
@@ -1449,6 +1487,10 @@ fn apply_live_item_status(item: &mut ThreadItem, method: &str) {
         }
         _ => {}
     }
+}
+
+fn normalized_turn_status_key(status: &str) -> String {
+    status.trim().to_ascii_lowercase().replace(['-', '_'], " ")
 }
 
 fn ensure_live_turn<'a>(

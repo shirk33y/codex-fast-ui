@@ -49,6 +49,15 @@ Rust tests are the regression boundary.
 - Upstream regression for a late abort that must not interrupt a newer active
   turn:
   https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L3333-L3395
+- App-server turn lifecycle status values are `completed`, `interrupted`,
+  `failed`, and `inProgress`:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/turn.rs#L30-L35
+- TUI live app-server flow keeps the task running after an answer
+  `item/completed` and clears it only after `turn/completed`:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L512-L578
+- TUI handles `item/completed` as a live item insertion/update, with turn
+  completion handled separately:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/protocol.rs#L328-L338
 
 ## Honest assessment
 
@@ -102,6 +111,9 @@ Current reducer coverage added for this map:
 - Live app-server `turn/aborted`: pushed WS frame is applied locally, clears the
   active elapsed timer, sets `Turn.status = interrupted`, and avoids forcing a
   full `thread/read` refresh.
+- Live app-server `turn/completed`: pushed WS frame is applied locally, clears
+  the active elapsed timer, carries `durationMs`, maps completed turns back to
+  idle thread status, and preserves failed/interrupted terminal turn statuses.
 - `mcp_tool_call_end`: local model keeps `call_id`, `invocation.server`,
   `invocation.tool`, dynamic arguments, `Ok` result body, `Err` error body,
   duration, app context, resource URI, and plugin ID.

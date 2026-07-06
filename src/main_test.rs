@@ -573,6 +573,27 @@ fn live_stream_refresh_plan_ignores_empty_open_tick() {
 }
 
 #[test]
+fn live_stream_refresh_plan_treats_turn_completed_as_local_frame() {
+    let response = AppServerStreamResponse {
+        frames: vec![AppServerPushedFrame {
+            id: None,
+            method: "turn/completed".to_string(),
+            params: json!({
+                "threadId": "thread-new",
+                "turn": {"id": "turn-1", "status": "completed"}
+            }),
+        }],
+        closed: false,
+        error: None,
+    };
+
+    let plan = live_stream_refresh_plan(&response);
+
+    assert!(!plan.refresh_snapshot);
+    assert!(!plan.stop_stream);
+}
+
+#[test]
 fn completed_submit_frames_end_live_refresh() {
     let frames = vec![
         AppServerPushedFrame {
@@ -588,6 +609,112 @@ fn completed_submit_frames_end_live_refresh() {
     ];
 
     assert!(stream_frames_end_turn(&frames));
+}
+
+#[test]
+fn live_stream_turn_completed_clears_active_status_after_answer_item() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "turn/started".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turn": {"id": "turn-1", "status": "inProgress"}
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "item/completed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "item": {
+                    "id": "msg-1",
+                    "type": "agentMessage",
+                    "text": "Yes. What do you need?"
+                }
+            }),
+        },
+    ];
+
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
+    assert_eq!(snapshot.status.as_deref(), Some("active"));
+    assert!(snapshot.turns[0].active_started_at_ms.is_some());
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::AgentMessage { id, text, .. }
+            if id == "msg-1" && text == "Yes. What do you need?"
+    ));
+
+    let completed = AppServerPushedFrame {
+        id: None,
+        method: "turn/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turn": {
+                "id": "turn-1",
+                "status": "completed",
+                "durationMs": 91_000
+            }
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &completed
+    ));
+    assert_eq!(snapshot.status.as_deref(), Some("idle"));
+    assert_eq!(snapshot.turns[0].status, None);
+    assert_eq!(snapshot.turns[0].work_duration_ms, Some(91_000));
+    assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+}
+
+#[test]
+fn live_stream_failed_turn_completed_preserves_failed_status() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("try".to_string()),
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frame = AppServerPushedFrame {
+        id: None,
+        method: "turn/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turn": {
+                "id": "turn-1",
+                "status": "failed",
+                "durationMs": 2_500,
+                "error": {"message": "permission denied"}
+            }
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &frame));
+
+    assert_eq!(snapshot.status.as_deref(), Some("idle"));
+    assert_eq!(snapshot.turns[0].status.as_deref(), Some("failed"));
+    assert_eq!(snapshot.turns[0].work_duration_ms, Some(2_500));
+    assert_eq!(snapshot.turns[0].active_started_at_ms, None);
 }
 
 #[test]
@@ -798,6 +925,82 @@ fn live_stream_item_started_adds_running_web_search_before_completion() {
         &snapshot.turns[0].items[0],
         ThreadItem::WebSearch { id, status, query, .. }
             if id == "web-1" && status == "completed" && query == "codex tui"
+    ));
+}
+
+#[test]
+fn live_stream_item_completed_overrides_empty_tool_statuses() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "item/completed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "item": {
+                    "id": "cmd-1",
+                    "type": "commandExecution",
+                    "command": "true",
+                    "aggregatedOutput": "",
+                    "durationMs": 15
+                }
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "item/completed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "item": {
+                    "id": "mcp-1",
+                    "type": "mcpToolCall",
+                    "server": "docs",
+                    "tool": "lookup",
+                    "arguments": {"query": "codex"}
+                }
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "item/completed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "item": {
+                    "id": "dyn-1",
+                    "type": "dynamicToolCall",
+                    "tool": "custom",
+                    "arguments": {}
+                }
+            }),
+        },
+    ];
+
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
+
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::CommandExecution { id, status, .. }
+            if id == "cmd-1" && status == "completed"
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[1],
+        ThreadItem::McpToolCall { id, status, .. }
+            if id == "mcp-1" && status == "completed"
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[2],
+        ThreadItem::DynamicToolCall { id, status, .. }
+            if id == "dyn-1" && status == "completed"
     ));
 }
 

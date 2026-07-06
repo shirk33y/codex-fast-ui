@@ -621,6 +621,12 @@ fn turn_status_line(
     ) {
         return Some(progress_status_line("Interrupted", work_duration_ms));
     }
+    if matches!(
+        turn_status.map(normalized_status_key).as_deref(),
+        Some("failed" | "error")
+    ) {
+        return Some(progress_status_line("Failed", work_duration_ms));
+    }
     if is_last {
         match thread_status.map(normalized_status_key).as_deref() {
             Some("running" | "working" | "streaming" | "in_progress" | "busy") => {

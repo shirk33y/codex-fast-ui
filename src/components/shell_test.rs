@@ -145,6 +145,18 @@ fn turn_status_line_shows_interrupted_turn_status() {
 }
 
 #[test]
+fn turn_status_line_shows_failed_turn_status() {
+    assert_eq!(
+        turn_status_line(false, Some("failed"), Some("idle"), Some(9_250), None).as_deref(),
+        Some("Failed for 9s")
+    );
+    assert_eq!(
+        turn_status_line(true, Some("error"), Some("running"), None, Some(12_000)).as_deref(),
+        Some("Failed")
+    );
+}
+
+#[test]
 fn turn_status_line_clamps_negative_duration() {
     assert_eq!(
         turn_status_line(false, None, None, Some(-1_000), None),
