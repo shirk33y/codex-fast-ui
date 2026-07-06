@@ -10,6 +10,10 @@
   Don't guess from the codex CLI/tui or from memory.
 - Use `.agents/scripts/` tooling (analyze-render-rules, normalize-dom,
   compare-conversation-rendering) to diff our render against the desktop dump.
+- When porting code from upstream Codex, Codex Desktop, codex-clients, or any
+  other external project, record a GitHub permalink for every copied or closely
+  adapted source. The reference must include the repository URL, commit hash,
+  file path, and line number(s), not a branch-relative or local-only path.
 - For turn work summaries, use `event_msg.task_complete.duration_ms` from the
   session transcript. Desktop shows turn-level `Worked for ...` rows; do not
   render one visible row per `exec_command`, and do not estimate duration from
