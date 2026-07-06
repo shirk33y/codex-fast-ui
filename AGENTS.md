@@ -123,7 +123,8 @@
   browser state. Run `agent-browser close`, reopen the URL, wait longer, and
   capture again.
 - For Dioxus dev server captures, verify the served fixture first:
-  `curl -s http://127.0.0.1:10000/codex-dioxus-ui-session.jsonl | wc -c`.
+  `curl -s http://127.0.0.1:10110/codex-dioxus-ui-session.jsonl | wc -c`
+  when the test UI is running on the default test port.
   Keep the active fixture in `public/codex-dioxus-ui-session.jsonl`; Dioxus copies
   that into its generated public output. If the served byte count is stale, run
   `scripts/stop-stale-dioxus.sh` and restart `dx serve` before
@@ -143,7 +144,8 @@
 - Current known-good scripts:
   `.agents/scripts/0031-capture-agent-browser-thread.sh` captures a codex-web
   thread selected from the sidebar by visible title; `.agents/scripts/0035-capture-url-dom.sh`
-  captures any URL/selector, including our Dioxus app at http://127.0.0.1:10000/.
+  captures any URL/selector, including a Dioxus test server URL such as
+  `http://127.0.0.1:10110/`.
 - If a thread is not visible in the codex-web sidebar, prefer copying its local
   JSONL from `~/.codex/sessions/...` into a small fixture and rendering that in
   our app. Direct URL loading is not reliable enough to debug parity.
