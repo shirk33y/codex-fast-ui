@@ -67,6 +67,13 @@ def command_item(item_id: str, command: str, output: str = ""):
     }
 
 
+def context_compaction_item(item_id: str):
+    return {
+        "type": "contextCompaction",
+        "id": item_id,
+    }
+
+
 def chunked_text(thread_id: str, final_text: str) -> str:
     reads = state["read_counts"].get(thread_id, 0)
     if reads <= 1:
@@ -144,6 +151,7 @@ def beta_turns():
             "items": [
                 user_item("beta-user", "open beta thread"),
                 agent_item("beta-agent", "BETA_THREAD_VISIBLE"),
+                context_compaction_item("beta-context-compaction"),
             ],
         }
     ]
@@ -382,21 +390,43 @@ async def write_text_frame(writer, payload):
 
 
 async def push_turn_notifications(writer, thread_id: str, turn_id: str):
+    turn = next(
+        (
+            candidate
+            for candidate in state["turns"].get(thread_id, [])
+            if candidate["turn_id"] == turn_id
+        ),
+        None,
+    )
+    final_text = turn["final_text"] if turn else ASSISTANT_FINAL
+    first_cut = max(8, len(final_text) // 3)
+    second_cut = max(first_cut + 1, (len(final_text) * 2) // 3)
     frames = [
         {
-            "method": "item/updated",
+            "method": "item/agentMessage/delta",
             "params": {
                 "threadId": thread_id,
                 "turnId": turn_id,
                 "itemId": f"agent-{turn_id}",
+                "delta": final_text[:first_cut],
             },
         },
         {
-            "method": "item/updated",
+            "method": "item/agentMessage/delta",
             "params": {
                 "threadId": thread_id,
                 "turnId": turn_id,
                 "itemId": f"agent-{turn_id}",
+                "delta": final_text[first_cut:second_cut],
+            },
+        },
+        {
+            "method": "item/agentMessage/delta",
+            "params": {
+                "threadId": thread_id,
+                "turnId": turn_id,
+                "itemId": f"agent-{turn_id}",
+                "delta": final_text[second_cut:],
             },
         },
         {
@@ -411,7 +441,9 @@ async def push_turn_notifications(writer, thread_id: str, turn_id: str):
             },
         },
     ]
-    for delay, frame in zip((0.2, 1.4, 2.6), frames):
+    for delay, frame in zip((0.2, 1.2, 1.2, 0.2), frames):
+        if frame["method"] == "turn/completed":
+            state["read_counts"][thread_id] = 3
         await asyncio.sleep(delay)
         print(
             f"push {frame['method']} thread={thread_id} turn={turn_id}",

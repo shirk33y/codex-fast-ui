@@ -131,6 +131,22 @@ wait_until_body_not_contains() {
   done
 }
 
+wait_for_partial_before_final() {
+  local partial="$1"
+  local final="$2"
+  local deadline=$((SECONDS + 10))
+  while true; do
+    body_text="$(agent-browser get text body 2>>"$browser_log" || true)"
+    if grep -q "$partial" <<<"$body_text" && ! grep -q "$final" <<<"$body_text"; then
+      return 0
+    fi
+    if (( SECONDS >= deadline )); then
+      fail_with_artifacts "timed out waiting for partial stream before final: $partial"
+    fi
+    sleep 0.2
+  done
+}
+
 browser_eval() {
   agent-browser eval "$1" 2>>"$browser_log" || true
 }
@@ -291,6 +307,7 @@ strict_browser_eval "(() => { for (const id of ['thread-beta-e2e','thread-alpha-
 click_thread_row "thread-beta-e2e"
 wait_for_selected_thread "thread-beta-e2e"
 wait_for_body_text 'BETA_THREAD_VISIBLE'
+assert_js_true "context compaction status divider has no checkmark and visible rules" "(() => { const divider=[...document.querySelectorAll('[data-testid=\"status-divider\"]')].find((el)=>el.textContent.includes('Context automatically compacted')); if (!divider || divider.textContent.includes('✓') || !divider.classList.contains('my-5') || !divider.classList.contains('gap-3')) return false; const lines=[...divider.children].filter((child)=>child.classList.contains('flex-1') && child.classList.contains('border-t') && child.classList.contains('border-line') && !child.classList.contains('border-line-soft')); return lines.length === 2; })()"
 
 submit_composer_prompt 'prompt existing beta'
 wait_for_body_text 'EXISTING_THREAD_PROMPT_VISIBLE'
@@ -336,6 +353,7 @@ wait_for_body_text 'SWITCH_DURING_GENERATION_VISIBLE'
 
 alpha_read_count_before_live="$(count_fake_log 'thread/read.*thread-alpha-e2e')"
 submit_composer_prompt 'live submit e2e prompt'
+wait_for_partial_before_final 'LIVE_SUBMIT' 'LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE'
 wait_for_body_text 'LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE'
 agent-browser wait 1500 >>"$browser_log" 2>&1
 assert_fake_log_count_delta_at_most \
