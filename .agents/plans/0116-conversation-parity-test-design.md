@@ -123,6 +123,30 @@ Current reducer coverage added for this map:
   of raw JSON when possible.
 - CLI JSON `warning` and `error`: surface as raw visible diagnostic items until
   a richer desktop/TUI parity rendering is captured.
+- Live app-server `error`: pushed WS frame is applied locally, clears the active
+  elapsed timer, sets `Turn.status = failed`, appends one visible raw diagnostic
+  item, avoids forcing a full `thread/read` refresh, and a later failed
+  `turn/completed` updates duration/status without duplicating the error item.
+  `serverOverloaded` errors keep the failed turn state but render as warning
+  diagnostics, matching TUI history-cell behavior.
+  Upstream parity references:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L941-L1002`
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L1097-L1136`
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L1129-L1144`,
+  with preserved failed status covered by
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L3719-L3771`.
+- Live app-server `warning`, `guardianWarning`, and `configWarning`: pushed WS
+  frames are applied locally as visible raw diagnostic items without marking a
+  turn active and without forcing a full `thread/read` refresh. Upstream TUI
+  renders each warning as one history cell:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L619-L688`.
+  App-server method names and payload fields come from:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/common.rs#L1672-L1675`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/notification.rs#L21-L38`,
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/config.rs#L828-L840`.
 
 ## Real-model capture prompt
 

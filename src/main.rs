@@ -971,7 +971,15 @@ async fn refresh_for_live_turn(
             }
         };
         let refresh_plan = live_stream_refresh_plan(&stream_response);
-        let frame_error = app_server::error_message_from_frames(&stream_response.frames);
+        let frame_error = if stream_response
+            .frames
+            .iter()
+            .any(|frame| frame.method == "error" && !live_stream_frame_applies_locally(frame))
+        {
+            app_server::error_message_from_frames(&stream_response.frames)
+        } else {
+            None
+        };
         if !stream_response.frames.is_empty() {
             respond_to_stream_requests(&stream_response.frames).await;
             apply_live_stream_frames_to_signal(
@@ -1019,6 +1027,10 @@ fn live_stream_refresh_plan(
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
     match frame.method.as_str() {
         "turn/started" | "turn/completed" | "turn/aborted" | "item/agentMessage/delta" => true,
+        "error" => live_stream_error_message(&frame.params).is_some(),
+        "warning" | "guardianWarning" | "configWarning" => {
+            live_stream_warning_message(&frame.params).is_some()
+        }
         "item/plan/delta" | "item/reasoning/textDelta" | "item/reasoning/summaryTextDelta" => frame
             .params
             .get("delta")
@@ -1112,6 +1124,10 @@ fn apply_live_stream_frame_to_snapshot(
         }
         "turn/completed" => apply_live_turn_completed(snapshot, &frame.params),
         "turn/aborted" => apply_live_turn_aborted(snapshot, &frame.params),
+        "error" => apply_live_error(snapshot, &frame.params),
+        "warning" | "guardianWarning" | "configWarning" => {
+            apply_live_warning(snapshot, frame.method.as_str(), &frame.params)
+        }
         "item/agentMessage/delta" => append_live_agent_delta(snapshot, &frame.params),
         "item/plan/delta" => append_live_plan_delta(snapshot, &frame.params),
         "item/reasoning/textDelta" => {
@@ -1137,6 +1153,120 @@ fn apply_live_stream_frame_to_snapshot(
         }
         _ => false,
     }
+}
+
+fn apply_live_warning(
+    snapshot: &mut LiveThreadSnapshot,
+    method: &str,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(message) = live_stream_warning_message(params) else {
+        return false;
+    };
+    let warning_id = format!("live-warning:{method}:{message}");
+    let turn = live_diagnostic_turn_mut(snapshot);
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(warning_id),
+            label: "warning".to_string(),
+            data: serde_json::json!({
+                "message": message,
+                "event": params,
+            }),
+        },
+    );
+    true
+}
+
+fn apply_live_error(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Value) -> bool {
+    let Some(message) = live_stream_error_message(params) else {
+        return false;
+    };
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    turn.status = Some("failed".to_string());
+    turn.active_started_at_ms = None;
+    let error_id = turn_id
+        .map(|turn_id| format!("live-error:{turn_id}"))
+        .unwrap_or_else(|| "live-error".to_string());
+    let label = if live_error_renders_as_warning(params) {
+        "warning"
+    } else {
+        "error"
+    };
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(error_id),
+            label: label.to_string(),
+            data: serde_json::json!({
+                "message": message,
+                "event": params,
+            }),
+        },
+    );
+    snapshot.status = Some("idle".to_string());
+    true
+}
+
+fn live_error_renders_as_warning(params: &serde_json::Value) -> bool {
+    let Some(codex_error_info) = params
+        .get("error")
+        .and_then(|error| error.get("codexErrorInfo"))
+    else {
+        return false;
+    };
+    if codex_error_info
+        .as_str()
+        .is_some_and(|info| info == "serverOverloaded" || info == "ServerOverloaded")
+    {
+        return true;
+    }
+    codex_error_info
+        .as_object()
+        .is_some_and(|info| info.contains_key("serverOverloaded"))
+}
+
+fn live_stream_warning_message(params: &serde_json::Value) -> Option<String> {
+    params
+        .get("message")
+        .or_else(|| params.get("summary"))
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|message| !message.is_empty())
+        .map(String::from)
+}
+
+fn live_stream_error_message(params: &serde_json::Value) -> Option<String> {
+    params
+        .get("error")
+        .and_then(|error| error.get("message"))
+        .or_else(|| params.get("message"))
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|message| !message.is_empty())
+        .map(String::from)
+}
+
+fn live_diagnostic_turn_mut(snapshot: &mut LiveThreadSnapshot) -> &mut Turn {
+    if snapshot.turns.is_empty() {
+        snapshot.turns.push(Turn {
+            user_message: None,
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: None,
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: None,
+        });
+    }
+    snapshot
+        .turns
+        .last_mut()
+        .expect("diagnostic turn exists after push")
 }
 
 fn apply_live_turn_aborted(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Value) -> bool {

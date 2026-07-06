@@ -1380,6 +1380,41 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
             "turn": {"id": "turn-1", "durationMs": 2_500}
         }),
     };
+    let error = AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "error": {"message": "permission denied"},
+            "willRetry": false
+        }),
+    };
+    let malformed_error = AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "error": {}
+        }),
+    };
+    let warning = AppServerPushedFrame {
+        id: None,
+        method: "guardianWarning".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "message": "Automatic approval review denied the requested action."
+        }),
+    };
+    let malformed_warning = AppServerPushedFrame {
+        id: None,
+        method: "configWarning".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "details": "missing summary"
+        }),
+    };
 
     assert!(live_stream_frame_applies_locally(&delta));
     assert!(live_stream_frame_applies_locally(&completed));
@@ -1402,6 +1437,10 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
     );
     assert!(live_stream_frame_applies_locally(&command_delta));
     assert!(live_stream_frame_applies_locally(&turn_aborted));
+    assert!(live_stream_frame_applies_locally(&error));
+    assert!(!live_stream_frame_applies_locally(&malformed_error));
+    assert!(live_stream_frame_applies_locally(&warning));
+    assert!(!live_stream_frame_applies_locally(&malformed_warning));
     assert!(
         !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![command_delta],
@@ -1413,6 +1452,38 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
     assert!(
         !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![turn_aborted],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+    assert!(
+        !live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![error],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+    assert!(
+        live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![malformed_error],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+    assert!(
+        !live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![warning],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+    assert!(
+        live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![malformed_warning],
             closed: false,
             error: None,
         })
@@ -1452,6 +1523,157 @@ fn live_stream_turn_aborted_marks_turn_interrupted() {
     assert_eq!(snapshot.turns[0].status.as_deref(), Some("interrupted"));
     assert_eq!(snapshot.turns[0].work_duration_ms, Some(2_500));
     assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+}
+
+#[test]
+fn live_stream_error_marks_turn_failed_and_adds_single_error_item() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("try".to_string()),
+            user_inputs: Vec::new(),
+            items: vec![ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "partial".to_string(),
+                phase: Some("finalAnswer".to_string()),
+            }],
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let error = AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "error": {"message": "permission denied"},
+            "willRetry": false
+        }),
+    };
+    let failed_completion = AppServerPushedFrame {
+        id: None,
+        method: "turn/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turn": {
+                "id": "turn-1",
+                "status": "failed",
+                "durationMs": 2_500,
+                "error": {"message": "permission denied"}
+            }
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &error));
+
+    assert_eq!(snapshot.status.as_deref(), Some("idle"));
+    assert_eq!(snapshot.turns[0].status.as_deref(), Some("failed"));
+    assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+    assert_eq!(snapshot.turns[0].items.len(), 2);
+    assert!(matches!(
+        &snapshot.turns[0].items[1],
+        ThreadItem::Raw { id, label, data }
+            if id.as_deref() == Some("live-error:turn-1")
+                && label == "error"
+                && data["message"] == "permission denied"
+    ));
+
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &failed_completion
+    ));
+
+    assert_eq!(snapshot.turns[0].status.as_deref(), Some("failed"));
+    assert_eq!(snapshot.turns[0].work_duration_ms, Some(2_500));
+    assert_eq!(
+        snapshot.turns[0]
+            .items
+            .iter()
+            .filter(|item| matches!(item, ThreadItem::Raw { label, .. } if label == "error"))
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn live_stream_server_overloaded_error_renders_warning_item() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("try".to_string()),
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let error = AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "error": {
+                "message": "server overloaded",
+                "codexErrorInfo": "serverOverloaded"
+            },
+            "willRetry": false
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &error));
+
+    assert_eq!(snapshot.turns[0].status.as_deref(), Some("failed"));
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Raw { label, data, .. }
+            if label == "warning" && data["message"] == "server overloaded"
+    ));
+}
+
+#[test]
+fn live_stream_warning_adds_raw_item_without_starting_turn() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("idle".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let warning = AppServerPushedFrame {
+        id: None,
+        method: "configWarning".to_string(),
+        params: json!({
+            "summary": "Invalid configuration; using defaults.",
+            "details": "error loading config: bad config"
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &warning));
+
+    assert_eq!(snapshot.status.as_deref(), Some("idle"));
+    assert_eq!(snapshot.turns.len(), 1);
+    assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+    assert_eq!(snapshot.turns[0].status, None);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Raw { label, data, .. }
+            if label == "warning" && data["message"] == "Invalid configuration; using defaults."
+    ));
 }
 
 #[test]
