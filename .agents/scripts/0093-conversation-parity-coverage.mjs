@@ -221,6 +221,35 @@ const DESKTOP_MARKERS = [
   { key: "terminal_interaction", label: "Terminal-like command output", desktop: ["terminalInteraction", "CommandExecution"], source: ["terminalInteraction", "terminal_preview"], tests: ["terminalInteraction", "terminal_preview"] },
 ];
 
+const UPSTREAM_PROTOCOL_REF =
+  "https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/common.rs";
+
+const CLIENT_REQUEST_OUT_OF_SCOPE = new Map([
+  ["thread/fork", scopeNote("thread-management control not exposed by the conversation surface", `${UPSTREAM_PROTOCOL_REF}#L488-L492`)],
+  ["thread/increment_elicitation", scopeNote("external elicitation timeout accounting helper", `${UPSTREAM_PROTOCOL_REF}#L502-L515`)],
+  ["thread/decrement_elicitation", scopeNote("external elicitation timeout accounting helper", `${UPSTREAM_PROTOCOL_REF}#L516-L522`)],
+  ["thread/memoryMode/set", scopeNote("experimental memory-mode setting, not a conversation render/control path", `${UPSTREAM_PROTOCOL_REF}#L561-L565`)],
+  ["thread/shellCommand", scopeNote("explicit shell-command control, not needed for rendered conversation parity", `${UPSTREAM_PROTOCOL_REF}#L582-L586`)],
+  ["thread/approveGuardianDeniedAction", scopeNote("guardian escalation control outside the normal approval request path", `${UPSTREAM_PROTOCOL_REF}#L587-L591`)],
+  ["thread/backgroundTerminals/clean", scopeNote("experimental background-terminal management surface", `${UPSTREAM_PROTOCOL_REF}#L592-L597`)],
+  ["thread/backgroundTerminals/list", scopeNote("experimental background-terminal management surface", `${UPSTREAM_PROTOCOL_REF}#L598-L603`)],
+  ["thread/backgroundTerminals/terminate", scopeNote("experimental background-terminal management surface", `${UPSTREAM_PROTOCOL_REF}#L604-L609`)],
+  ["thread/rollback", scopeNote("checkpoint rollback control not exposed by the current conversation UI", `${UPSTREAM_PROTOCOL_REF}#L610-L614`)],
+  ["thread/inject_items", scopeNote("history mutation/debug hook, not a user conversation control", `${UPSTREAM_PROTOCOL_REF}#L651-L656`)],
+  ["thread/realtime/start", scopeNote("experimental realtime/audio surface", `${UPSTREAM_PROTOCOL_REF}#L816-L821`)],
+  ["thread/realtime/appendAudio", scopeNote("experimental realtime/audio surface", `${UPSTREAM_PROTOCOL_REF}#L822-L827`)],
+  ["thread/realtime/appendText", scopeNote("experimental realtime/audio surface", `${UPSTREAM_PROTOCOL_REF}#L828-L833`)],
+  ["thread/realtime/appendSpeech", scopeNote("experimental realtime/audio surface", `${UPSTREAM_PROTOCOL_REF}#L834-L839`)],
+  ["thread/realtime/stop", scopeNote("experimental realtime/audio surface", `${UPSTREAM_PROTOCOL_REF}#L840-L845`)],
+  ["thread/realtime/listVoices", scopeNote("experimental realtime/audio surface", `${UPSTREAM_PROTOCOL_REF}#L846-L850`)],
+]);
+
+const SERVER_REQUEST_OUT_OF_SCOPE = new Map([
+  ["account/chatgptAuthTokens/refresh", scopeNote("host-auth token refresh, not a conversation UI request", `${UPSTREAM_PROTOCOL_REF}#L1492-L1496`)],
+  ["attestation/generate", scopeNote("host attestation service request, not a conversation UI request", `${UPSTREAM_PROTOCOL_REF}#L1498-L1502`)],
+  ["currentTime/read", scopeNote("external client clock hook, not a conversation UI request", `${UPSTREAM_PROTOCOL_REF}#L1505-L1509`)],
+]);
+
 const upstreamCommon = readRequired(path.join(upstream, "codex-rs/app-server-protocol/src/protocol/common.rs"));
 const upstreamItem = readRequired(path.join(upstream, "codex-rs/app-server-protocol/src/protocol/v2/item.rs"));
 const fastTypes = readRequired(path.join(repo, "src/types.rs"));
@@ -231,7 +260,8 @@ const fastSourceFiles = listFiles(path.join(repo, "src"), (file) => file.endsWit
 const fastTestFiles = listFiles(path.join(repo, "src"), (file) => file.endsWith("_test.rs"));
 const agentScriptFiles = listFiles(path.join(repo, ".agents/scripts"), (file) => file.endsWith(".sh") || file.endsWith(".py") || file.endsWith(".mjs"));
 const fastSourceText = fastSourceFiles.map(readRequired).join("\n");
-const fastTestText = fastTestFiles.concat(agentScriptFiles).map(readRequired).join("\n");
+const fastRustTestText = fastTestFiles.map(readRequired).join("\n");
+const fastTestText = [fastRustTestText, ...agentScriptFiles.map(readRequired)].join("\n");
 const desktopText = readDesktopText(desktopAssets);
 
 const upstreamClientRequests = extractWireMethods(extractMacroBlock(upstreamCommon, "client_request_definitions!"));
@@ -349,19 +379,41 @@ const desktopMarkers = DESKTOP_MARKERS.map((marker) => {
 
 const requestCoverage = upstreamClientRequests
   .filter((entry) => /^thread\/|^turn\//.test(entry.method))
-  .map((entry) => ({
+  .map((entry) => {
+    const probes = requestProbes(entry);
+    const implemented = hasAny(fastSourceText, probes);
+    const tested = hasAny(fastRustTestText, probes);
+    const scope = CLIENT_REQUEST_OUT_OF_SCOPE.get(entry.method);
+    return {
+      variant: entry.variant,
+      method: entry.method,
+      implemented,
+      tested,
+      probes,
+      scope: scope ? "out-of-scope" : "conversation",
+      reason: scope?.reason || "",
+      upstreamRef: scope?.upstreamRef || "",
+      status: scope ? "out-of-scope" : coverageStatus({ implemented, tested, critical: true }),
+    };
+  });
+
+const serverRequestCoverage = upstreamServerRequests.map((entry) => {
+  const probes = requestProbes(entry);
+  const implemented = hasAny(fastSourceText, probes);
+  const tested = hasAny(fastRustTestText, probes);
+  const scope = SERVER_REQUEST_OUT_OF_SCOPE.get(entry.method);
+  return {
     variant: entry.variant,
     method: entry.method,
-    implemented: hasAny(fastSourceText, [entry.method]),
-    tested: hasAny(fastTestText, [entry.method]),
-  }));
-
-const serverRequestCoverage = upstreamServerRequests.map((entry) => ({
-  variant: entry.variant,
-  method: entry.method,
-  implemented: hasAny(fastSourceText, [entry.method]) || hasAny(fastSourceText, [entry.variant]),
-  tested: hasAny(fastTestText, [entry.method]) || hasAny(fastTestText, [entry.variant]),
-}));
+    implemented,
+    tested,
+    probes,
+    scope: scope ? "out-of-scope" : "conversation",
+    reason: scope?.reason || "",
+    upstreamRef: scope?.upstreamRef || "",
+    status: scope ? "out-of-scope" : coverageStatus({ implemented, tested, critical: true }),
+  };
+});
 
 const gaps = [
   ...flows
@@ -383,6 +435,12 @@ const gaps = [
     critical: CORE_NOTIFICATION_METHODS.has(method),
     label: method,
   })),
+  ...requestCoverage
+    .filter((item) => item.scope === "conversation" && item.status !== "covered")
+    .map((item) => ({ section: "clientRequests", key: item.method, status: item.status, critical: true, label: item.variant })),
+  ...serverRequestCoverage
+    .filter((item) => item.scope === "conversation" && item.status !== "covered")
+    .map((item) => ({ section: "serverRequests", key: item.method, status: item.status, critical: true, label: item.variant })),
 ];
 
 const report = {
@@ -400,8 +458,10 @@ const report = {
     protocolNotifications: summarize(protocolNotifications),
     threadItems: summarize(threadItems.filter((item) => item.upstreamPresent)),
     desktopMarkers: summarize(desktopMarkers.filter((item) => item.desktopHit)),
-    requestCoverage: summarize(requestCoverage),
-    serverRequestCoverage: summarize(serverRequestCoverage),
+    requestCoverage: summarize(requestCoverage.filter((item) => item.scope === "conversation")),
+    serverRequestCoverage: summarize(serverRequestCoverage.filter((item) => item.scope === "conversation")),
+    clientRequestsOutOfScope: requestCoverage.filter((item) => item.scope === "out-of-scope").length,
+    serverRequestsOutOfScope: serverRequestCoverage.filter((item) => item.scope === "out-of-scope").length,
     claimedLocalButNotApplied: claimedLocalButNotApplied.length,
     criticalGaps: gaps.filter((gap) => gap.critical).length,
     gaps: gaps.length,
@@ -551,6 +611,30 @@ function extractQuotedMethods(source) {
   return [...new Set([...source.matchAll(/"([A-Za-z0-9_./-]+\/[A-Za-z0-9_./-]+|error|warning|guardianWarning|deprecationNotice|configWarning)"/g)].map((m) => m[1]))].sort();
 }
 
+function requestProbes(entry) {
+  const symbol = methodToSnake(entry.method);
+  return [...new Set([
+    entry.method,
+    entry.variant,
+    symbol,
+    `${symbol}_params`,
+    `${symbol}_via_app_server`,
+    lowerFirst(entry.variant),
+  ])];
+}
+
+function methodToSnake(method) {
+  return method
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase();
+}
+
+function scopeNote(reason, upstreamRef) {
+  return { reason, upstreamRef };
+}
+
 function isEmptyReasoningRenderer(body) {
   const trimmed = body.trim();
   if (!trimmed) return true;
@@ -605,6 +689,8 @@ function printSummary(report) {
   console.log(`  protocol notifications: ${pct(report.summary.protocolNotifications)} (${report.summary.protocolNotifications.covered}/${report.summary.protocolNotifications.total} covered)`);
   console.log(`  thread items: ${pct(report.summary.threadItems)} (${report.summary.threadItems.covered}/${report.summary.threadItems.total} covered)`);
   console.log(`  desktop markers: ${pct(report.summary.desktopMarkers)} (${report.summary.desktopMarkers.covered}/${report.summary.desktopMarkers.total} covered)`);
+  console.log(`  client requests: ${pct(report.summary.requestCoverage)} (${report.summary.requestCoverage.covered}/${report.summary.requestCoverage.total} conversation-scoped covered, ${report.summary.clientRequestsOutOfScope} out of scope)`);
+  console.log(`  server requests: ${pct(report.summary.serverRequestCoverage)} (${report.summary.serverRequestCoverage.covered}/${report.summary.serverRequestCoverage.total} conversation-scoped covered, ${report.summary.serverRequestsOutOfScope} out of scope)`);
   console.log(`  critical gaps: ${report.summary.criticalGaps}`);
   if (report.streamReducerConsistency.claimedLocalButNotApplied.length) {
     console.log("  claimed local stream frames not reduced:");
@@ -635,11 +721,14 @@ function renderMarkdown(report) {
     ["Protocol notifications", report.summary.protocolNotifications],
     ["Thread items", report.summary.threadItems],
     ["Desktop markers", report.summary.desktopMarkers],
-    ["Client requests", report.summary.requestCoverage],
-    ["Server requests", report.summary.serverRequestCoverage],
+    ["Client requests (conversation scope)", report.summary.requestCoverage],
+    ["Server requests (conversation scope)", report.summary.serverRequestCoverage],
   ]) {
     lines.push(`| ${label} | ${summary.covered} | ${summary.implemented} | ${summary.total} | ${summary.percentCovered}% |`);
   }
+  lines.push("");
+  lines.push(`Client requests out of scope: ${report.summary.clientRequestsOutOfScope}`);
+  lines.push(`Server requests out of scope: ${report.summary.serverRequestsOutOfScope}`);
   lines.push("");
   lines.push(`Critical gaps: ${report.summary.criticalGaps}`);
   lines.push("");
@@ -679,6 +768,33 @@ function renderMarkdown(report) {
   for (const item of report.threadItems) {
     if (!item.upstreamPresent) continue;
     lines.push(`| ${item.variant} | ${item.status} | ${item.fastModel ? "yes" : "no"} | ${item.rendered ? "yes" : "no"} | ${item.tested ? "yes" : "no"} | ${item.stub ? "yes" : "no"} |`);
+  }
+  lines.push("");
+  lines.push("## Client Request Matrix");
+  lines.push("");
+  lines.push("| Method | Status | Scope | Implemented | Tested | Reason |");
+  lines.push("|---|---|---|---:|---:|---|");
+  for (const item of report.requestCoverage) {
+    lines.push(`| ${item.method} | ${item.status} | ${item.scope} | ${item.implemented ? "yes" : "no"} | ${item.tested ? "yes" : "no"} | ${item.reason || "-"} |`);
+  }
+  lines.push("");
+  lines.push("## Server Request Matrix");
+  lines.push("");
+  lines.push("| Method | Status | Scope | Implemented | Tested | Reason |");
+  lines.push("|---|---|---|---:|---:|---|");
+  for (const item of report.serverRequestCoverage) {
+    lines.push(`| ${item.method} | ${item.status} | ${item.scope} | ${item.implemented ? "yes" : "no"} | ${item.tested ? "yes" : "no"} | ${item.reason || "-"} |`);
+  }
+  lines.push("");
+  lines.push("## Out-of-Scope Request References");
+  lines.push("");
+  const scopedOut = [...report.requestCoverage, ...report.serverRequestCoverage].filter((item) => item.scope === "out-of-scope");
+  if (scopedOut.length === 0) {
+    lines.push("None.");
+  } else {
+    for (const item of scopedOut) {
+      lines.push(`- ${item.method}: ${item.reason} (${item.upstreamRef})`);
+    }
   }
   lines.push("");
   return lines.join("\n") + "\n";
