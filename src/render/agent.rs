@@ -350,6 +350,38 @@ mod agent_test {
             ),
             Some("Resuming agent-1".to_string())
         );
+        assert_eq!(
+            collab_agent_label("spawnAgent", "completed", &[], None, None),
+            Some("Agent spawn failed".to_string())
+        );
+        assert_eq!(
+            collab_agent_label(
+                "interaction",
+                "completed",
+                &["agent-1".to_string()],
+                None,
+                None
+            ),
+            Some("Sent input to agent-1".to_string())
+        );
+        assert_eq!(
+            collab_agent_label(
+                "resumeAgent",
+                "completed",
+                &["agent-1".to_string()],
+                None,
+                None
+            ),
+            Some("Resumed agent-1".to_string())
+        );
+        assert_eq!(
+            collab_agent_label("wait", "inProgress", &[], None, None),
+            Some("Waiting for agents".to_string())
+        );
+        assert_eq!(
+            collab_agent_label("unknownTool", "completed", &[], None, None),
+            Some("Agent: unknownTool".to_string())
+        );
     }
 
     #[test]
@@ -403,26 +435,29 @@ mod agent_test {
 
     #[test]
     fn agent_state_summary_matches_tui_status_words() {
-        assert_eq!(
-            agent_state_summary(&CollabAgentState {
-                status: "pendingInit".to_string(),
-                message: None,
-            }),
-            "Pending init"
-        );
-        assert_eq!(
-            agent_state_summary(&CollabAgentState {
-                status: "completed".to_string(),
-                message: Some("done".to_string()),
-            }),
-            "Completed - done"
-        );
-        assert_eq!(
-            agent_state_summary(&CollabAgentState {
-                status: "notFound".to_string(),
-                message: None,
-            }),
-            "Not found"
-        );
+        let cases = [
+            ("pendingInit", None, "Pending init"),
+            ("running", None, "Running"),
+            ("interrupted", None, "Interrupted"),
+            ("completed", None, "Completed"),
+            ("completed", Some("done"), "Completed - done"),
+            ("errored", Some("tool timeout"), "Error - tool timeout"),
+            ("error", None, "Error"),
+            ("failed", None, "Error"),
+            ("shutdown", None, "Shutdown"),
+            ("notFound", None, "Not found"),
+            ("", None, "Unknown"),
+            ("customStatus", None, "customStatus"),
+        ];
+
+        for (status, message, expected) in cases {
+            assert_eq!(
+                agent_state_summary(&CollabAgentState {
+                    status: status.to_string(),
+                    message: message.map(str::to_string),
+                }),
+                expected
+            );
+        }
     }
 }

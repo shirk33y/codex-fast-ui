@@ -292,6 +292,7 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                 "tool_search" => ThreadItem::WebSearch {
                     id,
                     query: args["query"].as_str().unwrap_or("").to_string(),
+                    status: "running".to_string(),
                     action: None,
                 },
                 _ => ThreadItem::DynamicToolCall {
@@ -333,11 +334,13 @@ fn map_payload_to_item(payload: &serde_json::Value) -> Option<ThreadItem> {
                 .as_str()
                 .unwrap_or("")
                 .to_string(),
+            status: "running".to_string(),
             action: payload.get("arguments").cloned(),
         },
         "tool_search_output" => ThreadItem::WebSearch {
             id: payload["id"].as_str().unwrap_or("").to_string(),
             query: String::new(),
+            status: "completed".to_string(),
             action: None,
         },
         _ => {

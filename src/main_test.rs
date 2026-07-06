@@ -738,6 +738,68 @@ fn live_stream_item_completion_replaces_delta_item_without_duplicate() {
 }
 
 #[test]
+fn live_stream_item_started_adds_running_web_search_before_completion() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let started = vec![AppServerPushedFrame {
+        id: None,
+        method: "item/started".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "item": {
+                "id": "web-1",
+                "type": "webSearch",
+                "query": "",
+                "action": {"type": "search", "query": "codex tui"}
+            }
+        }),
+    }];
+    let completed = vec![AppServerPushedFrame {
+        id: None,
+        method: "item/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "item": {
+                "id": "web-1",
+                "type": "webSearch",
+                "query": "codex tui",
+                "action": {"type": "search", "query": "codex tui"}
+            }
+        }),
+    }];
+
+    assert!(apply_live_stream_frames_to_snapshot(
+        &mut snapshot,
+        &started
+    ));
+    assert_eq!(snapshot.turns.len(), 1);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::WebSearch { id, status, query, .. }
+            if id == "web-1" && status == "running" && query.is_empty()
+    ));
+
+    assert!(apply_live_stream_frames_to_snapshot(
+        &mut snapshot,
+        &completed
+    ));
+    assert_eq!(snapshot.turns[0].items.len(), 1);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::WebSearch { id, status, query, .. }
+            if id == "web-1" && status == "completed" && query == "codex tui"
+    ));
+}
+
+#[test]
 fn live_stream_delta_after_snapshot_updates_existing_assistant_message() {
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),
@@ -939,6 +1001,122 @@ fn live_stream_delta_for_new_turn_is_not_dropped_by_stale_active_turn() {
 }
 
 #[test]
+fn live_stream_three_repeated_replies_stay_in_separate_turns() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let prompt = "repeat the coverage prompt";
+
+    for run in 1..=3 {
+        let turn_id = format!("turn-{run}");
+        let agent_id = format!("agent-{run}");
+        let frames = vec![
+            AppServerPushedFrame {
+                id: None,
+                method: "turn/started".to_string(),
+                params: json!({
+                    "threadId": "thread-1",
+                    "turn": {"id": turn_id}
+                }),
+            },
+            AppServerPushedFrame {
+                id: None,
+                method: "item/updated".to_string(),
+                params: json!({
+                    "threadId": "thread-1",
+                    "turnId": turn_id,
+                    "item": {
+                        "id": format!("user-{run}"),
+                        "type": "userMessage",
+                        "content": [{"type": "text", "text": prompt}]
+                    }
+                }),
+            },
+            AppServerPushedFrame {
+                id: None,
+                method: "item/agentMessage/delta".to_string(),
+                params: json!({
+                    "threadId": "thread-1",
+                    "turnId": turn_id,
+                    "itemId": agent_id,
+                    "delta": format!("reply {run} ")
+                }),
+            },
+            AppServerPushedFrame {
+                id: None,
+                method: "item/agentMessage/delta".to_string(),
+                params: json!({
+                    "threadId": "thread-2",
+                    "turnId": "foreign-turn",
+                    "itemId": "foreign-agent",
+                    "delta": "must not leak"
+                }),
+            },
+            AppServerPushedFrame {
+                id: None,
+                method: "item/agentMessage/delta".to_string(),
+                params: json!({
+                    "threadId": "thread-1",
+                    "turnId": turn_id,
+                    "itemId": agent_id,
+                    "delta": "draft"
+                }),
+            },
+            AppServerPushedFrame {
+                id: None,
+                method: "item/completed".to_string(),
+                params: json!({
+                    "threadId": "thread-1",
+                    "turnId": turn_id,
+                    "item": {
+                        "id": agent_id,
+                        "type": "agentMessage",
+                        "text": format!("reply {run} final")
+                    }
+                }),
+            },
+            AppServerPushedFrame {
+                id: None,
+                method: "turn/completed".to_string(),
+                params: json!({
+                    "threadId": "thread-1",
+                    "turn": {"id": turn_id, "status": "completed"}
+                }),
+            },
+        ];
+
+        assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
+        assert_eq!(snapshot.turns.len(), run);
+    }
+
+    let replies = snapshot
+        .turns
+        .iter()
+        .map(|turn| {
+            let message = turn.items.iter().find_map(|item| match item {
+                ThreadItem::AgentMessage { text, .. } => Some(text.as_str()),
+                _ => None,
+            });
+            (turn.user_message.as_deref(), message)
+        })
+        .collect::<Vec<_>>();
+
+    assert_eq!(
+        replies,
+        vec![
+            (Some(prompt), Some("reply 1 final")),
+            (Some(prompt), Some("reply 2 final")),
+            (Some(prompt), Some("reply 3 final")),
+        ]
+    );
+}
+
+#[test]
 fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
     let delta = AppServerPushedFrame {
         id: None,
@@ -974,7 +1152,7 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
             }
         }),
     };
-    let unknown = AppServerPushedFrame {
+    let command_delta = AppServerPushedFrame {
         id: None,
         method: "item/commandExecution/outputDelta".to_string(),
         params: json!({
@@ -1004,15 +1182,75 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
         })
         .refresh_snapshot
     );
-    assert!(!live_stream_frame_applies_locally(&unknown));
+    assert!(live_stream_frame_applies_locally(&command_delta));
     assert!(
-        live_stream_refresh_plan(&AppServerStreamResponse {
-            frames: vec![unknown],
+        !live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![command_delta],
             closed: false,
             error: None,
         })
         .refresh_snapshot
     );
+}
+
+#[test]
+fn live_stream_command_output_delta_appends_before_completion() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "item/started".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "item": {
+                    "id": "cmd-1",
+                    "type": "commandExecution",
+                    "command": "printf hello",
+                    "status": "running"
+                }
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "item/commandExecution/outputDelta".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "itemId": "cmd-1",
+                "delta": "hel"
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "item/commandExecution/outputDelta".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "itemId": "cmd-1",
+                "delta": "lo\n"
+            }),
+        },
+    ];
+
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
+
+    assert_eq!(snapshot.turns.len(), 1);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::CommandExecution { id, command, status, output, .. }
+            if id == "cmd-1"
+                && command == "printf hello"
+                && status == "running"
+                && output.as_deref() == Some("hello\n")
+    ));
 }
 
 #[test]

@@ -238,6 +238,7 @@ fn sample_items() -> Vec<ThreadItem> {
         ThreadItem::WebSearch {
             id: "w1".into(),
             query: "dioxus native clipboard".into(),
+            status: "completed".into(),
             action: Some(json!({"type": "search", "query": "dioxus native clipboard"})),
         },
         ThreadItem::Sleep {

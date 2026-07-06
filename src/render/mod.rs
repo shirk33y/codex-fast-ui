@@ -98,8 +98,17 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
                 active_elapsed_ms,
             } }
         }
-        ThreadItem::WebSearch { query, .. } => {
-            rsx! { WebSearchView { query: query.clone() } }
+        ThreadItem::WebSearch {
+            query,
+            status,
+            action,
+            ..
+        } => {
+            rsx! { WebSearchView {
+                query: query.clone(),
+                status: status.clone(),
+                action: action.clone(),
+            } }
         }
         ThreadItem::Sleep { duration_ms, .. } => {
             rsx! { SleepView { duration_ms: *duration_ms } }

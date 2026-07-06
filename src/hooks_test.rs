@@ -73,6 +73,29 @@ mod tests {
     }
 
     #[test]
+    fn test_derive_web_search_running_and_completed() {
+        let running = ThreadItem::WebSearch {
+            id: "web-1".to_string(),
+            query: "codex tui".to_string(),
+            status: "running".to_string(),
+            action: None,
+        };
+        let status = derive_run_status(&running).unwrap();
+        assert_eq!(status.kind, RunStatusKind::Running);
+        assert_eq!(status.label, "Searching the web: codex tui");
+
+        let completed = ThreadItem::WebSearch {
+            id: "web-1".to_string(),
+            query: "codex tui".to_string(),
+            status: "completed".to_string(),
+            action: None,
+        };
+        let status = derive_run_status(&completed).unwrap();
+        assert_eq!(status.kind, RunStatusKind::Ran);
+        assert_eq!(status.label, "Searched the web: codex tui");
+    }
+
+    #[test]
     fn test_strip_ansi_colors() {
         use crate::hooks::terminal::strip_ansi;
         let input = "\x1b[31mError:\x1b[0m \x1b[1mbold\x1b[0m text";

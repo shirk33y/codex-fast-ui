@@ -1017,8 +1017,12 @@ fn live_stream_refresh_plan(
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
     match frame.method.as_str() {
         "turn/started" | "item/agentMessage/delta" => true,
-        "item/updated" => true,
-        "item/completed" => frame
+        "item/commandExecution/outputDelta" => frame
+            .params
+            .get("delta")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|delta| !delta.is_empty()),
+        "item/started" | "item/updated" | "item/completed" => frame
             .params
             .get("item")
             .and_then(app_server::item_from_value)
@@ -1093,7 +1097,12 @@ fn apply_live_stream_frame_to_snapshot(
             true
         }
         "item/agentMessage/delta" => append_live_agent_delta(snapshot, &frame.params),
-        "item/updated" | "item/completed" => apply_live_item_snapshot(snapshot, &frame.params),
+        "item/commandExecution/outputDelta" => {
+            append_live_command_output_delta(snapshot, &frame.params)
+        }
+        "item/started" | "item/updated" | "item/completed" => {
+            apply_live_item_snapshot(snapshot, &frame.params, frame.method.as_str())
+        }
         _ => false,
     }
 }
@@ -1124,10 +1133,44 @@ fn append_live_agent_delta(snapshot: &mut LiveThreadSnapshot, params: &serde_jso
     false
 }
 
-fn apply_live_item_snapshot(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Value) -> bool {
-    let Some(item) = params.get("item").and_then(app_server::item_from_value) else {
+fn append_live_command_output_delta(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let delta = params
+        .get("delta")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    if delta.is_empty() {
+        return false;
+    }
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let item_id = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| !id.is_empty())
+        .unwrap_or("live-command");
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
         return false;
     };
+    mark_turn_active(turn);
+    let item = command_execution_item_mut(turn, item_id);
+    if let ThreadItem::CommandExecution { output, .. } = item {
+        output.get_or_insert_with(String::new).push_str(delta);
+        return true;
+    }
+    false
+}
+
+fn apply_live_item_snapshot(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+    method: &str,
+) -> bool {
+    let Some(mut item) = params.get("item").and_then(app_server::item_from_value) else {
+        return false;
+    };
+    apply_live_item_status(&mut item, method);
     let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
     match item {
         ThreadItem::UserMessage { content, .. } => {
@@ -1145,6 +1188,39 @@ fn apply_live_item_snapshot(snapshot: &mut LiveThreadSnapshot, params: &serde_js
             upsert_turn_item(turn, item);
             true
         }
+    }
+}
+
+fn apply_live_item_status(item: &mut ThreadItem, method: &str) {
+    let status = match method {
+        "item/started" | "item/updated" => "running",
+        "item/completed" => "completed",
+        _ => return,
+    };
+    match item {
+        ThreadItem::CommandExecution {
+            status: item_status,
+            ..
+        }
+        | ThreadItem::McpToolCall {
+            status: item_status,
+            ..
+        }
+        | ThreadItem::DynamicToolCall {
+            status: item_status,
+            ..
+        } => {
+            if item_status.trim().is_empty() {
+                *item_status = status.to_string();
+            }
+        }
+        ThreadItem::WebSearch {
+            status: item_status,
+            ..
+        } => {
+            *item_status = status.to_string();
+        }
+        _ => {}
     }
 }
 
@@ -1203,6 +1279,26 @@ fn agent_message_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut Thre
         phase: Some("finalAnswer".to_string()),
     });
     turn.items.last_mut().expect("agent item just pushed")
+}
+
+fn command_execution_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut ThreadItem {
+    if let Some(index) = turn
+        .items
+        .iter()
+        .position(|item| item_id_matches(item, item_id))
+    {
+        return &mut turn.items[index];
+    }
+    turn.items.push(ThreadItem::CommandExecution {
+        id: item_id.to_string(),
+        command: String::new(),
+        cwd: None,
+        status: "running".to_string(),
+        output: Some(String::new()),
+        exit_code: None,
+        duration_ms: None,
+    });
+    turn.items.last_mut().expect("command item just pushed")
 }
 
 fn upsert_turn_item(turn: &mut Turn, item: ThreadItem) {

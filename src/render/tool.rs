@@ -285,8 +285,10 @@ fn format_running_label(label: &str, active_elapsed_ms: Option<i64>) -> String {
 
 /// Web search — thin label.
 #[component]
-pub fn WebSearchView(query: String) -> Element {
-    if query.trim().is_empty() {
+pub fn WebSearchView(query: String, status: String, action: Option<serde_json::Value>) -> Element {
+    let header = web_search_header(&status);
+    let detail = web_search_detail(action.as_ref(), &query);
+    if header.trim().is_empty() && detail.trim().is_empty() {
         return rsx! {};
     }
     rsx! {
@@ -295,9 +297,59 @@ pub fn WebSearchView(query: String) -> Element {
                 svg { class: "size-4", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2",
                     path { d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" }
                 }
-                span { "Search: {query}" }
+                span { class: "shrink-0", "{header}" }
+                if !detail.trim().is_empty() {
+                    span { class: "min-w-0 truncate text-faint", "{detail}" }
+                }
             }
         }
+    }
+}
+
+pub(crate) fn web_search_header(status: &str) -> &'static str {
+    match status {
+        "running" | "in_progress" => "Searching the web",
+        _ => "Searched the web",
+    }
+}
+
+pub(crate) fn web_search_detail(action: Option<&serde_json::Value>, query: &str) -> String {
+    let detail = action.map(web_search_action_detail).unwrap_or_default();
+    if detail.trim().is_empty() {
+        query.to_string()
+    } else {
+        detail
+    }
+}
+
+fn web_search_action_detail(action: &serde_json::Value) -> String {
+    match action["type"].as_str().unwrap_or_default() {
+        "search" => web_search_query_detail(action),
+        "openPage" | "open_page" => action["url"].as_str().unwrap_or_default().to_string(),
+        "findInPage" | "find_in_page" => match (action["pattern"].as_str(), action["url"].as_str())
+        {
+            (Some(pattern), Some(url)) => format!("'{pattern}' in {url}"),
+            (Some(pattern), None) => format!("'{pattern}'"),
+            (None, Some(url)) => url.to_string(),
+            (None, None) => String::new(),
+        },
+        _ => String::new(),
+    }
+}
+
+fn web_search_query_detail(action: &serde_json::Value) -> String {
+    if let Some(query) = action["query"].as_str().filter(|query| !query.is_empty()) {
+        return query.to_string();
+    }
+    let queries = action["queries"].as_array();
+    let first = queries
+        .and_then(|queries| queries.first())
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    if queries.is_some_and(|queries| queries.len() > 1) && !first.is_empty() {
+        format!("{first} ...")
+    } else {
+        first.to_string()
     }
 }
 
@@ -320,7 +372,8 @@ pub fn SleepView(duration_ms: u64) -> Element {
 
 #[cfg(test)]
 mod tool_test {
-    use super::{command_status_label, tool_status_label};
+    use super::{command_status_label, tool_status_label, web_search_detail, web_search_header};
+    use serde_json::json;
 
     #[test]
     fn command_status_label_uses_first_command_line() {
@@ -347,6 +400,49 @@ mod tool_test {
         assert_eq!(
             tool_status_label("web/search", "failed", None),
             "Failed: web/search"
+        );
+    }
+
+    #[test]
+    fn web_search_labels_match_tui_active_and_completed_headers() {
+        assert_eq!(web_search_header("running"), "Searching the web");
+        assert_eq!(web_search_header("in_progress"), "Searching the web");
+        assert_eq!(web_search_header("completed"), "Searched the web");
+        assert_eq!(web_search_header(""), "Searched the web");
+    }
+
+    #[test]
+    fn web_search_detail_matches_tui_action_fallbacks() {
+        assert_eq!(
+            web_search_detail(Some(&json!({"type": "search", "query": "codex tui"})), ""),
+            "codex tui"
+        );
+        assert_eq!(
+            web_search_detail(
+                Some(&json!({"type": "search", "queries": ["first", "second"]})),
+                ""
+            ),
+            "first ..."
+        );
+        assert_eq!(
+            web_search_detail(
+                Some(&json!({"type": "openPage", "url": "https://example.test"})),
+                ""
+            ),
+            "https://example.test"
+        );
+        assert_eq!(
+            web_search_detail(
+                Some(
+                    &json!({"type": "findInPage", "pattern": "needle", "url": "https://example.test"})
+                ),
+                ""
+            ),
+            "'needle' in https://example.test"
+        );
+        assert_eq!(
+            web_search_detail(Some(&json!({"type": "other"})), "fallback"),
+            "fallback"
         );
     }
 }

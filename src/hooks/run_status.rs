@@ -96,11 +96,22 @@ pub fn derive_run_status(thread_item: &ThreadItem) -> Option<RunStatus> {
                 duration_ms: duration_ms.map(|d| d as u64),
             })
         }
-        ThreadItem::WebSearch { query, .. } => Some(RunStatus {
-            kind: RunStatusKind::Ran,
-            label: format!("Searched: {}", truncate_command(query)),
-            duration_ms: None,
-        }),
+        ThreadItem::WebSearch { query, status, .. } => {
+            let (kind, header) = match status.as_str() {
+                "running" | "in_progress" => (RunStatusKind::Running, "Searching the web"),
+                _ => (RunStatusKind::Ran, "Searched the web"),
+            };
+            let label = if query.trim().is_empty() {
+                header.to_string()
+            } else {
+                format!("{}: {}", header, truncate_command(query))
+            };
+            Some(RunStatus {
+                kind,
+                label,
+                duration_ms: None,
+            })
+        }
         ThreadItem::Reasoning {
             summary, content, ..
         } => {

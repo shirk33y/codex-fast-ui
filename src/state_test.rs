@@ -56,6 +56,118 @@ fn task_complete_duration_is_attached_to_turn() {
 }
 
 #[test]
+fn repeated_prompt_turns_keep_lifecycle_and_file_change_items() {
+    let prompt = "cover the conversation ui surface";
+    let records = vec![
+        record("turn_context", json!({"turn_id": "turn-1"})),
+        record(
+            "event_msg",
+            json!({"type": "user_message", "message": prompt}),
+        ),
+        record(
+            "response_item",
+            json!({
+                "type": "message",
+                "role": "assistant",
+                "id": "msg-1",
+                "content": [{"type": "output_text", "text": "reply 1"}]
+            }),
+        ),
+        record(
+            "event_msg",
+            json!({"type": "task_complete", "turn_id": "turn-1", "duration_ms": 1_001}),
+        ),
+        record("turn_context", json!({"turn_id": "turn-2"})),
+        record(
+            "event_msg",
+            json!({"type": "user_message", "message": prompt}),
+        ),
+        record(
+            "event_msg",
+            json!({"type": "context_compacted", "turn_id": "turn-2"}),
+        ),
+        record(
+            "event_msg",
+            json!({
+                "type": "patch_apply_end",
+                "turn_id": "turn-2",
+                "changes": {
+                    "/repo/src/lib.rs": {
+                        "type": "modify",
+                        "content": "pub fn answer() -> u8 {\n    42\n}\n"
+                    }
+                }
+            }),
+        ),
+        record(
+            "response_item",
+            json!({
+                "type": "message",
+                "role": "assistant",
+                "id": "msg-2",
+                "content": [{"type": "output_text", "text": "reply 2"}]
+            }),
+        ),
+        record(
+            "event_msg",
+            json!({"type": "task_complete", "turn_id": "turn-2", "duration_ms": 2_002}),
+        ),
+        record("turn_context", json!({"turn_id": "turn-3"})),
+        record(
+            "event_msg",
+            json!({"type": "user_message", "message": prompt}),
+        ),
+        record(
+            "response_item",
+            json!({
+                "type": "message",
+                "role": "assistant",
+                "id": "msg-3",
+                "content": [{"type": "output_text", "text": "reply 3"}]
+            }),
+        ),
+        record(
+            "event_msg",
+            json!({"type": "task_complete", "turn_id": "turn-3", "duration_ms": 3_003}),
+        ),
+    ];
+
+    let turns = group_turns(&records);
+
+    assert_eq!(turns.len(), 3);
+    assert_eq!(
+        turns
+            .iter()
+            .map(|turn| (
+                turn.turn_id.as_deref(),
+                turn.user_message.as_deref(),
+                turn.work_duration_ms
+            ))
+            .collect::<Vec<_>>(),
+        vec![
+            (Some("turn-1"), Some(prompt), Some(1_001)),
+            (Some("turn-2"), Some(prompt), Some(2_002)),
+            (Some("turn-3"), Some(prompt), Some(3_003)),
+        ]
+    );
+    assert!(matches!(
+        turns[1].items[0],
+        ThreadItem::ContextCompaction { .. }
+    ));
+    assert!(matches!(
+        &turns[1].items[1],
+        ThreadItem::FileChange { status, entries, .. }
+            if status == "Edited 1 file"
+                && entries.len() == 1
+                && entries[0].path == "/repo/src/lib.rs"
+    ));
+    assert!(matches!(
+        &turns[1].items[2],
+        ThreadItem::AgentMessage { text, .. } if text == "reply 2"
+    ));
+}
+
+#[test]
 fn patch_apply_end_becomes_human_file_change_label() {
     let item = map_event_to_item(
         "patch_apply_end",

@@ -314,6 +314,7 @@ pub enum ThreadItem {
     WebSearch {
         id: String,
         query: String,
+        status: String,
         action: Option<serde_json::Value>,
     },
     Sleep {

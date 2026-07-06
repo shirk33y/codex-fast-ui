@@ -1996,6 +1996,7 @@ fn app_server_preserves_dynamic_tool_and_web_search_payloads() {
         Some(ThreadItem::WebSearch {
             id: "search-1".to_string(),
             query: "docs".to_string(),
+            status: "completed".to_string(),
             action: Some(json!({"type": "search", "query": "docs"})),
         })
     );

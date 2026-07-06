@@ -1845,6 +1845,7 @@ pub(crate) fn item_from_value(item: &Value) -> Option<ThreadItem> {
         "webSearch" => Some(ThreadItem::WebSearch {
             id: text_id(item),
             query: text(item, "query"),
+            status: text_status_or(item, "completed"),
             action: json_option(item.get("action")),
         }),
         "imageView" => Some(ThreadItem::ImageView {
@@ -2073,6 +2074,14 @@ fn string_vec(value: &Value) -> Vec<String> {
 
 fn text(value: &Value, key: &str) -> String {
     value[key].as_str().unwrap_or("").to_string()
+}
+
+fn text_status_or(value: &Value, default_status: &str) -> String {
+    value["status"]
+        .as_str()
+        .filter(|status| !status.trim().is_empty())
+        .unwrap_or(default_status)
+        .to_string()
 }
 
 fn non_empty_text(value: &Value, key: &str) -> Option<String> {
