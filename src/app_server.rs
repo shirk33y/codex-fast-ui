@@ -1814,11 +1814,10 @@ pub(crate) fn item_from_value(item: &Value) -> Option<ThreadItem> {
                 .and_then(|n| i32::try_from(n).ok()),
             duration_ms: item["durationMs"].as_i64(),
         }),
-        "fileChange" => Some(ThreadItem::FileChange {
-            id: text_id(item),
-            status: file_change_label(&item["changes"]),
-            entries: file_change_entries(&item["changes"]),
-        }),
+        "fileChange" => Some(file_change_item_from_changes(
+            &text_id(item),
+            &item["changes"],
+        )),
         "mcpToolCall" => Some(ThreadItem::McpToolCall {
             id: text_id(item),
             server: text(item, "server"),
@@ -1909,15 +1908,24 @@ fn reasoning_from_value(item: &Value) -> Option<ThreadItem> {
     })
 }
 
+pub(crate) fn file_change_item_from_changes(item_id: &str, changes: &Value) -> ThreadItem {
+    ThreadItem::FileChange {
+        id: item_id.to_string(),
+        status: file_change_label(changes),
+        entries: file_change_entries(changes),
+    }
+}
+
 fn file_change_label(changes: &Value) -> String {
-    let Some(map) = changes.as_object() else {
+    let total = file_change_count(changes);
+    if total == 0 {
         return "Edited files".to_string();
-    };
-    let created = map
-        .values()
-        .filter(|change| change["type"].as_str() == Some("add"))
+    }
+    let created = file_change_values(changes)
+        .into_iter()
+        .filter(|change| patch_change_type(change) == "add")
         .count();
-    let edited = map.len().saturating_sub(created);
+    let edited = total.saturating_sub(created);
     match (created, edited) {
         (1, 0) => "Created 1 file".to_string(),
         (n, 0) => format!("Created {n} files"),
@@ -1928,21 +1936,81 @@ fn file_change_label(changes: &Value) -> String {
 }
 
 fn file_change_entries(changes: &Value) -> Vec<FileChangeEntry> {
-    let Some(map) = changes.as_object() else {
-        return Vec::new();
-    };
-    map.iter()
-        .map(|(path, change)| FileChangeEntry {
-            path: path.clone(),
-            change_type: text(change, "type"),
-            additions: change["content"]
-                .as_str()
-                .map(str::lines)
-                .map(Iterator::count)
-                .unwrap_or(0),
-            deletions: 0,
-        })
-        .collect()
+    match changes {
+        Value::Array(items) => items
+            .iter()
+            .map(|change| {
+                let (additions, deletions) = change["diff"]
+                    .as_str()
+                    .map(diff_line_counts)
+                    .unwrap_or_default();
+                FileChangeEntry {
+                    path: text(change, "path"),
+                    change_type: patch_change_type(change),
+                    additions,
+                    deletions,
+                }
+            })
+            .collect(),
+        Value::Object(map) => map
+            .iter()
+            .map(|(path, change)| {
+                let fallback_additions = change["content"]
+                    .as_str()
+                    .map(str::lines)
+                    .map(Iterator::count)
+                    .unwrap_or(0);
+                let (additions, deletions) = change["diff"]
+                    .as_str()
+                    .map(diff_line_counts)
+                    .unwrap_or((fallback_additions, 0));
+                FileChangeEntry {
+                    path: path.clone(),
+                    change_type: patch_change_type(change),
+                    additions,
+                    deletions,
+                }
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn file_change_count(changes: &Value) -> usize {
+    match changes {
+        Value::Array(items) => items.len(),
+        Value::Object(map) => map.len(),
+        _ => 0,
+    }
+}
+
+fn file_change_values(changes: &Value) -> Vec<&Value> {
+    match changes {
+        Value::Array(items) => items.iter().collect(),
+        Value::Object(map) => map.values().collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn patch_change_type(change: &Value) -> String {
+    change["type"]
+        .as_str()
+        .or_else(|| change["kind"].as_str())
+        .or_else(|| change["kind"]["type"].as_str())
+        .unwrap_or("update")
+        .to_string()
+}
+
+fn diff_line_counts(diff: &str) -> (usize, usize) {
+    diff.lines().fold((0, 0), |(additions, deletions), line| {
+        if line.starts_with('+') && !line.starts_with("+++") {
+            (additions + 1, deletions)
+        } else if line.starts_with('-') && !line.starts_with("---") {
+            (additions, deletions + 1)
+        } else {
+            (additions, deletions)
+        }
+    })
 }
 
 fn extract_user_content(content: &Value) -> Vec<UserInput> {

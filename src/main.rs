@@ -1017,11 +1017,23 @@ fn live_stream_refresh_plan(
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
     match frame.method.as_str() {
         "turn/started" | "item/agentMessage/delta" => true,
+        "item/plan/delta" | "item/reasoning/textDelta" | "item/reasoning/summaryTextDelta" => frame
+            .params
+            .get("delta")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|delta| !delta.is_empty()),
+        "item/reasoning/summaryPartAdded" => frame
+            .params
+            .get("itemId")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|item_id| !item_id.is_empty()),
         "item/commandExecution/outputDelta" => frame
             .params
             .get("delta")
             .and_then(serde_json::Value::as_str)
             .is_some_and(|delta| !delta.is_empty()),
+        "item/commandExecution/terminalInteraction" => frame.params.get("stdin").is_some(),
+        "item/fileChange/patchUpdated" => frame.params.get("changes").is_some(),
         "item/started" | "item/updated" | "item/completed" => frame
             .params
             .get("item")
@@ -1097,8 +1109,24 @@ fn apply_live_stream_frame_to_snapshot(
             true
         }
         "item/agentMessage/delta" => append_live_agent_delta(snapshot, &frame.params),
+        "item/plan/delta" => append_live_plan_delta(snapshot, &frame.params),
+        "item/reasoning/textDelta" => {
+            append_live_reasoning_delta(snapshot, &frame.params, ReasoningDeltaKind::Content)
+        }
+        "item/reasoning/summaryTextDelta" => {
+            append_live_reasoning_delta(snapshot, &frame.params, ReasoningDeltaKind::Summary)
+        }
+        "item/reasoning/summaryPartAdded" => {
+            append_live_reasoning_section_break(snapshot, &frame.params)
+        }
         "item/commandExecution/outputDelta" => {
             append_live_command_output_delta(snapshot, &frame.params)
+        }
+        "item/commandExecution/terminalInteraction" => {
+            append_live_terminal_interaction(snapshot, &frame.params)
+        }
+        "item/fileChange/patchUpdated" => {
+            apply_live_file_change_patch_updated(snapshot, &frame.params)
         }
         "item/started" | "item/updated" | "item/completed" => {
             apply_live_item_snapshot(snapshot, &frame.params, frame.method.as_str())
@@ -1133,6 +1161,121 @@ fn append_live_agent_delta(snapshot: &mut LiveThreadSnapshot, params: &serde_jso
     false
 }
 
+fn append_live_plan_delta(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Value) -> bool {
+    let delta = params
+        .get("delta")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    if delta.is_empty() {
+        return false;
+    }
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let item_id = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| !id.is_empty())
+        .unwrap_or("live-plan");
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    let item = plan_item_mut(turn, item_id);
+    if let ThreadItem::Plan { text, .. } = item {
+        text.push_str(delta);
+        return true;
+    }
+    false
+}
+
+#[derive(Clone, Copy)]
+enum ReasoningDeltaKind {
+    Summary,
+    Content,
+}
+
+fn append_live_reasoning_delta(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+    kind: ReasoningDeltaKind,
+) -> bool {
+    let delta = params
+        .get("delta")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    if delta.is_empty() {
+        return false;
+    }
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let item_id = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| !id.is_empty())
+        .unwrap_or("live-reasoning");
+    let index_key = match kind {
+        ReasoningDeltaKind::Summary => "summaryIndex",
+        ReasoningDeltaKind::Content => "contentIndex",
+    };
+    let index = params
+        .get(index_key)
+        .and_then(serde_json::Value::as_i64)
+        .unwrap_or_default();
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    let item = reasoning_item_mut(turn, item_id);
+    if let ThreadItem::Reasoning {
+        summary, content, ..
+    } = item
+    {
+        match kind {
+            ReasoningDeltaKind::Summary => append_indexed_text(summary, index, delta),
+            ReasoningDeltaKind::Content => append_indexed_text(content, index, delta),
+        }
+        return true;
+    }
+    false
+}
+
+fn append_live_reasoning_section_break(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let item_id = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| !id.is_empty())
+        .unwrap_or("live-reasoning");
+    let index = params
+        .get("summaryIndex")
+        .and_then(serde_json::Value::as_i64)
+        .unwrap_or_default();
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    let item = reasoning_item_mut(turn, item_id);
+    if let ThreadItem::Reasoning { summary, .. } = item {
+        ensure_indexed_text(summary, index);
+        return true;
+    }
+    false
+}
+
+fn append_indexed_text(target: &mut Vec<String>, index: i64, delta: &str) {
+    let index = ensure_indexed_text(target, index);
+    target[index].push_str(delta);
+}
+
+fn ensure_indexed_text(target: &mut Vec<String>, index: i64) -> usize {
+    let index = usize::try_from(index).unwrap_or_default();
+    if target.len() <= index {
+        target.resize_with(index + 1, String::new);
+    }
+    index
+}
+
 fn append_live_command_output_delta(
     snapshot: &mut LiveThreadSnapshot,
     params: &serde_json::Value,
@@ -1160,6 +1303,65 @@ fn append_live_command_output_delta(
         return true;
     }
     false
+}
+
+fn append_live_terminal_interaction(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let stdin = params
+        .get("stdin")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let item_id = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| !id.is_empty())
+        .unwrap_or("live-command");
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    let item = command_execution_item_mut(turn, item_id);
+    if let ThreadItem::CommandExecution { output, .. } = item {
+        let output = output.get_or_insert_with(String::new);
+        if stdin.is_empty() {
+            output.push_str("[Waited for background terminal]\n");
+        } else {
+            output.push_str("[Interacted with background terminal]\n");
+            output.push_str(stdin);
+            if !stdin.ends_with('\n') {
+                output.push('\n');
+            }
+        }
+        return true;
+    }
+    false
+}
+
+fn apply_live_file_change_patch_updated(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let item_id = params
+        .get("itemId")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| !id.is_empty())
+        .unwrap_or("live-file-change");
+    let Some(changes) = params.get("changes") else {
+        return false;
+    };
+    let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+        return false;
+    };
+    mark_turn_active(turn);
+    upsert_turn_item(
+        turn,
+        app_server::file_change_item_from_changes(item_id, changes),
+    );
+    true
 }
 
 fn apply_live_item_snapshot(
@@ -1279,6 +1481,37 @@ fn agent_message_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut Thre
         phase: Some("finalAnswer".to_string()),
     });
     turn.items.last_mut().expect("agent item just pushed")
+}
+
+fn plan_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut ThreadItem {
+    if let Some(index) = turn
+        .items
+        .iter()
+        .position(|item| item_id_matches(item, item_id))
+    {
+        return &mut turn.items[index];
+    }
+    turn.items.push(ThreadItem::Plan {
+        id: item_id.to_string(),
+        text: String::new(),
+    });
+    turn.items.last_mut().expect("plan item just pushed")
+}
+
+fn reasoning_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut ThreadItem {
+    if let Some(index) = turn
+        .items
+        .iter()
+        .position(|item| item_id_matches(item, item_id))
+    {
+        return &mut turn.items[index];
+    }
+    turn.items.push(ThreadItem::Reasoning {
+        id: item_id.to_string(),
+        summary: Vec::new(),
+        content: Vec::new(),
+    });
+    turn.items.last_mut().expect("reasoning item just pushed")
 }
 
 fn command_execution_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut ThreadItem {

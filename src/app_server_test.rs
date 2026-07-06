@@ -1886,6 +1886,42 @@ fn app_server_turn_uses_text_projection_but_keeps_response_items() {
 }
 
 #[test]
+fn app_server_file_change_accepts_v2_array_changes() {
+    let item = item_from_value(&json!({
+        "type": "fileChange",
+        "id": "patch-1",
+        "changes": [
+            {
+                "path": "/repo/src/lib.rs",
+                "kind": {"type": "update"},
+                "diff": "--- a/src/lib.rs\n+++ b/src/lib.rs\n-old\n+new\n"
+            },
+            {
+                "path": "/repo/src/new.rs",
+                "kind": "add",
+                "diff": "+++ b/src/new.rs\n+created\n"
+            }
+        ]
+    }));
+
+    assert!(matches!(
+        item,
+        Some(ThreadItem::FileChange { id, status, entries })
+            if id == "patch-1"
+                && status == "Changed 2 files"
+                && entries.len() == 2
+                && entries[0].path == "/repo/src/lib.rs"
+                && entries[0].change_type == "update"
+                && entries[0].additions == 1
+                && entries[0].deletions == 1
+                && entries[1].path == "/repo/src/new.rs"
+                && entries[1].change_type == "add"
+                && entries[1].additions == 1
+                && entries[1].deletions == 0
+    ));
+}
+
+#[test]
 fn app_server_preserves_hook_prompt_and_tool_details() {
     let hook = item_from_value(&json!({
         "type": "hookPrompt",

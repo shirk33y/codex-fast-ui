@@ -1254,6 +1254,257 @@ fn live_stream_command_output_delta_appends_before_completion() {
 }
 
 #[test]
+fn live_stream_plan_delta_appends_before_completion() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let first = AppServerPushedFrame {
+        id: None,
+        method: "item/plan/delta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "plan-1",
+            "delta": "- read "
+        }),
+    };
+    let second = AppServerPushedFrame {
+        id: None,
+        method: "item/plan/delta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "plan-1",
+            "delta": "files\n"
+        }),
+    };
+
+    assert!(
+        !live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![first.clone()],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &first));
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Plan { id, text } if id == "plan-1" && text == "- read "
+    ));
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &second));
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Plan { id, text } if id == "plan-1" && text == "- read files\n"
+    ));
+}
+
+#[test]
+fn live_stream_reasoning_deltas_append_by_index() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let summary_first = AppServerPushedFrame {
+        id: None,
+        method: "item/reasoning/summaryTextDelta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "reasoning-1",
+            "summaryIndex": 0,
+            "delta": "checking "
+        }),
+    };
+    let summary_first_tail = AppServerPushedFrame {
+        id: None,
+        method: "item/reasoning/summaryTextDelta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "reasoning-1",
+            "summaryIndex": 0,
+            "delta": "state"
+        }),
+    };
+    let summary_second = AppServerPushedFrame {
+        id: None,
+        method: "item/reasoning/summaryPartAdded".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "reasoning-1",
+            "summaryIndex": 1
+        }),
+    };
+    let summary_second_delta = AppServerPushedFrame {
+        id: None,
+        method: "item/reasoning/summaryTextDelta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "reasoning-1",
+            "summaryIndex": 1,
+            "delta": "reading file"
+        }),
+    };
+    let content = AppServerPushedFrame {
+        id: None,
+        method: "item/reasoning/textDelta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "reasoning-1",
+            "contentIndex": 0,
+            "delta": "raw thought"
+        }),
+    };
+
+    for frame in [
+        summary_first,
+        summary_first_tail,
+        summary_second,
+        summary_second_delta,
+        content,
+    ] {
+        assert!(live_stream_frame_applies_locally(&frame));
+        assert!(
+            !live_stream_refresh_plan(&AppServerStreamResponse {
+                frames: vec![frame.clone()],
+                closed: false,
+                error: None,
+            })
+            .refresh_snapshot
+        );
+        assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &frame));
+    }
+
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Reasoning { id, summary, content }
+            if id == "reasoning-1"
+                && summary == &vec!["checking state".to_string(), "reading file".to_string()]
+                && content == &vec!["raw thought".to_string()]
+    ));
+}
+
+#[test]
+fn live_stream_terminal_interaction_updates_command_cell_without_refresh() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let wait = AppServerPushedFrame {
+        id: None,
+        method: "item/commandExecution/terminalInteraction".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "cmd-1",
+            "stdin": ""
+        }),
+    };
+    let input = AppServerPushedFrame {
+        id: None,
+        method: "item/commandExecution/terminalInteraction".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "cmd-1",
+            "stdin": "y"
+        }),
+    };
+
+    for frame in [wait, input] {
+        assert!(live_stream_frame_applies_locally(&frame));
+        assert!(
+            !live_stream_refresh_plan(&AppServerStreamResponse {
+                frames: vec![frame.clone()],
+                closed: false,
+                error: None,
+            })
+            .refresh_snapshot
+        );
+        assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &frame));
+    }
+
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::CommandExecution { id, status, output, .. }
+            if id == "cmd-1"
+                && status == "running"
+                && output.as_deref() == Some(
+                    "[Waited for background terminal]\n[Interacted with background terminal]\ny\n"
+                )
+    ));
+}
+
+#[test]
+fn live_stream_file_change_patch_updated_uses_v2_changes_without_refresh() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frame = AppServerPushedFrame {
+        id: None,
+        method: "item/fileChange/patchUpdated".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "patch-1",
+            "changes": [
+                {
+                    "path": "/repo/src/lib.rs",
+                    "kind": {"type": "update"},
+                    "diff": "--- a/src/lib.rs\n+++ b/src/lib.rs\n-old\n+new\n"
+                }
+            ]
+        }),
+    };
+
+    assert!(live_stream_frame_applies_locally(&frame));
+    assert!(
+        !live_stream_refresh_plan(&AppServerStreamResponse {
+            frames: vec![frame.clone()],
+            closed: false,
+            error: None,
+        })
+        .refresh_snapshot
+    );
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &frame));
+
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::FileChange { id, status, entries }
+            if id == "patch-1"
+                && status == "Edited 1 file"
+                && entries.len() == 1
+                && entries[0].path == "/repo/src/lib.rs"
+                && entries[0].change_type == "update"
+                && entries[0].additions == 1
+                && entries[0].deletions == 1
+    ));
+}
+
+#[test]
 fn non_reduced_progress_frames_request_snapshot_refresh() {
     let delta = AppServerPushedFrame {
         id: None,
@@ -1294,7 +1545,7 @@ fn non_reduced_progress_frames_request_snapshot_refresh() {
         .refresh_snapshot
     );
     assert!(
-        live_stream_refresh_plan(&AppServerStreamResponse {
+        !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![reasoning],
             closed: false,
             error: None,
@@ -1367,12 +1618,16 @@ fn live_stream_locality_predicate_matches_snapshot_reducer() {
         }),
     };
 
-    assert!(!live_stream_frame_applies_locally(&reasoning_delta));
-    assert!(!apply_live_stream_frame_to_snapshot(
+    assert!(live_stream_frame_applies_locally(&reasoning_delta));
+    assert!(apply_live_stream_frame_to_snapshot(
         &mut snapshot,
         &reasoning_delta
     ));
-    assert!(snapshot.turns.is_empty());
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::Reasoning { id, content, .. }
+            if id == "reasoning-1" && content == &vec!["thinking".to_string()]
+    ));
     assert!(!live_stream_frame_applies_locally(&malformed_completion));
     assert!(!apply_live_stream_frame_to_snapshot(
         &mut snapshot,
