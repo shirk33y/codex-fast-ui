@@ -1048,8 +1048,31 @@ fn live_stream_refresh_plan(
 
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {
     match frame.method.as_str() {
-        "thread/status/changed" | "thread/name/updated" | "thread/archived" | "thread/deleted" => {
-            live_thread_list_frame_applies_locally(frame)
+        "thread/started"
+        | "thread/status/changed"
+        | "thread/name/updated"
+        | "thread/archived"
+        | "thread/unarchived"
+        | "thread/deleted"
+        | "thread/closed" => live_thread_list_frame_applies_locally(frame),
+        "thread/goal/updated" => thread_goal_updated_frame_applies_locally(&frame.params),
+        "thread/goal/cleared" => thread_goal_cleared_frame_applies_locally(&frame.params),
+        "thread/settings/updated" => thread_settings_updated_frame_applies_locally(&frame.params),
+        "thread/tokenUsage/updated" => {
+            thread_token_usage_updated_frame_applies_locally(&frame.params)
+        }
+        "hook/started" | "hook/completed" => hook_frame_applies_locally(&frame.params),
+        "item/autoApprovalReview/started" | "item/autoApprovalReview/completed" => {
+            auto_approval_review_frame_applies_locally(&frame.params)
+        }
+        "rawResponseItem/completed" => {
+            raw_response_item_completed_frame_applies_locally(&frame.params)
+        }
+        "fuzzyFileSearch/sessionUpdated" => {
+            fuzzy_file_search_session_updated_frame_applies_locally(&frame.params)
+        }
+        "fuzzyFileSearch/sessionCompleted" => {
+            fuzzy_file_search_session_completed_frame_applies_locally(&frame.params)
         }
         "turn/plan/updated" => turn_plan_updated_frame_applies_locally(&frame.params),
         "turn/diff/updated" => turn_diff_updated_frame_applies_locally(&frame.params),
@@ -1163,7 +1186,9 @@ fn apply_live_thread_removed_frame_to_snapshot(
     }
     let status = match frame.method.as_str() {
         "thread/archived" => "archived",
+        "thread/unarchived" => "idle",
         "thread/deleted" => "deleted",
+        "thread/closed" => "closed",
         _ => return false,
     };
     if snapshot.status.as_deref() == Some(status) {
@@ -1212,6 +1237,13 @@ fn live_frame_matches_snapshot(
         .params
         .get("threadId")
         .and_then(serde_json::Value::as_str)
+        .or_else(|| {
+            frame
+                .params
+                .get("thread")
+                .and_then(|thread| thread.get("id"))
+                .and_then(serde_json::Value::as_str)
+        })
         .is_none_or(|thread_id| thread_id == snapshot.thread_id)
 }
 
@@ -1223,8 +1255,30 @@ fn apply_live_stream_frame_to_snapshot(
         "thread/status/changed" | "thread/name/updated" => {
             apply_live_thread_metadata_frame_to_snapshot(snapshot, frame)
         }
-        "thread/archived" | "thread/deleted" => {
+        "thread/archived" | "thread/unarchived" | "thread/deleted" | "thread/closed" => {
             apply_live_thread_removed_frame_to_snapshot(snapshot, frame)
+        }
+        "thread/started" => apply_live_thread_started_to_snapshot(snapshot, frame),
+        "thread/goal/updated" => apply_live_thread_goal_updated(snapshot, &frame.params),
+        "thread/goal/cleared" => apply_live_thread_goal_cleared(snapshot, &frame.params),
+        "thread/settings/updated" => apply_live_thread_settings_updated(snapshot, &frame.params),
+        "thread/tokenUsage/updated" => {
+            apply_live_thread_token_usage_updated(snapshot, &frame.params)
+        }
+        "hook/started" | "hook/completed" => {
+            apply_live_hook_notification(snapshot, frame.method.as_str(), &frame.params)
+        }
+        "item/autoApprovalReview/started" | "item/autoApprovalReview/completed" => {
+            apply_live_auto_approval_review(snapshot, frame.method.as_str(), &frame.params)
+        }
+        "rawResponseItem/completed" => {
+            apply_live_raw_response_item_completed(snapshot, &frame.params)
+        }
+        "fuzzyFileSearch/sessionUpdated" => {
+            apply_live_fuzzy_file_search_session_updated(snapshot, &frame.params)
+        }
+        "fuzzyFileSearch/sessionCompleted" => {
+            apply_live_fuzzy_file_search_session_completed(snapshot, &frame.params)
         }
         "turn/plan/updated" => apply_live_turn_plan_updated(snapshot, &frame.params),
         "turn/diff/updated" => apply_live_turn_diff_updated(snapshot, &frame.params),
@@ -1370,6 +1424,51 @@ fn deprecation_notice_frame_applies_locally(params: &serde_json::Value) -> bool 
         .get("summary")
         .and_then(serde_json::Value::as_str)
         .is_some_and(|summary| !summary.trim().is_empty())
+}
+
+fn thread_goal_updated_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "threadId").is_some() && params.get("goal").is_some()
+}
+
+fn thread_goal_cleared_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "threadId").is_some()
+}
+
+fn thread_settings_updated_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "threadId").is_some() && params.get("settings").is_some()
+}
+
+fn thread_token_usage_updated_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "threadId").is_some()
+        && (params.get("tokenUsage").is_some() || params.get("usage").is_some())
+}
+
+fn hook_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "threadId").is_some() && params.get("run").is_some()
+}
+
+fn auto_approval_review_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "threadId").is_some() && non_empty_param(params, "reviewId").is_some()
+}
+
+fn raw_response_item_completed_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "threadId").is_some() && params.get("item").is_some()
+}
+
+fn fuzzy_file_search_session_updated_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "sessionId").is_some() && params.get("files").is_some()
+}
+
+fn fuzzy_file_search_session_completed_frame_applies_locally(params: &serde_json::Value) -> bool {
+    non_empty_param(params, "sessionId").is_some()
+}
+
+fn non_empty_param<'a>(params: &'a serde_json::Value, key: &str) -> Option<&'a str> {
+    params
+        .get(key)
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
 }
 
 fn apply_live_turn_plan_updated(
@@ -2315,6 +2414,299 @@ fn apply_live_deprecation_notice(
     true
 }
 
+fn apply_live_thread_started_to_snapshot(
+    snapshot: &mut LiveThreadSnapshot,
+    frame: &app_server::AppServerPushedFrame,
+) -> bool {
+    let Some(thread) = frame.params.get("thread") else {
+        return false;
+    };
+    let mut changed = false;
+    let preview = thread
+        .get("preview")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    let title = conversation_title_from_name_or_preview(
+        thread.get("name").and_then(serde_json::Value::as_str),
+        preview,
+    );
+    if snapshot.title.as_deref() != Some(title.as_str()) {
+        snapshot.title = Some(title);
+        changed = true;
+    }
+    let status = app_server::thread_status_label(&thread["status"]);
+    if !status.is_empty() && snapshot.status.as_deref() != Some(status.as_str()) {
+        snapshot.status = Some(status);
+        changed = true;
+    }
+    let cwd = thread
+        .get("cwd")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_string);
+    if cwd.is_some() && snapshot.cwd != cwd {
+        snapshot.cwd = cwd;
+        changed = true;
+    }
+    changed
+}
+
+fn apply_live_thread_goal_updated(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(goal) = params.get("goal") else {
+        return false;
+    };
+    let turn_id = non_empty_param(params, "turnId");
+    let item_id = turn_id
+        .map(|turn_id| format!("thread-goal:{turn_id}"))
+        .or_else(|| {
+            non_empty_param(params, "threadId").map(|thread_id| format!("thread-goal:{thread_id}"))
+        })
+        .unwrap_or_else(|| "thread-goal".to_string());
+    upsert_live_raw_item(
+        snapshot,
+        turn_id,
+        false,
+        item_id,
+        "thread goal",
+        serde_json::json!({
+            "goal": goal,
+            "event": params,
+        }),
+    )
+}
+
+fn apply_live_thread_goal_cleared(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let turn_id = non_empty_param(params, "turnId");
+    let item_id = turn_id
+        .map(|turn_id| format!("thread-goal-cleared:{turn_id}"))
+        .or_else(|| {
+            non_empty_param(params, "threadId")
+                .map(|thread_id| format!("thread-goal-cleared:{thread_id}"))
+        })
+        .unwrap_or_else(|| "thread-goal-cleared".to_string());
+    upsert_live_raw_item(
+        snapshot,
+        turn_id,
+        false,
+        item_id,
+        "thread goal cleared",
+        params.clone(),
+    )
+}
+
+fn apply_live_thread_settings_updated(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(settings) = params.get("settings") else {
+        return false;
+    };
+    let item_id = non_empty_param(params, "threadId")
+        .map(|thread_id| format!("thread-settings:{thread_id}"))
+        .unwrap_or_else(|| "thread-settings".to_string());
+    upsert_live_raw_item(
+        snapshot,
+        None,
+        false,
+        item_id,
+        "thread settings",
+        serde_json::json!({
+            "settings": settings,
+            "event": params,
+        }),
+    )
+}
+
+fn apply_live_thread_token_usage_updated(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(token_usage) = params.get("tokenUsage").or_else(|| params.get("usage")) else {
+        return false;
+    };
+    let turn_id = non_empty_param(params, "turnId");
+    let item_id = turn_id
+        .map(|turn_id| format!("thread-token-usage:{turn_id}"))
+        .or_else(|| {
+            non_empty_param(params, "threadId")
+                .map(|thread_id| format!("thread-token-usage:{thread_id}"))
+        })
+        .unwrap_or_else(|| "thread-token-usage".to_string());
+    upsert_live_raw_item(
+        snapshot,
+        turn_id,
+        false,
+        item_id,
+        "thread token usage",
+        serde_json::json!({
+            "tokenUsage": token_usage,
+            "event": params,
+        }),
+    )
+}
+
+fn apply_live_hook_notification(
+    snapshot: &mut LiveThreadSnapshot,
+    method: &str,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(run) = params.get("run") else {
+        return false;
+    };
+    let turn_id = non_empty_param(params, "turnId");
+    let run_id = run
+        .get("id")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .unwrap_or(method);
+    let status = if method == "hook/started" {
+        "started"
+    } else {
+        "completed"
+    };
+    upsert_live_raw_item(
+        snapshot,
+        turn_id,
+        method == "hook/started",
+        format!("hook:{run_id}"),
+        "hook",
+        serde_json::json!({
+            "status": status,
+            "run": run,
+            "event": params,
+        }),
+    )
+}
+
+fn apply_live_auto_approval_review(
+    snapshot: &mut LiveThreadSnapshot,
+    method: &str,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(review_id) = non_empty_param(params, "reviewId") else {
+        return false;
+    };
+    let status = if method == "item/autoApprovalReview/started" {
+        "started"
+    } else {
+        "completed"
+    };
+    upsert_live_raw_item(
+        snapshot,
+        non_empty_param(params, "turnId"),
+        method == "item/autoApprovalReview/started",
+        format!("auto-approval-review:{review_id}"),
+        "auto approval review",
+        serde_json::json!({
+            "status": status,
+            "event": params,
+        }),
+    )
+}
+
+fn apply_live_raw_response_item_completed(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let turn_id = non_empty_param(params, "turnId");
+    if let Some(mut item) = params.get("item").and_then(app_server::item_from_value) {
+        apply_live_item_status(&mut item, "item/completed");
+        let turn = ensure_live_inactive_turn(snapshot, turn_id);
+        upsert_turn_item(turn, item);
+        return true;
+    }
+    let item_id = params
+        .get("item")
+        .and_then(|item| item.get("id"))
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .map(|id| format!("raw-response-item:{id}"))
+        .unwrap_or_else(|| "raw-response-item".to_string());
+    upsert_live_raw_item(
+        snapshot,
+        turn_id,
+        false,
+        item_id,
+        "raw response item",
+        params.clone(),
+    )
+}
+
+fn apply_live_fuzzy_file_search_session_updated(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(session_id) = non_empty_param(params, "sessionId") else {
+        return false;
+    };
+    upsert_live_raw_item(
+        snapshot,
+        None,
+        false,
+        format!("fuzzy-file-search:{session_id}"),
+        "fuzzy file search",
+        serde_json::json!({
+            "status": "updated",
+            "event": params,
+        }),
+    )
+}
+
+fn apply_live_fuzzy_file_search_session_completed(
+    snapshot: &mut LiveThreadSnapshot,
+    params: &serde_json::Value,
+) -> bool {
+    let Some(session_id) = non_empty_param(params, "sessionId") else {
+        return false;
+    };
+    upsert_live_raw_item(
+        snapshot,
+        None,
+        false,
+        format!("fuzzy-file-search:{session_id}"),
+        "fuzzy file search",
+        serde_json::json!({
+            "status": "completed",
+            "event": params,
+        }),
+    )
+}
+
+fn upsert_live_raw_item(
+    snapshot: &mut LiveThreadSnapshot,
+    turn_id: Option<&str>,
+    active: bool,
+    id: String,
+    label: &str,
+    data: serde_json::Value,
+) -> bool {
+    let turn = if active {
+        let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+            return false;
+        };
+        mark_turn_active(turn);
+        turn
+    } else {
+        ensure_live_inactive_turn(snapshot, turn_id)
+    };
+    upsert_turn_item(
+        turn,
+        ThreadItem::Raw {
+            id: Some(id),
+            label: label.to_string(),
+            data,
+        },
+    );
+    true
+}
+
 fn apply_live_item_snapshot(
     snapshot: &mut LiveThreadSnapshot,
     params: &serde_json::Value,
@@ -2416,6 +2808,35 @@ fn ensure_live_turn<'a>(
         });
     }
     snapshot.turns.last_mut()
+}
+
+fn ensure_live_inactive_turn<'a>(
+    snapshot: &'a mut LiveThreadSnapshot,
+    turn_id: Option<&str>,
+) -> &'a mut Turn {
+    if let Some(turn_id) = turn_id {
+        if let Some(index) = snapshot
+            .turns
+            .iter()
+            .position(|turn| turn.turn_id.as_deref() == Some(turn_id))
+        {
+            return &mut snapshot.turns[index];
+        }
+        snapshot.turns.push(Turn {
+            user_message: None,
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some(turn_id.to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: None,
+        });
+        return snapshot
+            .turns
+            .last_mut()
+            .expect("inactive turn exists after push");
+    }
+    live_diagnostic_turn_mut(snapshot)
 }
 
 fn mark_turn_active(turn: &mut Turn) {

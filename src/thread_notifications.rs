@@ -34,14 +34,16 @@ pub(crate) fn filter_conversations_for_search(
 pub(crate) fn live_thread_list_frame_applies_locally(
     frame: &app_server::AppServerPushedFrame,
 ) -> bool {
-    let has_thread_id = frame
-        .params
-        .get("threadId")
-        .and_then(serde_json::Value::as_str)
-        .is_some_and(|thread_id| !thread_id.trim().is_empty());
     match frame.method.as_str() {
-        "thread/status/changed" => has_thread_id && frame.params.get("status").is_some(),
-        "thread/name/updated" | "thread/archived" | "thread/deleted" => has_thread_id,
+        "thread/started" => thread_id_from_started_thread(&frame.params).is_some(),
+        "thread/status/changed" => {
+            has_thread_id_from_params(&frame.params) && frame.params.get("status").is_some()
+        }
+        "thread/name/updated"
+        | "thread/archived"
+        | "thread/unarchived"
+        | "thread/deleted"
+        | "thread/closed" => has_thread_id_from_params(&frame.params),
         _ => false,
     }
 }
@@ -70,6 +72,24 @@ fn apply_live_thread_list_frame(
     conversations: &mut Vec<ConversationSummary>,
     frame: &app_server::AppServerPushedFrame,
 ) -> bool {
+    if frame.method == "thread/started" {
+        let Some(summary) = summary_from_started_thread(&frame.params) else {
+            return false;
+        };
+        if let Some(existing) = conversations
+            .iter_mut()
+            .find(|conversation| conversation.id == summary.id)
+        {
+            if existing == &summary {
+                return false;
+            }
+            *existing = summary;
+        } else {
+            conversations.insert(0, summary);
+        }
+        conversations.sort_by_key(|thread| std::cmp::Reverse(thread.updated_at));
+        return true;
+    }
     let Some(thread_id) = frame
         .params
         .get("threadId")
@@ -119,6 +139,88 @@ fn apply_live_thread_list_frame(
             conversations.retain(|conversation| conversation.id != thread_id);
             conversations.len() != original_len
         }
+        "thread/unarchived" => {
+            let Some(summary) = conversations
+                .iter_mut()
+                .find(|conversation| conversation.id == thread_id)
+            else {
+                return false;
+            };
+            if summary.status != "archived" {
+                return false;
+            }
+            summary.status = "idle".to_string();
+            true
+        }
+        "thread/closed" => {
+            let Some(summary) = conversations
+                .iter_mut()
+                .find(|conversation| conversation.id == thread_id)
+            else {
+                return false;
+            };
+            if summary.status == "closed" {
+                return false;
+            }
+            summary.status = "closed".to_string();
+            true
+        }
         _ => false,
+    }
+}
+
+fn has_thread_id_from_params(params: &serde_json::Value) -> bool {
+    params
+        .get("threadId")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|thread_id| !thread_id.trim().is_empty())
+}
+
+fn thread_id_from_started_thread(params: &serde_json::Value) -> Option<&str> {
+    params
+        .get("thread")
+        .and_then(|thread| thread.get("id"))
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|thread_id| !thread_id.is_empty())
+}
+
+fn summary_from_started_thread(params: &serde_json::Value) -> Option<ConversationSummary> {
+    let thread = params.get("thread")?;
+    let id = thread_id_from_started_thread(params)?;
+    let preview = thread
+        .get("preview")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let title = conversation_title_from_name_or_preview(
+        thread.get("name").and_then(serde_json::Value::as_str),
+        &preview,
+    );
+    Some(ConversationSummary {
+        id: id.to_string(),
+        title,
+        preview,
+        cwd: thread
+            .get("cwd")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default()
+            .to_string(),
+        updated_at: normalized_epoch_seconds(
+            thread
+                .get("recencyAt")
+                .and_then(serde_json::Value::as_i64)
+                .or_else(|| thread.get("updatedAt").and_then(serde_json::Value::as_i64))
+                .unwrap_or_default(),
+        ),
+        status: app_server::thread_status_label(&thread["status"]),
+    })
+}
+
+fn normalized_epoch_seconds(timestamp: i64) -> i64 {
+    if timestamp.abs() >= 10_000_000_000 {
+        timestamp / 1000
+    } else {
+        timestamp
     }
 }

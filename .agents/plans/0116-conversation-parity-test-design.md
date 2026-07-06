@@ -206,6 +206,28 @@ Current reducer coverage added for this map:
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1383-L1384`,
   and
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/README.md#L1416-L1419`.
+- Live app-server remaining protocol notifications: pushed `thread/started`,
+  `thread/unarchived`, and `thread/closed` are now recognized by the sidebar
+  cache reducer; `thread/goal/updated`, `thread/goal/cleared`,
+  `thread/settings/updated`, `thread/tokenUsage/updated`, `hook/started`,
+  `hook/completed`, `item/autoApprovalReview/started`,
+  `item/autoApprovalReview/completed`, `rawResponseItem/completed`,
+  `fuzzyFileSearch/sessionUpdated`, and `fuzzyFileSearch/sessionCompleted`
+  are reduced locally instead of forcing a `thread/read` refresh. The runtime
+  keeps these as small local state/raw diagnostic items until fast-ui grows
+  dedicated goal/settings/token/search/review models; hook notifications stay
+  visible because the TUI renders hook lifecycle cells. Upstream method,
+  payload, and TUI behavior references:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/common.rs#L1620-L1685`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L1426-L1515`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/hook.rs#L142-L154`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/hook_lifecycle.rs#L17-L67`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/settings.rs#L357-L373`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/app/tests.rs#L4650-L4680`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/schema/json/codex_app_server_protocol.schemas.json#L11215-L11360`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/item.rs#L1329-L1333`,
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/src/fuzzy_file_search.rs#L173-L218`.
 
 ## Real-model capture prompt
 

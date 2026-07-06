@@ -261,6 +261,73 @@ fn live_thread_name_update_falls_back_to_preview_title() {
 }
 
 #[test]
+fn live_thread_started_unarchived_and_closed_notifications_update_sidebar_cache() {
+    let mut conversations = vec![
+        ConversationSummary {
+            status: "archived".to_string(),
+            ..summary("archived")
+        },
+        ConversationSummary {
+            status: "idle".to_string(),
+            ..summary("closing")
+        },
+    ];
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/started".to_string(),
+            params: json!({
+                "thread": {
+                    "id": "new-thread",
+                    "name": "New thread",
+                    "preview": "first line\nsecond line",
+                    "cwd": "/new",
+                    "updatedAt": 2_000_000_000_000_i64,
+                    "status": "active"
+                }
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/unarchived".to_string(),
+            params: json!({ "threadId": "archived" }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/closed".to_string(),
+            params: json!({ "threadId": "closing" }),
+        },
+    ];
+
+    assert!(frames.iter().all(live_stream_frame_applies_locally));
+    assert!(apply_live_thread_list_frames(&mut conversations, &frames));
+
+    let new_thread = conversations
+        .iter()
+        .find(|conversation| conversation.id == "new-thread")
+        .expect("started thread inserted");
+    assert_eq!(new_thread.title, "New thread");
+    assert_eq!(new_thread.preview, "first line\nsecond line");
+    assert_eq!(new_thread.cwd, "/new");
+    assert_eq!(new_thread.updated_at, 2_000_000_000);
+    assert_eq!(new_thread.status, "active");
+    assert_eq!(
+        conversations
+            .iter()
+            .find(|conversation| conversation.id == "archived")
+            .map(|conversation| conversation.status.as_str()),
+        Some("idle")
+    );
+    assert_eq!(
+        conversations
+            .iter()
+            .find(|conversation| conversation.id == "closing")
+            .map(|conversation| conversation.status.as_str()),
+        Some("closed")
+    );
+}
+
+#[test]
 fn protected_thread_is_released_once_list_catches_up() {
     let stale_threads = [summary("thread-alpha")];
     let updated_threads = [summary("thread-new"), summary("thread-alpha")];
@@ -2147,6 +2214,181 @@ fn live_stream_connection_scoped_command_and_process_notifications_reduce_locall
                 && status == "failed"
                 && *exit_code == Some(1)
                 && output.as_deref() == Some("run\nfail\n[stderr output truncated]\n")
+    ));
+}
+
+#[test]
+fn live_stream_remaining_protocol_notifications_reduce_locally_without_refresh() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let frames = vec![
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/goal/updated".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "goal": {"objective": "finish parity", "status": "inProgress"}
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/goal/cleared".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1"
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/settings/updated".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "settings": {"model": "gpt-5.4-mini", "effort": "low"}
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "thread/tokenUsage/updated".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "tokenUsage": {"inputTokens": 10, "outputTokens": 3}
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "hook/started".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "run": {"id": "hook-1", "name": "pre-command"}
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "hook/completed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "run": {"id": "hook-1", "name": "pre-command", "status": "completed"}
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "item/autoApprovalReview/started".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "reviewId": "review-1",
+                "action": {"type": "command", "command": "cargo test"},
+                "review": {"decision": "allow"}
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "item/autoApprovalReview/completed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "reviewId": "review-1",
+                "decisionSource": "auto",
+                "completedAtMs": 123
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "rawResponseItem/completed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "item": {
+                    "id": "raw-agent",
+                    "type": "agentMessage",
+                    "text": "raw completed"
+                }
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "fuzzyFileSearch/sessionUpdated".to_string(),
+            params: json!({
+                "sessionId": "search-1",
+                "query": "main",
+                "files": [{"path": "src/main.rs"}]
+            }),
+        },
+        AppServerPushedFrame {
+            id: None,
+            method: "fuzzyFileSearch/sessionCompleted".to_string(),
+            params: json!({
+                "sessionId": "search-1"
+            }),
+        },
+    ];
+
+    for frame in &frames {
+        assert!(live_stream_frame_applies_locally(frame), "{}", frame.method);
+        assert!(
+            !live_stream_refresh_plan(&AppServerStreamResponse {
+                frames: vec![frame.clone()],
+                closed: false,
+                error: None,
+            })
+            .refresh_snapshot,
+            "{}",
+            frame.method
+        );
+    }
+    assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
+
+    let turn = snapshot
+        .turns
+        .iter()
+        .find(|turn| turn.turn_id.as_deref() == Some("turn-1"))
+        .expect("turn-scoped notifications reduce into turn");
+    assert!(turn.active_started_at_ms.is_some());
+    assert!(matches!(
+        turn.items
+            .iter()
+            .find(|item| matches!(item, ThreadItem::Raw { label, .. } if label == "thread goal")),
+        Some(ThreadItem::Raw { data, .. }) if data["goal"]["objective"] == "finish parity"
+    ));
+    assert!(matches!(
+        turn.items.iter().find(
+            |item| matches!(item, ThreadItem::Raw { label, .. } if label == "thread settings")
+        ),
+        Some(ThreadItem::Raw { data, .. }) if data["settings"]["model"] == "gpt-5.4-mini"
+    ));
+    assert!(matches!(
+        turn.items.iter().find(
+            |item| matches!(item, ThreadItem::Raw { label, .. } if label == "thread token usage")
+        ),
+        Some(ThreadItem::Raw { data, .. }) if data["tokenUsage"]["outputTokens"] == 3
+    ));
+    assert!(matches!(
+        turn.items.iter().find(|item| matches!(item, ThreadItem::Raw { id, label, .. } if id.as_deref() == Some("hook:hook-1") && label == "hook")),
+        Some(ThreadItem::Raw { data, .. }) if data["status"] == "completed"
+    ));
+    assert!(matches!(
+        turn.items.iter().find(|item| matches!(item, ThreadItem::Raw { id, label, .. } if id.as_deref() == Some("auto-approval-review:review-1") && label == "auto approval review")),
+        Some(ThreadItem::Raw { data, .. }) if data["status"] == "completed"
+    ));
+    assert!(matches!(
+        turn.items
+            .iter()
+            .find(|item| matches!(item, ThreadItem::AgentMessage { id, .. } if id == "raw-agent")),
+        Some(ThreadItem::AgentMessage { text, .. }) if text == "raw completed"
+    ));
+    assert!(matches!(
+        turn.items.iter().find(|item| matches!(item, ThreadItem::Raw { id, label, .. } if id.as_deref() == Some("fuzzy-file-search:search-1") && label == "fuzzy file search")),
+        Some(ThreadItem::Raw { data, .. }) if data["status"] == "completed"
     ));
 }
 
