@@ -42,18 +42,27 @@ fn user_message_attachments_extract_browser_renderable_images() {
             url: "https://example.com/a.png".to_string(),
             detail: None,
         },
+        UserInput::Image {
+            url: "data:image/png;base64,abc".to_string(),
+            detail: None,
+        },
         UserInput::LocalImage {
             path: "/workspace/b.png".to_string(),
             detail: None,
         },
     ]);
 
-    assert_eq!(attachments.len(), 2);
+    assert_eq!(attachments.len(), 3);
     assert_eq!(attachments[0].label, "a.png");
     assert_eq!(
         attachments[0].source.as_deref(),
         Some("https://example.com/a.png")
     );
-    assert_eq!(attachments[1].label, "b.png");
-    assert_eq!(attachments[1].source, None);
+    assert_eq!(attachments[1].label, "image");
+    assert_eq!(
+        attachments[1].source.as_deref(),
+        Some("data:image/png;base64,abc")
+    );
+    assert_eq!(attachments[2].label, "b.png");
+    assert_eq!(attachments[2].source, None);
 }

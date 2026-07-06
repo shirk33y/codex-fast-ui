@@ -87,7 +87,29 @@ fn UserAttachmentThumb(attachment: UserAttachment) -> Element {
                     loading: "lazy",
                 }
             } else {
-                span { class: "line-clamp-2 px-1 text-center break-words", "{attachment.label}" }
+                div { class: "flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-center",
+                    div {
+                        class: "flex size-8 items-center justify-center rounded-md bg-panel-soft text-faint",
+                        "data-testid": "user-attachment-icon",
+                        svg {
+                            class: "size-5",
+                            view_box: "0 0 24 24",
+                            fill: "none",
+                            stroke: "currentColor",
+                            stroke_width: "1.8",
+                            stroke_linecap: "round",
+                            stroke_linejoin: "round",
+                            path { d: "M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13Z" }
+                            path { d: "m7 16 3.2-3.2a1.1 1.1 0 0 1 1.55 0L14 15l1.25-1.25a1.1 1.1 0 0 1 1.55 0L19 16" }
+                            path { d: "M8.5 8.5h.01" }
+                        }
+                    }
+                    span {
+                        class: "line-clamp-2 w-full break-words px-1",
+                        "data-testid": "user-attachment-label",
+                        "{attachment.label}"
+                    }
+                }
             }
         }
     }
@@ -125,8 +147,11 @@ fn non_empty_image_source(value: &str) -> Option<String> {
 }
 
 fn attachment_label(value: &str) -> String {
+    let value = value.trim();
+    if value.starts_with("data:") {
+        return "image".to_string();
+    }
     value
-        .trim()
         .rsplit(['/', '\\'])
         .next()
         .filter(|label| !label.is_empty())
