@@ -4,13 +4,16 @@ use super::{
     expected_rpc_error_text, is_thread_not_found, item_from_value, model_from_value,
     pending_request_response_payload, pending_requests_from_frames,
     should_resume_before_retrying_turn, should_retry_missing_thread_with_fresh_thread,
-    summary_from_thread, thread_archive_params, thread_error_message, thread_list_params,
-    thread_not_found_rpc_error, thread_response_from_app_server_thread, thread_resume_params,
-    thread_search_params, thread_start_params, thread_status_label, turn_from_value,
-    turn_interrupt_params, turn_start_id_from_result, turn_start_params, turn_steer_params,
-    unavailable_list_response, unavailable_thread_response, user_facing_error_message,
-    visible_thread_status, AppServerFrame, AppServerPushedFrame, AppServerThread,
-    PromptSubmitRequest, TurnSteerRequest, JSONRPC_INVALID_REQUEST,
+    summary_from_thread, thread_archive_params, thread_compact_start_params, thread_error_message,
+    thread_goal_clear_params, thread_goal_get_params, thread_goal_set_params,
+    thread_items_list_params, thread_list_params, thread_loaded_list_params,
+    thread_metadata_update_git_params, thread_name_set_params, thread_not_found_rpc_error,
+    thread_response_from_app_server_thread, thread_resume_params, thread_search_params,
+    thread_start_params, thread_status_label, thread_turns_list_params, thread_unsubscribe_params,
+    turn_from_value, turn_interrupt_params, turn_start_id_from_result, turn_start_params,
+    turn_steer_params, unavailable_list_response, unavailable_thread_response,
+    user_facing_error_message, visible_thread_status, AppServerFrame, AppServerPushedFrame,
+    AppServerThread, PromptSubmitRequest, TurnSteerRequest, JSONRPC_INVALID_REQUEST,
 };
 use crate::types::{
     CollabAgentState, ConversationSummary, HookPromptFragment, McpToolCallAppContext,
@@ -1433,6 +1436,19 @@ fn thread_archive_params_match_app_server_contract() {
 }
 
 #[test]
+fn thread_name_set_params_match_app_server_contract() {
+    let params = thread_name_set_params("thread-1", "Investigate streaming");
+
+    assert_eq!(
+        params,
+        json!({
+            "threadId": "thread-1",
+            "name": "Investigate streaming",
+        })
+    );
+}
+
+#[test]
 fn thread_search_params_use_desktop_search_shape() {
     let params = thread_search_params("  failure  ", 25);
 
@@ -1441,6 +1457,121 @@ fn thread_search_params_use_desktop_search_shape() {
     assert_eq!(params["archived"], false);
     assert_eq!(params["sourceKinds"], json!(["cli", "vscode"]));
     assert_eq!(params["searchTerm"], "failure");
+}
+
+#[test]
+fn thread_goal_params_match_app_server_contract() {
+    assert_eq!(
+        thread_goal_get_params("thread-1"),
+        json!({"threadId": "thread-1"})
+    );
+    assert_eq!(
+        thread_goal_clear_params("thread-1"),
+        json!({"threadId": "thread-1"})
+    );
+    assert_eq!(
+        thread_goal_set_params(
+            "thread-1",
+            Some("  Ship parity  "),
+            Some("active"),
+            Some(Some(12_000)),
+        ),
+        json!({
+            "threadId": "thread-1",
+            "objective": "Ship parity",
+            "status": "active",
+            "tokenBudget": 12000,
+        })
+    );
+    assert_eq!(
+        thread_goal_set_params("thread-1", None, None, Some(None)),
+        json!({
+            "threadId": "thread-1",
+            "objective": null,
+            "status": null,
+            "tokenBudget": null,
+        })
+    );
+    assert!(thread_goal_set_params("thread-1", None, None, None)
+        .get("tokenBudget")
+        .is_none());
+}
+
+#[test]
+fn thread_metadata_update_git_params_preserve_omit_null_and_value() {
+    assert_eq!(
+        thread_metadata_update_git_params("thread-1", Some(Some("abc123")), Some(None), None,),
+        json!({
+            "threadId": "thread-1",
+            "gitInfo": {
+                "sha": "abc123",
+                "branch": null,
+            },
+        })
+    );
+
+    assert_eq!(
+        thread_metadata_update_git_params("thread-1", None, Some(Some("  main  ")), Some(None)),
+        json!({
+            "threadId": "thread-1",
+            "gitInfo": {
+                "branch": "main",
+                "originUrl": null,
+            },
+        })
+    );
+}
+
+#[test]
+fn thread_compact_loaded_turns_items_and_unsubscribe_params_match_contract() {
+    assert_eq!(
+        thread_compact_start_params("thread-1"),
+        json!({"threadId": "thread-1"})
+    );
+    assert_eq!(
+        thread_unsubscribe_params("thread-1"),
+        json!({"threadId": "thread-1"})
+    );
+    assert_eq!(
+        thread_loaded_list_params(Some("cursor-1"), Some(50)),
+        json!({
+            "cursor": "cursor-1",
+            "limit": 50,
+        })
+    );
+    assert_eq!(
+        thread_loaded_list_params(None, None),
+        json!({
+            "cursor": null,
+            "limit": null,
+        })
+    );
+    assert_eq!(
+        thread_turns_list_params(
+            "thread-1",
+            Some("cursor-1"),
+            Some(25),
+            Some("desc"),
+            Some("full")
+        ),
+        json!({
+            "threadId": "thread-1",
+            "cursor": "cursor-1",
+            "limit": 25,
+            "sortDirection": "desc",
+            "itemsView": "full",
+        })
+    );
+    assert_eq!(
+        thread_items_list_params("thread-1", Some("turn-1"), None, Some(100), Some("asc")),
+        json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "cursor": null,
+            "limit": 100,
+            "sortDirection": "asc",
+        })
+    );
 }
 
 #[test]

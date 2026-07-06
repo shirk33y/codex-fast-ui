@@ -2279,6 +2279,13 @@ fn thread_archive_params(thread_id: &str) -> Value {
     })
 }
 
+fn thread_name_set_params(thread_id: &str, name: &str) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+        "name": name,
+    })
+}
+
 fn thread_search_params(search_term: &str, limit: usize) -> Value {
     serde_json::json!({
         "limit": limit,
@@ -2309,6 +2316,111 @@ fn thread_resume_params(thread_id: &str, request: &PromptSubmitRequest) -> Value
         "modelProvider": Value::Null,
         "approvalPolicy": "never",
         "sandbox": Value::Null,
+    })
+}
+
+fn thread_goal_get_params(thread_id: &str) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+    })
+}
+
+fn thread_goal_set_params(
+    thread_id: &str,
+    objective: Option<&str>,
+    status: Option<&str>,
+    token_budget: Option<Option<i64>>,
+) -> Value {
+    let mut params = serde_json::json!({
+        "threadId": thread_id,
+        "objective": nullable_text(objective),
+        "status": nullable_text(status),
+    });
+    if let Some(token_budget) = token_budget {
+        params["tokenBudget"] = token_budget.map(Value::from).unwrap_or(Value::Null);
+    }
+    params
+}
+
+fn thread_goal_clear_params(thread_id: &str) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+    })
+}
+
+fn thread_metadata_update_git_params(
+    thread_id: &str,
+    sha: Option<Option<&str>>,
+    branch: Option<Option<&str>>,
+    origin_url: Option<Option<&str>>,
+) -> Value {
+    let mut git_info = serde_json::json!({});
+    insert_double_option_text(&mut git_info, "sha", sha);
+    insert_double_option_text(&mut git_info, "branch", branch);
+    insert_double_option_text(&mut git_info, "originUrl", origin_url);
+    serde_json::json!({
+        "threadId": thread_id,
+        "gitInfo": git_info,
+    })
+}
+
+fn insert_double_option_text(target: &mut Value, key: &str, value: Option<Option<&str>>) {
+    let Some(object) = target.as_object_mut() else {
+        return;
+    };
+    if let Some(value) = value {
+        object.insert(key.to_string(), nullable_text(value));
+    }
+}
+
+fn thread_compact_start_params(thread_id: &str) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+    })
+}
+
+fn thread_loaded_list_params(cursor: Option<&str>, limit: Option<u32>) -> Value {
+    serde_json::json!({
+        "cursor": nullable_text(cursor),
+        "limit": limit,
+    })
+}
+
+fn thread_turns_list_params(
+    thread_id: &str,
+    cursor: Option<&str>,
+    limit: Option<u32>,
+    sort_direction: Option<&str>,
+    items_view: Option<&str>,
+) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+        "cursor": nullable_text(cursor),
+        "limit": limit,
+        "sortDirection": nullable_text(sort_direction),
+        "itemsView": nullable_text(items_view),
+    })
+}
+
+fn thread_items_list_params(
+    thread_id: &str,
+    turn_id: Option<&str>,
+    cursor: Option<&str>,
+    limit: Option<u32>,
+    sort_direction: Option<&str>,
+) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
+        "turnId": nullable_text(turn_id),
+        "cursor": nullable_text(cursor),
+        "limit": limit,
+        "sortDirection": nullable_text(sort_direction),
+    })
+}
+
+fn thread_unsubscribe_params(thread_id: &str) -> Value {
+    serde_json::json!({
+        "threadId": thread_id,
     })
 }
 

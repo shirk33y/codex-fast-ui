@@ -121,6 +121,20 @@ Current reducer coverage added for this map:
   distinction, invocations use `server.tool(compact-json-args)`, and MCP
   `content` result blocks render as text/image/resource/link detail text instead
   of raw JSON when possible.
+- Reasoning rendering: hidden empty rows remain hidden, but populated reasoning
+  blocks now render as collapsed `Thinking` details. If the first summary line
+  starts with a bold markdown header, the header becomes the visible label and
+  content text wins over summary fallback. This mirrors the TUI reasoning
+  summary split/fallback behavior without importing TUI cells:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/history_cell/messages.rs#L197-L203`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/history_cell/tests.rs#L2299-L2363`.
+- Desktop-rendered GitHub MCP search activity labels are preserved as a small
+  special case: running GitHub `search` shows `Searching code`, and completed
+  GitHub `search` shows `Searched code`. This label was not present in the
+  Rust TUI sources; CMM evidence comes from extracted Desktop bundle locations
+  `extracted/app-asar/webview/assets/app-initial~app-main~onboarding-page-CgNc-Bk2.js#L43535-L43596`
+  and
+  `extracted/app-asar/webview/assets/app-initial~app-main~onboarding-page-CgNc-Bk2.js#L58163-L59021`.
 - CLI JSON `warning` and `error`: surface as raw visible diagnostic items until
   a richer desktop/TUI parity rendering is captured.
 - Live app-server `error`: pushed WS frame is applied locally, clears the active
@@ -228,6 +242,22 @@ Current reducer coverage added for this map:
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/item.rs#L1329-L1333`,
   and
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/src/fuzzy_file_search.rs#L173-L218`.
+- App-server client request params now have local JSON-shape coverage for
+  `thread/name/set`, `thread/goal/get`, `thread/goal/set`,
+  `thread/goal/clear`, `thread/metadata/update`, `thread/compact/start`,
+  `thread/loaded/list`, `thread/turns/list`, `thread/items/list`, and
+  `thread/unsubscribe`. These stay as small local helper tests until the UI
+  needs the runtime operations; the shapes mirror upstream typed params and TUI
+  call sites:
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/app_server_session.rs#L617-L626`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/app_server_session.rs#L870-L888`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/app_server_session.rs#L923-L1018`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L645-L665`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L781-L878`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L939-L941`,
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L1225-L1245`,
+  and
+  `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L1306-L1354`.
 
 ## Real-model capture prompt
 

@@ -175,7 +175,7 @@ pub fn McpToolCallView(
         .unwrap_or(false);
     let live_elapsed_ms = running_duration_ms(&status, duration_ms, active_elapsed_ms);
     let dur = display_duration_ms(&status, duration_ms);
-    let label = mcp_status_label(&title, &status, live_elapsed_ms);
+    let label = mcp_status_label_for(&server, &tool, &title, &status, live_elapsed_ms);
 
     rsx! {
         article { class: "cfu-live-chunk px-2 py-0.5",
@@ -214,13 +214,38 @@ fn mcp_invocation_label(server: &str, tool: &str, arguments: &serde_json::Value)
     format!("{server}.{tool}({args})")
 }
 
-fn mcp_status_label(title: &str, status: &str, active_elapsed_ms: Option<i64>) -> String {
+fn mcp_status_label_for(
+    server: &str,
+    tool: &str,
+    title: &str,
+    status: &str,
+    active_elapsed_ms: Option<i64>,
+) -> String {
+    if let Some(label) = desktop_mcp_activity_label(server, tool, status) {
+        return if matches!(status, "running" | "in_progress") {
+            format_running_label(label, active_elapsed_ms)
+        } else {
+            label.to_string()
+        };
+    }
     match status {
         "running" | "in_progress" => {
             format_running_label(&format!("Calling {title}"), active_elapsed_ms)
         }
         "completed" | "success" | "failed" | "error" => format!("Called {title}"),
         _ => title.to_string(),
+    }
+}
+
+fn desktop_mcp_activity_label(server: &str, tool: &str, status: &str) -> Option<&'static str> {
+    if tool == "search" && server.to_ascii_lowercase().contains("github") {
+        match status {
+            "running" | "in_progress" => Some("Searching code"),
+            "completed" | "success" => Some("Searched code"),
+            _ => None,
+        }
+    } else {
+        None
     }
 }
 
@@ -442,7 +467,7 @@ pub fn SleepView(duration_ms: u64) -> Element {
 mod tool_test {
     use super::{
         command_status_label, mcp_error_display_text, mcp_invocation_label,
-        mcp_result_display_text, mcp_status_label, tool_status_label, web_search_detail,
+        mcp_result_display_text, mcp_status_label_for, tool_status_label, web_search_detail,
         web_search_header,
     };
     use serde_json::json;
@@ -488,16 +513,34 @@ mod tool_test {
             r#"search.find_docs({"limit":3,"query":"ratatui styling"})"#
         );
         assert_eq!(
-            mcp_status_label(&invocation, "running", Some(1_420)),
+            mcp_status_label_for("", "", &invocation, "running", Some(1_420)),
             r#"Calling search.find_docs({"limit":3,"query":"ratatui styling"}) for 1s"#
         );
         assert_eq!(
-            mcp_status_label(&invocation, "completed", None),
+            mcp_status_label_for("", "", &invocation, "completed", None),
             r#"Called search.find_docs({"limit":3,"query":"ratatui styling"})"#
         );
         assert_eq!(
-            mcp_status_label(&invocation, "failed", None),
+            mcp_status_label_for("", "", &invocation, "failed", None),
             r#"Called search.find_docs({"limit":3,"query":"ratatui styling"})"#
+        );
+        assert_eq!(
+            mcp_status_label_for("github", "search", "github.search({})", "running", None),
+            "Searching code"
+        );
+        assert_eq!(
+            mcp_status_label_for(
+                "github",
+                "search",
+                "github.search({})",
+                "running",
+                Some(1_200),
+            ),
+            "Searching code for 1s"
+        );
+        assert_eq!(
+            mcp_status_label_for("github", "search", "github.search({})", "completed", None),
+            "Searched code"
         );
     }
 
