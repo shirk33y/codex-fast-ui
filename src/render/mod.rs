@@ -66,6 +66,7 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
             server,
             tool,
             status,
+            arguments,
             result,
             error,
             duration_ms,
@@ -74,9 +75,10 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
             rsx! { McpToolCallView {
                 server: server.clone(),
                 tool: tool.clone(),
+                arguments: arguments.clone(),
                 status: status.clone(),
-                result: result.as_ref().map(json_display_text),
-                error: error.as_ref().map(json_display_text),
+                result: result.as_ref().map(mcp_result_display_text),
+                error: error.as_ref().map(mcp_error_display_text),
                 duration_ms: *duration_ms,
                 active_elapsed_ms,
             } }
@@ -167,10 +169,4 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
             rsx! { RawFallbackView { label: label.clone(), data: data.clone() } }
         }
     }
-}
-
-fn json_display_text(value: &serde_json::Value) -> String {
-    value.as_str().map(String::from).unwrap_or_else(|| {
-        serde_json::to_string_pretty(value).unwrap_or_else(|_| value.to_string())
-    })
 }

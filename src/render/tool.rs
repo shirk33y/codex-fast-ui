@@ -160,13 +160,14 @@ fn tool_dot_class(status: &str, exit_code: Option<i32>) -> &'static str {
 pub fn McpToolCallView(
     server: String,
     tool: String,
+    arguments: serde_json::Value,
     status: String,
     result: Option<String>,
     error: Option<String>,
     duration_ms: Option<i64>,
     active_elapsed_ms: Option<i64>,
 ) -> Element {
-    let title = format!("{} / {}", server, tool);
+    let title = mcp_invocation_label(&server, &tool, &arguments);
     let has_body = result
         .as_deref()
         .or(error.as_deref())
@@ -174,7 +175,7 @@ pub fn McpToolCallView(
         .unwrap_or(false);
     let live_elapsed_ms = running_duration_ms(&status, duration_ms, active_elapsed_ms);
     let dur = display_duration_ms(&status, duration_ms);
-    let label = tool_status_label(&title, &status, live_elapsed_ms);
+    let label = mcp_status_label(&title, &status, live_elapsed_ms);
 
     rsx! {
         article { class: "cfu-live-chunk px-2 py-0.5",
@@ -202,6 +203,73 @@ pub fn McpToolCallView(
             }
         }
     }
+}
+
+fn mcp_invocation_label(server: &str, tool: &str, arguments: &serde_json::Value) -> String {
+    let args = if arguments.is_null() {
+        String::new()
+    } else {
+        serde_json::to_string(arguments).unwrap_or_else(|_| arguments.to_string())
+    };
+    format!("{server}.{tool}({args})")
+}
+
+fn mcp_status_label(title: &str, status: &str, active_elapsed_ms: Option<i64>) -> String {
+    match status {
+        "running" | "in_progress" => {
+            format_running_label(&format!("Calling {title}"), active_elapsed_ms)
+        }
+        "completed" | "success" | "failed" | "error" => format!("Called {title}"),
+        _ => title.to_string(),
+    }
+}
+
+pub(crate) fn mcp_result_display_text(value: &serde_json::Value) -> String {
+    if let Some(content) = value.get("content").and_then(serde_json::Value::as_array) {
+        let text = content
+            .iter()
+            .map(mcp_content_block_text)
+            .filter(|text| !text.trim().is_empty())
+            .collect::<Vec<_>>()
+            .join("\n");
+        if !text.is_empty() {
+            return text;
+        }
+    }
+    json_display_text(value)
+}
+
+pub(crate) fn mcp_error_display_text(value: &serde_json::Value) -> String {
+    if let Some(message) = value.get("message").and_then(serde_json::Value::as_str) {
+        return format!("Error: {message}");
+    }
+    if let Some(text) = value.as_str() {
+        return format!("Error: {text}");
+    }
+    json_display_text(value)
+}
+
+fn mcp_content_block_text(value: &serde_json::Value) -> String {
+    match value.get("type").and_then(serde_json::Value::as_str) {
+        Some("text") => value["text"].as_str().unwrap_or_default().to_string(),
+        Some("image") => "<image content>".to_string(),
+        Some("audio") => "<audio content>".to_string(),
+        Some("resource") => value["resource"]["uri"]
+            .as_str()
+            .map(|uri| format!("embedded resource: {uri}"))
+            .unwrap_or_else(|| json_display_text(value)),
+        Some("resource_link") | Some("resourceLink") => value["uri"]
+            .as_str()
+            .map(|uri| format!("link: {uri}"))
+            .unwrap_or_else(|| json_display_text(value)),
+        _ => json_display_text(value),
+    }
+}
+
+fn json_display_text(value: &serde_json::Value) -> String {
+    value.as_str().map(String::from).unwrap_or_else(|| {
+        serde_json::to_string_pretty(value).unwrap_or_else(|_| value.to_string())
+    })
 }
 
 /// Dynamic tool call — thin label.
@@ -372,7 +440,11 @@ pub fn SleepView(duration_ms: u64) -> Element {
 
 #[cfg(test)]
 mod tool_test {
-    use super::{command_status_label, tool_status_label, web_search_detail, web_search_header};
+    use super::{
+        command_status_label, mcp_error_display_text, mcp_invocation_label,
+        mcp_result_display_text, mcp_status_label, tool_status_label, web_search_detail,
+        web_search_header,
+    };
     use serde_json::json;
 
     #[test]
@@ -400,6 +472,52 @@ mod tool_test {
         assert_eq!(
             tool_status_label("web/search", "failed", None),
             "Failed: web/search"
+        );
+    }
+
+    #[test]
+    fn mcp_status_label_matches_tui_called_calling_headers() {
+        let invocation = mcp_invocation_label(
+            "search",
+            "find_docs",
+            &json!({"limit": 3, "query": "ratatui styling"}),
+        );
+
+        assert_eq!(
+            invocation,
+            r#"search.find_docs({"limit":3,"query":"ratatui styling"})"#
+        );
+        assert_eq!(
+            mcp_status_label(&invocation, "running", Some(1_420)),
+            r#"Calling search.find_docs({"limit":3,"query":"ratatui styling"}) for 1s"#
+        );
+        assert_eq!(
+            mcp_status_label(&invocation, "completed", None),
+            r#"Called search.find_docs({"limit":3,"query":"ratatui styling"})"#
+        );
+        assert_eq!(
+            mcp_status_label(&invocation, "failed", None),
+            r#"Called search.find_docs({"limit":3,"query":"ratatui styling"})"#
+        );
+    }
+
+    #[test]
+    fn mcp_result_display_text_matches_tui_content_blocks() {
+        assert_eq!(
+            mcp_result_display_text(&json!({
+                "content": [
+                    {"type": "text", "text": "Found styling guidance"},
+                    {"type": "image", "data": "ignored"},
+                    {"type": "resource", "resource": {"uri": "file:///tmp/result.md"}},
+                    {"type": "resource_link", "uri": "https://example.test/result"}
+                ],
+                "structuredContent": {"count": 1}
+            })),
+            "Found styling guidance\n<image content>\nembedded resource: file:///tmp/result.md\nlink: https://example.test/result"
+        );
+        assert_eq!(
+            mcp_error_display_text(&json!({"message": "network timeout"})),
+            "Error: network timeout"
         );
     }
 

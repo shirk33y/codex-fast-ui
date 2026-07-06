@@ -38,6 +38,11 @@ Rust tests are the regression boundary.
   https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L768-L819
 - Upstream test for persisted MCP completion event reconstruction:
   https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L2542-L2618
+- TUI MCP call cell renders status as `Calling` / `Called`, formats the
+  invocation as `server.tool(compact-json-args)`, and renders MCP content blocks
+  as text/image/resource/link detail rows:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/history_cell/mcp.rs#L120-L205
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/history_cell/mcp.rs#L673-L692
 - App-server turn abort handling marks the matching turn interrupted and keeps
   current active turns separate:
   https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L1149-L1179
@@ -100,6 +105,10 @@ Current reducer coverage added for this map:
 - `mcp_tool_call_end`: local model keeps `call_id`, `invocation.server`,
   `invocation.tool`, dynamic arguments, `Ok` result body, `Err` error body,
   duration, app context, resource URI, and plugin ID.
+- MCP call rendering: labels now follow the TUI `Calling` / `Called`
+  distinction, invocations use `server.tool(compact-json-args)`, and MCP
+  `content` result blocks render as text/image/resource/link detail text instead
+  of raw JSON when possible.
 - CLI JSON `warning` and `error`: surface as raw visible diagnostic items until
   a richer desktop/TUI parity rendering is captured.
 
@@ -135,6 +144,20 @@ CLI JSON version of this check. It runs three separate `codex exec --json`
 captures with `gpt-5.4-mini`, `model_reasoning_effort="low"`, and read-only
 sandboxing, then writes raw JSONL, stderr, final message, and summary counts
 under `.agents/artifacts/0125-codex-cli-json-long-conversation-capture/`.
+
+Latest CLI JSON capture:
+
+- `20260706T200445Z` completed all three read-only runs with return code `0`
+  and no JSON parse errors.
+- Runs 1 and 2 each emitted `thread.started`, `turn.started`,
+  `item.started` for command execution, three `item.completed` events, and
+  `turn.completed`.
+- Run 3 emitted the same event families with more command churn:
+  11 `item.started`, 17 `item.completed`, one `thread.started`, one
+  `turn.started`, and one `turn.completed`.
+- This capture did not naturally produce warning, error, abort, MCP,
+  compaction, or file-change events, so those remain deterministic reducer-test
+  cases rather than proven real-CLI observations.
 
 ## Deterministic tests to add first
 
