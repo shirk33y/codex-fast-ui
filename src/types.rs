@@ -136,6 +136,12 @@ pub struct McpToolCallAppContext {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CollabAgentState {
+    pub status: String,
+    pub message: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PendingAppRequest {
     pub request_id: i64,
     pub method: String,
@@ -328,10 +334,18 @@ pub enum ThreadItem {
         id: String,
         tool: String,
         status: String,
+        sender_thread_id: String,
+        receiver_thread_ids: Vec<String>,
+        prompt: Option<String>,
+        model: Option<String>,
+        reasoning_effort: Option<String>,
+        agents_states: HashMap<String, CollabAgentState>,
     },
     SubAgentActivity {
         id: String,
         kind: String,
+        agent_thread_id: String,
+        agent_path: String,
     },
     ContextCompaction {
         id: String,

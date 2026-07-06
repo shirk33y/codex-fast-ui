@@ -13,8 +13,9 @@ use super::{
     PromptSubmitRequest, TurnSteerRequest, JSONRPC_INVALID_REQUEST,
 };
 use crate::types::{
-    ConversationSummary, HookPromptFragment, McpToolCallAppContext, PendingAppRequestKind,
-    PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn, UserInput,
+    CollabAgentState, ConversationSummary, HookPromptFragment, McpToolCallAppContext,
+    PendingAppRequestKind, PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn,
+    UserInput,
 };
 use serde_json::{json, Value};
 
@@ -1996,6 +1997,80 @@ fn app_server_preserves_dynamic_tool_and_web_search_payloads() {
             id: "search-1".to_string(),
             query: "docs".to_string(),
             action: Some(json!({"type": "search", "query": "docs"})),
+        })
+    );
+}
+
+#[test]
+fn app_server_preserves_collab_agent_payload() {
+    let item = item_from_value(&json!({
+        "type": "collabAgentToolCall",
+        "id": "collab-1",
+        "tool": "spawnAgent",
+        "status": "completed",
+        "senderThreadId": "root-thread",
+        "receiverThreadIds": ["agent-1", "agent-2"],
+        "prompt": "Inspect render parity",
+        "model": "gpt-5.4-mini",
+        "reasoningEffort": "low",
+        "agentsStates": {
+            "agent-1": {
+                "status": "completed",
+                "message": "Finished the audit"
+            },
+            "agent-2": "running"
+        }
+    }));
+
+    let mut expected_states = std::collections::HashMap::new();
+    expected_states.insert(
+        "agent-1".to_string(),
+        CollabAgentState {
+            status: "completed".to_string(),
+            message: Some("Finished the audit".to_string()),
+        },
+    );
+    expected_states.insert(
+        "agent-2".to_string(),
+        CollabAgentState {
+            status: "running".to_string(),
+            message: None,
+        },
+    );
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::CollabAgentToolCall {
+            id: "collab-1".to_string(),
+            tool: "spawnAgent".to_string(),
+            status: "completed".to_string(),
+            sender_thread_id: "root-thread".to_string(),
+            receiver_thread_ids: vec!["agent-1".to_string(), "agent-2".to_string()],
+            prompt: Some("Inspect render parity".to_string()),
+            model: Some("gpt-5.4-mini".to_string()),
+            reasoning_effort: Some("low".to_string()),
+            agents_states: expected_states,
+        })
+    );
+}
+
+#[test]
+fn app_server_preserves_sub_agent_activity_payload() {
+    let item = item_from_value(&json!({
+        "type": "subAgentActivity",
+        "id": "activity-1",
+        "kind": "interacted",
+        "agentThreadId": "agent-1",
+        "agentPath": "explorer"
+    }));
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::SubAgentActivity {
+            id: "activity-1".to_string(),
+            kind: "interacted".to_string(),
+            agent_thread_id: "agent-1".to_string(),
+            agent_path: "explorer".to_string(),
         })
     );
 }

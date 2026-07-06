@@ -1,11 +1,13 @@
 use crate::types::*;
 use dioxus::prelude::*;
 
+mod agent;
 mod lifecycle;
 mod message;
 mod reasoning;
 mod tool;
 
+pub use agent::*;
 pub use lifecycle::*;
 pub use message::*;
 pub use reasoning::*;
@@ -117,11 +119,30 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
                 result: result.clone(),
             } }
         }
-        ThreadItem::CollabAgentToolCall { tool, status, .. } => {
-            rsx! { CollabAgentView { tool: tool.clone(), status: status.clone() } }
+        ThreadItem::CollabAgentToolCall {
+            tool,
+            status,
+            receiver_thread_ids,
+            prompt,
+            model,
+            reasoning_effort,
+            agents_states,
+            ..
+        } => {
+            rsx! { CollabAgentView {
+                tool: tool.clone(),
+                status: status.clone(),
+                receiver_thread_ids: receiver_thread_ids.clone(),
+                prompt: prompt.clone(),
+                model: model.clone(),
+                reasoning_effort: reasoning_effort.clone(),
+                agents_states: agents_states.clone(),
+            } }
         }
-        ThreadItem::SubAgentActivity { kind, .. } => {
-            rsx! { SubAgentActivityView { kind: kind.clone() } }
+        ThreadItem::SubAgentActivity {
+            kind, agent_path, ..
+        } => {
+            rsx! { SubAgentActivityView { kind: kind.clone(), agent_path: agent_path.clone() } }
         }
         ThreadItem::ContextCompaction { .. } => {
             rsx! { ContextCompactionView { } }

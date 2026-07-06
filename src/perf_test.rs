@@ -256,12 +256,20 @@ fn sample_items() -> Vec<ThreadItem> {
         },
         ThreadItem::CollabAgentToolCall {
             id: "ca1".into(),
-            tool: "handoff".into(),
-            status: "running".into(),
+            tool: "wait".into(),
+            status: "inProgress".into(),
+            sender_thread_id: "root".into(),
+            receiver_thread_ids: vec!["agent-1".into(), "agent-2".into()],
+            prompt: None,
+            model: None,
+            reasoning_effort: None,
+            agents_states: Default::default(),
         },
         ThreadItem::SubAgentActivity {
             id: "sa1".into(),
-            kind: "spawn".into(),
+            kind: "started".into(),
+            agent_thread_id: "agent-1".into(),
+            agent_path: "explorer".into(),
         },
         ThreadItem::ContextCompaction { id: "cc1".into() },
         ThreadItem::LifecycleNotice {
@@ -388,8 +396,27 @@ fn item_payload_size(item: &ThreadItem) -> usize {
             result,
             ..
         } => status.len() + revised_prompt.as_deref().unwrap_or("").len() + result.len(),
-        ThreadItem::CollabAgentToolCall { tool, status, .. } => tool.len() + status.len(),
-        ThreadItem::SubAgentActivity { kind, .. } => kind.len(),
+        ThreadItem::CollabAgentToolCall {
+            tool,
+            status,
+            receiver_thread_ids,
+            prompt,
+            model,
+            reasoning_effort,
+            agents_states,
+            ..
+        } => {
+            tool.len()
+                + status.len()
+                + receiver_thread_ids.iter().map(String::len).sum::<usize>()
+                + prompt.as_deref().unwrap_or("").len()
+                + model.as_deref().unwrap_or("").len()
+                + reasoning_effort.as_deref().unwrap_or("").len()
+                + agents_states.len()
+        }
+        ThreadItem::SubAgentActivity {
+            kind, agent_path, ..
+        } => kind.len() + agent_path.len(),
         ThreadItem::ContextCompaction { .. } => 1,
         ThreadItem::LifecycleNotice { text, .. } => text.len(),
         ThreadItem::EnteredReviewMode { review, .. }

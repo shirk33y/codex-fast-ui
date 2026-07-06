@@ -4,7 +4,7 @@
 )]
 
 use crate::types::{
-    user_input_text, ConversationSummary, FileChangeEntry, HookPromptFragment,
+    user_input_text, CollabAgentState, ConversationSummary, FileChangeEntry, HookPromptFragment,
     McpToolCallAppContext, ModelSummary, PendingAppRequest, PendingAppRequestKind,
     PendingRequestAction, PendingRequestOption, PendingRequestQuestion, PendingRequestResponse,
     ThreadItem, Turn, UserInput,
@@ -1865,10 +1865,18 @@ pub(crate) fn item_from_value(item: &Value) -> Option<ThreadItem> {
             id: text_id(item),
             tool: text(item, "tool"),
             status: text(item, "status"),
+            sender_thread_id: text(item, "senderThreadId"),
+            receiver_thread_ids: string_vec(&item["receiverThreadIds"]),
+            prompt: item["prompt"].as_str().map(String::from),
+            model: item["model"].as_str().map(String::from),
+            reasoning_effort: item["reasoningEffort"].as_str().map(String::from),
+            agents_states: collab_agent_states(&item["agentsStates"]),
         }),
         "subAgentActivity" => Some(ThreadItem::SubAgentActivity {
             id: text_id(item),
             kind: text(item, "kind"),
+            agent_thread_id: text(item, "agentThreadId"),
+            agent_path: text(item, "agentPath"),
         }),
         "contextCompaction" => Some(ThreadItem::ContextCompaction { id: text_id(item) }),
         "enteredReviewMode" => Some(ThreadItem::EnteredReviewMode {
@@ -2012,6 +2020,31 @@ fn app_context_from_value(value: Option<&Value>) -> Option<McpToolCallAppContext
 
 fn json_option(value: Option<&Value>) -> Option<Value> {
     value.filter(|value| !value.is_null()).cloned()
+}
+
+fn collab_agent_states(value: &Value) -> std::collections::HashMap<String, CollabAgentState> {
+    value
+        .as_object()
+        .map(|states| {
+            states
+                .iter()
+                .map(|(thread_id, state)| {
+                    let parsed_state = if let Some(status) = state.as_str() {
+                        CollabAgentState {
+                            status: status.to_string(),
+                            message: None,
+                        }
+                    } else {
+                        CollabAgentState {
+                            status: text(state, "status"),
+                            message: state["message"].as_str().map(String::from),
+                        }
+                    };
+                    (thread_id.clone(), parsed_state)
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 fn content_text(value: &Value) -> Option<String> {

@@ -388,40 +388,6 @@ pub fn ImageGenerationView(
     }
 }
 
-/// Collab agent tool call.
-#[component]
-pub fn CollabAgentView(tool: String, status: String) -> Element {
-    let show_dot = status == "running" || status == "failed";
-    let dot_class = if status == "failed" {
-        "bg-bad"
-    } else if status == "running" {
-        "bg-warn"
-    } else {
-        ""
-    };
-
-    rsx! {
-        article { class: "px-2",
-            div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
-                if show_dot { span { class: "inline-block size-2 shrink-0 rounded-full {dot_class}" } }
-                span { "Agent: {tool}" }
-            }
-        }
-    }
-}
-
-/// Sub-agent activity.
-#[component]
-pub fn SubAgentActivityView(kind: String) -> Element {
-    rsx! {
-        article { class: "px-2",
-            div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
-                span { "{kind}" }
-            }
-        }
-    }
-}
-
 /// Raw fallback.
 #[component]
 pub fn RawFallbackView(label: String, data: serde_json::Value) -> Element {
