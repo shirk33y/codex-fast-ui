@@ -118,13 +118,45 @@ OUTDIR="${CODEX_TUI_CAPTURE_OUTDIR:-$ROOT/.agents/artifacts/${RUN_ID}-codex-tui-
 PROMPT_FILE="$OUTDIR/prompt.txt"
 SUMMARY_FILE="$OUTDIR/summary.json"
 
-PROMPT="${CODEX_TUI_CAPTURE_PROMPT:-"This is an automated Codex TUI capture smoke test.
+set_artifact_paths() {
+  PROMPT_FILE="$OUTDIR/prompt.txt"
+  SUMMARY_FILE="$OUTDIR/summary.json"
+}
 
-Please do all of the following, concisely:
-1. Show a tiny Fibonacci implementation as a code block, but do not write files.
-2. Run the shell command \`ls\` in the current directory and summarize three visible entries.
-3. Write a short four-sentence article about why timestamped terminal captures help debug TUI apps.
-4. Finish with exactly this token on its own line: ${SENTINEL}"}"
+reserve_outdir() {
+  if [[ -n "${CODEX_TUI_CAPTURE_OUTDIR:-}" ]]; then
+    mkdir -p "$OUTDIR"
+    set_artifact_paths
+    return
+  fi
+
+  local candidate
+  while true; do
+    RUN_ID="$(next_agents_id)"
+    candidate="$ROOT/.agents/artifacts/${RUN_ID}-codex-tui-capture-${STAMP}"
+    if mkdir "$candidate" 2>/dev/null; then
+      OUTDIR="$candidate"
+      set_artifact_paths
+      return
+    fi
+    sleep 0.1
+  done
+}
+
+sentinel_prompt_instruction() {
+  if [[ "$SENTINEL" == *_* ]]; then
+    local before_underscore="${SENTINEL%_*}"
+    local after_underscore="${SENTINEL##*_}"
+    printf 'Finish with exactly the token made by joining `%s`, `_`, and `%s` on its own line.' "$before_underscore" "$after_underscore"
+  else
+    local len="${#SENTINEL}"
+    local mid=$((len / 2))
+    printf 'Finish with exactly the token made by joining `%s` and `%s` on its own line.' "${SENTINEL:0:mid}" "${SENTINEL:mid}"
+  fi
+}
+
+SENTINEL_PROMPT_INSTRUCTION="$(sentinel_prompt_instruction)"
+PROMPT="${CODEX_TUI_CAPTURE_PROMPT:-"This is an automated Codex TUI capture smoke test. Please do all of the following, concisely, in one response: 1. Show a tiny Fibonacci implementation as a code block, but do not write files. 2. Run the shell command \`ls\` in the current directory and summarize three visible entries. 3. Write a short four-sentence article about why timestamped terminal captures help debug TUI apps. 4. ${SENTINEL_PROMPT_INSTRUCTION}"}"
 
 CODEX_CMD=()
 
@@ -161,8 +193,12 @@ write_common_files() {
 
 prepare_self_test_bin() {
   [[ "$SELF_TEST" == "1" ]] || return 0
-  mkdir -p "$OUTDIR"
   local fake_bin="$OUTDIR/fake-codex-tui.sh"
+  if [[ "$DRY_RUN" == "1" ]]; then
+    CODEX_BIN="$fake_bin"
+    return 0
+  fi
+  mkdir -p "$OUTDIR"
   cat > "$fake_bin" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -262,6 +298,12 @@ run_agent_tty_backend() {
   "${AGENT_TTY[@]}" --home "$AGENT_TTY_HOME" record export "$AGENT_TTY_SESSION_ID" --format asciicast --out "$OUTDIR/codex-tui.cast" --json > "$OUTDIR/agent-tty-export-asciicast.json"
   "${AGENT_TTY[@]}" --home "$AGENT_TTY_HOME" record export "$AGENT_TTY_SESSION_ID" --format webm --out "$OUTDIR/codex-tui.webm" --timing accelerated --json > "$OUTDIR/agent-tty-export-webm.json" 2>&1 || true
 
+  local webm_json
+  webm_json=null
+  if [[ -s "$OUTDIR/codex-tui.webm" ]]; then
+    webm_json="\"$OUTDIR/codex-tui.webm\""
+  fi
+
   cat > "$SUMMARY_FILE" <<EOF
 {
   "backend": "agent-tty",
@@ -270,7 +312,7 @@ run_agent_tty_backend() {
   "workdir": "$WORKDIR",
   "prompt": "$PROMPT_FILE",
   "asciicast": "$OUTDIR/codex-tui.cast",
-  "webm": "$OUTDIR/codex-tui.webm",
+  "webm": $webm_json,
   "snapshot": "$OUTDIR/snapshot.json",
   "sentinel": "$SENTINEL"
 }
@@ -365,6 +407,10 @@ EOF
 }
 EOF
 }
+
+if [[ "$DRY_RUN" != "1" ]]; then
+  reserve_outdir
+fi
 
 prepare_self_test_bin
 build_codex_cmd
