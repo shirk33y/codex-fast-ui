@@ -22,7 +22,10 @@ pub(crate) use thread_notifications::{
 };
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use tracing_subscriber::EnvFilter;
-use types::{ConversationSummary, ModelSummary, PendingRequestAction, ThreadItem, Turn, UserInput};
+use types::{
+    user_input_text, ConversationSummary, ModelSummary, PendingRequestAction, ThreadItem, Turn,
+    UserInput,
+};
 
 const APP_STYLESHEET: &str = include_str!("../public/tailwind.generated.css");
 const DEFAULT_MODEL: &str = "opencode-zen/big-pickle";
@@ -1441,11 +1444,7 @@ fn live_stream_refresh_plan(
         refresh_snapshot: response.error.is_some()
             || response.closed
             || terminal_thread_status
-            || idle_thread_status
-            || response
-                .frames
-                .iter()
-                .any(|frame| !live_stream_frame_applies_locally(frame)),
+            || idle_thread_status,
         stop_stream: response.error.is_some() || response.closed || terminal_thread_status,
     }
 }
@@ -1742,6 +1741,7 @@ fn apply_live_stream_frame_to_snapshot(
                 return false;
             };
             mark_turn_active(turn);
+            snapshot.status = Some("active".to_string());
             true
         }
         "turn/completed" => apply_live_turn_completed(snapshot, &frame.params),
@@ -2065,6 +2065,15 @@ fn apply_live_error(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Valu
     let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
         return false;
     };
+    if params
+        .get("willRetry")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false)
+    {
+        mark_turn_active(turn);
+        snapshot.status = Some("active".to_string());
+        return true;
+    }
     turn.status = Some("failed".to_string());
     turn.active_started_at_ms = None;
     let error_id = turn_id
@@ -3367,6 +3376,24 @@ fn command_execution_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut 
 }
 
 fn upsert_turn_item(turn: &mut Turn, item: ThreadItem) {
+    if let ThreadItem::UserMessage { content, .. } = &item {
+        if turn.user_message.is_none() {
+            turn.user_message = Some(user_input_text(content));
+            turn.user_inputs = content.clone();
+        }
+        if turn.user_inputs.is_empty() && !content.is_empty() {
+            turn.user_inputs = content.clone();
+        }
+        if turn
+            .user_inputs
+            .iter()
+            .all(|input| matches!(input, UserInput::Text { text, .. } if text.is_empty()))
+            && !content.is_empty()
+        {
+            turn.user_inputs = content.clone();
+        }
+        return;
+    }
     if let Some(item_id) = thread_item_id(&item) {
         if let Some(index) = turn
             .items

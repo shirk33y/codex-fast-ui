@@ -27,7 +27,7 @@ const LIVE_STREAM_MAX_FRAMES_PER_TICK: usize = 1;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 const LIVE_STREAM_FRAME_TIMEOUT_MS: u64 = 120;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-const LIVE_STREAM_EVENT_FRAME_TIMEOUT_MS: u64 = 10_000;
+const LIVE_STREAM_EVENT_FRAME_TIMEOUT_MS: u64 = 120;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThread {
@@ -283,6 +283,18 @@ pub async fn stream_turn_events(
             };
             let should_close = response.closed;
             if should_close || response.error.is_some() || !response.frames.is_empty() {
+                tracing::debug!(
+                    thread_id = %thread_id,
+                    closed = should_close,
+                    error = response.error.as_deref(),
+                    frame_count = response.frames.len(),
+                    frame_methods = ?response
+                        .frames
+                        .iter()
+                        .map(|frame| frame.method.as_str())
+                        .collect::<Vec<_>>(),
+                    "app-server stream event send"
+                );
                 if tx.send(response).await.is_err() {
                     break;
                 }
@@ -645,6 +657,10 @@ async fn submit_prompt_with_client(
         Some(thread_id) => thread_id.to_string(),
         None => start_thread(&mut client, &request).await?,
     };
+
+    if requested_existing_thread {
+        resume_thread(&mut client, &thread_id, &request).await?;
+    }
 
     let result = match client
         .request("turn/start", turn_start_params(&thread_id, &request))
@@ -1806,7 +1822,7 @@ pub(crate) fn item_from_value(item: &Value) -> Option<ThreadItem> {
         "reasoning" => reasoning_from_value(item),
         "commandExecution" => Some(ThreadItem::CommandExecution {
             id: text_id(item),
-            command: text(item, "command"),
+            command: command_text_from_value(item),
             cwd: item["cwd"].as_str().map(String::from),
             status: text(item, "status"),
             output: item["aggregatedOutput"].as_str().map(String::from),
@@ -1894,6 +1910,22 @@ pub(crate) fn item_from_value(item: &Value) -> Option<ThreadItem> {
             data: item.clone(),
         }),
     }
+}
+
+fn command_text_from_value(item: &Value) -> String {
+    command_actions_command(&item["commandActions"])
+        .or_else(|| command_actions_command(&item["command_actions"]))
+        .unwrap_or_else(|| text(item, "command"))
+}
+
+fn command_actions_command(actions: &Value) -> Option<String> {
+    actions.as_array()?.iter().find_map(|action| {
+        action["command"]
+            .as_str()
+            .map(str::trim)
+            .filter(|command| !command.is_empty())
+            .map(String::from)
+    })
 }
 
 fn reasoning_from_value(item: &Value) -> Option<ThreadItem> {

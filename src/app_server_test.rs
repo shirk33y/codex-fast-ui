@@ -455,14 +455,9 @@ fn test_steer_request() -> TurnSteerRequest {
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 #[tokio::test]
-async fn submit_prompt_resumes_existing_thread_before_retrying_turn_start() {
+async fn submit_prompt_resumes_existing_thread_before_turn_start() {
     let (url, calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
-        rpc_error(
-            "turn/start",
-            JSONRPC_INVALID_REQUEST,
-            "thread not found: thread-1",
-        ),
         rpc_result("thread/resume", json!({})),
         rpc_result("turn/start", json!({ "turn": { "id": "turn-1" } })),
     ])
@@ -481,7 +476,7 @@ async fn submit_prompt_resumes_existing_thread_before_retrying_turn_start() {
     assert_eq!(response.turn_id.as_deref(), Some("turn-1"));
     assert_eq!(
         scripted_call_methods(&calls).as_slice(),
-        ["initialize", "turn/start", "thread/resume", "turn/start"]
+        ["initialize", "thread/resume", "turn/start"]
     );
     let resume_params = scripted_call_params(&calls, "thread/resume");
     assert_eq!(resume_params[0]["threadId"], "thread-1");
@@ -527,9 +522,10 @@ async fn steer_turn_resumes_existing_thread_before_retrying_turn_steer() {
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 #[tokio::test]
-async fn submit_prompt_does_not_resume_when_thread_not_found_code_is_not_invalid_request() {
+async fn submit_prompt_does_not_retry_after_non_invalid_turn_start_error() {
     let (url, calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
         rpc_error("turn/start", -32603, "thread not found: thread-1"),
     ])
     .await;
@@ -548,7 +544,7 @@ async fn submit_prompt_does_not_resume_when_thread_not_found_code_is_not_invalid
     );
     assert_eq!(
         scripted_call_methods(&calls).as_slice(),
-        ["initialize", "turn/start"]
+        ["initialize", "thread/resume", "turn/start"]
     );
 }
 
@@ -636,6 +632,7 @@ async fn new_chat_missing_thread_starts_fresh_thread_before_retrying_turn_start(
 async fn live_stream_drains_one_pushed_frame_per_tick_until_turn_completed() {
     let (url, _calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
         rpc_result_with_pushes(
             "turn/start",
             json!({ "turn": { "id": "turn-1" } }),
@@ -700,6 +697,7 @@ async fn live_stream_drains_one_pushed_frame_per_tick_until_turn_completed() {
 async fn live_stream_empty_tick_keeps_client_open_until_frame_timeout() {
     let (url, _calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
         rpc_result("turn/start", json!({ "turn": { "id": "turn-1" } })),
     ])
     .await;
@@ -731,6 +729,7 @@ async fn live_stream_empty_tick_keeps_client_open_until_frame_timeout() {
 async fn live_stream_delivers_agent_message_deltas_before_later_chunks_or_completion() {
     let (url, _calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
         rpc_result_with_timed_pushes(
             "turn/start",
             json!({ "turn": { "id": "turn-incremental" } }),
@@ -820,6 +819,77 @@ async fn live_stream_delivers_agent_message_deltas_before_later_chunks_or_comple
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 #[tokio::test]
+async fn resumed_existing_thread_streams_delta_before_turn_completion() {
+    // Upstream app-server keeps an in-flight resumed turn streaming until completion:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/tests/suite/v2/thread_resume.rs#L2502-L2595
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
+        rpc_result_with_timed_pushes(
+            "turn/start",
+            json!({ "turn": { "id": "turn-resumed" } }),
+            vec![
+                (
+                    5,
+                    json!({
+                        "method": "item/agentMessage/delta",
+                        "params": {
+                            "threadId": "thread-resumed",
+                            "turnId": "turn-resumed",
+                            "itemId": "agent-resumed",
+                            "delta": "live"
+                        }
+                    }),
+                ),
+                (
+                    80,
+                    json!({
+                        "method": "turn/completed",
+                        "params": {
+                            "threadId": "thread-resumed",
+                            "turn": { "id": "turn-resumed", "status": "completed" }
+                        }
+                    }),
+                ),
+            ],
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response = submit_prompt_with_client(client, test_prompt_request(Some("thread-resumed")))
+        .await
+        .expect("submit prompt");
+    assert!(response.pushed_frames.is_empty());
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        ["initialize", "thread/resume", "turn/start"]
+    );
+
+    let first = stream_turn_updates_via_app_server_with_timeout("thread-resumed", 50)
+        .await
+        .expect("first resumed stream tick");
+    assert_eq!(first.frames.len(), 1);
+    assert_eq!(first.frames[0].method, "item/agentMessage/delta");
+    assert_eq!(first.frames[0].params["delta"].as_str(), Some("live"));
+    assert!(!first.closed);
+
+    let completed = stream_turn_updates_via_app_server_with_timeout("thread-resumed", 160)
+        .await
+        .expect("resumed completion stream tick");
+    let stored_client = take_client_for_live_turn("thread-resumed");
+    handle.abort();
+
+    assert_eq!(completed.frames.len(), 1);
+    assert_eq!(completed.frames[0].method, "turn/completed");
+    assert!(completed.closed);
+    assert!(stored_client.is_none());
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
 async fn live_stream_pending_request_without_client_waits_instead_of_closing() {
     register_pending_requests_for_thread(
         "thread-pending-without-client",
@@ -855,6 +925,7 @@ async fn live_stream_pending_request_without_client_waits_instead_of_closing() {
 async fn live_stream_continues_after_listener_gap_like_page_refresh() {
     let (url, _calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
         rpc_result_with_delayed_pushes(
             "turn/start",
             json!({ "turn": { "id": "turn-refresh" } }),
@@ -898,6 +969,7 @@ async fn live_stream_continues_after_listener_gap_like_page_refresh() {
 async fn live_stream_continues_after_switching_to_other_thread_and_back() {
     let (url, _calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
         rpc_result_with_delayed_pushes(
             "turn/start",
             json!({ "turn": { "id": "turn-switch" } }),
@@ -953,6 +1025,7 @@ async fn live_stream_continues_after_switching_to_other_thread_and_back() {
 async fn live_stream_pending_request_tick_keeps_client_available_for_response() {
     let (url, _calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
         rpc_result_with_pushes(
             "turn/start",
             json!({ "turn": { "id": "turn-approval" } }),
@@ -1029,6 +1102,7 @@ async fn live_stream_pending_request_tick_keeps_client_available_for_response() 
 async fn live_stream_resumes_after_each_pending_request_response() {
     let (url, _calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
         rpc_result_with_pushes(
             "turn/start",
             json!({ "turn": { "id": "turn-approval" } }),
@@ -1187,11 +1261,6 @@ async fn failed_pending_request_response_keeps_request_registered_for_retry() {
 async fn resumed_turn_start_response_still_requires_turn_id() {
     let (url, calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
-        rpc_error(
-            "turn/start",
-            JSONRPC_INVALID_REQUEST,
-            "thread not found: thread-1",
-        ),
         rpc_result("thread/resume", json!({})),
         rpc_result("turn/start", json!({ "turn": { "status": "inProgress" } })),
     ])
@@ -1208,7 +1277,7 @@ async fn resumed_turn_start_response_still_requires_turn_id() {
     assert_eq!(error, "turn/start response missing turn.id");
     assert_eq!(
         scripted_call_methods(&calls).as_slice(),
-        ["initialize", "turn/start", "thread/resume", "turn/start"]
+        ["initialize", "thread/resume", "turn/start"]
     );
 }
 
@@ -2023,6 +2092,38 @@ fn app_server_turn_uses_text_projection_but_keeps_response_items() {
     assert_eq!(turn.status.as_deref(), Some("interrupted"));
     assert_eq!(turn.work_duration_ms, Some(500));
     assert_eq!(turn.items.len(), 1);
+}
+
+#[test]
+fn app_server_command_execution_prefers_command_actions_over_shell_wrapper() {
+    // Ported from upstream TUI command wrapper parity:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L722-L784
+    let item = item_from_value(&json!({
+        "type": "commandExecution",
+        "id": "cmd-1",
+        "command": "/bin/zsh -lc 'python3 -c '\\''print(\"Hello, world!\")'\\'''",
+        "commandActions": [
+            {"type": "unknown", "command": "python3 -c 'print(\"Hello, world!\")'"}
+        ],
+        "cwd": "/repo",
+        "status": "completed",
+        "aggregatedOutput": "Hello, world!\n",
+        "exitCode": 0,
+        "durationMs": 5
+    }));
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::CommandExecution {
+            id: "cmd-1".to_string(),
+            command: "python3 -c 'print(\"Hello, world!\")'".to_string(),
+            cwd: Some("/repo".to_string()),
+            status: "completed".to_string(),
+            output: Some("Hello, world!\n".to_string()),
+            exit_code: Some(0),
+            duration_ms: Some(5),
+        })
+    );
 }
 
 #[test]

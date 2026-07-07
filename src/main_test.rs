@@ -1134,6 +1134,27 @@ fn live_stream_refresh_plan_ignores_empty_open_tick() {
 }
 
 #[test]
+fn live_stream_refresh_plan_ignores_unknown_non_terminal_frames() {
+    let response = AppServerStreamResponse {
+        frames: vec![AppServerPushedFrame {
+            id: None,
+            method: "remoteControl/status/changed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "status": "connected"
+            }),
+        }],
+        closed: false,
+        error: None,
+    };
+
+    let plan = live_stream_refresh_plan(&response);
+
+    assert!(!plan.refresh_snapshot);
+    assert!(!plan.stop_stream);
+}
+
+#[test]
 fn live_stream_refresh_plan_treats_turn_completed_as_local_frame() {
     let response = AppServerStreamResponse {
         frames: vec![AppServerPushedFrame {
@@ -1340,6 +1361,181 @@ fn live_stream_turn_completed_clears_active_status_after_answer_item() {
 }
 
 #[test]
+fn live_stream_turn_started_sets_active_status_before_items() {
+    // Upstream TUI keeps a visible "Working" status immediately after turn start:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L512-L535
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: None,
+        cwd: Some("/repo".to_string()),
+    };
+    let started = AppServerPushedFrame {
+        id: None,
+        method: "turn/started".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turn": {"id": "turn-1", "status": "inProgress"}
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &started));
+
+    assert_eq!(snapshot.status.as_deref(), Some("active"));
+    assert_eq!(snapshot.turns.len(), 1);
+    assert_eq!(snapshot.turns[0].turn_id.as_deref(), Some("turn-1"));
+    assert!(snapshot.turns[0].active_started_at_ms.is_some());
+    assert!(snapshot.turns[0].items.is_empty());
+}
+
+#[test]
+fn live_stream_item_completed_keeps_turn_active_until_turn_completed() {
+    // Upstream TUI renders the answer item but keeps "Working" until TurnCompleted:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L537-L578
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("hi".to_string()),
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let item_completed = AppServerPushedFrame {
+        id: None,
+        method: "item/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "item": {
+                "id": "msg-1",
+                "type": "agentMessage",
+                "text": "Yes. What do you need?"
+            }
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &item_completed
+    ));
+
+    assert_eq!(snapshot.status.as_deref(), Some("active"));
+    assert!(snapshot.turns[0].active_started_at_ms.is_some());
+    assert_eq!(snapshot.turns[0].status, None);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::AgentMessage { id, text, .. }
+            if id == "msg-1" && text == "Yes. What do you need?"
+    ));
+}
+
+#[test]
+fn live_stream_turn_completed_without_items_preserves_streamed_answer() {
+    // App-server resume tests keep in-flight streams alive across resume and complete later:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server/tests/suite/v2/thread_resume.rs#L2502-L2595
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("continue".to_string()),
+            user_inputs: Vec::new(),
+            items: vec![ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "streamed before completion".to_string(),
+                phase: Some("finalAnswer".to_string()),
+            }],
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let completed = AppServerPushedFrame {
+        id: None,
+        method: "turn/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turn": {"id": "turn-1", "status": "completed"}
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &completed
+    ));
+
+    assert_eq!(snapshot.status.as_deref(), Some("idle"));
+    assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::AgentMessage { id, text, phase }
+            if id == "agent-1"
+                && text == "streamed before completion"
+                && phase.as_deref() == Some("finalAnswer")
+    ));
+}
+
+#[test]
+fn live_stream_user_message_completion_updates_prompt_without_duplicate_item() {
+    // Ported from upstream TUI no-duplicate prompt behavior:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L474-L511
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("Hi, are you there?".to_string()),
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let completed = AppServerPushedFrame {
+        id: None,
+        method: "item/completed".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "item": {
+                "id": "user-1",
+                "type": "userMessage",
+                "content": [{"type": "text", "text": "Hi, are you there?"}]
+            }
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &completed
+    ));
+
+    assert_eq!(
+        snapshot.turns[0].user_message.as_deref(),
+        Some("Hi, are you there?")
+    );
+    assert_eq!(snapshot.turns[0].user_inputs.len(), 1);
+    assert!(snapshot.turns[0].items.is_empty());
+}
+
+#[test]
 fn live_stream_failed_turn_completed_preserves_failed_status() {
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),
@@ -1377,6 +1573,124 @@ fn live_stream_failed_turn_completed_preserves_failed_status() {
     assert_eq!(snapshot.turns[0].status.as_deref(), Some("failed"));
     assert_eq!(snapshot.turns[0].work_duration_ms, Some(2_500));
     assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+}
+
+#[test]
+fn live_stream_retry_error_keeps_turn_active_for_followup_delta() {
+    // Ported from upstream stream-recovery status behavior:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L1039-L1096
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("try".to_string()),
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let retrying = AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "error": {"message": "Reconnecting... 1/5"},
+            "willRetry": true
+        }),
+    };
+    let delta = AppServerPushedFrame {
+        id: None,
+        method: "item/agentMessage/delta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "agent-1",
+            "delta": "hello"
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &retrying
+    ));
+
+    assert_eq!(snapshot.status.as_deref(), Some("active"));
+    assert_eq!(snapshot.turns[0].status, None);
+    assert!(snapshot.turns[0].active_started_at_ms.is_some());
+    assert!(snapshot.turns[0].items.is_empty());
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &delta));
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::AgentMessage { id, text, .. } if id == "agent-1" && text == "hello"
+    ));
+}
+
+#[test]
+fn live_stream_failed_turn_consolidates_streamed_answer() {
+    // Ported from upstream TUI failed-turn stream consolidation:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L1005-L1036
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: vec![Turn {
+            user_message: Some("apply patch".to_string()),
+            user_inputs: Vec::new(),
+            items: Vec::new(),
+            turn_id: Some("turn-1".to_string()),
+            status: None,
+            work_duration_ms: None,
+            active_started_at_ms: Some(1),
+        }],
+        error: None,
+        status: Some("active".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let delta = AppServerPushedFrame {
+        id: None,
+        method: "item/agentMessage/delta".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "itemId": "agent-1",
+            "delta": "```diff\n+ streamed patch\n```\n"
+        }),
+    };
+    let error = AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "threadId": "thread-1",
+            "turnId": "turn-1",
+            "error": {"message": "stream disconnected before completion"},
+            "willRetry": false
+        }),
+    };
+
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &delta));
+    assert!(apply_live_stream_frame_to_snapshot(&mut snapshot, &error));
+
+    assert_eq!(snapshot.turns[0].status.as_deref(), Some("failed"));
+    assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+    assert!(matches!(
+        &snapshot.turns[0].items[0],
+        ThreadItem::AgentMessage { id, text, .. }
+            if id == "agent-1" && text.contains("streamed patch")
+    ));
+    assert!(matches!(
+        &snapshot.turns[0].items[1],
+        ThreadItem::Raw { id, label, data }
+            if id.as_deref() == Some("live-error:turn-1")
+                && label == "error"
+                && data["message"] == "stream disconnected before completion"
+    ));
 }
 
 #[test]
@@ -2103,7 +2417,7 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
         .refresh_snapshot
     );
     assert!(
-        live_stream_refresh_plan(&AppServerStreamResponse {
+        !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![malformed_completion],
             closed: false,
             error: None,
@@ -2142,7 +2456,7 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
         .refresh_snapshot
     );
     assert!(
-        live_stream_refresh_plan(&AppServerStreamResponse {
+        !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![malformed_error],
             closed: false,
             error: None,
@@ -2166,7 +2480,7 @@ fn locally_applied_live_frames_do_not_force_snapshot_refresh() {
         .refresh_snapshot
     );
     assert!(
-        live_stream_refresh_plan(&AppServerStreamResponse {
+        !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![malformed_warning],
             closed: false,
             error: None,
@@ -2223,6 +2537,8 @@ fn live_stream_turn_aborted_marks_turn_interrupted() {
 
 #[test]
 fn live_stream_error_marks_turn_failed_and_adds_single_error_item() {
+    // Ported from upstream TUI failed-turn error history behavior:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/app_server.rs#L941-L1002
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),
         title: Some("Thread".to_string()),
@@ -2288,6 +2604,7 @@ fn live_stream_error_marks_turn_failed_and_adds_single_error_item() {
 
     assert_eq!(snapshot.turns[0].status.as_deref(), Some("failed"));
     assert_eq!(snapshot.turns[0].work_duration_ms, Some(2_500));
+    assert_eq!(snapshot.turns[0].items.len(), 2);
     assert_eq!(
         snapshot.turns[0]
             .items
@@ -3473,7 +3790,7 @@ fn live_stream_lifecycle_model_and_deprecation_notifications_reduce_locally() {
 }
 
 #[test]
-fn non_reduced_progress_frames_request_snapshot_refresh() {
+fn non_reduced_progress_frames_do_not_request_snapshot_refresh() {
     let delta = AppServerPushedFrame {
         id: None,
         method: "item/agentMessage/delta".to_string(),
@@ -3505,7 +3822,7 @@ fn non_reduced_progress_frames_request_snapshot_refresh() {
     };
 
     assert!(
-        live_stream_refresh_plan(&AppServerStreamResponse {
+        !live_stream_refresh_plan(&AppServerStreamResponse {
             frames: vec![delta.clone(), reasoning.clone(), item_updated],
             closed: false,
             error: None,
