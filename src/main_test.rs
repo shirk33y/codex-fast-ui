@@ -5,14 +5,15 @@ use super::{
     cwd_for_prompt_submit, decode_thread_cache_payload, default_effort_if_empty,
     default_new_chat_cwd, encode_thread_cache_payload, filter_conversations_for_search,
     live_refresh_should_continue, live_stream_frame_applies_locally, live_stream_refresh_plan,
-    optional_string, project_choices_from_conversations, protected_thread_is_listed,
-    remove_conversation_from_list, restart_thread_resource, sanitize_thread_cache,
-    should_apply_initial_url_thread_id, should_auto_select_thread, steer_request_for_submission,
-    stream_frames_end_turn, thread_id_for_submit, thread_id_from_search, thread_resource_matches,
-    top_app_notice, LiveThreadSnapshot, LocalLifecycleNotice, ThreadCacheStorageAction,
-    ThreadResourcePayload, ThreadResourceRefresh, MAX_THREAD_CACHE_CWD_CHARS,
-    MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_PREVIEW_CHARS, MAX_THREAD_CACHE_STATUS_CHARS,
-    MAX_THREAD_CACHE_STORAGE_BYTES, MAX_THREAD_CACHE_TITLE_CHARS, NEW_CHAT_THREAD_ID,
+    live_stream_response_needs_render_yield, optional_string, project_choices_from_conversations,
+    protected_thread_is_listed, remove_conversation_from_list, restart_thread_resource,
+    sanitize_thread_cache, should_apply_initial_url_thread_id, should_auto_select_thread,
+    steer_request_for_submission, stream_frames_end_turn, thread_id_for_submit,
+    thread_id_from_search, thread_resource_matches, top_app_notice, LiveThreadSnapshot,
+    LocalLifecycleNotice, ThreadCacheStorageAction, ThreadResourcePayload, ThreadResourceRefresh,
+    MAX_THREAD_CACHE_CWD_CHARS, MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_PREVIEW_CHARS,
+    MAX_THREAD_CACHE_STATUS_CHARS, MAX_THREAD_CACHE_STORAGE_BYTES, MAX_THREAD_CACHE_TITLE_CHARS,
+    NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
 use crate::components::shell::StopTurnAction;
@@ -1154,7 +1155,7 @@ fn live_stream_refresh_plan_treats_turn_completed_as_local_frame() {
 }
 
 #[test]
-fn live_stream_refresh_plan_stops_on_idle_thread_status() {
+fn live_stream_refresh_plan_refreshes_but_keeps_stream_open_on_idle_thread_status() {
     let response = AppServerStreamResponse {
         frames: vec![AppServerPushedFrame {
             id: None,
@@ -1162,6 +1163,27 @@ fn live_stream_refresh_plan_stops_on_idle_thread_status() {
             params: json!({
                 "threadId": "thread-1",
                 "status": {"type": "idle"}
+            }),
+        }],
+        closed: false,
+        error: None,
+    };
+
+    let plan = live_stream_refresh_plan(&response);
+
+    assert!(plan.refresh_snapshot);
+    assert!(!plan.stop_stream);
+}
+
+#[test]
+fn live_stream_refresh_plan_stops_on_system_error_thread_status() {
+    let response = AppServerStreamResponse {
+        frames: vec![AppServerPushedFrame {
+            id: None,
+            method: "thread/status/changed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "status": {"type": "systemError"}
             }),
         }],
         closed: false,
@@ -1193,6 +1215,44 @@ fn live_stream_refresh_plan_keeps_stream_open_for_running_thread_status() {
 
     assert!(!plan.refresh_snapshot);
     assert!(!plan.stop_stream);
+}
+
+#[test]
+fn live_stream_response_yields_render_for_visible_delta() {
+    let response = AppServerStreamResponse {
+        frames: vec![AppServerPushedFrame {
+            id: None,
+            method: "item/agentMessage/delta".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "itemId": "agent-1",
+                "delta": "line one\n"
+            }),
+        }],
+        closed: false,
+        error: None,
+    };
+
+    assert!(live_stream_response_needs_render_yield(&response));
+}
+
+#[test]
+fn live_stream_response_does_not_yield_render_for_status_only_frame() {
+    let response = AppServerStreamResponse {
+        frames: vec![AppServerPushedFrame {
+            id: None,
+            method: "thread/status/changed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "status": {"type": "active"}
+            }),
+        }],
+        closed: false,
+        error: None,
+    };
+
+    assert!(!live_stream_response_needs_render_yield(&response));
 }
 
 #[test]

@@ -75,6 +75,14 @@ pub fn focus_element_by_id_deferred(id: String) {
 }
 
 #[cfg(target_arch = "wasm32")]
+pub async fn yield_to_browser_render() {
+    gloo_timers::future::TimeoutFuture::new(0).await;
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub async fn yield_to_browser_render() {}
+
+#[cfg(target_arch = "wasm32")]
 pub fn click_element_by_id(id: &str) {
     use wasm_bindgen::JsCast;
 

@@ -1396,11 +1396,16 @@ async fn refresh_for_live_turn(
         if !stream_response.frames.is_empty() {
             respond_to_stream_requests(&stream_response.frames).await;
             apply_live_thread_list_frames_to_signal(cached_threads, &stream_response.frames);
-            apply_live_stream_frames_to_signal(
+            let snapshot_changed = apply_live_stream_frames_to_signal(
                 &thread_id,
                 live_thread_snapshot,
                 &stream_response.frames,
             );
+            // Upstream TUI explicitly redraws after every streaming delta:
+            // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/streaming.rs#L388-L422
+            if snapshot_changed && live_stream_response_needs_render_yield(&stream_response) {
+                platform::yield_to_browser_render().await;
+            }
         }
         if refresh_plan.refresh_snapshot {
             refresh_live_thread_snapshot(&thread_id, live_thread_snapshot).await;
@@ -1427,30 +1432,59 @@ struct LiveStreamRefreshPlan {
 fn live_stream_refresh_plan(
     response: &app_server::AppServerStreamResponse,
 ) -> LiveStreamRefreshPlan {
-    let status_ended_turn = response
+    let terminal_thread_status = response
         .frames
         .iter()
-        .any(live_thread_status_frame_ends_live_turn);
+        .any(live_thread_status_frame_is_terminal);
+    let idle_thread_status = response.frames.iter().any(live_thread_status_frame_is_idle);
     LiveStreamRefreshPlan {
         refresh_snapshot: response.error.is_some()
             || response.closed
-            || status_ended_turn
+            || terminal_thread_status
+            || idle_thread_status
             || response
                 .frames
                 .iter()
                 .any(|frame| !live_stream_frame_applies_locally(frame)),
-        stop_stream: response.error.is_some() || response.closed || status_ended_turn,
+        stop_stream: response.error.is_some() || response.closed || terminal_thread_status,
     }
 }
 
-fn live_thread_status_frame_ends_live_turn(frame: &app_server::AppServerPushedFrame) -> bool {
+fn live_thread_status_frame_status(frame: &app_server::AppServerPushedFrame) -> Option<String> {
     if frame.method != "thread/status/changed" {
-        return false;
+        return None;
     }
-    let status = app_server::thread_status_label(&frame.params["status"]);
+    Some(app_server::thread_status_label(&frame.params["status"]))
+}
+
+fn live_thread_status_frame_is_terminal(frame: &app_server::AppServerPushedFrame) -> bool {
+    live_thread_status_frame_status(frame)
+        .is_some_and(|status| matches!(status.trim().to_ascii_lowercase().as_str(), "system error"))
+}
+
+fn live_thread_status_frame_is_idle(frame: &app_server::AppServerPushedFrame) -> bool {
+    live_thread_status_frame_status(frame)
+        .is_some_and(|status| status.trim().eq_ignore_ascii_case("idle"))
+}
+
+fn live_stream_response_needs_render_yield(response: &app_server::AppServerStreamResponse) -> bool {
+    response
+        .frames
+        .iter()
+        .any(live_stream_frame_needs_render_yield)
+}
+
+fn live_stream_frame_needs_render_yield(frame: &app_server::AppServerPushedFrame) -> bool {
     matches!(
-        status.trim().to_ascii_lowercase().as_str(),
-        "idle" | "system error"
+        frame.method.as_str(),
+        "item/agentMessage/delta"
+            | "item/plan/delta"
+            | "item/reasoning/textDelta"
+            | "item/reasoning/summaryTextDelta"
+            | "item/commandExecution/outputDelta"
+            | "command/exec/outputDelta"
+            | "process/outputDelta"
+            | "item/fileChange/outputDelta"
     )
 }
 

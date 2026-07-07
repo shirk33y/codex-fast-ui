@@ -34,6 +34,11 @@
 - Do not run clippy, pre-commit, browser E2E, or broad verification after every
   small change. Use focused compile/test checks while fixing, then run the full
   required verification once near the end.
+- Prefer the fastest decisive diagnostic over slow exploration. Minimize tool
+  calls by testing the narrow boundary that proves where the bug lives: capture
+  raw app-server WS events before debugging UI rendering, inspect one focused log
+  window before broad greps, run one targeted Rust test before clippy, and use a
+  direct protocol/script repro before clicking through the browser.
 - Use `git commit --no-verify` when the staged change touches documentation
   only, including `.agents/` notes, todos, plans, and `AGENTS.md`.
 
