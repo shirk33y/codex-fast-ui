@@ -239,6 +239,7 @@ pub fn AppShell(
                                 TurnView {
                                     key: "{turn_key(turn, turn_index)}",
                                     turn: turn.clone(),
+                                    turn_index,
                                     is_last: turn_index + 1 == visible_turns.len(),
                                     thread_status: thread_status.clone(),
                                     current_time_ms,
@@ -699,10 +700,17 @@ mod shell_test;
 #[component]
 fn TurnView(
     turn: Turn,
+    turn_index: usize,
     is_last: bool,
     thread_status: Option<String>,
     current_time_ms: i64,
 ) -> Element {
+    let has_user_turn = turn.user_message.is_some() || !turn.user_inputs.is_empty();
+    let navigation_key = if has_user_turn {
+        turn_navigation_key(&turn, turn_index)
+    } else {
+        String::new()
+    };
     let active_elapsed_ms = if is_last {
         turn_active_elapsed_ms(turn.active_started_at_ms, current_time_ms)
     } else {
@@ -719,6 +727,9 @@ fn TurnView(
         div {
             class: "py-0.5",
             style: "content-visibility: auto; contain-intrinsic-size: 280px;",
+            "data-role": "turn",
+            "data-user-turn": "{has_user_turn}",
+            "data-content-search-unit-key": "{navigation_key}",
             if turn.user_message.is_some() || !turn.user_inputs.is_empty() {
                 crate::render::UserMessageView {
                     text: turn.user_message.clone().unwrap_or_default(),
@@ -754,6 +765,14 @@ fn turn_key(turn: &Turn, index: usize) -> String {
         .filter(|id| !id.trim().is_empty())
         .map(|id| format!("turn:{id}"))
         .unwrap_or_else(|| format!("turn-index:{index}"))
+}
+
+fn turn_navigation_key(turn: &Turn, index: usize) -> String {
+    turn.turn_id
+        .as_deref()
+        .filter(|id| !id.trim().is_empty())
+        .map(|id| format!("user-turn:{id}"))
+        .unwrap_or_else(|| format!("user-turn-index:{index}"))
 }
 
 fn pending_request_key(request: &PendingAppRequest) -> String {

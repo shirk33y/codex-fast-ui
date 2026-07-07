@@ -1,8 +1,8 @@
 use super::{
     composer_is_disabled, empty_thread_is_loading, empty_thread_message, notice_class,
     pending_request_has_fallback_action, selected_project_label, status_dot_class,
-    stop_turn_action, turn_active_elapsed_ms, turn_status_line, visible_header_thread_status,
-    AppNoticeTone,
+    stop_turn_action, turn_active_elapsed_ms, turn_navigation_key, turn_status_line,
+    visible_header_thread_status, AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
 use crate::types::{PendingAppRequest, PendingAppRequestKind, Turn};
@@ -82,6 +82,26 @@ fn stop_turn_action_requires_thread_turn_and_active_status() {
         stop_turn_action(Some("thread-1"), &[idle_turn], Some("idle")),
         None
     );
+}
+
+#[test]
+fn user_turn_navigation_key_prefers_turn_id() {
+    let with_id = Turn {
+        user_message: Some("hello".to_string()),
+        user_inputs: Vec::new(),
+        items: Vec::new(),
+        turn_id: Some("turn-1".to_string()),
+        status: None,
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+    let without_id = Turn {
+        turn_id: None,
+        ..with_id.clone()
+    };
+
+    assert_eq!(turn_navigation_key(&with_id, 3), "user-turn:turn-1");
+    assert_eq!(turn_navigation_key(&without_id, 3), "user-turn-index:3");
 }
 
 #[test]

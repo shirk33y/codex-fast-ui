@@ -9,10 +9,14 @@
   let pendingUserAnchor = false;
   let lastUserSignature = '';
   let lastThreadId = '';
+  const scrollPositions = new Map();
 
   const getEl = () => document.getElementById('thread-scroll');
   const getBtn = () => document.getElementById('scroll-to-bottom');
   const getUserMessages = () => document.querySelectorAll('[data-role="user"]');
+  const getUserTurns = (el = getEl()) =>
+    el ? [...el.querySelectorAll('[data-user-turn="true"][data-content-search-unit-key]')] : [];
+  const getRail = () => document.getElementById('thread-user-navigation-rail');
 
   function userSignature(messages) {
     const last = messages[messages.length - 1];
@@ -74,6 +78,96 @@
     bindMarkdownCode(root);
   }
 
+  function userTurnLabel(turn, index) {
+    const text = turn.querySelector('[data-testid="user-message-bubble"]')?.textContent?.trim() || '';
+    return text ? `Jump to user message ${index + 1}: ${text.slice(0, 80)}` : `Jump to user message ${index + 1}`;
+  }
+
+  function ensureUserNavigationRail(el = getEl()) {
+    if (!el) return null;
+    let rail = getRail();
+    const parent = el.parentElement;
+    if (!parent) return null;
+    if (!rail) {
+      rail = document.createElement('nav');
+      rail.id = 'thread-user-navigation-rail';
+      rail.className = 'cfu-user-nav-rail';
+      rail.setAttribute('aria-label', 'User messages');
+      parent.appendChild(rail);
+    } else if (rail.parentElement !== parent) {
+      parent.appendChild(rail);
+    }
+    return rail;
+  }
+
+  function activeUserTurnKey(el, turns) {
+    if (!turns.length) return '';
+    const rootTop = el.getBoundingClientRect().top;
+    let active = turns[0];
+    for (const turn of turns) {
+      if (turn.getBoundingClientRect().top - rootTop <= 96) active = turn;
+    }
+    return active.dataset.contentSearchUnitKey || '';
+  }
+
+  function scrollToUserTurn(key, behavior = 'smooth') {
+    const el = getEl();
+    if (!el || !key) return;
+    const target = getUserTurns(el).find((turn) => turn.dataset.contentSearchUnitKey === key);
+    if (!target) return;
+    window.__cfuUserScrolled = true;
+    target.scrollIntoView({ block: 'start', behavior });
+    requestAnimationFrame(update);
+  }
+
+  function updateUserNavigationRail() {
+    const el = getEl();
+    const rail = ensureUserNavigationRail(el);
+    if (!el || !rail) return;
+    const turns = getUserTurns(el).filter((turn) => turn.dataset.contentSearchUnitKey);
+    if (turns.length < 2) {
+      rail.hidden = true;
+      rail.replaceChildren();
+      rail.dataset.signature = '';
+      return;
+    }
+
+    const activeKey = activeUserTurnKey(el, turns);
+    const signature = turns.map((turn) => turn.dataset.contentSearchUnitKey).join('\0');
+    if (rail.dataset.signature !== signature) {
+      rail.replaceChildren();
+      for (const [index, turn] of turns.entries()) {
+        const key = turn.dataset.contentSearchUnitKey;
+        const button = document.createElement('button');
+        button.className = 'cfu-user-nav-row';
+        button.type = 'button';
+        button.dataset.userTurnKey = key;
+        button.setAttribute('aria-label', userTurnLabel(turn, index));
+        button.innerHTML = '<span class="cfu-user-nav-marker"></span>';
+        button.addEventListener('click', () => scrollToUserTurn(key));
+        rail.appendChild(button);
+      }
+      rail.dataset.signature = signature;
+    }
+
+    for (const button of rail.querySelectorAll('[data-user-turn-key]')) {
+      const active = button.dataset.userTurnKey === activeKey;
+      button.toggleAttribute('aria-current', active);
+    }
+    rail.hidden = false;
+  }
+
+  function restoreThreadScroll(el, threadId) {
+    const cached = scrollPositions.get(threadId);
+    if (cached == null) {
+      hardScrollBottom(el);
+      return;
+    }
+    el.scrollTop = Math.min(cached, Math.max(0, el.scrollHeight - el.clientHeight));
+    window.__cfuUserScrolled = el.scrollHeight - el.scrollTop - el.clientHeight >= THRESHOLD;
+    updateUserNavigationRail();
+  }
+
   function hardScrollBottom(el = getEl()) {
     if (!el) return;
     const apply = () => {
@@ -117,14 +211,17 @@
     if (!el) return;
     const threadId = el.dataset.threadId || '';
     if (threadId !== lastThreadId) {
+      if (lastThreadId) scrollPositions.set(lastThreadId, el.scrollTop);
       lastThreadId = threadId;
       pendingUserAnchor = false;
-      hardScrollBottom(el);
+      restoreThreadScroll(el, threadId);
       return;
     }
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < THRESHOLD;
     window.__cfuUserScrolled = !atBottom;
+    if (threadId) scrollPositions.set(threadId, el.scrollTop);
     if (btn) btn.style.display = atBottom ? 'none' : 'flex';
+    updateUserNavigationRail();
   }
 
   function bind() {
@@ -138,6 +235,7 @@
       anchorSubmittedUser();
       if (!window.__cfuUserScrolled) hardScrollBottom(el);
       bindDynamicBlocks(el);
+      updateUserNavigationRail();
     });
     mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-thread-id'] });
 
@@ -151,6 +249,7 @@
     update();
     anchorSubmittedUser();
     bindDynamicBlocks(el);
+    updateUserNavigationRail();
   }
 
   // Initial bind + re-check after Dioxus hydration.
@@ -162,6 +261,7 @@
     bind();
     bindDynamicBlocks();
     anchorSubmittedUser();
+    updateUserNavigationRail();
     if (++tries > 10) clearInterval(iv);
   }, 300);
 })();

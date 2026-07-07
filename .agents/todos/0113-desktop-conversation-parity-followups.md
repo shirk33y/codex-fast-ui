@@ -128,6 +128,17 @@
   Reverse-engineer `ThreadUserMessageNavigationRail` enough to cover user-turn
   navigation, scroll restoration, switching away/back during an active stream,
   and switching away/back after completion. Add tests before tuning visuals.
+  - [x] Added the first functional fast-ui equivalent: user turns now expose
+    stable `data-content-search-unit-key` values, `public/autoscroll.js`
+    renders a small floating user-message rail for multi-turn conversations,
+    clicking a rail marker scrolls to the corresponding user turn, and scroll
+    position is cached per selected thread during in-app switching. This keeps
+    the runtime local and small instead of importing Desktop's React rail.
+    Desktop reference:
+    `extracted/app-asar/webview/assets/thread-user-message-navigation-rail-DP1Of3Tk.js:493`.
+  - Remaining: verify active-stream switch-away/back behavior in browser E2E,
+    compare scrubbing/tooltip details against Desktop, and decide whether the
+    full pointer-scrub behavior is worth porting.
 
 - [x] Browser-visible streaming flush audit.
   Use the real app-server capture evidence from script `0123`, then verify the

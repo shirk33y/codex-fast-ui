@@ -212,6 +212,60 @@
   transform: rotate(180deg);
 }
 
+.cfu-user-nav-rail {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  max-height: min(70vh, 40rem);
+  transform: translateY(-50%);
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem;
+  scrollbar-width: none;
+}
+
+.cfu-user-nav-rail[hidden] {
+  display: none;
+}
+
+.cfu-user-nav-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.cfu-user-nav-row {
+  display: flex;
+  height: 0.75rem;
+  width: 2.25rem;
+  cursor: pointer;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.cfu-user-nav-marker {
+  display: block;
+  height: 2px;
+  width: 1.875rem;
+  border-radius: 999px;
+  background: var(--color-muted);
+  opacity: 0.45;
+}
+
+.cfu-user-nav-row:hover .cfu-user-nav-marker,
+.cfu-user-nav-row:focus-visible .cfu-user-nav-marker {
+  background: var(--color-ink);
+  opacity: 1;
+}
+
+.cfu-user-nav-row[aria-current="true"] .cfu-user-nav-marker {
+  background: var(--color-ink);
+  opacity: 0.75;
+}
+
 @keyframes cfu-chunk-fade {
   from {
     opacity: 0.58;
