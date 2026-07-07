@@ -318,11 +318,10 @@ fn ThreadRow(
                     DropdownMenuItem {
                         index: 0usize,
                         value: thread_id_for_archive.clone(),
-                        class: "flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
+                        class: "flex h-9 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
                         on_select: move |thread_id: String| {
                             on_archive_thread.call(thread_id);
                         },
-                        span { class: "flex size-5 shrink-0 items-center justify-center rounded border border-line-soft text-[10px] text-muted", "A" }
                         "Archive chat"
                     }
                 }

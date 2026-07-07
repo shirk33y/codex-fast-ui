@@ -323,7 +323,7 @@ assert_fake_log_contains "new thread source" 'thread/start.*"threadSource": "use
 
 submit_composer_prompt 'new chat second append e2e prompt'
 wait_for_body_text 'NEW_CHAT_SECOND_APPEND_VISIBLE'
-assert_fake_log_contains "new thread second append" 'turn/start.*new chat second append e2e prompt'
+assert_fake_log_contains "new thread second append" 'turn/.*new chat second append e2e prompt'
 
 browser_eval "document.getElementById('thread-scroll').scrollTop = 0; true;" >/dev/null
 click_thread_row "thread-beta-e2e"

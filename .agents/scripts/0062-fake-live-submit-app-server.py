@@ -243,6 +243,7 @@ def start_turn(thread_id: str, prompt: str):
         "final_text": final_text,
     })
     state["read_counts"][thread_id] = 0
+    return turns[-1]["turn_id"]
 
 
 def error_response(request_id, code, message):
@@ -321,8 +322,15 @@ def response_for(message):
         if thread_id not in state["loaded_threads"]:
             return error_response(request_id, -32600, f"thread not found: {thread_id}")
         prompt = prompt_from_params(params)
-        start_turn(thread_id, prompt)
-        result = {"turn": {"id": state["turns"][thread_id][-1]["turn_id"]}}
+        turn_id = start_turn(thread_id, prompt)
+        result = {"turn": {"id": turn_id}}
+    elif method == "turn/steer":
+        thread_id = params.get("threadId") or THREAD_NEW
+        if thread_id not in state["loaded_threads"]:
+            return error_response(request_id, -32600, f"thread not found: {thread_id}")
+        prompt = prompt_from_params(params)
+        turn_id = start_turn(thread_id, prompt)
+        result = {"turnId": turn_id}
     else:
         result = {}
     return {"id": request_id, "result": result}
@@ -472,6 +480,10 @@ async def handle_connection(reader, writer):
                 if message.get("method") == "turn/start" and response.get("result"):
                     thread_id = (message.get("params") or {}).get("threadId") or THREAD_NEW
                     turn_id = response["result"]["turn"]["id"]
+                    asyncio.create_task(push_turn_notifications(writer, thread_id, turn_id))
+                if message.get("method") == "turn/steer" and response.get("result"):
+                    thread_id = (message.get("params") or {}).get("threadId") or THREAD_NEW
+                    turn_id = response["result"]["turnId"]
                     asyncio.create_task(push_turn_notifications(writer, thread_id, turn_id))
     except (asyncio.IncompleteReadError, ConnectionError, KeyError):
         pass

@@ -17,12 +17,10 @@
   the old visible dead Pin row is hidden. The menu uses the shared headless
   dropdown primitive instead of a focus-only fake popup.
 
-- [ ] Thread rename/copy/fork/action menu parity is missing from the sidebar.
-  The current menu exposes only dead Pin/Archive rows, while parity todo 0113
-  calls out rename, copy actions, fork, side chat, heartbeat automation, and
-  open-in-new-window. Audit upstream app-server support first. Add only actions
-  backed by real contracts; record unsupported Desktop-only actions with a
-  permalink and hide the visible menu rows until they work.
+- [x] Thread rename/copy/fork/action menu parity is missing from the sidebar.
+  The sidebar action menu now exposes only the app-server backed Archive action.
+  Unsupported rename/copy/fork/side-chat/heartbeat/open-window actions remain
+  hidden until real local contracts exist; no dead visible menu rows are left.
 
 - [x] Interrupt/stop active turn is implemented in app-server adapter but has no
   visible UI control.
