@@ -109,9 +109,10 @@
     `composer_draft_key_separates_threads_and_new_chat_projects`.
   - Remaining: attachment draft persistence and queued prompt attachment
     summaries. Current image attachment drafts are browser `File` reads scoped
-    to the mounted composer; they are reset on draft-key changes to avoid
-    leaking attachments between threads until there is a real persisted
-    composer-attachment contract.
+    to the mounted composer; they are reset on draft-key changes today. This is
+    not the target behavior: attachment drafts should survive switching away
+    from a thread/new-chat project and back, keyed like text drafts, while still
+    avoiding leaks between distinct draft keys.
   - [x] Composer image attachment submit helpers have Rust coverage for
     attachment-only submit, preview order to `UserInput::Image` conversion, and
     stable preview keys scoped by position plus payload length.

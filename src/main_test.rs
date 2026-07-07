@@ -2,15 +2,16 @@ use super::{
     append_local_lifecycle_notices, apply_live_stream_frame_to_snapshot,
     apply_live_stream_frames_to_snapshot, apply_live_thread_list_frames, choose_default_model,
     choose_selected_thread_id, composer_draft_key, conversations_for_sidebar,
-    cwd_for_prompt_submit, default_effort_if_empty, default_new_chat_cwd,
-    filter_conversations_for_search, live_refresh_should_continue,
+    cwd_for_prompt_submit, decode_thread_cache_payload, default_effort_if_empty,
+    default_new_chat_cwd, filter_conversations_for_search, live_refresh_should_continue,
     live_stream_frame_applies_locally, live_stream_refresh_plan, optional_string,
     project_choices_from_conversations, protected_thread_is_listed, remove_conversation_from_list,
     restart_thread_resource, sanitize_thread_cache, should_apply_initial_url_thread_id,
     should_auto_select_thread, steer_request_for_submission, stream_frames_end_turn,
     thread_id_for_submit, thread_id_from_search, thread_resource_matches, top_app_notice,
-    LiveThreadSnapshot, LocalLifecycleNotice, ThreadResourcePayload, ThreadResourceRefresh,
-    MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_TEXT_CHARS, NEW_CHAT_THREAD_ID,
+    LiveThreadSnapshot, LocalLifecycleNotice, ThreadCacheStorageAction, ThreadResourcePayload,
+    ThreadResourceRefresh, MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_TEXT_CHARS,
+    NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
 use crate::components::shell::StopTurnAction;
@@ -248,6 +249,82 @@ fn thread_cache_sanitizer_caps_entries_and_text_size() {
         sanitized[MAX_THREAD_CACHE_ENTRIES - 1].id,
         format!("thread-{}", MAX_THREAD_CACHE_ENTRIES - 1)
     );
+}
+
+#[test]
+fn thread_cache_sanitizer_deduplicates_thread_ids() {
+    let mut newer_duplicate = summary("alpha");
+    newer_duplicate.title = "newer duplicate".to_string();
+
+    let sanitized = sanitize_thread_cache(&[
+        summary("alpha"),
+        newer_duplicate,
+        summary("beta"),
+        ConversationSummary {
+            id: " alpha ".to_string(),
+            title: "trim duplicate".to_string(),
+            ..summary("trimmed")
+        },
+    ]);
+
+    assert_eq!(
+        sanitized
+            .iter()
+            .map(|thread| thread.id.as_str())
+            .collect::<Vec<_>>(),
+        ["alpha", "beta"]
+    );
+    assert_eq!(sanitized[0].title, "thread alpha");
+}
+
+#[test]
+fn thread_cache_decode_removes_corrupted_payload() {
+    let decoded = decode_thread_cache_payload("{not-json");
+
+    assert!(decoded.conversations.is_empty());
+    assert_eq!(decoded.action, ThreadCacheStorageAction::Remove);
+}
+
+#[test]
+fn thread_cache_decode_rewrites_non_canonical_payload() {
+    let raw = serde_json::to_string(&vec![
+        ConversationSummary {
+            id: " alpha ".to_string(),
+            title: " Alpha ".to_string(),
+            preview: String::new(),
+            cwd: " /workspace ".to_string(),
+            updated_at: 10,
+            status: " idle ".to_string(),
+        },
+        ConversationSummary {
+            id: "alpha".to_string(),
+            title: "duplicate".to_string(),
+            preview: String::new(),
+            cwd: "/workspace".to_string(),
+            updated_at: 11,
+            status: String::new(),
+        },
+    ])
+    .unwrap();
+
+    let decoded = decode_thread_cache_payload(&raw);
+
+    assert_eq!(decoded.conversations.len(), 1);
+    assert_eq!(decoded.conversations[0].id, "alpha");
+    assert!(matches!(
+        decoded.action,
+        ThreadCacheStorageAction::Rewrite(_)
+    ));
+}
+
+#[test]
+fn thread_cache_decode_keeps_canonical_payload() {
+    let conversations = vec![summary("alpha")];
+    let raw = serde_json::to_string(&conversations).unwrap();
+    let decoded = decode_thread_cache_payload(&raw);
+
+    assert_eq!(decoded.conversations, conversations);
+    assert_eq!(decoded.action, ThreadCacheStorageAction::Keep);
 }
 
 #[test]

@@ -14,7 +14,7 @@ use components::{composer::SelectChoice, shell::AppNotice};
 use dioxus::prelude::*;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 pub(crate) use thread_notifications::{
     apply_live_thread_list_frames, conversation_title_from_name_or_preview,
     conversations_for_sidebar, filter_conversations_for_search,
@@ -55,6 +55,19 @@ struct LiveThreadSnapshot {
 struct LocalLifecycleNotice {
     thread_id: String,
     item: ThreadItem,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct ThreadCacheDecode {
+    conversations: Vec<ConversationSummary>,
+    action: ThreadCacheStorageAction,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum ThreadCacheStorageAction {
+    Keep,
+    Rewrite(String),
+    Remove,
 }
 
 type ThreadResourcePayload = (
@@ -3313,11 +3326,15 @@ fn live_refresh_should_continue(active_thread_id: &str, _selected_thread_id: Opt
 
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 fn sanitize_thread_cache(conversations: &[ConversationSummary]) -> Vec<ConversationSummary> {
+    let mut seen_ids = BTreeSet::new();
     conversations
         .iter()
         .filter_map(|conversation| {
             let id = sanitize_cache_text(&conversation.id);
             if id.is_empty() {
+                return None;
+            }
+            if !seen_ids.insert(id.clone()) {
                 return None;
             }
             Some(ConversationSummary {
@@ -3331,6 +3348,29 @@ fn sanitize_thread_cache(conversations: &[ConversationSummary]) -> Vec<Conversat
         })
         .take(MAX_THREAD_CACHE_ENTRIES)
         .collect()
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn decode_thread_cache_payload(raw: &str) -> ThreadCacheDecode {
+    let Ok(conversations) = serde_json::from_str::<Vec<ConversationSummary>>(raw) else {
+        return ThreadCacheDecode {
+            conversations: Vec::new(),
+            action: ThreadCacheStorageAction::Remove,
+        };
+    };
+    let sanitized = sanitize_thread_cache(&conversations);
+    let canonical = serde_json::to_string(&sanitized).unwrap_or_else(|_| "[]".to_string());
+    let action = if canonical == raw {
+        ThreadCacheStorageAction::Keep
+    } else if sanitized.is_empty() && !conversations.is_empty() {
+        ThreadCacheStorageAction::Remove
+    } else {
+        ThreadCacheStorageAction::Rewrite(canonical)
+    };
+    ThreadCacheDecode {
+        conversations: sanitized,
+        action,
+    }
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
@@ -3354,9 +3394,17 @@ fn load_thread_cache() -> Vec<ConversationSummary> {
     let Ok(Some(raw)) = storage.get_item(THREAD_CACHE_STORAGE_KEY) else {
         return Vec::new();
     };
-    serde_json::from_str::<Vec<ConversationSummary>>(&raw)
-        .map(|conversations| sanitize_thread_cache(&conversations))
-        .unwrap_or_default()
+    let decoded = decode_thread_cache_payload(&raw);
+    match &decoded.action {
+        ThreadCacheStorageAction::Keep => {}
+        ThreadCacheStorageAction::Rewrite(canonical) => {
+            let _ = storage.set_item(THREAD_CACHE_STORAGE_KEY, canonical);
+        }
+        ThreadCacheStorageAction::Remove => {
+            let _ = storage.remove_item(THREAD_CACHE_STORAGE_KEY);
+        }
+    }
+    decoded.conversations
 }
 
 #[cfg(not(target_arch = "wasm32"))]
