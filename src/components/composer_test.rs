@@ -3,7 +3,8 @@ use super::{
     context_chart_style, context_percent, effort_label, effort_select_options,
     estimate_context_usage, file_data_url, filter_select_options, image_mime_for_name,
     model_request_value, model_select_options, normalize_prompt_text, select_empty_state_label,
-    selected_effort_label, selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
+    select_option_class, selected_effort_label, selected_model_placeholder, AttachmentDraft,
+    ContextUsage, SelectChoice,
 };
 use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
 
@@ -244,6 +245,14 @@ fn select_empty_state_only_appears_for_non_empty_queries_without_matches() {
     assert_eq!(select_empty_state_label("", 0), None);
     assert_eq!(select_empty_state_label("   ", 0), None);
     assert_eq!(select_empty_state_label("gpt", 1), None);
+}
+
+#[test]
+fn select_options_use_pointer_cursor() {
+    for class in [select_option_class(false), select_option_class(true)] {
+        assert!(class.contains("cursor-pointer"));
+        assert!(!class.contains("cursor-text"));
+    }
 }
 
 #[test]
