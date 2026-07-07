@@ -57,12 +57,26 @@ pub fn FileChangeView(status: String, entries: Vec<FileChangeEntry>) -> Element 
                 IconFile { }
                 span { "{status}" }
             }
-            for entry in entries {
-                FileResourceCard { entry: entry.clone() }
-                FileDiffCard { entry }
+            for (entry_index, entry) in entries.into_iter().enumerate() {
+                FileChangeEntryView {
+                    key: "{file_change_entry_key(&entry, entry_index)}",
+                    entry,
+                }
             }
         }
     }
+}
+
+#[component]
+fn FileChangeEntryView(entry: FileChangeEntry) -> Element {
+    rsx! {
+        FileResourceCard { entry: entry.clone() }
+        FileDiffCard { entry }
+    }
+}
+
+fn file_change_entry_key(entry: &FileChangeEntry, index: usize) -> String {
+    format!("file-change:{index}:{}:{}", entry.change_type, entry.path)
 }
 
 #[component]

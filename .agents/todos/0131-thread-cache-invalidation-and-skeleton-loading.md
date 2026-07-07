@@ -43,7 +43,10 @@ Key repo files:
 - Dioxus fullstack HTML streaming can send an initial skeleton and fill pieces later, but it is mainly SSR/TTFB-oriented and adds complexity. It is not the first fix for this client-driven app-server UI.
 - `dioxus-provider` offers SWR, TTL, refresh, mutations, and invalidation, but its docs mark it as in active development. Treat it as a spike, not the default architecture.
 - `dioxus-client-storage` offers LocalStorage, SessionStorage, and IndexedDB hooks for Dioxus. It is useful if thread-body snapshots move to IndexedDB, but current sidebar list caching does not need it.
-- Official Dioxus components are already close to the repo dependency shape (`dioxus-primitives` from the Dioxus components repo). First check whether a local/importable Skeleton primitive exists for our pinned commit; otherwise build small local skeleton components with existing Tailwind classes.
+- The prior `dioxus-primitives` spike was removed because it pulled a parallel
+  Dioxus 0.7.x stack into this Dioxus 0.8 app. Prefer small local skeleton
+  components with existing Tailwind classes unless upstream publishes a
+  confirmed 0.8-native primitive.
 - `skeleton-rs` supports Dioxus/Yew/Leptos and animation/delay/visibility behavior. It is an optional fallback if local skeleton CSS becomes too bespoke.
 
 Source links:
@@ -124,7 +127,8 @@ Source links:
 - Does the app-server expose provider id/config cheaply enough to include in the cache envelope? If not, omit it until a concrete stale-provider bug appears.
 - Should sidebar cache be scoped by current user/CODEX_HOME if this UI is used against multiple app-server homes? Current browser cache key is global per origin, so a server-home switch could show wrong cached conversations until fresh list arrives.
 - Is full thread-body caching worth the privacy and storage complexity? Measure `thread/read` latency first.
-- Can the pinned `dioxus-primitives` commit provide a skeleton component through the existing dependency? If not, local CSS skeletons are likely enough.
+- If upstream Dioxus components publish a confirmed 0.8-native skeleton
+  primitive, is it worth replacing local CSS skeletons?
 
 ## Non-goals
 

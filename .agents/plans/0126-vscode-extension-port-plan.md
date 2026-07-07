@@ -28,7 +28,7 @@ Dać `codex-fast-ui` tryb uruchamiany z VS Code jako panel webview, bez utraty o
 
 - UI startuje przez `src/main.rs` i `dioxus::launch(app)` dla web; tryb native używa `dioxus-native`.
 - `Dioxus.toml` ma `default_platform = "desktop"`, `out_dir = "dist"` i assety w `public`.
-- Dev web path to `scripts/dev.sh`: buduje Tailwind, odpala `codex app-server --listen ws://127.0.0.1:4500`, potem `dx serve --web --fullstack true`.
+- Dev web path to `scripts/dev.sh`: buduje Tailwind, odpala `codex app-server --listen ws://127.0.0.1:4500`, potem `dx serve --web --fullstack true` z interaktywnym targetem Dioxusa pod `target/dx-dev`. Test/capture scripts używają osobnych targetów pod `target/dx-test`.
 - Warstwa Codex jest w `src/app_server.rs`. Publiczne funkcje UI są dziś Dioxus `#[server]`: `list_threads`, `read_thread`, `submit_prompt`, `stream_turn_events`, `archive_thread`, `interrupt_turn`, `steer_turn`, `search_threads`.
 - Właściwy protokół do Codex app-server to JSON-RPC po WebSocket; domyślny URL jest brany z `CODEX_APP_SERVER_WS` albo `ws://127.0.0.1:4500`.
 - To oznacza, że statyczne assety Dioxus w VS Code webview nie wystarczą. Obecny wasm klient oczekuje Dioxus fullstack server functions. Extension musi albo uruchomić pełny Dioxus server i ładować go jako lokalny web app, albo zastąpić server functions mostem webview -> extension host -> Codex app-server.

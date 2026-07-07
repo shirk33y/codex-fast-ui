@@ -30,6 +30,14 @@ const NEW_CHAT_THREAD_ID: &str = "new-chat";
 const SELECTED_MODEL_STORAGE_KEY: &str = "codex-fast-ui.selected-model";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const SELECTED_EFFORT_STORAGE_KEY: &str = "codex-fast-ui.selected-effort";
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const THREAD_CACHE_STORAGE_KEY: &str = "codex-fast-ui.conversations.v2";
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const LEGACY_THREAD_CACHE_STORAGE_KEY: &str = "codex-fast-ui.conversations";
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const MAX_THREAD_CACHE_ENTRIES: usize = 200;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const MAX_THREAD_CACHE_TEXT_CHARS: usize = 2048;
 const DEFAULT_EFFORT: &str = "medium";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -3237,6 +3245,37 @@ fn live_refresh_should_continue(active_thread_id: &str, _selected_thread_id: Opt
     !active_thread_id.trim().is_empty()
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn sanitize_thread_cache(conversations: &[ConversationSummary]) -> Vec<ConversationSummary> {
+    conversations
+        .iter()
+        .filter_map(|conversation| {
+            let id = sanitize_cache_text(&conversation.id);
+            if id.is_empty() {
+                return None;
+            }
+            Some(ConversationSummary {
+                id,
+                title: sanitize_cache_text(&conversation.title),
+                preview: sanitize_cache_text(&conversation.preview),
+                cwd: sanitize_cache_text(&conversation.cwd),
+                updated_at: conversation.updated_at,
+                status: sanitize_cache_text(&conversation.status),
+            })
+        })
+        .take(MAX_THREAD_CACHE_ENTRIES)
+        .collect()
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn sanitize_cache_text(value: &str) -> String {
+    let trimmed = value.trim();
+    if trimmed.chars().count() <= MAX_THREAD_CACHE_TEXT_CHARS {
+        return trimmed.to_string();
+    }
+    trimmed.chars().take(MAX_THREAD_CACHE_TEXT_CHARS).collect()
+}
+
 #[cfg(target_arch = "wasm32")]
 fn load_thread_cache() -> Vec<ConversationSummary> {
     let Some(window) = web_sys::window() else {
@@ -3245,10 +3284,13 @@ fn load_thread_cache() -> Vec<ConversationSummary> {
     let Ok(Some(storage)) = window.local_storage() else {
         return Vec::new();
     };
-    let Ok(Some(raw)) = storage.get_item("codex-fast-ui.conversations") else {
+    let _ = storage.remove_item(LEGACY_THREAD_CACHE_STORAGE_KEY);
+    let Ok(Some(raw)) = storage.get_item(THREAD_CACHE_STORAGE_KEY) else {
         return Vec::new();
     };
-    serde_json::from_str(&raw).unwrap_or_default()
+    serde_json::from_str::<Vec<ConversationSummary>>(&raw)
+        .map(|conversations| sanitize_thread_cache(&conversations))
+        .unwrap_or_default()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -3260,10 +3302,12 @@ fn load_thread_cache() -> Vec<ConversationSummary> {
 fn save_thread_cache(conversations: &[ConversationSummary]) {
     if let Some(window) = web_sys::window() {
         if let Ok(Some(storage)) = window.local_storage() {
+            let conversations = sanitize_thread_cache(conversations);
             let _ = storage.set_item(
-                "codex-fast-ui.conversations",
-                &serde_json::to_string(conversations).unwrap_or_default(),
+                THREAD_CACHE_STORAGE_KEY,
+                &serde_json::to_string(&conversations).unwrap_or_default(),
             );
+            let _ = storage.remove_item(LEGACY_THREAD_CACHE_STORAGE_KEY);
         }
     }
 }

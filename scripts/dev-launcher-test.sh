@@ -38,8 +38,8 @@ EOF
 chmod +x "$lock_test_dir/scripts/app-server.sh"
 
 rm -f "$lock_test_dir/.tmp/dev-lock-holder-ready"
-mkdir -p "$lock_test_dir/target/dx/codex-fast-ui/debug/web"
-cat >"$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test" <<'EOF'
+mkdir -p "$lock_test_dir/target/dx-dev/dx/codex-fast-ui/debug/web"
+cat >"$lock_test_dir/target/dx-dev/dx/codex-fast-ui/debug/web/server-stale-test" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 trap 'exit 0' TERM INT
@@ -48,8 +48,8 @@ while true; do
   wait "$!" || true
 done
 EOF
-chmod +x "$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test"
-"$repo_root/$lock_test_dir/target/dx/codex-fast-ui/debug/web/server-stale-test" &
+chmod +x "$lock_test_dir/target/dx-dev/dx/codex-fast-ui/debug/web/server-stale-test"
+"$repo_root/$lock_test_dir/target/dx-dev/dx/codex-fast-ui/debug/web/server-stale-test" &
 generated_server_pid="$!"
 bash -c '
   set -euo pipefail
@@ -209,7 +209,7 @@ watchdog_output="$(
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=3 \
     CODEX_FAST_UI_PORT=10110 \
     CODEX_FAST_UI_DX_SESSION_CACHE=.tmp/dev-launcher-dx-session-cache \
-    CODEX_FAST_UI_DX_TARGET_DIR=.tmp/dev-launcher-dx-target \
+    CODEX_FAST_UI_DX_TARGET_DIR=target/dx-test/dev-launcher \
     scripts/dev.sh web
 )"
 watchdog_status="$?"
@@ -233,7 +233,7 @@ fi
 
 dx_target="$(cat "$watchdog_dir/.tmp/dx-last-target")"
 dx_build_target="$(cat "$watchdog_dir/.tmp/dx-last-build-target")"
-if [[ "$dx_target" != ".tmp/dev-launcher-dx-target" || "$dx_build_target" != ".tmp/dev-launcher-dx-target" ]]; then
+if [[ "$dx_target" != "target/dx-test/dev-launcher" || "$dx_build_target" != "target/dx-test/dev-launcher" ]]; then
   printf 'expected isolated dx target dir, got CARGO_TARGET_DIR=%s CARGO_BUILD_TARGET_DIR=%s\n' "$dx_target" "$dx_build_target" >&2
   exit 1
 fi
@@ -257,7 +257,7 @@ set +e
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=0 \
     CODEX_FAST_UI_PORT=10110 \
     CODEX_FAST_UI_DX_SESSION_CACHE=.tmp/dev-launcher-dx-session-cache \
-    CODEX_FAST_UI_DX_TARGET_DIR=.tmp/dev-launcher-dx-target \
+    CODEX_FAST_UI_DX_TARGET_DIR=target/dx-test/dev-launcher \
     timeout --kill-after=1 2 scripts/dev.sh web >"$persistent_output_file" 2>&1
 )
 persistent_status="$?"
@@ -286,7 +286,7 @@ circuit_output="$(
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=2 \
     CODEX_FAST_UI_PORT=10110 \
     CODEX_FAST_UI_DX_SESSION_CACHE=.tmp/dev-launcher-dx-session-cache \
-    CODEX_FAST_UI_DX_TARGET_DIR=.tmp/dev-launcher-dx-target \
+    CODEX_FAST_UI_DX_TARGET_DIR=target/dx-test/dev-launcher \
     scripts/dev.sh web
 )"
 circuit_status="$?"

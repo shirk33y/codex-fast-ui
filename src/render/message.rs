@@ -29,8 +29,11 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
             div { class: "flex max-w-[78%] flex-col items-end gap-2",
                 if !attachments.is_empty() {
                     div { class: "flex max-w-full flex-wrap justify-end gap-2", "data-testid": "user-attachments",
-                        for attachment in attachments {
-                            UserAttachmentThumb { attachment }
+                        for (attachment_index, attachment) in attachments.into_iter().enumerate() {
+                            UserAttachmentThumb {
+                                key: "{attachment_key(&attachment, attachment_index)}",
+                                attachment,
+                            }
                         }
                     }
                 }
@@ -104,6 +107,11 @@ fn UserAttachmentThumb(attachment: UserAttachment) -> Element {
             }
         }
     }
+}
+
+fn attachment_key(attachment: &UserAttachment, index: usize) -> String {
+    let source = attachment.source.as_deref().unwrap_or_default();
+    format!("attachment:{index}:{}:{source}", attachment.label)
 }
 
 #[component]

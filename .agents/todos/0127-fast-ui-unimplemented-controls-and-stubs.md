@@ -14,8 +14,9 @@
 
 - [x] Sidebar thread overflow menu is visual-only.
   Archive is now wired to the app-server adapter, updates the sidebar cache, and
-  the old visible dead Pin row is hidden. The menu uses the shared headless
-  dropdown primitive instead of a focus-only fake popup.
+  the old visible dead Pin row is hidden. The menu uses the local popup
+  outside-dismiss helper instead of the removed `dioxus-primitives` dependency
+  or a focus-only fake popup.
 
 - [x] Thread rename/copy/fork/action menu parity is missing from the sidebar.
   The sidebar action menu now exposes only the app-server backed Archive action.

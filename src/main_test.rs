@@ -5,10 +5,11 @@ use super::{
     default_effort_if_empty, default_new_chat_cwd, filter_conversations_for_search,
     live_refresh_should_continue, live_stream_frame_applies_locally, live_stream_refresh_plan,
     optional_string, project_choices_from_conversations, protected_thread_is_listed,
-    remove_conversation_from_list, restart_thread_resource, should_apply_initial_url_thread_id,
-    should_auto_select_thread, steer_request_for_submission, stream_frames_end_turn,
-    thread_id_for_submit, thread_id_from_search, thread_resource_matches, top_app_notice,
-    LiveThreadSnapshot, LocalLifecycleNotice, ThreadResourcePayload, ThreadResourceRefresh,
+    remove_conversation_from_list, restart_thread_resource, sanitize_thread_cache,
+    should_apply_initial_url_thread_id, should_auto_select_thread, steer_request_for_submission,
+    stream_frames_end_turn, thread_id_for_submit, thread_id_from_search, thread_resource_matches,
+    top_app_notice, LiveThreadSnapshot, LocalLifecycleNotice, ThreadResourcePayload,
+    ThreadResourceRefresh, MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_TEXT_CHARS,
     NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
@@ -190,6 +191,63 @@ fn sidebar_conversations_prefer_live_cached_overlay() {
     let filtered = conversations_for_sidebar(Some(&server_list), &cached, "Renamed");
     assert_eq!(filtered.len(), 1);
     assert_eq!(filtered[0].title, "Renamed thread");
+}
+
+#[test]
+fn thread_cache_sanitizer_drops_blank_ids_and_trims_fields() {
+    let sanitized = sanitize_thread_cache(&[
+        ConversationSummary {
+            id: "  alpha  ".to_string(),
+            title: "  Alpha title  ".to_string(),
+            preview: "  Alpha preview  ".to_string(),
+            cwd: "  /workspace  ".to_string(),
+            updated_at: 42,
+            status: "  idle  ".to_string(),
+        },
+        ConversationSummary {
+            id: "   ".to_string(),
+            ..summary("blank")
+        },
+    ]);
+
+    assert_eq!(
+        sanitized,
+        vec![ConversationSummary {
+            id: "alpha".to_string(),
+            title: "Alpha title".to_string(),
+            preview: "Alpha preview".to_string(),
+            cwd: "/workspace".to_string(),
+            updated_at: 42,
+            status: "idle".to_string(),
+        }]
+    );
+}
+
+#[test]
+fn thread_cache_sanitizer_caps_entries_and_text_size() {
+    let long_text = "x".repeat(MAX_THREAD_CACHE_TEXT_CHARS + 50);
+    let conversations = (0..(MAX_THREAD_CACHE_ENTRIES + 5))
+        .map(|index| ConversationSummary {
+            id: format!("thread-{index}"),
+            title: long_text.clone(),
+            preview: long_text.clone(),
+            cwd: long_text.clone(),
+            updated_at: index as i64,
+            status: long_text.clone(),
+        })
+        .collect::<Vec<_>>();
+
+    let sanitized = sanitize_thread_cache(&conversations);
+
+    assert_eq!(sanitized.len(), MAX_THREAD_CACHE_ENTRIES);
+    assert_eq!(
+        sanitized[0].title.chars().count(),
+        MAX_THREAD_CACHE_TEXT_CHARS
+    );
+    assert_eq!(
+        sanitized[MAX_THREAD_CACHE_ENTRIES - 1].id,
+        format!("thread-{}", MAX_THREAD_CACHE_ENTRIES - 1)
+    );
 }
 
 #[test]

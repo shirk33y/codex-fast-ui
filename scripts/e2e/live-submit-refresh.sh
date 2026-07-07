@@ -14,7 +14,7 @@ fake_log="$artifact_dir/fake-app-server.log"
 ui_log="$artifact_dir/dx-serve.log"
 browser_log="$artifact_dir/agent-browser.log"
 dx_session_cache="$artifact_dir/dx-session-cache"
-dx_target_dir=".tmp/dx-targets/live-submit-refresh-e2e"
+dx_target_dir="target/dx-test/live-submit-refresh-e2e"
 
 fake_pid=0
 ui_pid=0
@@ -71,7 +71,7 @@ wait_for_http() {
   local url="$1"
   local pid="${2:-0}"
   local log_path="${3:-}"
-  local deadline=$((SECONDS + 90))
+  local deadline=$((SECONDS + 180))
   until curl -fsS "$url" >/dev/null 2>&1; do
     if [[ "$pid" != "0" ]] && ! kill -0 "$pid" 2>/dev/null; then
       printf 'server exited before %s became ready\n' "$url" >&2
@@ -263,6 +263,19 @@ check_plain_select() {
   assert_js_true "$label outside click closed" "!document.querySelector('[data-testid=\"composer-popup-select\"]')"
 }
 
+check_sidebar_thread_menu() {
+  run_browser_script \
+    "focus sidebar thread menu trigger" \
+    "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"]'); if (!row) throw new Error('missing sidebar thread row'); const select = row.querySelector('[data-testid=\"sidebar-thread-select\"]'); const trigger = row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (!select || !trigger) throw new Error('missing sidebar thread menu trigger'); select.focus(); trigger.focus();"
+  agent-browser press Enter >>"$browser_log" 2>&1
+  agent-browser wait 250 >>"$browser_log" 2>&1
+  assert_js_true "sidebar thread menu opens from keyboard" "(() => { const menu = document.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display !== 'none'); })()"
+  assert_js_true "sidebar thread menu only shows working archive action" "(() => { const menu = [...document.querySelectorAll('[data-testid=\"sidebar-thread-menu\"]')].find((candidate) => getComputedStyle(candidate).display !== 'none'); if (!menu) return false; const items = [...menu.querySelectorAll('[role=\"menuitem\"]')].map((item) => item.textContent.trim()); return items.length === 1 && items[0] === 'Archive chat'; })()"
+  agent-browser press Escape >>"$browser_log" 2>&1
+  agent-browser wait 250 >>"$browser_log" 2>&1
+  assert_js_true "sidebar thread menu closes on Escape" "(() => { const menu = document.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display === 'none'); })()"
+}
+
 fill_composer() {
   local prompt="$1"
   agent-browser fill '[data-testid="composer-prompt"]' "$prompt" >>"$browser_log" 2>&1
@@ -376,6 +389,7 @@ assert_js_true "composer prompt has stable test id" "document.querySelector('[da
 assert_js_true "composer send has stable test id" "document.querySelector('[data-testid=\"composer-send-button\"]')"
 check_searchable_select "Model"
 check_plain_select "Effort"
+check_sidebar_thread_menu
 assert_js_true "sidebar initially limits long project rows" "document.querySelectorAll('[data-testid=\"sidebar-thread-row\"]').length === 5"
 assert_js_true "hidden sidebar thread is not rendered before show more" "!document.querySelector('[data-thread-id=\"thread-extra-e2e-6\"]')"
 strict_browser_eval "(() => { const button=document.querySelector('[data-testid=\"sidebar-show-more\"]'); if (!button) throw new Error('missing show more button'); button.click(); return true; })()" >/dev/null

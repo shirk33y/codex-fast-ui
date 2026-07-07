@@ -1,3 +1,4 @@
+use crate::components::popup::use_outside_dismiss;
 use crate::types::{ConversationProject, ConversationSummary};
 use dioxus::html::Key;
 use dioxus::prelude::*;
@@ -345,10 +346,15 @@ fn ThreadRow(
     let active = selected && matches!(thread.status.as_str(), "active" | "running" | "in_progress");
     let thread_id_for_select = thread.id.clone();
     let thread_id_for_archive = thread.id.clone();
-    let thread_id_for_archive_key = thread.id.clone();
+    let root_id = format!("sidebar-thread-menu-{}", dom_id_suffix(&thread.id));
+    let menu_is_open = menu_open();
+    use_outside_dismiss(root_id.clone(), menu_open, move || {
+        menu_open.set(false);
+    });
 
     rsx! {
         div {
+            id: "{root_id}",
             class: "{row_class}",
             "data-testid": "sidebar-thread-row",
             "data-thread-id": "{thread.id}",
@@ -374,7 +380,8 @@ fn ThreadRow(
                     class: "flex size-6 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink",
                     type: "button",
                     aria_label: "Conversation actions",
-                    aria_expanded: "{menu_open()}",
+                    aria_expanded: menu_is_open,
+                    aria_haspopup: "menu",
                     "data-testid": "sidebar-thread-menu-trigger",
                     onclick: move |event| {
                         event.stop_propagation();
@@ -382,6 +389,7 @@ fn ThreadRow(
                     },
                     onkeydown: move |event| {
                         if event.key() == Key::Escape {
+                            event.stop_propagation();
                             menu_open.set(false);
                         }
                     },
@@ -394,37 +402,52 @@ fn ThreadRow(
                         circle { cx: "19", cy: "12", r: "1.7" }
                     }
                 }
-                if menu_open() {
-                    div {
-                        class: "absolute right-0 top-7 z-50 w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40",
-                        role: "menu",
-                        "data-testid": "sidebar-thread-menu",
-                        button {
-                            class: "flex h-9 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
-                            type: "button",
-                            role: "menuitem",
-                            onclick: move |event| {
+                div {
+                    class: "{sidebar_menu_class(menu_is_open)}",
+                    role: "menu",
+                    "data-testid": "sidebar-thread-menu",
+                    button {
+                        class: "flex h-9 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
+                        type: "button",
+                        role: "menuitem",
+                        onclick: move |event| {
+                            event.stop_propagation();
+                            menu_open.set(false);
+                            on_archive_thread.call(thread_id_for_archive.clone());
+                        },
+                        onkeydown: move |event| {
+                            if event.key() == Key::Escape {
                                 event.stop_propagation();
                                 menu_open.set(false);
-                                on_archive_thread.call(thread_id_for_archive.clone());
-                            },
-                            onkeydown: move |event| {
-                                if event.key() == Key::Escape {
-                                    menu_open.set(false);
-                                } else if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
-                                    event.prevent_default();
-                                    event.stop_propagation();
-                                    menu_open.set(false);
-                                    on_archive_thread.call(thread_id_for_archive_key.clone());
-                                }
-                            },
-                            "Archive chat"
-                        }
+                            }
+                        },
+                        "Archive chat"
                     }
                 }
             }
         }
     }
+}
+
+fn sidebar_menu_class(open: bool) -> &'static str {
+    if open {
+        "absolute right-0 top-7 z-50 block w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40"
+    } else {
+        "absolute right-0 top-7 z-50 hidden w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40"
+    }
+}
+
+fn dom_id_suffix(value: &str) -> String {
+    value
+        .chars()
+        .map(|ch| {
+            if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_') {
+                ch
+            } else {
+                '-'
+            }
+        })
+        .collect()
 }
 
 fn show_more_label(hidden_count: usize) -> String {

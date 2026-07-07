@@ -4,7 +4,7 @@ use crate::components::composer::{
 };
 use crate::types::{
     ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
-    PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, Turn,
+    PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn,
 };
 use dioxus::html::Key;
 use dioxus::prelude::*;
@@ -237,6 +237,7 @@ pub fn AppShell(
                         div { class: "mx-auto max-w-[52rem] px-4 py-1.5",
                             for (turn_index, turn) in visible_turns.iter().copied().enumerate() {
                                 TurnView {
+                                    key: "{turn_key(turn, turn_index)}",
                                     turn: turn.clone(),
                                     is_last: turn_index + 1 == visible_turns.len(),
                                     thread_status: thread_status.clone(),
@@ -302,6 +303,7 @@ fn PendingRequestsView(
             "data-testid": "pending-requests",
             for request in requests {
                 PendingRequestCard {
+                    key: "{pending_request_key(&request)}",
                     request,
                     on_respond,
                 }
@@ -411,6 +413,7 @@ fn PendingRequestDetails(
                 div { class: "mt-2 space-y-2",
                     for question in questions {
                         div { class: "space-y-1",
+                            key: "{question.id}",
                             div { class: "text-xs font-medium text-ink", "{question.header}" }
                             div { class: "text-xs text-muted", "{question.question}" }
                             if question.options.is_empty() {
@@ -429,6 +432,7 @@ fn PendingRequestDetails(
                                 div { class: "flex flex-wrap gap-1",
                                     for option in &question.options {
                                         button {
+                                            key: "{option.label}",
                                             class: "rounded border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
                                             type: "button",
                                             title: "{option.description}",
@@ -483,6 +487,7 @@ fn PendingRequestActions(
                 | PendingAppRequestKind::FileChangeApproval { decisions, .. } => rsx! {
                     for decision in decisions.iter().filter(|decision| visible_decision(decision)) {
                         button {
+                            key: "{decision}",
                             class: decision_button_class(decision),
                             type: "button",
                             onclick: {
@@ -720,8 +725,12 @@ fn TurnView(
                     content: turn.user_inputs.clone(),
                 }
             }
-            for item in &turn.items {
-                {crate::render::render_item_with_timing(item, active_elapsed_ms)}
+            for (item_index, item) in turn.items.iter().cloned().enumerate() {
+                TurnItemView {
+                    key: "{thread_item_key(&item, item_index)}",
+                    item,
+                    active_elapsed_ms,
+                }
             }
             if let Some(status_line) = status_line {
                 div { "data-testid": "turn-status-line",
@@ -732,6 +741,52 @@ fn TurnView(
             }
         }
     }
+}
+
+#[component]
+fn TurnItemView(item: ThreadItem, active_elapsed_ms: Option<i64>) -> Element {
+    crate::render::render_item_with_timing(&item, active_elapsed_ms)
+}
+
+fn turn_key(turn: &Turn, index: usize) -> String {
+    turn.turn_id
+        .as_deref()
+        .filter(|id| !id.trim().is_empty())
+        .map(|id| format!("turn:{id}"))
+        .unwrap_or_else(|| format!("turn-index:{index}"))
+}
+
+fn pending_request_key(request: &PendingAppRequest) -> String {
+    format!("pending:{}:{}", request.method, request.request_id)
+}
+
+fn thread_item_key(item: &ThreadItem, index: usize) -> String {
+    let item_id = match item {
+        ThreadItem::UserMessage { id, .. }
+        | ThreadItem::HookPrompt { id, .. }
+        | ThreadItem::AgentMessage { id, .. }
+        | ThreadItem::Reasoning { id, .. }
+        | ThreadItem::Plan { id, .. }
+        | ThreadItem::CommandExecution { id, .. }
+        | ThreadItem::FileChange { id, .. }
+        | ThreadItem::McpToolCall { id, .. }
+        | ThreadItem::DynamicToolCall { id, .. }
+        | ThreadItem::WebSearch { id, .. }
+        | ThreadItem::Sleep { id, .. }
+        | ThreadItem::ImageView { id, .. }
+        | ThreadItem::ImageGeneration { id, .. }
+        | ThreadItem::CollabAgentToolCall { id, .. }
+        | ThreadItem::SubAgentActivity { id, .. }
+        | ThreadItem::LifecycleNotice { id, .. }
+        | ThreadItem::EnteredReviewMode { id, .. }
+        | ThreadItem::ExitedReviewMode { id, .. } => Some(id.as_str()),
+        ThreadItem::ContextCompaction { id } => Some(id.as_str()),
+        ThreadItem::Raw { id, .. } => id.as_deref(),
+    };
+    item_id
+        .filter(|id| !id.trim().is_empty())
+        .map(|id| format!("item:{id}"))
+        .unwrap_or_else(|| format!("item-index:{index}"))
 }
 
 fn turn_status_line(

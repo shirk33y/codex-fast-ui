@@ -43,6 +43,11 @@
   servers with `scripts/stop-stale-dioxus.sh`. Old `dx serve`
   processes keep serving stale WASM/build overlays and have repeatedly made
   fixed code look broken.
+- If the browser reports `root is undefined`, `NS_ERROR_CORRUPTED_CONTENT`, or
+  a blocked `/wasm/codex-fast-ui.js` MIME type, suspect a stale generated
+  Dioxus `server-*` process before changing UI code. Run
+  `scripts/stop-stale-dioxus.sh`; if the error persists after a browser reload,
+  remove `.tmp/dx-session-cache` and `target/dx-dev` before restarting dev.
 - Preferred local restart:
   `scripts/dev.sh`
   (starts web by default, manages app-server, and uses `--hot-reload false`
@@ -54,15 +59,21 @@
   occupied; do not kill listeners on `10000`.
 - `dx serve` already owns filesystem watching. Keep test launches on `--watch
   true`, `--force-sequential true`, a per-test `--session-cache-dir`, and an
-  isolated `CARGO_TARGET_DIR` under `.tmp/`; do not wrap it in an extra
+  isolated `CARGO_TARGET_DIR` under `target/dx-test/`; do not wrap it in an extra
   cargo-watch loop.
+- Every script that starts `dx serve` for test or capture work, including
+  `.agents/scripts/`, must set both `CARGO_TARGET_DIR` and
+  `CARGO_BUILD_TARGET_DIR` to a per-script path under `target/dx-test/`.
+- `scripts/dev.sh` uses `target/dx-dev` for the interactive Dioxus target dir.
+  Dioxus appends its own `dx/` segment under `CARGO_TARGET_DIR`, so do not set
+  the default to `target/dx`; that creates confusing `target/dx/dx/...` paths.
 - `scripts/dev.sh` is guarded by `.tmp/dev.lock`. A second launcher must exit
   instead of starting another `dx serve`; this prevents the old launcher cleanup
   from killing the app-server underneath the new one.
 - `scripts/dev-launcher-test.sh` reproduces the duplicate-launcher failure mode
   by holding the lock and asserting that a second `scripts/dev.sh` exits fast.
   Its `dx serve` path must use a test-only `CODEX_FAST_UI_DX_TARGET_DIR`, never
-  the interactive `target/dx` tree.
+  the interactive `target/dx-dev` tree.
 - `public/codex-dioxus-ui-session.jsonl` is newline-delimited JSON. Keep the
   `.jsonl` extension; Dioxus tries to minify `.json` assets and reports JSONL as
   `Failed to minify json: trailing characters`.
@@ -146,8 +157,10 @@
   `scripts/stop-stale-dioxus.sh` and restart `dx serve` before
   trusting a DOM capture.
 - The conversation list is cached in browser `localStorage` under
-  `codex-fast-ui.conversations`. If the sidebar looks stale during debugging,
-  clear that key or hard-reload before chasing renderer issues.
+  `codex-fast-ui.conversations.v2`. The legacy
+  `codex-fast-ui.conversations` key is intentionally ignored and removed on
+  load/save because stale Waterfox Flatpak profile storage has reproduced
+  browser-only startup failures that survive Ctrl+Shift+R.
 - Thread selection is mirrored into the browser URL as `?thread=<id>`. When
   debugging selection or back/forward behavior, inspect the query string first.
 - Treat the DOM capture as a test artifact, not a source file. Store raw/live

@@ -10,6 +10,7 @@ cd "$repo_root"
 artifact_dir=".agents/artifacts/0081-real-app-server-fake-llm-e2e"
 codex_home="$artifact_dir/codex-home"
 dx_session_cache="$artifact_dir/dx-session-cache"
+dx_target_dir="target/dx-test/real-app-server-fake-llm-e2e"
 llm_log="$artifact_dir/fake-responses-api.log"
 app_log="$artifact_dir/app-server.log"
 ui_log="$artifact_dir/dx-serve.log"
@@ -168,7 +169,8 @@ trap cleanup EXIT INT TERM
 mkdir -p "$artifact_dir"
 : >"$llm_log"
 : >"$ui_log"
-rm -rf "$codex_home" "$dx_session_cache"
+rm -rf "$codex_home" "$dx_session_cache" "$dx_target_dir"
+mkdir -p "$dx_target_dir"
 
 if [[ -z "$ui_port" ]]; then
   ui_port="$(pick_free_port 10110)"
@@ -196,6 +198,8 @@ start_app_server
 
 scripts/build-tailwind.sh >>"$ui_log" 2>&1
 CODEX_APP_SERVER_WS="ws://127.0.0.1:${app_port}" \
+  CARGO_TARGET_DIR="$dx_target_dir" \
+  CARGO_BUILD_TARGET_DIR="$dx_target_dir" \
   RUST_LOG="${RUST_LOG:-codex_fast_ui=debug,warn}" \
   setsid dx serve \
     --web \

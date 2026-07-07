@@ -16,7 +16,7 @@ app_server_addr="${CODEX_APP_SERVER_ADDR:-127.0.0.1}"
 app_server_port="${CODEX_APP_SERVER_PORT:-4500}"
 app_server_ws="ws://${app_server_addr}:${app_server_port}"
 dx_session_cache="${CODEX_FAST_UI_DX_SESSION_CACHE:-.tmp/dx-session-cache}"
-dx_target_dir="${CODEX_FAST_UI_DX_TARGET_DIR:-${CARGO_TARGET_DIR:-target/dx}}"
+dx_target_dir="${CODEX_FAST_UI_DX_TARGET_DIR:-${CARGO_TARGET_DIR:-target/dx-dev}}"
 watchdog_initial_delay="${CODEX_FAST_UI_WATCHDOG_DELAY:-2}"
 watchdog_max_delay="${CODEX_FAST_UI_WATCHDOG_MAX_DELAY:-30}"
 watchdog_fast_window="${CODEX_FAST_UI_WATCHDOG_FAST_WINDOW:-10}"
@@ -145,11 +145,19 @@ case "$mode" in
     : >"$log_file"
     run_without_dev_lock scripts/stop-stale-dioxus.sh
     printf 'codex-fast-ui web UI: %s\n' "$web_url"
-    mkdir -p "$dx_session_cache" "$dx_target_dir"
+    mkdir -p "$dx_session_cache"
+    dx_env=(
+      "CODEX_APP_SERVER_WS=${CODEX_APP_SERVER_WS:-$app_server_ws}"
+    )
+    if [[ -n "$dx_target_dir" ]]; then
+      mkdir -p "$dx_target_dir"
+      dx_env+=(
+        "CARGO_TARGET_DIR=$dx_target_dir"
+        "CARGO_BUILD_TARGET_DIR=$dx_target_dir"
+      )
+    fi
     watch_ui "web UI" env \
-      "CARGO_TARGET_DIR=$dx_target_dir" \
-      "CARGO_BUILD_TARGET_DIR=$dx_target_dir" \
-      "CODEX_APP_SERVER_WS=${CODEX_APP_SERVER_WS:-$app_server_ws}" \
+      "${dx_env[@]}" \
       dx serve \
       --web \
       --port "$web_port" \

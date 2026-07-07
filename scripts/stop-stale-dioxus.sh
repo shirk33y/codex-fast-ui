@@ -6,7 +6,10 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 lock_file="$repo_root/.tmp/dev.lock"
 pid_file="$repo_root/.tmp/dev.pid"
-dx_target_dir="${CODEX_FAST_UI_DX_TARGET_DIR:-${CARGO_TARGET_DIR:-target/dx}}"
+dx_target_input="${CODEX_FAST_UI_DX_TARGET_DIR:-${CARGO_TARGET_DIR:-target/dx-dev}}"
+dx_target_dir="$dx_target_input"
+# Keep this only to clean up processes launched before the dx-dev/dx-test split.
+legacy_dx_target_dir="$repo_root/target/dx"
 found=0
 
 case "$dx_target_dir" in
@@ -14,6 +17,9 @@ case "$dx_target_dir" in
   *) dx_target_dir="$repo_root/$dx_target_dir" ;;
 esac
 dx_target_dir="$(readlink -m "$dx_target_dir" 2>/dev/null || printf '%s' "$dx_target_dir")"
+legacy_dx_target_dir="$(readlink -m "$legacy_dx_target_dir" 2>/dev/null || printf '%s' "$legacy_dx_target_dir")"
+dx_target_rel="$(realpath --relative-to="$repo_root" "$dx_target_dir" 2>/dev/null || true)"
+legacy_dx_target_rel="$(realpath --relative-to="$repo_root" "$legacy_dx_target_dir" 2>/dev/null || true)"
 
 is_self_or_ancestor() {
   local candidate="$1"
@@ -35,10 +41,17 @@ find_dx_serve() {
 }
 
 find_dioxus_generated_servers() {
-  local pid command
+  local pid command cwd
   while read -r pid command; do
     [[ -n "${pid:-}" ]] || continue
-    if [[ "$command" == *"$dx_target_dir/"*"/server-"* ]]; then
+    cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+    if [[ "$command" == *"$dx_target_dir/"*"/server-"* || "$command" == *"$legacy_dx_target_dir/"*"/server-"* ]]; then
+      printf '%s %s\n' "$pid" "$command"
+    elif [[ "$cwd" == "$repo_root" && -n "${dx_target_rel:-}" && "$dx_target_rel" != ..* && "$command" == *"$dx_target_rel/"*"/server-"* ]]; then
+      printf '%s %s\n' "$pid" "$command"
+    elif [[ "$cwd" == "$repo_root" && -n "${legacy_dx_target_rel:-}" && "$legacy_dx_target_rel" != ..* && "$command" == *"$legacy_dx_target_rel/"*"/server-"* ]]; then
+      printf '%s %s\n' "$pid" "$command"
+    elif [[ "$cwd" == "$repo_root" && "$dx_target_input" != /* && "$command" == *"$dx_target_input/"*"/server-"* ]]; then
       printf '%s %s\n' "$pid" "$command"
     fi
   done < <(ps -eo pid=,args=)

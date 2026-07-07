@@ -1,3 +1,4 @@
+use crate::components::popup::use_outside_dismiss;
 use crate::platform;
 use crate::types::{user_input_text, ModelSummary, ThreadItem, Turn, UserInput};
 use base64::Engine as _;
@@ -98,6 +99,7 @@ pub fn Composer(
                     div { class: "flex flex-wrap gap-2 px-2 pt-2", "data-testid": "composer-attachments",
                         for (index, attachment) in current_attachments.iter().cloned().enumerate() {
                             ComposerAttachmentPreview {
+                                key: "{attachment_draft_key(&attachment, index)}",
                                 attachment,
                                 on_remove: move |_| {
                                     let mut drafts = attachment_drafts.write();
@@ -295,6 +297,14 @@ fn can_submit_prompt(prompt: &str, attachments: &[AttachmentDraft]) -> bool {
     !prompt.trim().is_empty() || !attachments.is_empty()
 }
 
+fn attachment_draft_key(attachment: &AttachmentDraft, index: usize) -> String {
+    format!(
+        "draft:{index}:{}:{}",
+        attachment.name,
+        attachment.data_url.len()
+    )
+}
+
 fn attachment_inputs(attachments: Vec<AttachmentDraft>) -> Vec<UserInput> {
     attachments
         .into_iter()
@@ -379,7 +389,7 @@ pub fn ComposerPopupSelect(
             platform::focus_element_by_id_deferred(search_id.clone());
         });
     }
-    use_select_outside_dismiss(root_id.clone(), open, move || {
+    use_outside_dismiss(root_id.clone(), open, move || {
         query.set(String::new());
         open.set(false);
     });
@@ -460,6 +470,7 @@ pub fn ComposerPopupSelect(
                         } else {
                             for choice in visible_options.into_iter() {
                                 button {
+                                    key: "{choice.value}",
                                     class: "{select_option_class(choice.value == selected_value)}",
                                     type: "button",
                                     role: "option",
@@ -491,67 +502,6 @@ pub fn ComposerPopupSelect(
             }
         }
     }
-}
-
-// Closely adapted from DioxusLabs/components outside-dismiss behavior:
-// https://github.com/DioxusLabs/components/blob/ff5198207a3a822d344401cfcb704f180591d2e3/primitives/src/lib.rs#L187-L206
-#[cfg(target_arch = "wasm32")]
-fn use_select_outside_dismiss(
-    root_id: String,
-    open: Signal<bool>,
-    on_dismiss: impl FnMut() + Clone + 'static,
-) {
-    use_effect_with_cleanup(move || {
-        if !open() {
-            return Box::new(|| {}) as Box<dyn FnOnce()>;
-        }
-        let mut eval = dioxus::document::eval(
-            "const id = await dioxus.recv();
-            const f = e => {
-                const root = document.getElementById(id);
-                if (root && !root.contains(e.target)) dioxus.send(true);
-            };
-            document.addEventListener('pointerdown', f, true);
-            document.addEventListener('focusin', f, true);
-            await dioxus.recv();
-            document.removeEventListener('pointerdown', f, true);
-            document.removeEventListener('focusin', f, true);",
-        );
-        let _ = eval.send(root_id.clone());
-        let mut on_dismiss = on_dismiss.clone();
-        spawn(async move {
-            while let Ok(true) = eval.recv().await {
-                on_dismiss();
-            }
-        });
-        Box::new(move || {
-            let _ = eval.send(true);
-        })
-    });
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn use_select_outside_dismiss(
-    _root_id: String,
-    _open: Signal<bool>,
-    _on_dismiss: impl FnMut() + Clone + 'static,
-) {
-}
-
-#[cfg(target_arch = "wasm32")]
-fn use_effect_with_cleanup<F: FnMut() -> C + 'static, C: FnOnce() + 'static>(mut effect: F) {
-    let mut cleanup = use_hook(|| CopyValue::new(None as Option<C>));
-    use_effect(move || {
-        if let Some(cleanup) = cleanup.take() {
-            cleanup();
-        }
-        cleanup.set(Some(effect()));
-    });
-    use_drop(move || {
-        if let Some(cleanup) = cleanup.take() {
-            cleanup();
-        }
-    });
 }
 
 fn select_option_class(selected: bool) -> &'static str {

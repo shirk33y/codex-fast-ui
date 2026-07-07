@@ -46,8 +46,11 @@ pub fn CollabAgentView(
                 }
                 if !details.is_empty() {
                     div { class: "mt-1 space-y-0.5 pl-4 text-[11px] text-faint",
-                        for detail in details {
-                            div { "{detail}" }
+                        for (detail_index, detail) in details.into_iter().enumerate() {
+                            div {
+                                key: "{detail_index}:{detail}",
+                                "{detail}"
+                            }
                         }
                     }
                 }

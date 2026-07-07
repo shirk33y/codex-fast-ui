@@ -13,15 +13,16 @@ published crate is not a stable target for this repo:
   tried first against this repo's `dioxus = 0.8.0-alpha.0`.
 - Local spike result: PR `#278` at
   `ff5198207a3a822d344401cfcb704f180591d2e3` compiles in this repo and can be
-  used from repo `rsx!`, including `DropdownMenuItem::on_select`; Cargo still
-  pulls a parallel Dioxus 0.7.x stack through the primitive crate, so keep this
-  dependency pinned and revisit when the upstream crate is actually 0.8-native.
+  used from repo `rsx!`, including `DropdownMenuItem::on_select`; runtime
+  validation later showed Cargo pulls a parallel Dioxus 0.7.x stack through the
+  primitive crate. The dependency was removed and only the minimal
+  outside-dismiss behavior was copied locally.
 - Follow-up implementation result: primitive `DropdownMenuItem` was not a good
   fit for searchable model/project selects because its roving-focus
   ownership fights the search input focus. Those selects now keep local option
   buttons and copy only the primitive outside-dismiss pattern; effort uses the
-  same local popup without search, and the sidebar thread menu still uses
-  `DropdownMenu`.
+  same local popup without search, and the sidebar thread menu now uses the
+  same local outside-dismiss helper.
 - `dioxus-nox` is not a full replacement: it targets 0.7.x, has select-like
   pieces, and lacks dropdown-menu/popover coverage.
 - `floating-ui-core` may help positioning only; it is not a full headless UI
@@ -42,9 +43,10 @@ published crate is not a stable target for this repo:
     outside-dismiss behavior
   - [x] sidebar thread menu
   - [ ] future project action menus, if any are added
-- [ ] If the PR branch does not compile cleanly, copy/vendor only the minimal
-  primitive pattern needed for dropdown/popover/select rather than adding a
-  registry dependency.
+- [x] Copy/vendor only the minimal primitive pattern needed for
+  dropdown/popover/select rather than adding a registry dependency. The full
+  `dioxus-primitives` dependency was removed because it mixed Dioxus 0.7.x with
+  the app's Dioxus 0.8 alpha runtime.
 - [x] Keep all styling local with Tailwind classes; primitive code should own
   behavior only where it does not break searchable input focus. The current
   select overlay owns search focus locally and uses primitive-derived
@@ -58,13 +60,14 @@ published crate is not a stable target for this repo:
   tooling, not the required repo E2E path.
 - [x] Record source permalinks if any primitive code is copied or closely
   adapted.
-  No primitive code was copied; dependency is pinned by git rev.
+  The outside-dismiss helper in `src/components/popup.rs` records the upstream
+  permalink.
 
 ## Acceptance
 
 - Model, effort, project, and sidebar menus share the same visual language;
-  model/project searchable selects and effort plain select use a small local
-  behavior layer, while the sidebar menu uses `DropdownMenu`.
+  model/project searchable selects, effort plain select, and sidebar menu use a
+  small local behavior layer.
 - Menus are keyboard-usable and close on outside click/Escape.
 - No dead visible menu rows are introduced.
 - Full verification is run once near the end, not after every small edit.
