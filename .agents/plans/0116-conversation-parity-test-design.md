@@ -116,9 +116,14 @@ Primary comparison shape:
 Useful existing inputs and helpers:
 
 - `.agents/scripts/0007-normalize-dom.mjs`: DOM block extraction and
-  canonicalization.
+  canonicalization prior art only. It is an early heuristic script with
+  hardcoded selectors; audit it for small reusable ideas, but do not build the
+  scorer by extending it blindly.
 - `.agents/scripts/0008-compare-conversation-rendering.mjs`: current
-  item-to-DOM comparison model; extend this into the first semantic scorer.
+  item-to-DOM comparison prototype. It is useful for understanding the old
+  static-file comparison shape, but it has hardcoded artifact defaults and no
+  auditable rule manifest. Prefer a new manifest-backed script; borrow only
+  small normalization or reporting helpers after review.
 - `.agents/scripts/0093-conversation-parity-coverage.mjs`: keep as a broad
   coverage gate, not as the per-fixture semantic scorer.
 - `.agents/artifacts/0144-tui-rendered-block-inventory.md`: source-backed TUI
