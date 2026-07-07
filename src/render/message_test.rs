@@ -66,3 +66,48 @@ fn user_message_attachments_extract_browser_renderable_images() {
     assert_eq!(attachments[2].label, "b.png");
     assert_eq!(attachments[2].source, None);
 }
+
+#[test]
+fn user_message_attachments_match_tui_image_only_inputs() {
+    // Upstream TUI maps app-server user inputs to visible attachments for
+    // Image/LocalImage only:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/user_messages.rs#L601-L640
+    let attachments = user_message_attachments(&[
+        UserInput::Text {
+            text: "review this".to_string(),
+            text_elements: Vec::new(),
+        },
+        UserInput::Image {
+            url: "https://example.com/remote.png".to_string(),
+            detail: None,
+        },
+        UserInput::LocalImage {
+            path: "/workspace/local.png".to_string(),
+            detail: None,
+        },
+        UserInput::Skill {
+            name: "demo".to_string(),
+            path: "/workspace/.codex/skills/demo/SKILL.md".to_string(),
+        },
+        UserInput::Mention {
+            name: "repo".to_string(),
+            path: "app://repo".to_string(),
+        },
+        UserInput::Other {
+            kind: "file".to_string(),
+            data: serde_json::json!({
+                "type": "file",
+                "path": "/workspace/Cargo.toml",
+                "label": "Cargo.toml",
+            }),
+        },
+    ]);
+
+    assert_eq!(
+        attachments
+            .iter()
+            .map(|attachment| attachment.label.as_str())
+            .collect::<Vec<_>>(),
+        vec!["remote.png", "local.png"]
+    );
+}

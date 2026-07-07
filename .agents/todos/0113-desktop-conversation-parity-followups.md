@@ -179,6 +179,19 @@
   Verify Desktop treatment of image/file attachments in user messages, queued
   prompts, and app-server history. Add parser/render tests for summaries and
   failure states before visual polish.
+  - [x] App-server history image-attachment parity is covered in
+    `user_message_attachments_match_tui_image_only_inputs`: visible user
+    attachments follow TUI semantics for `UserInput`, where `Image` and
+    `LocalImage` become attachment previews while `Skill`/`Mention` are prompt
+    context and unknown forward-compatible `Other` values stay hidden until a
+    real app-server file contract exists. Upstream references:
+    https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/user_messages.rs#L601-L640,
+    https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/composer_submission.rs#L1328-L1369.
+  - Remaining: Desktop composer file cards and queued prompt attachment
+    summaries are separate from app-server `UserInput` history. Do not render
+    generic `Other { kind: "file" }` as a visible attachment until the app-server
+    adapter exposes a real file attachment contract with open/remove/error
+    behavior.
 
 - [ ] Final parity audit artifact.
   Re-run `.agents/scripts/0093-conversation-parity-coverage.mjs
