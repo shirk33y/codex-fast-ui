@@ -1,10 +1,12 @@
 use super::{
-    composer_is_disabled, empty_thread_message, notice_class, selected_project_label,
-    status_dot_class, stop_turn_action, turn_active_elapsed_ms, turn_status_line,
-    visible_header_thread_status, AppNoticeTone,
+    composer_is_disabled, empty_thread_is_loading, empty_thread_message, notice_class,
+    pending_request_has_fallback_action, selected_project_label, status_dot_class,
+    stop_turn_action, turn_active_elapsed_ms, turn_status_line, visible_header_thread_status,
+    AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
-use crate::types::Turn;
+use crate::types::{PendingAppRequest, PendingAppRequestKind, Turn};
+use serde_json::json;
 
 #[test]
 fn status_dot_highlights_active_states() {
@@ -18,6 +20,25 @@ fn status_dot_highlights_active_states() {
 fn notice_class_distinguishes_info_and_error() {
     assert!(notice_class(&AppNoticeTone::Info).contains("text-ink"));
     assert!(notice_class(&AppNoticeTone::Error).contains("text-bad"));
+}
+
+#[test]
+fn raw_pending_request_has_no_fake_action() {
+    let raw = PendingAppRequest {
+        request_id: 1,
+        method: "unknown/request".to_string(),
+        title: "Unknown request".to_string(),
+        body: "Unknown request payload".to_string(),
+        thread_id: Some("thread-1".to_string()),
+        turn_id: None,
+        item_id: None,
+        kind: PendingAppRequestKind::Raw {
+            method: "unknown/request".to_string(),
+        },
+        raw_params: json!({"x": 1}),
+    };
+
+    assert!(!pending_request_has_fallback_action(&raw));
 }
 
 #[test]
@@ -205,6 +226,13 @@ fn empty_selected_thread_shows_loading_instead_of_missing_data() {
     let message = empty_thread_message(true, Some("thread-123"), None, None, false);
 
     assert_eq!(message, "Thread is loading.");
+    assert!(empty_thread_is_loading(
+        true,
+        Some("thread-123"),
+        None,
+        None,
+        false
+    ));
 }
 
 #[test]
@@ -212,6 +240,13 @@ fn empty_idle_thread_is_distinct_from_loading() {
     let message = empty_thread_message(true, Some("thread-123"), Some("idle"), None, false);
 
     assert_eq!(message, "Thread has no messages yet.");
+    assert!(!empty_thread_is_loading(
+        true,
+        Some("thread-123"),
+        Some("idle"),
+        None,
+        false
+    ));
 }
 
 #[test]

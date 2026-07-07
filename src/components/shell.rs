@@ -49,6 +49,7 @@ pub fn AppShell(
     conversations: Vec<ConversationSummary>,
     selected_thread_id: Option<String>,
     list_error: Option<String>,
+    list_loading: bool,
     sidebar_search_query: String,
     models: Vec<ModelSummary>,
     selected_model: String,
@@ -67,6 +68,7 @@ pub fn AppShell(
     on_select_thread: EventHandler<String>,
     on_archive_thread: EventHandler<String>,
     on_sidebar_search: EventHandler<String>,
+    on_retry_thread_list: EventHandler<()>,
     on_select_project: EventHandler<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
@@ -119,12 +121,14 @@ pub fn AppShell(
                 conversations,
                 selected_thread_id: selected_thread_id.clone(),
                 list_error,
+                list_loading,
                 search_query: sidebar_search_query,
                 new_chat_active,
                 on_new_chat,
                 on_select_thread,
                 on_archive_thread,
                 on_search: on_sidebar_search,
+                on_retry_list: on_retry_thread_list,
             }
 
             div { class: "relative flex flex-1 flex-col min-w-0 bg-conversation-shell",
@@ -205,14 +209,28 @@ pub fn AppShell(
                         }
                     } else if visible_turns.is_empty() {
                         div { class: "flex items-center justify-center h-full",
-                            div { class: "text-sm text-muted",
-                                {empty_thread_message(
+                            if empty_thread_is_loading(
+                                turns.is_empty(),
+                                selected_thread_id.as_deref(),
+                                thread_status.as_deref(),
+                                list_error_for_empty.as_deref(),
+                                conversations_empty,
+                            ) {
+                                div {
+                                    class: "size-4 rounded-full border-2 border-muted border-t-ink animate-spin",
+                                    aria_label: "Loading thread",
+                                    "data-testid": "thread-loading-spinner",
+                                }
+                            } else {
+                                div { class: "text-sm text-muted",
+                                    {empty_thread_message(
                                     turns.is_empty(),
                                     selected_thread_id.as_deref(),
                                     thread_status.as_deref(),
                                     list_error_for_empty.as_deref(),
                                     conversations_empty,
-                                )}
+                                    )}
+                                }
                             }
                         }
                     } else {
@@ -492,6 +510,7 @@ fn PendingRequestActions(
                         "Submit"
                     }
                 },
+                _ if !pending_request_has_fallback_action(&request) => rsx! {},
                 _ => rsx! {
                     span {
                         class: "rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
@@ -596,6 +615,16 @@ fn decision_button_class(decision: &str) -> &'static str {
     }
 }
 
+fn pending_request_has_fallback_action(request: &PendingAppRequest) -> bool {
+    !matches!(
+        request.kind,
+        PendingAppRequestKind::CommandApproval { .. }
+            | PendingAppRequestKind::FileChangeApproval { .. }
+            | PendingAppRequestKind::RequestUserInput { .. }
+            | PendingAppRequestKind::Raw { .. }
+    )
+}
+
 fn status_dot_class(status: &str) -> &'static str {
     match status {
         "running" | "waiting on approval" | "waiting on input" => {
@@ -641,6 +670,20 @@ fn empty_thread_message(
         Some("system error") => "Conversation failed to load.",
         _ => "Thread is loading.",
     }
+}
+
+fn empty_thread_is_loading(
+    no_turns_loaded: bool,
+    selected_thread_id: Option<&str>,
+    thread_status: Option<&str>,
+    list_error: Option<&str>,
+    conversations_empty: bool,
+) -> bool {
+    no_turns_loaded
+        && selected_thread_id.is_some()
+        && list_error.is_none()
+        && !conversations_empty
+        && !matches!(thread_status, Some("idle" | "system error"))
 }
 
 #[cfg(test)]

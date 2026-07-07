@@ -17,6 +17,7 @@ User requested `.agets/todos`; this file uses the project-standard `.agents/todo
 - Live frames already update and persist the sidebar cache through `apply_live_thread_list_frames_to_signal`.
 - Selected thread content is not cached client-side. `read_thread` always calls `thread/read` with `includeTurns: true`; live output is held only in `LiveThreadSnapshot`.
 - Search currently uses local filtering over cached conversations as a fallback and server `thread/search`/`thread/list` for fresh results.
+- When switching to a known thread that has no `LiveThreadSnapshot`, the UI can only wait for `thread/read`; do not show text like `Thread is loading` for this transient state. Use a small thread skeleton/spinner now, and consider a full selected-thread cache only after measuring `thread/read` latency.
 
 Key repo files:
 

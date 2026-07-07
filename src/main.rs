@@ -135,7 +135,7 @@ fn app() -> Element {
 #[component]
 fn AppContent() -> Element {
     let models = use_resource(app_server::list_models);
-    let cached_threads = use_signal(Vec::<ConversationSummary>::new);
+    let cached_threads = use_signal(load_thread_cache);
     let initial_thread_id = initial_thread_id_from_url();
     let mut selected_thread_id = use_signal(|| initial_thread_id.clone());
     let mut sidebar_search_query = use_signal(String::new);
@@ -225,10 +225,6 @@ fn AppContent() -> Element {
         let mut selected_thread_id = selected_thread_id;
         move || {
             let thread_list = threads.read().clone();
-            if cached_threads.peek().is_empty() {
-                cached_threads.set(load_thread_cache());
-            }
-
             let current_selection = { selected_thread_id.peek().clone() };
             let protected_selection = protected_thread_id
                 .peek()
@@ -315,7 +311,7 @@ fn AppContent() -> Element {
     });
 
     let cached_threads_snapshot = cached_threads.read().clone();
-    let conversations: Vec<ConversationSummary> = match thread_list {
+    let conversations: Vec<ConversationSummary> = match &thread_list {
         Some(Ok(list)) => conversations_for_sidebar(
             Some(&list),
             &cached_threads_snapshot,
@@ -366,6 +362,7 @@ fn AppContent() -> Element {
         Some(Err(err)) => Some(app_server::user_facing_error_message(err)),
         _ => None,
     };
+    let list_loading = thread_list.is_none();
     let (model_list, model_error): (Vec<ModelSummary>, Option<String>) = match model_result {
         Some(Ok(response)) => (response.models, response.error),
         Some(Err(err)) => (
@@ -413,6 +410,7 @@ fn AppContent() -> Element {
             conversations,
             selected_thread_id: selected_thread_id.read().clone(),
             list_error,
+            list_loading,
             sidebar_search_query: sidebar_search_query.read().clone(),
             models: model_list,
             selected_model: selected_model.read().clone(),
@@ -479,6 +477,10 @@ fn AppContent() -> Element {
             },
             on_sidebar_search: move |search_query: String| {
                 sidebar_search_query.set(search_query);
+            },
+            on_retry_thread_list: move |_| {
+                let mut threads_resource = threads;
+                threads_resource.restart();
             },
             on_select_project: move |cwd: String| {
                 selected_new_chat_cwd.set(optional_string(cwd));

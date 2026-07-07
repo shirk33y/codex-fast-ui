@@ -23,12 +23,14 @@ pub fn Sidebar(
     conversations: Vec<ConversationSummary>,
     selected_thread_id: Option<String>,
     list_error: Option<String>,
+    list_loading: bool,
     search_query: String,
     new_chat_active: bool,
     on_new_chat: EventHandler<Option<String>>,
     on_select_thread: EventHandler<String>,
     on_archive_thread: EventHandler<String>,
     on_search: EventHandler<String>,
+    on_retry_list: EventHandler<()>,
 ) -> Element {
     #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
     let mut relative_time_now = use_signal(now_seconds);
@@ -94,12 +96,6 @@ pub fn Sidebar(
                 }
             }
 
-            if let Some(err) = list_error {
-                div { class: "mx-2.5 mb-3 rounded border border-sidebar-line bg-sidebar-active px-3 py-2 text-xs text-sidebar-muted",
-                    div { class: "line-clamp-4", "{err}" }
-                }
-            }
-
             div {
                 class: "mx-2.5 mb-3 flex h-9 min-h-9 shrink-0 items-center gap-2 rounded-lg border border-sidebar-line bg-sidebar-active px-2 text-sidebar-muted",
                 style: "height: 2.25rem; min-height: 2.25rem;",
@@ -140,11 +136,21 @@ pub fn Sidebar(
 
             nav { class: "px-2.5 pb-4",
                 if project_rows.is_empty() {
-                    div { class: "px-2 py-3 text-xs text-sidebar-muted",
-                        if is_searching {
-                            "No matching conversations."
-                        } else {
-                            "No conversations loaded."
+                    SidebarEmptyState {
+                        is_searching,
+                        list_error: list_error.clone(),
+                        list_loading,
+                        on_retry: on_retry_list,
+                    }
+                } else if let Some(_err) = list_error {
+                    div { class: "mb-2 flex items-center gap-1 px-2 text-xs text-sidebar-muted",
+                        span { "Error loading chats" }
+                        button {
+                            class: "cursor-pointer text-sidebar-ink hover:text-ink",
+                            type: "button",
+                            "data-testid": "sidebar-retry-list",
+                            onclick: move |_| on_retry_list.call(()),
+                            "Retry"
                         }
                     }
                 }
@@ -174,6 +180,41 @@ pub fn Sidebar(
                         on_new_chat,
                         on_archive_thread,
                     }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn SidebarEmptyState(
+    is_searching: bool,
+    list_error: Option<String>,
+    list_loading: bool,
+    on_retry: EventHandler<()>,
+) -> Element {
+    rsx! {
+        div {
+            class: "px-2 py-3 text-xs text-sidebar-muted",
+            "data-loading": "{list_loading}",
+            if let Some(_err) = list_error {
+                div { class: "flex items-center gap-1",
+                    span { "Error loading chats" }
+                    button {
+                        class: "cursor-pointer text-sidebar-ink hover:text-ink",
+                        type: "button",
+                        "data-testid": "sidebar-retry-list",
+                        onclick: move |_| on_retry.call(()),
+                        "Retry"
+                    }
+                }
+            } else if is_searching {
+                "No matching conversations."
+            } else {
+                span {
+                    class: "inline-block size-3 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin",
+                    aria_label: "Loading chats",
+                    "data-testid": "sidebar-loading-spinner",
                 }
             }
         }
