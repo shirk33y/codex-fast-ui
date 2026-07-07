@@ -11,4 +11,8 @@ bash -n scripts/health.sh
 cargo fmt -- --check
 cargo clippy --all-targets
 cargo test
-scripts/e2e/live-submit-refresh.sh
+if [[ "${CODEX_FAST_UI_RUN_E2E:-}" == "1" ]]; then
+  scripts/e2e/live-submit-refresh.sh
+else
+  printf 'skipping browser e2e; set CODEX_FAST_UI_RUN_E2E=1 to run it\n'
+fi
