@@ -1885,7 +1885,14 @@ fn live_stream_turn_aborted_marks_turn_interrupted() {
         turns: vec![Turn {
             user_message: Some("stop".to_string()),
             user_inputs: Vec::new(),
-            items: Vec::new(),
+            items: vec![ThreadItem::Raw {
+                id: Some("hook:hook-1".to_string()),
+                label: "hook".to_string(),
+                data: json!({
+                    "status": "started",
+                    "run": {"id": "hook-1", "name": "pre-command"}
+                }),
+            }],
             turn_id: Some("turn-1".to_string()),
             status: None,
             work_duration_ms: None,
@@ -1909,6 +1916,11 @@ fn live_stream_turn_aborted_marks_turn_interrupted() {
     assert_eq!(snapshot.turns[0].status.as_deref(), Some("interrupted"));
     assert_eq!(snapshot.turns[0].work_duration_ms, Some(2_500));
     assert_eq!(snapshot.turns[0].active_started_at_ms, None);
+    // Upstream parity: https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs#L2537-L2560
+    assert!(matches!(
+        snapshot.turns[0].items.first(),
+        Some(ThreadItem::Raw { data, .. }) if data["status"] == "interrupted"
+    ));
 }
 
 #[test]

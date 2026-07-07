@@ -83,6 +83,10 @@
   match upstream semantics. Existing `turn_aborted` and warning/error event
   coverage is the base; add missing interaction tests only where user-visible
   behavior differs.
+  - [x] Covered visible interrupt cleanup for running hook/raw items and changed
+    interrupted turn copy to "Interrupted after ..." for completed interrupted
+    turns. Upstream reference:
+    https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs#L2537-L2560
 
 - [ ] Attachment rendering parity.
   Verify Desktop treatment of image/file attachments in user messages, queued

@@ -800,7 +800,7 @@ fn turn_status_line(
         turn_status.map(normalized_status_key).as_deref(),
         Some("interrupted" | "aborted")
     ) {
-        return Some(progress_status_line("Interrupted", work_duration_ms));
+        return Some(interrupted_status_line(work_duration_ms));
     }
     if matches!(
         turn_status.map(normalized_status_key).as_deref(),
@@ -850,6 +850,13 @@ fn progress_status_line(label: &str, work_duration_ms: Option<i64>) -> String {
     match work_duration_ms {
         Some(duration_ms) => format!("{label} for {}", fmt_duration(duration_ms)),
         None => label.to_string(),
+    }
+}
+
+fn interrupted_status_line(work_duration_ms: Option<i64>) -> String {
+    match work_duration_ms {
+        Some(duration_ms) => format!("Interrupted after {}", fmt_duration(duration_ms)),
+        None => "Interrupted".to_string(),
     }
 }
 

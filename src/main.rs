@@ -2035,6 +2035,7 @@ fn apply_live_turn_aborted(snapshot: &mut LiveThreadSnapshot, params: &serde_jso
     };
     turn.status = Some("interrupted".to_string());
     turn.active_started_at_ms = None;
+    interrupt_started_raw_items(turn);
     if let Some(duration_ms) = params
         .get("turn")
         .and_then(|turn| turn.get("durationMs"))
@@ -2044,6 +2045,17 @@ fn apply_live_turn_aborted(snapshot: &mut LiveThreadSnapshot, params: &serde_jso
         turn.work_duration_ms = Some(duration_ms);
     }
     true
+}
+
+fn interrupt_started_raw_items(turn: &mut Turn) {
+    for item in &mut turn.items {
+        let ThreadItem::Raw { data, .. } = item else {
+            continue;
+        };
+        if data.get("status").and_then(serde_json::Value::as_str) == Some("started") {
+            data["status"] = serde_json::Value::String("interrupted".to_string());
+        }
+    }
 }
 
 fn apply_live_turn_completed(
