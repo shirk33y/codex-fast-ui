@@ -18,6 +18,11 @@
   - `mcp_tool_call_end_preserves_invocation_result_context_and_duration`
   - `mcp_tool_call_end_preserves_error_result`
   - `warning_and_error_events_are_visible_raw_items`
+- The focused UI controls/menu batch is sealed in `.agents/done/0127-*` and
+  `.agents/done/0129-*`: project new-chat entry points, project selector
+  defaulting, archive-only sidebar menu, composer status, raw pending-request
+  behavior, stop/interrupt/steer controls, dead-control cleanup, and local
+  popup/menu primitives are no longer tracked as open parity work here.
 - Remaining work below is the Desktop conversation UX and final live-behavior
   audit needed before calling parity 100%.
 - Do not mix in `.agents/todos/0124-conversation-block-height-cache-virtual-list.md`;
