@@ -1418,6 +1418,7 @@ fn thread_list_params_include_search_filter_and_paging() {
     assert_eq!(params["modelProviders"], Value::Null);
     assert_eq!(params["sortKey"], "updated_at");
     assert_eq!(params["searchTerm"], "Alpha");
+    assert_eq!(params["useStateDbOnly"], true);
 }
 
 #[test]
@@ -1426,6 +1427,7 @@ fn thread_list_params_null_empty_search_filter() {
 
     assert!(params["cursor"].is_null());
     assert!(params["searchTerm"].is_null());
+    assert_eq!(params["useStateDbOnly"], true);
 }
 
 #[test]

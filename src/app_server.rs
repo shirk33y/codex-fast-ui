@@ -2270,6 +2270,7 @@ fn thread_list_params(cursor: Option<&str>, search_term: Option<&str>) -> Value 
         "modelProviders": Value::Null,
         "sortKey": "updated_at",
         "searchTerm": nullable_text(search_term),
+        "useStateDbOnly": true,
     })
 }
 

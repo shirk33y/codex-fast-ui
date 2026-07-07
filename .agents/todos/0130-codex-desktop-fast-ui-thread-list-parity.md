@@ -24,15 +24,21 @@ by SQLite containing the nonce as a thread key.
 
 ## Proposed fix
 
-1. Add `"useStateDbOnly": true` to Fast UI `thread_list_params`.
-2. Keep default source behavior for main history (`cli` + `vscode`). Optionally
-   set `sourceKinds: ["cli", "vscode"]` explicitly for readability.
-3. Do not include subagent rows in the main sidebar by default. Add a separate
+1. [x] Add `"useStateDbOnly": true` to Fast UI `thread_list_params`.
+   Upstream protocol reference:
+   https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L1099-L1103
+2. [x] Keep default source behavior for main history. Fast UI intentionally
+   omits `sourceKinds` because upstream documents omitted/empty source filters
+   as interactive-source defaults:
+   https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L1087-L1090
+3. [x] Do not include subagent rows in the main sidebar by default. Add a separate
    filter/toggle if subagent threads should become visible.
-4. Add a regression test asserting `thread_list_params` includes
+4. [x] Add a regression test asserting `thread_list_params` includes
    `useStateDbOnly: true` and preserves pagination/search params.
-5. Add a diagnostic probe or dev note comparing default `thread/list` vs
-   state-DB-only counts, so future regressions are easy to confirm.
+5. [x] Add a diagnostic probe or dev note comparing default `thread/list` vs
+   state-DB-only counts, so future regressions are easy to confirm. The finding
+   above records the baseline counts from this host; future regressions should
+   compare the same `thread/list` request with only `useStateDbOnly` toggled.
 
 ## Streaming/concurrency note
 
@@ -51,11 +57,11 @@ problem.
 
 ## Acceptance checks
 
-- Fast UI sidebar/history shows the same active interactive thread count as
+- [ ] Fast UI sidebar/history shows the same active interactive thread count as
   `thread/list` with `useStateDbOnly: true`.
-- Existing pagination and search still work.
-- `cargo test app_server_test::thread_list_params` or the nearest scoped test
+- [x] Existing pagination and search still work at the adapter contract level.
+- [x] `cargo test app_server_test::thread_list_params` or the nearest scoped test
   covers the new request parameter.
-- Fast UI does not claim live concurrent streaming for turns started in another
+- [x] Fast UI does not claim live concurrent streaming for turns started in another
   app-server unless it connects to the same app-server transport or upstream
   exposes a real event subscription/resume API.
