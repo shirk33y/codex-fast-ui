@@ -83,7 +83,11 @@
 ## Remaining work
 
 - [ ] Queued messages and interruption UX.
-  Reverse-engineer and port `QueuedMessageList`: edit, delete, send now,
+  Later-scope item. Fast-ui intentionally does not implement visible queued
+  follow-ups yet; while a turn is active, the current supported behavior is
+  steer-now. Do not add queue rows, pause/resume banners, edit/reorder controls,
+  or queue-drain behavior until this todo is explicitly resumed.
+  Reverse-engineer and port `QueuedMessageList` later: edit, delete, send now,
   reorder, queue enablement, pause after interruption, and resume interrupted
   queue. Add Rust tests for queue state transitions plus one browser smoke for
   pause/resume if UI wiring changes.
