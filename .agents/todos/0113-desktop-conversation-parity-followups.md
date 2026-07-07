@@ -8,6 +8,8 @@
   markers, 22/22 conversation-scoped client requests, and 6/6
   conversation-scoped server requests.
 - Critical gaps in that coverage report: 0.
+- Latest local verification: `node .agents/scripts/0093-conversation-parity-coverage.mjs
+  --fail-on-critical` passed with 0 critical gaps on 2026-07-07.
 - Remaining work below is the Desktop conversation UX and final live-behavior
   audit needed before calling parity 100%.
 - Do not mix in `.agents/todos/0124-conversation-block-height-cache-virtual-list.md`;
@@ -95,8 +97,8 @@
 
 ## Verification checklist
 
-- [ ] `cargo test -- --quiet`
-- [ ] `cargo clippy --all-targets -- -D warnings`
-- [ ] `node .agents/scripts/0093-conversation-parity-coverage.mjs --fail-on-critical`
+- [x] `cargo test -- --quiet`
+- [x] `cargo clippy --all-targets -- -D warnings`
+- [x] `node .agents/scripts/0093-conversation-parity-coverage.mjs --fail-on-critical`
 - [ ] `git diff --check`
 - [ ] Live/browser streaming smoke if Dioxus/app-server wiring changes.

@@ -76,8 +76,8 @@
 
 ## Verification checklist
 
-- [ ] Rust tests for each newly wired action or removal.
-- [ ] `cargo test -- --quiet`
-- [ ] `cargo clippy --all-targets -- -D warnings`
+- [x] Rust tests for each newly wired action or removal.
+- [x] `cargo test -- --quiet`
+- [x] `cargo clippy --all-targets -- -D warnings`
 - [ ] Browser smoke only if visible controls or scrolling behavior changes; use
   test ports, not 10000.
