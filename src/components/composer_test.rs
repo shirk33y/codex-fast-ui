@@ -1,10 +1,10 @@
 use super::{
-    attachment_draft_from_file, attachment_inputs, can_submit_prompt, composer_status_message,
-    context_chart_style, context_percent, effort_label, effort_select_options,
-    estimate_context_usage, file_data_url, filter_select_options, image_mime_for_name,
-    model_request_value, model_select_options, normalize_prompt_text, select_empty_state_label,
-    select_option_class, selected_effort_label, selected_model_placeholder, AttachmentDraft,
-    ContextUsage, SelectChoice,
+    attachment_draft_from_file, attachment_draft_key, attachment_inputs, can_submit_prompt,
+    composer_status_message, context_chart_style, context_percent, effort_label,
+    effort_select_options, estimate_context_usage, file_data_url, filter_select_options,
+    image_mime_for_name, model_request_value, model_select_options, normalize_prompt_text,
+    select_empty_state_label, select_option_class, selected_effort_label,
+    selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
 };
 use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
 
@@ -92,6 +92,59 @@ fn composer_allows_attachment_only_submit() {
             url: "data:image/png;base64,abc".to_string(),
             detail: None,
         }]
+    );
+}
+
+#[test]
+fn attachment_inputs_preserve_preview_order_as_image_inputs() {
+    let drafts = vec![
+        AttachmentDraft {
+            name: "first.png".to_string(),
+            data_url: "data:image/png;base64,first".to_string(),
+        },
+        AttachmentDraft {
+            name: "second.webp".to_string(),
+            data_url: "data:image/webp;base64,second".to_string(),
+        },
+    ];
+
+    assert_eq!(
+        attachment_inputs(drafts),
+        vec![
+            UserInput::Image {
+                url: "data:image/png;base64,first".to_string(),
+                detail: None,
+            },
+            UserInput::Image {
+                url: "data:image/webp;base64,second".to_string(),
+                detail: None,
+            },
+        ]
+    );
+}
+
+#[test]
+fn attachment_draft_keys_are_position_and_payload_scoped() {
+    let first = AttachmentDraft {
+        name: "screen.png".to_string(),
+        data_url: "data:image/png;base64,abc".to_string(),
+    };
+    let same_name_larger_payload = AttachmentDraft {
+        name: "screen.png".to_string(),
+        data_url: "data:image/png;base64,abcdef".to_string(),
+    };
+
+    assert_eq!(
+        attachment_draft_key(&first, 0),
+        "draft:0:screen.png:25".to_string()
+    );
+    assert_ne!(
+        attachment_draft_key(&first, 0),
+        attachment_draft_key(&first, 1)
+    );
+    assert_ne!(
+        attachment_draft_key(&first, 0),
+        attachment_draft_key(&same_name_larger_payload, 0)
     );
 }
 

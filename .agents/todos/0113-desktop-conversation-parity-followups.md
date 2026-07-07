@@ -112,6 +112,9 @@
     to the mounted composer; they are reset on draft-key changes to avoid
     leaking attachments between threads until there is a real persisted
     composer-attachment contract.
+  - [x] Composer image attachment submit helpers have Rust coverage for
+    attachment-only submit, preview order to `UserInput::Image` conversion, and
+    stable preview keys scoped by position plus payload length.
 
 - [x] Thread overflow actions.
   Reverse-engineer `thread-overflow-menu-sWCLw7OA.js`: pin, archive
