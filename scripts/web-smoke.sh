@@ -9,6 +9,7 @@ default_port="${CODEX_FAST_UI_TEST_PORT:-10110}"
 url="${CODEX_FAST_UI_URL:-http://${default_addr}:${default_port}/}"
 log_file=".tmp/web-smoke.log"
 dx_session_cache=".tmp/web-smoke-dx-session-cache"
+dx_target_dir=".tmp/dx-targets/web-smoke"
 started_server=0
 server_pid=""
 started_app_server=0
@@ -33,8 +34,11 @@ if ! curl -fsS "$url" >/dev/null 2>&1; then
     scripts/app-server.sh start
     started_app_server=1
   fi
-  rm -rf "$dx_session_cache"
+  rm -rf "$dx_session_cache" "$dx_target_dir"
+  mkdir -p "$dx_target_dir"
   CODEX_FAST_UI_PORT="$default_port" \
+    CARGO_TARGET_DIR="$dx_target_dir" \
+    CARGO_BUILD_TARGET_DIR="$dx_target_dir" \
     setsid dx serve \
       --web \
       --port "$default_port" \

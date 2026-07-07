@@ -51,13 +51,16 @@
   has an explicit override. Tests should fail if an explicit test port is
   occupied; do not kill listeners on `10000`.
 - `dx serve` already owns filesystem watching. Keep test launches on `--watch
-  true`, `--force-sequential true`, and a per-test `--session-cache-dir`; do not
-  wrap it in an extra cargo-watch loop.
+  true`, `--force-sequential true`, a per-test `--session-cache-dir`, and an
+  isolated `CARGO_TARGET_DIR` under `.tmp/`; do not wrap it in an extra
+  cargo-watch loop.
 - `scripts/dev.sh` is guarded by `.tmp/dev.lock`. A second launcher must exit
   instead of starting another `dx serve`; this prevents the old launcher cleanup
   from killing the app-server underneath the new one.
 - `scripts/dev-launcher-test.sh` reproduces the duplicate-launcher failure mode
   by holding the lock and asserting that a second `scripts/dev.sh` exits fast.
+  Its `dx serve` path must use a test-only `CODEX_FAST_UI_DX_TARGET_DIR`, never
+  the interactive `target/dx` tree.
 - `public/codex-dioxus-ui-session.jsonl` is newline-delimited JSON. Keep the
   `.jsonl` extension; Dioxus tries to minify `.json` assets and reports JSONL as
   `Failed to minify json: trailing characters`.

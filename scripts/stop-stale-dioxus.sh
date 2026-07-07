@@ -6,7 +6,14 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 lock_file="$repo_root/.tmp/dev.lock"
 pid_file="$repo_root/.tmp/dev.pid"
+dx_target_dir="${CODEX_FAST_UI_DX_TARGET_DIR:-${CARGO_TARGET_DIR:-target/dx}}"
 found=0
+
+case "$dx_target_dir" in
+  /*) ;;
+  *) dx_target_dir="$repo_root/$dx_target_dir" ;;
+esac
+dx_target_dir="$(readlink -m "$dx_target_dir" 2>/dev/null || printf '%s' "$dx_target_dir")"
 
 is_self_or_ancestor() {
   local candidate="$1"
@@ -31,7 +38,7 @@ find_dioxus_generated_servers() {
   local pid command
   while read -r pid command; do
     [[ -n "${pid:-}" ]] || continue
-    if [[ "$command" == *"$repo_root/target/dx/"*"/server-"* ]]; then
+    if [[ "$command" == *"$dx_target_dir/"*"/server-"* ]]; then
       printf '%s %s\n' "$pid" "$command"
     fi
   done < <(ps -eo pid=,args=)

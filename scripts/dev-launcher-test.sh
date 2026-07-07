@@ -176,6 +176,8 @@ cat >"$watchdog_dir/bin/dx" <<'EOF'
 set -euo pipefail
 printf '%s\n' "$*" >.tmp/dx-last-args
 printf '%s\n' "${CODEX_APP_SERVER_WS:-}" >.tmp/dx-last-ws
+printf '%s\n' "${CARGO_TARGET_DIR:-}" >.tmp/dx-last-target
+printf '%s\n' "${CARGO_BUILD_TARGET_DIR:-}" >.tmp/dx-last-build-target
 count_file=".tmp/dx-count"
 count="$(cat "$count_file" 2>/dev/null || printf '0')"
 count="$((count + 1))"
@@ -206,6 +208,8 @@ watchdog_output="$(
     CODEX_FAST_UI_WATCHDOG_FAST_WINDOW=60 \
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=3 \
     CODEX_FAST_UI_PORT=10110 \
+    CODEX_FAST_UI_DX_SESSION_CACHE=.tmp/dev-launcher-dx-session-cache \
+    CODEX_FAST_UI_DX_TARGET_DIR=.tmp/dev-launcher-dx-target \
     scripts/dev.sh web
 )"
 watchdog_status="$?"
@@ -222,8 +226,15 @@ if [[ "$watchdog_output" != *"process crashed status=42"* || "$watchdog_output" 
 fi
 
 dx_args="$(cat "$watchdog_dir/.tmp/dx-last-args")"
-if [[ "$dx_args" != *"--watch true"* || "$dx_args" != *"--session-cache-dir .tmp/dx-session-cache"* ]]; then
+if [[ "$dx_args" != *"--watch true"* || "$dx_args" != *"--session-cache-dir .tmp/dev-launcher-dx-session-cache"* ]]; then
   printf 'expected dx serve to use watch and session cache, got:\n%s\n' "$dx_args" >&2
+  exit 1
+fi
+
+dx_target="$(cat "$watchdog_dir/.tmp/dx-last-target")"
+dx_build_target="$(cat "$watchdog_dir/.tmp/dx-last-build-target")"
+if [[ "$dx_target" != ".tmp/dev-launcher-dx-target" || "$dx_build_target" != ".tmp/dev-launcher-dx-target" ]]; then
+  printf 'expected isolated dx target dir, got CARGO_TARGET_DIR=%s CARGO_BUILD_TARGET_DIR=%s\n' "$dx_target" "$dx_build_target" >&2
   exit 1
 fi
 
@@ -245,6 +256,8 @@ set +e
     CODEX_FAST_UI_WATCHDOG_FAST_WINDOW=60 \
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=0 \
     CODEX_FAST_UI_PORT=10110 \
+    CODEX_FAST_UI_DX_SESSION_CACHE=.tmp/dev-launcher-dx-session-cache \
+    CODEX_FAST_UI_DX_TARGET_DIR=.tmp/dev-launcher-dx-target \
     timeout --kill-after=1 2 scripts/dev.sh web >"$persistent_output_file" 2>&1
 )
 persistent_status="$?"
@@ -272,6 +285,8 @@ circuit_output="$(
     CODEX_FAST_UI_WATCHDOG_FAST_WINDOW=60 \
     CODEX_FAST_UI_WATCHDOG_MAX_FAST_RESTARTS=2 \
     CODEX_FAST_UI_PORT=10110 \
+    CODEX_FAST_UI_DX_SESSION_CACHE=.tmp/dev-launcher-dx-session-cache \
+    CODEX_FAST_UI_DX_TARGET_DIR=.tmp/dev-launcher-dx-target \
     scripts/dev.sh web
 )"
 circuit_status="$?"

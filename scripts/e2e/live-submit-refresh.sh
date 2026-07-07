@@ -14,6 +14,7 @@ fake_log="$artifact_dir/fake-app-server.log"
 ui_log="$artifact_dir/dx-serve.log"
 browser_log="$artifact_dir/agent-browser.log"
 dx_session_cache="$artifact_dir/dx-session-cache"
+dx_target_dir=".tmp/dx-targets/live-submit-refresh-e2e"
 
 fake_pid=0
 ui_pid=0
@@ -333,7 +334,8 @@ if [[ -z "$app_server_port" ]]; then
 else
   require_port_free "$app_server_port"
 fi
-rm -rf "$dx_session_cache"
+rm -rf "$dx_session_cache" "$dx_target_dir"
+mkdir -p "$dx_target_dir"
 
 scripts/e2e/fake-live-submit-app-server.py 127.0.0.1 "$app_server_port" >"$fake_log" 2>&1 &
 fake_pid="$!"
@@ -341,6 +343,8 @@ sleep 1
 
 scripts/build-tailwind.sh >>"$ui_log" 2>&1
 CODEX_APP_SERVER_WS="ws://127.0.0.1:$app_server_port" \
+  CARGO_TARGET_DIR="$dx_target_dir" \
+  CARGO_BUILD_TARGET_DIR="$dx_target_dir" \
   setsid \
   dx serve \
     --web \

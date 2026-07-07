@@ -1,9 +1,6 @@
 use crate::types::{ConversationProject, ConversationSummary};
 use dioxus::html::Key;
 use dioxus::prelude::*;
-use dioxus_primitives::dropdown_menu::{
-    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-};
 #[cfg(target_arch = "wasm32")]
 use gloo_timers::callback::Interval;
 #[cfg(target_arch = "wasm32")]
@@ -156,6 +153,7 @@ pub fn Sidebar(
                 }
                 for (project, collapsed, visible_page) in project_rows {
                     ProjectGroup {
+                        key: "{project.cwd}",
                         project,
                         selected_thread_id: selected_thread_id.clone(),
                         collapsed,
@@ -195,7 +193,7 @@ fn SidebarEmptyState(
 ) -> Element {
     rsx! {
         div {
-            class: "px-2 py-3 text-xs text-sidebar-muted",
+            class: "flex min-h-10 items-center justify-center px-2 py-3 text-xs text-sidebar-muted",
             "data-loading": "{list_loading}",
             if let Some(_err) = list_error {
                 div { class: "flex items-center gap-1",
@@ -209,7 +207,7 @@ fn SidebarEmptyState(
                     }
                 }
             } else if is_searching {
-                "No matching conversations."
+                span { class: "w-full text-left", "No matching conversations." }
             } else {
                 span {
                     class: "inline-block size-3 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin",
@@ -288,6 +286,7 @@ fn ProjectGroup(
                 div { class: "space-y-0.5",
                     for thread in visible_threads {
                         ThreadRow {
+                            key: "{thread.id}",
                             selected: selected_thread_id.as_ref() == Some(&thread.id),
                             thread,
                             current_time,
@@ -335,6 +334,7 @@ fn ThreadRow(
     on_select_thread: EventHandler<String>,
     on_archive_thread: EventHandler<String>,
 ) -> Element {
+    let mut menu_open = use_signal(|| false);
     let row_class = if selected {
         "group relative h-8 rounded-lg bg-sidebar-active text-sm text-sidebar-ink"
     } else {
@@ -345,6 +345,7 @@ fn ThreadRow(
     let active = selected && matches!(thread.status.as_str(), "active" | "running" | "in_progress");
     let thread_id_for_select = thread.id.clone();
     let thread_id_for_archive = thread.id.clone();
+    let thread_id_for_archive_key = thread.id.clone();
 
     rsx! {
         div {
@@ -367,12 +368,23 @@ fn ThreadRow(
                     }
                 }
             }
-            DropdownMenu {
+            div {
                 class: "absolute right-1 top-1 hidden shrink-0 group-hover:block group-focus-within:block",
-                DropdownMenuTrigger {
+                button {
                     class: "flex size-6 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink",
+                    type: "button",
                     aria_label: "Conversation actions",
+                    aria_expanded: "{menu_open()}",
                     "data-testid": "sidebar-thread-menu-trigger",
+                    onclick: move |event| {
+                        event.stop_propagation();
+                        menu_open.toggle();
+                    },
+                    onkeydown: move |event| {
+                        if event.key() == Key::Escape {
+                            menu_open.set(false);
+                        }
+                    },
                     svg {
                         class: "size-4",
                         view_box: "0 0 24 24",
@@ -382,17 +394,32 @@ fn ThreadRow(
                         circle { cx: "19", cy: "12", r: "1.7" }
                     }
                 }
-                DropdownMenuContent {
-                    class: "absolute right-0 top-7 z-50 w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40",
-                    "data-testid": "sidebar-thread-menu",
-                    DropdownMenuItem {
-                        index: 0usize,
-                        value: thread_id_for_archive.clone(),
-                        class: "flex h-9 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
-                        on_select: move |thread_id: String| {
-                            on_archive_thread.call(thread_id);
-                        },
-                        "Archive chat"
+                if menu_open() {
+                    div {
+                        class: "absolute right-0 top-7 z-50 w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40",
+                        role: "menu",
+                        "data-testid": "sidebar-thread-menu",
+                        button {
+                            class: "flex h-9 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
+                            type: "button",
+                            role: "menuitem",
+                            onclick: move |event| {
+                                event.stop_propagation();
+                                menu_open.set(false);
+                                on_archive_thread.call(thread_id_for_archive.clone());
+                            },
+                            onkeydown: move |event| {
+                                if event.key() == Key::Escape {
+                                    menu_open.set(false);
+                                } else if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
+                                    event.prevent_default();
+                                    event.stop_propagation();
+                                    menu_open.set(false);
+                                    on_archive_thread.call(thread_id_for_archive_key.clone());
+                                }
+                            },
+                            "Archive chat"
+                        }
                     }
                 }
             }
