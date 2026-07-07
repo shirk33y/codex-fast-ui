@@ -47,24 +47,26 @@
   Unknown pending request kinds now render as unsupported instead of sending an
   empty `{}` response.
 
-- [ ] `status_bar` and `run_status` are legacy parallel rendering paths.
+- [x] `status_bar` and `run_status` are legacy parallel rendering paths.
   `src/components/status_bar.rs` renders status rows using
   `src/hooks/run_status.rs`, but search shows no production caller except that
   component itself. The active conversation renderer now uses
   `src/render/tool.rs` and `render_item_with_timing`. Either wire `StatusBar`
   into a current surface intentionally or delete the stale component/hook after
-  migrating any still-useful tests.
+  migrating any still-useful tests. Removed the stale component, hook, exports,
+  and tests; current terminal hook tests remain.
 
-- [ ] `use_auto_scroll` is a dead Rust hook while scroll behavior lives in JS.
+- [x] `use_auto_scroll` is a dead Rust hook while scroll behavior lives in JS.
   `src/hooks/auto_scroll.rs:22-25` returns a signal but has no production caller.
   `public/autoscroll.js` currently owns the visible `#scroll-to-bottom` button
   behavior. Decide whether Rust should own this state. If not, remove the hook
-  and module export to avoid a misleading partially implemented path.
+  and module export to avoid a misleading partially implemented path. Removed the
+  unused Rust hook; visible scroll behavior remains JS-owned.
 
-- [ ] `types::Item` / `ItemKind` look like old run-status compatibility structs.
+- [x] `types::Item` / `ItemKind` look like old run-status compatibility structs.
   `src/types.rs:375-392` defines an alternate item shape with `allow(dead_code)`.
   Verify whether any archive/import/test adapter still needs it. If not, remove
-  it alongside the old status-bar path.
+  it alongside the old status-bar path. Removed the unused compatibility types.
 
 ## Not counted as stubs
 
