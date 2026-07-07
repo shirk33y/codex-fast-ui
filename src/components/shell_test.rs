@@ -188,6 +188,17 @@ fn turn_status_line_shows_interrupted_turn_status() {
         Some("Interrupted after 4s")
     );
     assert_eq!(
+        turn_status_line(
+            false,
+            Some("interrupted"),
+            Some("running"),
+            Some(262_000),
+            None
+        )
+        .as_deref(),
+        Some("Interrupted after 4m 22s")
+    );
+    assert_eq!(
         turn_status_line(true, Some("aborted"), Some("running"), None, Some(12_000)).as_deref(),
         Some("Interrupted")
     );
