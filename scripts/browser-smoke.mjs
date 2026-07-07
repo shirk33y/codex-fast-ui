@@ -35,10 +35,25 @@ async function firstExisting(paths) {
 }
 
 const executablePath = await firstExisting(browserCandidates);
-const browser = await chromium.launch({
-  executablePath,
-  args: ["--no-sandbox"],
-});
+let browser;
+try {
+  browser = await chromium.launch({
+    ...(executablePath ? { executablePath } : {}),
+    args: ["--no-sandbox"],
+  });
+} catch (error) {
+  console.error(
+    [
+      "browser smoke unavailable: Chromium could not be launched.",
+      executablePath
+        ? `candidate executable failed: ${executablePath}`
+        : "no system Chromium executable found; Playwright browser cache may be missing",
+      "set PLAYWRIGHT_CHROMIUM_EXECUTABLE or run `npx playwright install chromium`.",
+      error?.message ?? String(error),
+    ].join("\n"),
+  );
+  process.exit(75);
+}
 const page = await browser.newPage();
 
 await page.addInitScript(() => {
