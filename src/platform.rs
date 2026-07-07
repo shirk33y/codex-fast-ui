@@ -1,6 +1,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use arboard::Clipboard;
 
+#[allow(dead_code)]
 pub fn copy_text(text: String) {
     if text.trim().is_empty() {
         return;

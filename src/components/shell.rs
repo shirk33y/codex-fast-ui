@@ -81,7 +81,6 @@ pub fn AppShell(
         .collect();
     let conversations_empty = conversations.is_empty();
     let list_error_for_empty = list_error.clone();
-    let header_copy_text = header_copy_text(title.as_deref(), selected_thread_id.as_deref());
     let show_centered_composer = visible_turns.is_empty()
         && error.is_none()
         && list_error.is_none()
@@ -138,8 +137,8 @@ pub fn AppShell(
                     }
                 }
                 if let Some(title) = title {
-                    header { class: "border-b border-line-soft bg-conversation-shell/95 px-4 py-2",
-                        div { class: "mx-auto flex max-w-5xl items-center gap-3",
+                    header { class: "border-b border-line-soft bg-conversation-shell/95 py-2",
+                        div { class: "mx-auto flex max-w-[52rem] items-center gap-3 px-4",
                             div { class: "min-w-0 flex-1 truncate text-sm font-medium text-ink", "{title}" }
                             if let Some(thread_status) = visible_header_thread_status(thread_status.as_deref()) {
                                 div { class: "hidden shrink-0 items-center gap-1 text-xs text-muted sm:flex",
@@ -164,20 +163,6 @@ pub fn AppShell(
                                     span { "Stop" }
                                 }
                             }
-                            if let Some(copy_text) = header_copy_text.clone() {
-                                button {
-                                    class: "inline-flex shrink-0 items-center gap-1 rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink hover:bg-panel-soft",
-                                    aria_label: "Copy conversation identifier",
-                                    onclick: move |_| crate::platform::copy_text(copy_text.clone()),
-                                    svg {
-                                        class: "size-3.5",
-                                        view_box: "0 0 20 20",
-                                        fill: "currentColor",
-                                        path { d: "M6 2.75A1.75 1.75 0 0 0 4.25 4.5v8A1.75 1.75 0 0 0 6 14.25h1.5v1.25A1.75 1.75 0 0 0 9.25 17.25h4.5A1.75 1.75 0 0 0 15.5 15.5v-8a1.75 1.75 0 0 0-1.75-1.75H12.25V4.5A1.75 1.75 0 0 0 10.5 2.75H6Zm6.25 3.5H6a.25.25 0 0 0-.25.25v8c0 .138.112.25.25.25h1.5V7.25A1.75 1.75 0 0 1 9.25 5.5h3Zm-2.5-2.25a.25.25 0 0 0-.25.25V6h3.25a.25.25 0 0 0-.25-.25H9.75Z" }
-                                    }
-                                    span { "Copy" }
-                                }
-                            }
                         }
                     }
                 }
@@ -194,7 +179,7 @@ pub fn AppShell(
                         }
                     } else if show_centered_composer {
                         div { class: "flex h-full items-center justify-center px-4 py-12",
-                            div { class: "w-full max-w-3xl",
+                            div { class: "w-full max-w-[38rem]",
                                 Composer {
                                     models: models.clone(),
                                     selected_model: selected_model.clone(),
@@ -231,7 +216,7 @@ pub fn AppShell(
                             }
                         }
                     } else {
-                        div { class: "mx-auto max-w-5xl px-4 py-1.5",
+                        div { class: "mx-auto max-w-[52rem] px-4 py-1.5",
                             for (turn_index, turn) in visible_turns.iter().copied().enumerate() {
                                 TurnView {
                                     turn: turn.clone(),
@@ -258,7 +243,7 @@ pub fn AppShell(
 
                 div { class: "bg-conversation-shell",
                     div {
-                        class: "mx-auto max-w-5xl px-4",
+                        class: "mx-auto max-w-[52rem] px-4",
                         style: "padding-top: 2.25rem; padding-bottom: 0.75rem;",
                         if !show_centered_composer {
                             if !pending_requests.is_empty() {
@@ -609,14 +594,6 @@ fn decision_button_class(decision: &str) -> &'static str {
         "decline" | "cancel" => "rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
         _ => "rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
     }
-}
-
-fn header_copy_text(title: Option<&str>, selected_thread_id: Option<&str>) -> Option<String> {
-    selected_thread_id.map(str::to_string).or_else(|| {
-        title
-            .filter(|value| !value.trim().is_empty())
-            .map(str::to_string)
-    })
 }
 
 fn status_dot_class(status: &str) -> &'static str {

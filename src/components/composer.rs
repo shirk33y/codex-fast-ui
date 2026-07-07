@@ -4,16 +4,16 @@ use base64::Engine as _;
 use dioxus::html::{Key, Modifiers};
 use dioxus::prelude::*;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ContextUsage {
-    pub used_tokens: u64,
-    pub max_tokens: Option<u64>,
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub struct PromptSubmission {
     pub prompt: String,
     pub attachments: Vec<UserInput>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ContextUsage {
+    pub used_tokens: u64,
+    pub max_tokens: Option<u64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -189,7 +189,7 @@ pub fn Composer(
                             on_select: on_select_effort,
                         }
                         div {
-                            class: "relative size-4 shrink-0 rounded-full",
+                            class: "relative size-3.5 shrink-0 rounded-full",
                             style: "{chart_style}",
                             title: "{context_title}",
                             aria_label: "{context_title}",
@@ -371,14 +371,15 @@ pub fn ComposerPopupSelect(
     };
     {
         let search_id = search_id.clone();
+        let search_focus_open = open;
         use_effect(move || {
-            if !*open.peek() || !searchable {
+            if !search_focus_open() || !searchable {
                 return;
             }
             platform::focus_element_by_id_deferred(search_id.clone());
         });
     }
-    use_select_outside_dismiss(root_id.clone(), is_open, move || {
+    use_select_outside_dismiss(root_id.clone(), open, move || {
         query.set(String::new());
         open.set(false);
     });
@@ -497,11 +498,11 @@ pub fn ComposerPopupSelect(
 #[cfg(target_arch = "wasm32")]
 fn use_select_outside_dismiss(
     root_id: String,
-    open: bool,
+    open: Signal<bool>,
     on_dismiss: impl FnMut() + Clone + 'static,
 ) {
     use_effect_with_cleanup(move || {
-        if !open {
+        if !open() {
             return Box::new(|| {}) as Box<dyn FnOnce()>;
         }
         let mut eval = dioxus::document::eval(
@@ -532,7 +533,7 @@ fn use_select_outside_dismiss(
 #[cfg(not(target_arch = "wasm32"))]
 fn use_select_outside_dismiss(
     _root_id: String,
-    _open: bool,
+    _open: Signal<bool>,
     _on_dismiss: impl FnMut() + Clone + 'static,
 ) {
 }
@@ -626,15 +627,14 @@ pub fn context_percent(usage: &ContextUsage) -> u8 {
 }
 
 pub fn context_chart_style(usage: &ContextUsage) -> String {
-    let percent = context_percent(usage);
-    let degrees = if percent == 0 {
-        28.0
-    } else {
-        f32::from(percent) * 3.6
-    };
+    let degrees = context_degrees(usage);
     format!(
-        "background: conic-gradient(var(--color-context-used) {degrees}deg, var(--color-context-track) 0deg);"
+        "background: conic-gradient(var(--color-context-used) {degrees:.2}deg, var(--color-context-track) {degrees:.2}deg 360deg);"
     )
+}
+
+fn context_degrees(usage: &ContextUsage) -> f32 {
+    f32::from(context_percent(usage)) * 3.6
 }
 
 fn context_title(usage: &ContextUsage) -> String {

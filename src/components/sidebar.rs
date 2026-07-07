@@ -100,16 +100,41 @@ pub fn Sidebar(
                 }
             }
 
-            div { class: "mx-2.5 mb-3 flex h-8 items-center gap-2 rounded-lg border border-sidebar-line bg-sidebar-active px-2 text-sidebar-muted",
+            div {
+                class: "mx-2.5 mb-3 flex h-9 min-h-9 shrink-0 items-center gap-2 rounded-lg border border-sidebar-line bg-sidebar-active px-2 text-sidebar-muted",
+                style: "height: 2.25rem; min-height: 2.25rem;",
                 SidebarIcon { kind: SidebarIconKind::Search }
                 input {
-                    class: "min-w-0 flex-1 bg-transparent text-sm text-sidebar-ink outline-none placeholder:text-muted",
-                    r#type: "search",
+                    class: "h-8 min-h-8 min-w-0 flex-1 bg-transparent text-sm leading-5 text-sidebar-ink outline-none placeholder:text-muted",
+                    r#type: "text",
                     value: "{search_query}",
                     placeholder: "Search chats",
                     aria_label: "Search chats",
                     "data-testid": "sidebar-search-input",
                     oninput: move |event| on_search.call(event.value()),
+                }
+                button {
+                    class: if search_query.trim().is_empty() {
+                        "flex size-6 shrink-0 pointer-events-none items-center justify-center rounded-md text-sidebar-ink opacity-0"
+                    } else {
+                        "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-ink opacity-80 hover:bg-sidebar-hover hover:opacity-100"
+                    },
+                    type: "button",
+                    aria_label: "Clear search",
+                    disabled: search_query.trim().is_empty(),
+                    "data-testid": "sidebar-search-clear",
+                    onclick: move |_| on_search.call(String::new()),
+                    svg {
+                        class: "size-4",
+                        view_box: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                        stroke_width: "2",
+                        stroke_linecap: "round",
+                        stroke_linejoin: "round",
+                        path { d: "M18 6 6 18" }
+                        path { d: "M6 6l12 12" }
+                    }
                 }
             }
 
@@ -169,7 +194,11 @@ fn ProjectGroup(
     on_new_chat: EventHandler<Option<String>>,
     on_archive_thread: EventHandler<String>,
 ) -> Element {
-    let thread_window = sidebar_thread_window(&project.threads, visible_page);
+    let thread_window = sidebar_thread_window(
+        &project.threads,
+        visible_page,
+        selected_thread_id.as_deref(),
+    );
     let hidden_count = thread_window.hidden_count;
     let visible_threads = thread_window.visible;
     let has_more = hidden_count > 0;
@@ -432,9 +461,15 @@ struct SidebarThreadWindow {
 fn sidebar_thread_window(
     threads: &[ConversationSummary],
     visible_page: usize,
+    selected_thread_id: Option<&str>,
 ) -> SidebarThreadWindow {
+    let selected_page = selected_thread_id
+        .and_then(|selected| threads.iter().position(|thread| thread.id == selected))
+        .map(|index| index / MAX_VISIBLE_THREADS_PER_PROJECT)
+        .unwrap_or(0);
+    let effective_page = visible_page.max(selected_page);
     let visible_count = MAX_VISIBLE_THREADS_PER_PROJECT
-        .saturating_mul(visible_page.saturating_add(1))
+        .saturating_mul(effective_page.saturating_add(1))
         .min(threads.len());
     SidebarThreadWindow {
         visible: threads.iter().take(visible_count).cloned().collect(),

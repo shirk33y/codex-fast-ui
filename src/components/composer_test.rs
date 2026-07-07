@@ -34,15 +34,15 @@ fn context_percent_caps_at_full() {
 }
 
 #[test]
-fn context_chart_shows_a_visible_sliver_at_zero_percent() {
+fn context_chart_does_not_force_low_usage_sliver() {
     let style = context_chart_style(&ContextUsage {
         used_tokens: 0,
         max_tokens: Some(100),
     });
 
-    assert!(style.contains("28"));
-    assert!(style.contains("--color-context-used"));
-    assert!(style.contains("--color-context-used) 28"));
+    assert!(style.contains("--color-context-used) 0.00deg"));
+    assert!(style.contains("--color-context-track) 0.00deg 360deg"));
+    assert!(!style.contains("28"));
 }
 
 #[test]
