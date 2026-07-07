@@ -23,6 +23,28 @@
   defaulting, archive-only sidebar menu, composer status, raw pending-request
   behavior, stop/interrupt/steer controls, dead-control cleanup, and local
   popup/menu primitives are no longer tracked as open parity work here.
+- Event lifecycle mapping audit:
+  - `task_started` is lifecycle/control only and should not create a visible
+    row. Fast-ui keeps it as a no-op reducer path covered by
+    `task_started_does_not_create_visible_turn_state`.
+  - `task_complete` carries `duration_ms` and closes the turn-level work
+    summary. Fast-ui records the duration on the active turn; visible rows use
+    turn-level status rather than one row per command/tool call.
+  - `turn_aborted` marks the affected turn as interrupted. Fast-ui applies it
+    to the active turn or the matching previous turn, and keeps late aborts from
+    interrupting a newer active turn.
+  - `mcp_tool_call_end` must preserve invocation result/error, context, and
+    duration. Fast-ui covers both success and error result paths in
+    `mcp_tool_call_end_preserves_invocation_result_context_and_duration` and
+    `mcp_tool_call_end_preserves_error_result`.
+  - `warning` and `error` events remain visible as raw/status items rather than
+    being dropped, covered by `warning_and_error_events_are_visible_raw_items`.
+  - Upstream references:
+    https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L343-L344,
+    https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L768-L815,
+    https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/thread_history.rs#L1128-L1149,
+    https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/streaming.rs#L379-L381,
+    https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/status_surfaces.rs#L117-L138.
 - Remaining work below is the Desktop conversation UX and final live-behavior
   audit needed before calling parity 100%.
 - Do not mix in `.agents/todos/0124-conversation-block-height-cache-virtual-list.md`;
