@@ -48,6 +48,13 @@
   Dioxus `server-*` process before changing UI code. Run
   `scripts/stop-stale-dioxus.sh`; if the error persists after a browser reload,
   remove `.tmp/dx-session-cache` and `target/dx-dev` before restarting dev.
+- Waterfox Flatpak keeps a separate profile and origin storage under
+  `~/.var/app/net.waterfox.waterfox/`; Ctrl+Shift+R is not enough evidence that
+  `localhost:10000` storage/cache is clean. If a Dioxus startup error persists
+  only in Waterfox Flatpak after a clean dev restart, close/kill Waterfox first,
+  then clear the `http+++localhost+10000` and `http+++127.0.0.1+10000` origin
+  directories from that Flatpak profile or remove localhost site data from the
+  Waterfox UI. Do not delete live profile storage while Waterfox is running.
 - Preferred local restart:
   `scripts/dev.sh`
   (starts web by default, manages app-server, and uses `--hot-reload false`
