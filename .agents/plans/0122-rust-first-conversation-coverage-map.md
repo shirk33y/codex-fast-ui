@@ -45,6 +45,17 @@ should stay as final smoke for wiring, layout, and real port/process issues.
 
 ## Next Rust ports
 
+- Add protocol chaos reducer tests for duplicate, out-of-order, wrong-thread,
+  wrong-turn, stale-turn, missing terminal event, and delta-after-completion
+  frames. These should stay deterministic and browser-free.
+- Add fake app-server transport tests for WebSocket close during active turns,
+  reconnect/snapshot recovery, malformed frames, unknown methods, and server
+  errors during an active turn. Reconnect must not reintroduce repeated
+  `thread/read` polling as the normal streaming path.
+- Add semantic render parity fixture tests only after the manifest-backed
+  scorer exists. Phase 1 should use upstream TUI replay fixtures and
+  `public/codex-dioxus-ui-session.jsonl`; edit diffs, terminal output, and
+  reasoning/status rows are ignored but reported as debt.
 - Port reasoning and plan delta tests from TUI so interim status lines do not
   depend on final snapshots.
 - Port app-server thread switching/resume cases around active turns, archived
@@ -61,5 +72,6 @@ should stay as final smoke for wiring, layout, and real port/process issues.
 
 Run a single E2E smoke only after Rust is green: start app-server/test UI on
 test ports, submit a prompt, verify at least two visible assistant chunks before
-turn completion, switch away/back, and confirm no repeated `thread/read` polling
-after completion.
+turn completion, switch away/back, exercise one reconnect scenario, and confirm
+no repeated `thread/read` polling is used as a streaming substitute after
+completion.

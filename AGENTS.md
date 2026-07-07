@@ -39,6 +39,12 @@
   raw app-server WS events before debugging UI rendering, inspect one focused log
   window before broad greps, run one targeted Rust test before clippy, and use a
   direct protocol/script repro before clicking through the browser.
+- When choosing between several non-trivial approaches where the wrong choice
+  would burn significant time or tokens, do not drift through all options
+  serially. Either spawn a few focused read-only subagents to research the
+  options in parallel, or pause with a compact decision brief: risks, benefits,
+  possible improvements, alternatives, and concrete ideas. Ask the user key
+  questions only when not actively pursuing a non-interruptible `@goal`.
 - Use `git commit --no-verify` when the staged change touches documentation
   only, including `.agents/` notes, todos, plans, and `AGENTS.md`.
 

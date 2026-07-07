@@ -79,6 +79,178 @@ Rust tests are the regression boundary.
   around upstream `codex-app-server-protocol`, then map into the local small UI
   model. `codex-tui` and `codex-app-server-client` pull too much runtime surface
   for the web app.
+- Render parity needs a separate semantic measurement layer. The target is TUI
+  semantic behavior plus richer web/Desktop UX, not literal ratatui row/column
+  output. The scorer must compare DOM block structure and state, while making
+  every normalization and ignored class visible in the report.
+- Phase 1 must use upstream TUI fixtures or real session data as primary inputs.
+  Do not invent fixture cases as the source of truth. Synthetic cases are only
+  acceptable for focused reducer/protocol chaos tests where no real fixture can
+  represent the malformed input.
+
+## Semantic render parity measurement
+
+Use `0116` as the source of truth for the parity scorer. Do not create a new
+parallel plan unless this file becomes too broad to maintain.
+
+Goal: build an auditable script that prints the current TUI-vs-fast-ui semantic
+render parity and the next highest-value scope to add. The script must make
+ignored debt obvious instead of silently excluding it from the denominator.
+
+Primary comparison shape:
+
+```json
+{
+  "role": "assistant",
+  "kind": "assistant_markdown",
+  "title": null,
+  "state": "completed",
+  "body": "normalized body text or block fingerprint",
+  "bounded": false,
+  "collapsible": false,
+  "copyable": false,
+  "diff_stats": null
+}
+```
+
+Useful existing inputs and helpers:
+
+- `.agents/scripts/0007-normalize-dom.mjs`: DOM block extraction and
+  canonicalization.
+- `.agents/scripts/0008-compare-conversation-rendering.mjs`: current
+  item-to-DOM comparison model; extend this into the first semantic scorer.
+- `.agents/scripts/0093-conversation-parity-coverage.mjs`: keep as a broad
+  coverage gate, not as the per-fixture semantic scorer.
+- `.agents/artifacts/0144-tui-rendered-block-inventory.md`: source-backed TUI
+  block inventory.
+- `.agents/artifacts/0145-tui-semantic-dom-catalog.html`: standalone
+  Alpine/DOM atlas for reviewing the intended semantic block taxonomy.
+
+Phase 1 fixture sources:
+
+- TUI replay fixture for ordered turn history:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/app/tests.rs#L5291-L5370
+- TUI review-mode replay fixture:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/history_replay.rs#L791-L807
+- TUI replay/composer fixture, if review-mode composer semantics enter phase 1:
+  https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/history_replay.rs#L169-L190
+- Local bundled real-world seed: `public/codex-dioxus-ui-session.jsonl`.
+- Real app-server and CLI captures from `.agents/scripts/0123-...` and
+  `.agents/scripts/0125-...` remain evidence inputs, not deterministic gates.
+
+Phase 1 in scope:
+
+- user and assistant message blocks
+- assistant markdown structure, including lists, tables, links, and file links
+- assistant fenced code blocks as normal message content
+- web/search/tool summary rows when represented as semantic non-terminal blocks
+- warnings/errors as visible diagnostic items
+- review-mode and thread replay ordering when fixture-backed
+
+Phase 1 explicitly ignored, but counted as debt:
+
+- edit diffs and file-change diff cards
+- terminal command output blocks
+- reasoning rows and status/progress rows
+- terminal-width wrapping and vt100 color/span fidelity
+- MCP inventory, elicitation, and detailed multi-output rendering beyond the
+  summary rows included by fixture evidence
+
+## Auditable rule manifest
+
+Every comparison rule must live in data that the script prints back in its
+report. A rule may be in scope, ignored for the current phase, or marked as next
+scope, but it must not disappear silently.
+
+Recommended rule shape:
+
+```json
+{
+  "id": "assistant_markdown",
+  "group": "content",
+  "include": ["assistant markdown block"],
+  "ignore": [],
+  "normalize": ["collapse_whitespace", "strip_volatile_ids"],
+  "weight": 3,
+  "next_scope": "compare inline mention depth",
+  "source": "tui_fixture_or_real_capture_id"
+}
+```
+
+Required report sections:
+
+- inputs: fixture paths, capture artifact IDs, and manifest version
+- scope: active phase and every ignored class with rationale
+- summary: matched, partial, missing, ignored, weighted coverage, ignored weight
+- rule matrix: one row per rule with status, weight, source, and short note
+- ignored debt: all ignored rules sorted by weight and `next_scope`
+- normalization log: transform names and hit counts
+- mismatches: shortest useful evidence snippets for failed in-scope rules
+- next scopes: deferred classes sorted by total ignored weight
+
+Scoring:
+
+- `matched = 1` when the block kind/state/text fingerprint matches after the
+  rule's declared normalizations.
+- `partial = 0.5` when structure matches but text or metadata still differs.
+- `ignored = 0` for phase-excluded rules, tracked only in `ignored_weight`.
+- `missing = -1` only for in-scope failures.
+- Publish both weighted and unweighted coverage. Do not allow a single global
+  score to hide missing high-weight rule groups.
+
+Safe normalizations:
+
+- whitespace and wrapping
+- volatile IDs, timestamps, durations, generated DOM ids
+- path separator and home/path redaction
+- CSS class/hash churn
+- icon-only affordances and copy buttons when the rule does not target them
+
+Dangerous normalizations to avoid:
+
+- flattening all markdown to plain text
+- collapsing tool outputs and file diffs into generic assistant content
+- treating assistant code fences as disposable formatting
+- ignoring table, file-link, or code-fence structure
+- hiding ordering, collapsible state, or block nesting differences
+
+## Transport and protocol chaos tests
+
+Render parity alone does not prove the UI survives bad transport or protocol
+ordering. Add a parallel Rust-first test track for event chaos. Browser E2E
+should only smoke one reconnect scenario at the end.
+
+Current coverage is strongest for happy-path pushed frames, duplicate-free
+completion, terminal turn status preservation, warning/error frames, metadata
+notifications, and retry classification for missing-thread resume. Known weak
+areas:
+
+- WebSocket close/disconnect during an active turn
+- reconnect/resubscribe and snapshot recovery without repeated `thread/read`
+  polling as a streaming substitute
+- malformed JSON or unknown `method`
+- missing or mismatched `threadId` / `turnId`
+- `item/completed` before `turn/started`
+- `turn/completed` before final item completion
+- deltas after item or turn completion
+- duplicate events
+- stale events for an old turn after switching threads
+- stream stalls that never deliver `turn/completed`
+- server error during an active turn
+- burst delivery/backpressure with many deltas in one tick
+
+Recommended order:
+
+1. Reducer tests for out-of-order, duplicate, wrong-thread, and stale-turn
+   frames. Expected behavior must be explicit: ignore, update, mark failed, or
+   surface diagnostic.
+2. App-server fake transport tests for close/reconnect, malformed frame, delayed
+   frame, duplicate frame, and terminal server error.
+3. Snapshot recovery tests: after reconnect, replay or refresh should converge
+   to the same state as uninterrupted live frames, without using repeated
+   polling as the normal streaming mechanism.
+4. One final `agent-browser`/fake-server E2E smoke for reconnect and continued
+   realtime assistant chunk visibility.
 
 ## Event to UI map
 

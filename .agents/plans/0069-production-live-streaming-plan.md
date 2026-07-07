@@ -1,5 +1,11 @@
 # Production Live Streaming Plan
 
+Status: superseded for normal streaming behavior by
+`.agents/plans/0116-conversation-parity-test-design.md`. Keep this file only as
+historical architecture context. The current direction is realtime app-server
+WS event handling with reconnect/replay/snapshot recovery; repeated
+`thread/read` polling is a debug smell, not an acceptable streaming fallback.
+
 Goal: replace bounded whole-thread polling with a production-grade live update path that survives reconnects, page refreshes, and partial failures.
 
 ## Current state
@@ -14,7 +20,9 @@ Goal: replace bounded whole-thread polling with a production-grade live update p
 - Add a resumable event stream for assistant-side state updates.
 - Use monotonic event ids or cursors so clients can resume after disconnect.
 - Persist the latest cursor on the client and request replay from that point after refresh.
-- Keep bounded polling only as fallback when the stream is unavailable.
+- Use one-shot snapshot recovery only when replay cannot prove convergence.
+  Do not use repeated bounded polling as the normal substitute for realtime
+  streaming.
 
 ## Data model
 
@@ -34,7 +42,9 @@ Goal: replace bounded whole-thread polling with a production-grade live update p
 3. Apply incremental events into active turn/item state.
 4. Persist cursor as events arrive.
 5. On refresh/reconnect, restore cursor and replay missed events.
-6. If stream stalls, fall back to bounded polling until live events resume.
+6. If stream stalls, surface recoverable connection state and attempt
+   reconnect/replay or one-shot snapshot recovery. Do not keep the UI alive by
+   repeatedly polling whole-thread snapshots as the streaming path.
 
 ## Server flow
 
@@ -47,7 +57,7 @@ Goal: replace bounded whole-thread polling with a production-grade live update p
 
 - Resume after page refresh from last cursor.
 - Duplicate event delivery does not duplicate UI rows.
-- Stream disconnect falls back to polling.
+- Stream disconnect recovers by reconnect/replay or one-shot snapshot recovery.
 - Replayed events and live events produce the same final thread state.
 - Interrupt and steer still work while the live stream is active.
 
@@ -57,5 +67,6 @@ Goal: replace bounded whole-thread polling with a production-grade live update p
 2. Add server-side event buffer/replay.
 3. Add client reducer for incremental live updates.
 4. Wire cursor persistence and resume on refresh.
-5. Keep polling fallback behind a clear branch.
+5. Keep any one-shot snapshot recovery behind a clear branch and test that it is
+   not repeated polling.
 6. Convert tests and E2E coverage to assert live incremental updates.
