@@ -6,11 +6,13 @@ use super::{
     live_refresh_should_continue, live_stream_frame_applies_locally, live_stream_refresh_plan,
     optional_string, project_choices_from_conversations, protected_thread_is_listed,
     remove_conversation_from_list, restart_thread_resource, should_apply_initial_url_thread_id,
-    should_auto_select_thread, stream_frames_end_turn, thread_id_for_submit, thread_id_from_search,
-    thread_resource_matches, top_app_notice, LiveThreadSnapshot, LocalLifecycleNotice,
-    ThreadResourcePayload, ThreadResourceRefresh, NEW_CHAT_THREAD_ID,
+    should_auto_select_thread, steer_request_for_submission, stream_frames_end_turn,
+    thread_id_for_submit, thread_id_from_search, thread_resource_matches, top_app_notice,
+    LiveThreadSnapshot, LocalLifecycleNotice, ThreadResourcePayload, ThreadResourceRefresh,
+    NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
+use crate::components::shell::StopTurnAction;
 use crate::types::{ConversationSummary, ModelSummary, ThreadItem, Turn};
 use serde_json::json;
 
@@ -597,6 +599,52 @@ fn new_chat_submit_ignores_stale_selected_thread() {
         thread_id_for_submit(Some("active-thread".to_string()), false).as_deref(),
         Some("active-thread")
     );
+}
+
+#[test]
+fn active_submit_routes_to_steer_turn_with_expected_turn() {
+    let active_turn = StopTurnAction {
+        thread_id: "thread-1".to_string(),
+        turn_id: "turn-1".to_string(),
+    };
+    let attachment = crate::types::UserInput::Image {
+        url: "data:image/png;base64,abc".to_string(),
+        detail: None,
+    };
+
+    let request = steer_request_for_submission(
+        Some(&active_turn),
+        false,
+        "focus on tests",
+        std::slice::from_ref(&attachment),
+        Some("client-1".to_string()),
+    )
+    .expect("active submit should steer");
+
+    assert_eq!(request.thread_id, "thread-1");
+    assert_eq!(request.expected_turn_id, "turn-1");
+    assert_eq!(request.prompt, "focus on tests");
+    assert_eq!(request.attachments, [attachment]);
+    assert_eq!(request.client_user_message_id.as_deref(), Some("client-1"));
+}
+
+#[test]
+fn active_submit_does_not_steer_new_chat_or_empty_input() {
+    let active_turn = StopTurnAction {
+        thread_id: "thread-1".to_string(),
+        turn_id: "turn-1".to_string(),
+    };
+
+    assert!(steer_request_for_submission(
+        Some(&active_turn),
+        true,
+        "focus",
+        &[],
+        Some("client-1".to_string()),
+    )
+    .is_none());
+    assert!(steer_request_for_submission(Some(&active_turn), false, "  ", &[], None).is_none());
+    assert!(steer_request_for_submission(None, false, "focus", &[], None).is_none());
 }
 
 #[test]

@@ -555,6 +555,82 @@ fn AppContent() -> Element {
                 let selected_new_chat_cwd_snapshot = selected_new_chat_cwd.read().clone();
                 let submitted_prompt = submission.prompt.clone();
                 let submitted_attachments = submission.attachments.clone();
+                let active_turn_action = stop_turn.clone();
+                if let Some(request) = steer_request_for_submission(
+                    active_turn_action.as_ref(),
+                    new_chat_active_snapshot,
+                    &submitted_prompt,
+                    &submitted_attachments,
+                    Some(client_request_id.clone()),
+                ) {
+                    let active_thread_id = request.thread_id.clone();
+                    tracing::debug!(
+                        client_request_id = %client_request_id,
+                        thread_id = %request.thread_id,
+                        expected_turn_id = %request.expected_turn_id,
+                        prompt_len = request.prompt.trim().len(),
+                        attachments = request.attachments.len(),
+                        "ui steer active turn"
+                    );
+                    let mut threads_resource = threads;
+                    let mut live_thread_snapshot = live_thread_snapshot;
+                    let mut cached_threads = cached_threads;
+                    let mut composer_status = composer_status;
+                    let mut composer_error = composer_error;
+                    let mut sending_prompt = sending_prompt;
+                    spawn(async move {
+                        composer_error.set(None);
+                        composer_status.set(Some("Steering response...".to_string()));
+                        sending_prompt.set(true);
+                        match app_server::steer_turn(request).await {
+                            Ok(response) => {
+                                sending_prompt.set(false);
+                                if let Some(error) = response.error {
+                                    composer_error.set(Some(error));
+                                    composer_status.set(None);
+                                    return;
+                                }
+                                apply_live_stream_frames_to_signal(
+                                    &active_thread_id,
+                                    &mut live_thread_snapshot,
+                                    &response.pushed_frames,
+                                );
+                                if let Some(error) =
+                                    app_server::error_message_from_frames(&response.pushed_frames)
+                                {
+                                    refresh_live_thread_snapshot(
+                                        &active_thread_id,
+                                        &mut live_thread_snapshot,
+                                    )
+                                    .await;
+                                    threads_resource.restart();
+                                    composer_error.set(Some(error));
+                                    composer_status.set(None);
+                                    return;
+                                }
+                                composer_status.set(Some("Streaming response...".to_string()));
+                                if let Some(error) = refresh_for_live_turn(
+                                    Some(active_thread_id.as_str()),
+                                    &mut live_thread_snapshot,
+                                    &mut cached_threads,
+                                )
+                                .await
+                                {
+                                    composer_error.set(Some(error));
+                                }
+                                threads_resource.restart();
+                                composer_status.set(None);
+                            }
+                            Err(err) => {
+                                sending_prompt.set(false);
+                                composer_error
+                                    .set(Some(app_server::user_facing_error_message(err)));
+                                composer_status.set(None);
+                            }
+                        }
+                    });
+                    return;
+                }
                 let seed_snapshot = submit_snapshot_seed.clone();
                 let submit_thread_id = thread_id_for_submit(
                     selected_thread_id_snapshot.clone(),
@@ -908,6 +984,26 @@ fn thread_id_for_submit(
     } else {
         selected_thread_id
     }
+}
+
+fn steer_request_for_submission(
+    active_turn: Option<&components::shell::StopTurnAction>,
+    new_chat_active: bool,
+    prompt: &str,
+    attachments: &[UserInput],
+    client_user_message_id: Option<String>,
+) -> Option<app_server::TurnSteerRequest> {
+    if new_chat_active || (prompt.trim().is_empty() && attachments.is_empty()) {
+        return None;
+    }
+    let active_turn = active_turn?;
+    Some(app_server::TurnSteerRequest {
+        thread_id: active_turn.thread_id.clone(),
+        expected_turn_id: active_turn.turn_id.clone(),
+        prompt: prompt.to_string(),
+        attachments: attachments.to_vec(),
+        client_user_message_id,
+    })
 }
 
 #[cfg(target_arch = "wasm32")]

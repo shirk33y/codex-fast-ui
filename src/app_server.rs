@@ -2525,15 +2525,25 @@ fn turn_interrupt_params(thread_id: &str, turn_id: &str) -> Value {
 }
 
 fn turn_steer_params(request: &TurnSteerRequest) -> Value {
+    let input = turn_steer_input(request);
     serde_json::json!({
         "threadId": request.thread_id,
         "clientUserMessageId": nullable_text(request.client_user_message_id.as_deref()),
         "expectedTurnId": request.expected_turn_id,
-        "input": [{
-            "type": "text",
-            "text": request.prompt.as_str(),
-        }],
+        "input": input,
     })
+}
+
+fn turn_steer_input(request: &TurnSteerRequest) -> Vec<Value> {
+    let mut input = Vec::new();
+    if !request.prompt.is_empty() {
+        input.push(user_input_app_server_value(&UserInput::Text {
+            text: request.prompt.clone(),
+            text_elements: Vec::new(),
+        }));
+    }
+    input.extend(request.attachments.iter().map(user_input_app_server_value));
+    input
 }
 
 #[cfg(test)]

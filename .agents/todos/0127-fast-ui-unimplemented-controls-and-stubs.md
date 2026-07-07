@@ -24,21 +24,19 @@
   backed by real contracts; record unsupported Desktop-only actions with a
   permalink and hide the visible menu rows until they work.
 
-- [ ] Interrupt/stop active turn is implemented in app-server adapter but has no
+- [x] Interrupt/stop active turn is implemented in app-server adapter but has no
   visible UI control.
-  `src/app_server.rs:311-326` exposes `interrupt_turn`, and tests cover the
-  `turn/interrupt` payload, but `src/components/shell.rs` and
-  `src/components/composer.rs` do not render a stop button while a turn is
-  active. Add a visible stop/interrupt command tied to the active thread/turn,
-  then cover success, failed response, and late `turn/aborted` state.
+  `src/app_server.rs` exposes `interrupt_turn`; the shell now derives the
+  active thread/turn, renders a Stop command, and maps Esc to `turn/interrupt`.
+  Helper coverage verifies that only active turns with real thread/turn ids get
+  a stop action. Existing state tests cover late `turn/aborted`.
 
-- [ ] Steer active turn is implemented in app-server adapter but not surfaced in
+- [x] Steer active turn is implemented in app-server adapter but not surfaced in
   the composer.
-  `src/app_server.rs:328-340` starts `steer_turn`, with retry behavior tested in
-  app-server tests, but composer submit always goes through prompt start/submit
-  semantics. Decide the UX for "send while active" or explicit steer mode,
-  route it through `turn/steer`, and cover attachments plus expected-turn-id
-  mismatch.
+  `src/app_server.rs` starts `steer_turn`, with retry behavior tested in
+  app-server tests. Composer submit now routes non-empty input through
+  `turn/steer` while an active thread/turn is interruptible, preserves
+  attachments in the steer payload, and keeps new-chat submit on `turn/start`.
 
 - [x] Composer status prop is ignored.
   Composer now renders compact non-empty status text and has helper coverage for

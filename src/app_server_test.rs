@@ -1593,17 +1593,21 @@ fn turn_steer_params_preserve_text_and_keep_expected_turn() {
         thread_id: "thread-1".to_string(),
         expected_turn_id: "turn-1".to_string(),
         prompt: "  focus tests  ".to_string(),
-        attachments: Vec::new(),
+        attachments: vec![UserInput::Image {
+            url: "data:image/png;base64,abc".to_string(),
+            detail: Some(json!("low")),
+        }],
         client_user_message_id: Some("client-1".to_string()),
     });
 
     assert_eq!(params["threadId"], "thread-1");
     assert_eq!(params["expectedTurnId"], "turn-1");
     assert_eq!(params["clientUserMessageId"], "client-1");
-    assert_eq!(
-        params["input"],
-        json!([{"type": "text", "text": "  focus tests  "}])
-    );
+    assert_eq!(params["input"][0]["type"], "text");
+    assert_eq!(params["input"][0]["text"], "  focus tests  ");
+    assert_eq!(params["input"][1]["type"], "image");
+    assert_eq!(params["input"][1]["url"], "data:image/png;base64,abc");
+    assert_eq!(params["input"][1]["detail"], "low");
 }
 
 #[test]
