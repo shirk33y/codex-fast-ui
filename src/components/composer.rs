@@ -1,3 +1,4 @@
+use crate::platform;
 use crate::types::{user_input_text, ModelSummary, ThreadItem, Turn, UserInput};
 use base64::Engine as _;
 use dioxus::html::{Key, Modifiers};
@@ -377,7 +378,7 @@ pub fn ComposerPopupSelect(
             if !open() || !searchable {
                 return;
             }
-            crate::platform::focus_element_by_id(&search_id);
+            platform::focus_element_by_id_deferred(search_id.clone());
         });
     }
 
@@ -389,7 +390,7 @@ pub fn ComposerPopupSelect(
             style: "{width_style}",
             "data-testid": "composer-select",
             DropdownMenuTrigger {
-                class: "relative z-30 inline-flex h-7 w-full items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
+                class: "relative z-30 inline-flex h-7 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
                 aria_label: "{label}",
                 "data-testid": "composer-select-trigger",
                 span { class: "min-w-0 flex-1 truncate", "{button_label}" }
@@ -399,7 +400,12 @@ pub fn ComposerPopupSelect(
                 class: "absolute bottom-8 right-0 z-50 w-72 rounded-xl border border-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40",
                 "data-testid": "composer-popup-select",
                 if searchable {
-                    div { class: "mb-1.5 flex h-9 items-center gap-2 rounded-lg bg-[#202020] px-2.5 text-ink",
+                    div {
+                        class: "mb-1.5 flex h-9 cursor-text items-center gap-2 rounded-lg bg-[#202020] px-2.5 text-ink",
+                        onclick: {
+                            let search_id = search_id.clone();
+                            move |_| platform::focus_element_by_id_deferred(search_id.clone())
+                        },
                         svg {
                             class: "size-4 shrink-0 text-muted",
                             view_box: "0 0 24 24",
@@ -413,7 +419,7 @@ pub fn ComposerPopupSelect(
                         }
                         input {
                             id: "{search_id}",
-                            class: "min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted",
+                            class: "min-w-0 flex-1 cursor-text bg-transparent text-sm text-ink outline-none placeholder:text-muted",
                             value: "{query_value}",
                             placeholder: "Search {label}",
                             autofocus: true,
@@ -422,6 +428,7 @@ pub fn ComposerPopupSelect(
                             oninput: move |event| query.set(event.value()),
                             onkeydown: move |event| {
                                 if event.key() == Key::Escape {
+                                    event.stop_propagation();
                                     query.set(String::new());
                                     open.set(false);
                                 }
@@ -442,18 +449,15 @@ pub fn ComposerPopupSelect(
                                 index,
                                 value: choice.value.clone(),
                                 class: if choice.value == selected_value {
-                                    "flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-ink bg-[#2a2a2a]"
+                                    "flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm text-ink bg-[#2a2a2a]"
                                 } else {
-                                    "flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-muted hover:bg-[#242424] hover:text-ink"
+                                    "flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm text-muted hover:bg-[#242424] hover:text-ink"
                                 },
                                 on_select: move |value: String| {
                                     on_select.call(value);
                                     query.set(String::new());
                                     open.set(false);
                                 },
-                                span { class: "flex size-5 shrink-0 items-center justify-center rounded border border-line-soft text-[10px] text-muted",
-                                    {choice_icon(label)}
-                                }
                                 span { class: "min-w-0 flex-1 truncate", "{choice.label}" }
                                 span { class: "flex size-4 shrink-0 items-center justify-center text-ink",
                                     if choice.value == selected_value {
@@ -466,15 +470,6 @@ pub fn ComposerPopupSelect(
                 }
             }
         }
-    }
-}
-
-fn choice_icon(label: &str) -> &'static str {
-    match label {
-        "Project" => "P",
-        "Model" => "M",
-        "Effort" => "E",
-        _ => "",
     }
 }
 

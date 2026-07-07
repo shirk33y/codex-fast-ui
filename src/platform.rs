@@ -64,6 +64,16 @@ pub fn focus_element_by_id(id: &str) {
 pub fn focus_element_by_id(_id: &str) {}
 
 #[cfg(target_arch = "wasm32")]
+pub fn focus_element_by_id_deferred(id: String) {
+    gloo_timers::callback::Timeout::new(0, move || focus_element_by_id(&id)).forget();
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn focus_element_by_id_deferred(id: String) {
+    focus_element_by_id(&id);
+}
+
+#[cfg(target_arch = "wasm32")]
 pub fn click_element_by_id(id: &str) {
     use wasm_bindgen::JsCast;
 
