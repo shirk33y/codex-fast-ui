@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DESCRIPTION: Browser e2e for conversation UI, submit refresh, and autoscroll.
-# USAGE: .agents/scripts/0063-live-submit-refresh-e2e.sh
+# DESCRIPTION: Browser e2e for conversation UI, submit refresh, popups, and autoscroll.
+# USAGE: scripts/e2e/live-submit-refresh.sh
 
 set -euo pipefail
 
@@ -187,6 +187,81 @@ assert_js_true() {
   fi
 }
 
+run_browser_script() {
+  local label="$1"
+  local script="$2"
+  if ! strict_browser_eval "(() => { $script; return true; })()" >/dev/null; then
+    fail_with_artifacts "browser script failed: $label"
+  fi
+}
+
+open_select_with_keyboard() {
+  local label="$1"
+  run_browser_script \
+    "focus $label trigger" \
+    "const el = document.querySelector('button[aria-label=\"$label\"]'); if (!el) throw new Error('missing $label trigger'); el.focus();"
+  agent-browser press Enter >>"$browser_log" 2>&1
+  agent-browser wait 250 >>"$browser_log" 2>&1
+  assert_js_true "$label popup opened" "document.querySelector('[data-testid=\"composer-popup-select\"]')"
+}
+
+close_select_with_escape() {
+  local label="$1"
+  agent-browser press Escape >>"$browser_log" 2>&1
+  agent-browser wait 250 >>"$browser_log" 2>&1
+  assert_js_true "$label popup closed on Escape" "!document.querySelector('[data-testid=\"composer-popup-select\"]')"
+}
+
+wait_for_select_search_focus() {
+  local label="$1"
+  local deadline=$((SECONDS + 5))
+  local output
+  while true; do
+    output="$(browser_eval "(() => { const input = document.querySelector('[data-testid=\"composer-select-search\"]'); return Boolean(input && document.activeElement === input); })()")"
+    if grep -q "true" <<<"$output"; then
+      return 0
+    fi
+    if (( SECONDS >= deadline )); then
+      fail_with_artifacts "timed out waiting for $label search focus"
+    fi
+    sleep 0.1
+  done
+}
+
+check_searchable_select() {
+  local label="$1"
+  open_select_with_keyboard "$label"
+  wait_for_select_search_focus "$label"
+  assert_js_true "$label search and option cursors" "(() => { const input = document.querySelector('[data-testid=\"composer-select-search\"]'); if (!input || getComputedStyle(input).cursor !== 'text') return false; const option = document.querySelector('[data-testid=\"composer-select-option\"]'); return Boolean(option && getComputedStyle(option).cursor === 'pointer'); })()"
+  agent-browser fill '[data-testid="composer-select-search"]' "definitely-no-match-value" >>"$browser_log" 2>&1
+  agent-browser wait 250 >>"$browser_log" 2>&1
+  assert_js_true "$label search filters" "document.querySelector('[data-testid=\"composer-select-no-results\"]')"
+  close_select_with_escape "$label"
+  run_browser_script \
+    "$label open for outside click" \
+    "const trigger = document.querySelector('button[aria-label=\"$label\"]'); if (!trigger) throw new Error('missing $label trigger'); trigger.click();"
+  agent-browser wait 250 >>"$browser_log" 2>&1
+  assert_js_true "$label reopened for outside click" "document.querySelector('[data-testid=\"composer-popup-select\"]')"
+  agent-browser click 'header' >>"$browser_log" 2>&1
+  agent-browser wait 500 >>"$browser_log" 2>&1
+  assert_js_true "$label outside click closed" "!document.querySelector('[data-testid=\"composer-popup-select\"]')"
+}
+
+check_plain_select() {
+  local label="$1"
+  open_select_with_keyboard "$label"
+  assert_js_true "$label option cursor" "(() => { const option = document.querySelector('[data-testid=\"composer-select-option\"]'); return Boolean(option && getComputedStyle(option).cursor === 'pointer'); })()"
+  close_select_with_escape "$label"
+  run_browser_script \
+    "$label open for outside click" \
+    "const trigger = document.querySelector('button[aria-label=\"$label\"]'); if (!trigger) throw new Error('missing $label trigger'); trigger.click();"
+  agent-browser wait 250 >>"$browser_log" 2>&1
+  assert_js_true "$label reopened for outside click" "document.querySelector('[data-testid=\"composer-popup-select\"]')"
+  agent-browser click 'header' >>"$browser_log" 2>&1
+  agent-browser wait 500 >>"$browser_log" 2>&1
+  assert_js_true "$label outside click closed" "!document.querySelector('[data-testid=\"composer-popup-select\"]')"
+}
+
 fill_composer() {
   local prompt="$1"
   agent-browser fill '[data-testid="composer-prompt"]' "$prompt" >>"$browser_log" 2>&1
@@ -260,7 +335,7 @@ else
 fi
 rm -rf "$dx_session_cache"
 
-.agents/scripts/0062-fake-live-submit-app-server.py 127.0.0.1 "$app_server_port" >"$fake_log" 2>&1 &
+scripts/e2e/fake-live-submit-app-server.py 127.0.0.1 "$app_server_port" >"$fake_log" 2>&1 &
 fake_pid="$!"
 sleep 1
 
@@ -295,6 +370,8 @@ assert_js_true "new chat button is visible" "document.querySelector('[data-testi
 assert_js_true "sidebar thread menu exists" "document.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]')"
 assert_js_true "composer prompt has stable test id" "document.querySelector('[data-testid=\"composer-prompt\"]')"
 assert_js_true "composer send has stable test id" "document.querySelector('[data-testid=\"composer-send-button\"]')"
+check_searchable_select "Model"
+check_plain_select "Effort"
 assert_js_true "sidebar initially limits long project rows" "document.querySelectorAll('[data-testid=\"sidebar-thread-row\"]').length === 5"
 assert_js_true "hidden sidebar thread is not rendered before show more" "!document.querySelector('[data-thread-id=\"thread-extra-e2e-6\"]')"
 strict_browser_eval "(() => { const button=document.querySelector('[data-testid=\"sidebar-show-more\"]'); if (!button) throw new Error('missing show more button'); button.click(); return true; })()" >/dev/null
@@ -316,6 +393,11 @@ assert_fake_log_count_at_least "existing thread turn/start retry" 'turn/start.*p
 
 agent-browser click '[data-testid="new-chat-button"]' >>"$browser_log" 2>&1
 assert_js_true "new chat composer remains active" "document.querySelector('[data-testid=\"conversation-scroll\"]')?.getAttribute('data-thread-id') === 'new-chat' && document.querySelector('[data-testid=\"composer-prompt\"]')"
+assert_js_true "top new chat shows project selector" "document.querySelector('[data-testid=\"new-chat-project-selector\"]')"
+check_searchable_select "Project"
+run_browser_script \
+  "project row new chat button keeps project selector visible" \
+  "const button = document.querySelector('[data-testid=\"sidebar-project-new-chat\"]'); if (!button) throw new Error('missing project new chat'); button.click(); if (!document.querySelector('[data-testid=\"new-chat-project-selector\"]')) throw new Error('project selector disappeared');"
 submit_composer_prompt 'new chat e2e prompt'
 wait_for_body_text 'NEW_CHAT_ASSISTANT_VISIBLE'
 wait_for_selected_thread "thread-new-e2e"

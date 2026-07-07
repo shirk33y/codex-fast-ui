@@ -321,7 +321,7 @@ Latest CLI JSON capture:
 - `src/components/shell_test.rs`: live status transitions should change
   `Thinking for ...` to `Working for ...` on the same active turn without a
   manual refresh.
-- `.agents/scripts/0063-live-submit-refresh-e2e.sh`: later extend fake
+- `scripts/e2e/live-submit-refresh.sh`: later extend fake
   app-server frames to include command execution, web search, context
   compaction, collab wait, subagent activity, and final work summary.
 

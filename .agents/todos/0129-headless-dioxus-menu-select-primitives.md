@@ -17,10 +17,11 @@ published crate is not a stable target for this repo:
   pulls a parallel Dioxus 0.7.x stack through the primitive crate, so keep this
   dependency pinned and revisit when the upstream crate is actually 0.8-native.
 - Follow-up implementation result: primitive `DropdownMenuItem` was not a good
-  fit for searchable model/effort/project selects because its roving-focus
+  fit for searchable model/project selects because its roving-focus
   ownership fights the search input focus. Those selects now keep local option
-  buttons and copy only the primitive outside-dismiss pattern; the sidebar
-  thread menu still uses `DropdownMenu`.
+  buttons and copy only the primitive outside-dismiss pattern; effort uses the
+  same local popup without search, and the sidebar thread menu still uses
+  `DropdownMenu`.
 - `dioxus-nox` is not a full replacement: it targets 0.7.x, has select-like
   pieces, and lacks dropdown-menu/popover coverage.
 - `floating-ui-core` may help positioning only; it is not a full headless UI
@@ -35,7 +36,7 @@ published crate is not a stable target for this repo:
 - [x] If the PR branch compiles, replace ad hoc menu behavior where it fits:
   - [x] model select uses a local searchable overlay plus primitive-derived
     outside-dismiss behavior
-  - [x] effort select uses a local searchable overlay plus primitive-derived
+  - [x] effort select uses a local plain overlay plus primitive-derived
     outside-dismiss behavior
   - [x] project select uses a local searchable overlay plus primitive-derived
     outside-dismiss behavior
@@ -51,21 +52,19 @@ published crate is not a stable target for this repo:
 - [x] Add Rust tests for state/adapters after the primitive choice is settled.
 - [x] Add one browser smoke for menu/select open/select/close behavior on test
   ports, not 10000.
-  `scripts/browser-smoke.mjs` now checks focus + keyboard open, Escape close,
-  and outside-click close for model/effort/project dropdowns, plus the sidebar
-  thread menu when a thread row is available. Local run was blocked before UI
-  execution because Playwright Chromium was not installed and the installer hung
-  after download; keep this as the first browser check to rerun in a browser-ready
-  environment.
+  `scripts/e2e/live-submit-refresh.sh` now covers model/project search focus
+  and filtering, effort plain popup behavior, Escape/outside-click close, and
+  pointer cursors via `agent-browser`. Playwright remains optional smoke/debug
+  tooling, not the required repo E2E path.
 - [x] Record source permalinks if any primitive code is copied or closely
   adapted.
   No primitive code was copied; dependency is pinned by git rev.
 
 ## Acceptance
 
-- Model, effort, project, and sidebar menus share the same visual language; the
-  searchable selects use a small local behavior layer and the sidebar menu uses
-  `DropdownMenu`.
+- Model, effort, project, and sidebar menus share the same visual language;
+  model/project searchable selects and effort plain select use a small local
+  behavior layer, while the sidebar menu uses `DropdownMenu`.
 - Menus are keyboard-usable and close on outside click/Escape.
 - No dead visible menu rows are introduced.
 - Full verification is run once near the end, not after every small edit.

@@ -71,14 +71,17 @@
   requests, and `turn/completed` should drive local state from app-server WS
   events. Repeated `thread/read` polling is a fallback/debug smell, not an
   acceptable substitute for streaming.
-- Treat `.agents/scripts/0063-live-submit-refresh-e2e.sh` as the regression
+- Treat `scripts/e2e/live-submit-refresh.sh` as the regression
   boundary for "prompt submitted but response appears only after refresh". It
-  should cover New chat, switching chats and prompting, autoscroll, and live
-  response visibility.
+  should cover New chat, switching chats and prompting, popup/menu behavior,
+  autoscroll, and live response visibility.
 - Prefer running that E2E script over ad hoc `agent-browser` commands for
   repeatable conversation checks. Keep it quiet: full fake-server, UI, and
   browser logs belong in `.agents/artifacts/0063-live-submit-refresh-e2e/`;
   stdout should stay to pass/fail status and failure artifact paths.
+- Repo-owned browser E2E belongs under `scripts/e2e/` and should use
+  `agent-browser`. Playwright scripts are optional smoke/debug helpers only; do
+  not make Playwright a required local or pre-commit dependency in this repo.
 - The fake app-server for live E2E must read prompt text from
   `params.input[0].text` on `turn/start`. `params.prompt` is not the app-server
   shape used by this UI.

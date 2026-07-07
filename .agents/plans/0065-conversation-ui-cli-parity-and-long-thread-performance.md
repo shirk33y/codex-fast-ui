@@ -20,7 +20,7 @@ threads without breaking search or browser find behavior.
 
 - Rust: selection state, stale payload rejection, new-chat submit protection,
   rate-limit/offline error classification, sidebar grouping/windowing.
-- E2E script: New chat, rapid switching, switching plus prompting, autoscroll,
+- `scripts/e2e/live-submit-refresh.sh`: New chat, rapid switching, switching plus prompting, autoscroll,
   streaming/polling visibility, many sidebar rows, Show more.
 - Browser E2E must stay quiet: write fake-server, UI, and agent-browser output to
   `.agents/artifacts/0063-live-submit-refresh-e2e/`; print only pass/fail and

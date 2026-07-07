@@ -11,4 +11,4 @@ bash -n scripts/health.sh
 cargo fmt -- --check
 cargo clippy --all-targets
 cargo test
-.agents/scripts/0063-live-submit-refresh-e2e.sh
+scripts/e2e/live-submit-refresh.sh

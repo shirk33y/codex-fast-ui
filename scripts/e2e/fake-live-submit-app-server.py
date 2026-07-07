@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # DESCRIPTION: App-server WebSocket fake for conversation UI e2e coverage.
-# USAGE: .agents/scripts/0062-fake-live-submit-app-server.py [host] [port]
+# USAGE: scripts/e2e/fake-live-submit-app-server.py [host] [port]
 
 import asyncio
 import base64

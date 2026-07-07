@@ -22,14 +22,15 @@ user-visible live behavior that unit tests cannot prove.
 3. `cargo fmt -- --check`
 4. `cargo clippy --all-targets`
 5. `cargo test`
-6. `.agents/scripts/0063-live-submit-refresh-e2e.sh`
+6. `scripts/e2e/live-submit-refresh.sh`
 7. native smoke test
 
 The live-submit E2E uses a fake app-server and `agent-browser` behind
-`.agents/scripts/0063-live-submit-refresh-e2e.sh` to verify that submitted
+`scripts/e2e/live-submit-refresh.sh` to verify that submitted
 prompts update the visible conversation without a manual page refresh. It also
 covers New chat, rapid thread switching, switching plus prompting, long-thread
-autoscroll, streaming/polling visibility, many sidebar rows, and Show more.
+autoscroll, streaming/polling visibility, many sidebar rows, Show more, and
+menu/select popup behavior.
 The script keeps detailed browser/server output in artifacts and prints only a
 short pass/fail result.
 
@@ -116,8 +117,8 @@ Current mandatory smoke:
 - UI updates without page refresh
 - expected assistant text appears in the DOM
 
-Expanded conversation smoke should stay in `.agents/scripts/0063-live-submit-refresh-e2e.sh`
-until it is replaced by Playwright:
+Expanded conversation smoke should stay in `scripts/e2e/live-submit-refresh.sh`
+and use `agent-browser`:
 
 - New chat starts with no selected thread and sends `thread/start` followed by
   `turn/start`
@@ -127,6 +128,9 @@ until it is replaced by Playwright:
   the bottom in one click
 - streaming/polling displays intermediate and final assistant text without a
   manual browser refresh
+- model/project selects focus search and filter; effort select opens as a plain
+  popup; all close on Escape/outside click and keep pointer cursors for options
+- sidebar thread/project menus expose only implemented actions
 
 Fake app-server notes:
 
@@ -146,10 +150,10 @@ Add E2E only for paths that require the browser boundary:
 - popup/menu behavior that depends on DOM focus
 - future file/image rendering checks where browser asset loading matters
 
-If the E2E suite grows beyond the current shell + `agent-browser` script, move
-new browser tests to Playwright TypeScript. Prefer Playwright TS over
-`playwright-rs` because traces, locators, screenshots, and debugging are better
-supported.
+If the E2E suite grows beyond one shell + `agent-browser` script, split it into
+more `scripts/e2e/` entrypoints that share the fake app-server. Playwright is an
+optional smoke/debug tool only; its browser cache is not stable enough on this
+host to be a required local or pre-commit dependency.
 
 ### Native, Mobile, and Blitz
 
@@ -190,8 +194,7 @@ Immediate gaps to close:
 4. Convert the live-submit E2E to target stable selectors where practical.
 5. Introduce a small reducer/state module for live push events before expanding
    streaming behavior; test it heavily in Rust before wiring UI.
-6. Keep `.agents/scripts/0063-live-submit-refresh-e2e.sh` in `scripts/check.sh`
-   until an equivalent Playwright suite replaces it.
+6. Keep `scripts/e2e/live-submit-refresh.sh` in `scripts/check.sh`.
 
 ## Non-Goals
 

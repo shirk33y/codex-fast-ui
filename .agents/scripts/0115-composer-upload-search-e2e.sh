@@ -106,7 +106,7 @@ else
 fi
 rm -rf "$dx_session_cache"
 
-.agents/scripts/0062-fake-live-submit-app-server.py 127.0.0.1 "$app_server_port" >"$fake_log" 2>&1 &
+scripts/e2e/fake-live-submit-app-server.py 127.0.0.1 "$app_server_port" >"$fake_log" 2>&1 &
 fake_pid="$!"
 sleep 1
 

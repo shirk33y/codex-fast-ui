@@ -79,8 +79,7 @@
 - [x] Rust tests for each newly wired action or removal.
 - [x] `cargo test -- --quiet`
 - [x] `cargo clippy --all-targets -- -D warnings`
-- [ ] Browser smoke only if visible controls or scrolling behavior changes; use
-  test ports, not 10000. Latest attempt used fake app-server/UI ports
-  10111/10110 and was blocked before UI assertions because Chromium is not
-  installed for Playwright; see ignored artifact
-  `.agents/artifacts/0132-browser-smoke-menu-select/browser-smoke.log`.
+- [x] Browser smoke only if visible controls or scrolling behavior changes; use
+  test ports, not 10000. Repo-owned browser E2E now belongs in
+  `scripts/e2e/live-submit-refresh.sh` and uses `agent-browser`; Playwright is
+  optional smoke/debug tooling only.
