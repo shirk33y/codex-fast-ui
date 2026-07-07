@@ -173,8 +173,20 @@ fn composer_status_message_trims_blank_status() {
     assert_eq!(composer_status_message(None), None);
     assert_eq!(composer_status_message(Some("  ")), None);
     assert_eq!(
+        composer_status_message(Some("Sending response...")).as_deref(),
+        Some("Sending response...")
+    );
+}
+
+#[test]
+fn composer_status_message_normalizes_raw_streaming_status() {
+    assert_eq!(
         composer_status_message(Some(" Streaming response... ")).as_deref(),
-        Some("Streaming response...")
+        Some("Generating response")
+    );
+    assert_eq!(
+        composer_status_message(Some("Streaming message...")).as_deref(),
+        Some("Generating response")
     );
 }
 
