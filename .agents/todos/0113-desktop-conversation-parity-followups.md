@@ -72,11 +72,30 @@
   debug Dioxus signal propagation/render flush rather than app-server delivery.
   Do not use port 10000.
 
-- [ ] Stream role and product-event audit.
+- [x] Stream role and product-event audit.
   Finish Desktop comparison around `CodexAppTurnStatus`, `CodexAppTurnEvent`,
   `CodexTurnCompleted`, `getStreamRole`, `onFetchStreamEvent`, and
   `onFetchStreamComplete`. Confirm fast-ui handles each stream role as either a
   local UI state update, a visible lifecycle row, or an intentional no-op.
+  - Desktop `CodexAppTurnStatus` is an analytics enum with completed,
+    interrupted, failed, and in-progress values. Fast-ui maps the same user
+    states through turn status reducers and `turn_status_line`; no separate
+    analytics event should be rendered.
+  - Desktop `CodexAppTurnEvent` is only the analytics `$type` marker in the
+    readable bundle; fast-ui intentionally has no analytics product-event UI.
+  - Desktop `onFetchStreamEvent`/`onFetchStreamComplete` only route fetch
+    stream callbacks by `requestId`; fast-ui's equivalent boundary is
+    `AppServerStreamResponse` plus local frame reduction.
+  - Desktop stream roles are `owner`/`follower` ownership state. Follower
+    windows ignore `turn/*`, `item/*`, `thread/started`,
+    `thread/status/changed`, `thread/tokenUsage/updated`, and `error`
+    mutations. Fast-ui has no multi-window stream-role contract today, so this
+    is explicitly out of scope until app-server exposes a follower/owner role to
+    this UI.
+  - Upstream/Desktop references:
+    `extracted/app-asar/webview/assets/app-initial~app-main~remote-conversation-page~new-thread-panel-page~projects-index-page~app~iy8s9c2d-BUvvfhQQ.js:19486`,
+    `:19636`, `:26054`, and
+    `extracted/app-asar/webview/assets/app-initial~app-main~remote-conversation-page~hotkey-window-thread-page~automations-page~th~bnlvjk3w-ClqKjb2h.js:27021`.
 
 - [ ] Stop/steer interaction.
   Confirm interrupt, abort, failed completion, and "steer while active" behavior
