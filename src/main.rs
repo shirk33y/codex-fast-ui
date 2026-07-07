@@ -5,6 +5,7 @@ mod hooks;
 mod platform;
 mod render;
 mod state;
+mod submit_routing;
 mod thread_notifications;
 mod types;
 
@@ -1003,17 +1004,17 @@ fn steer_request_for_submission(
     attachments: &[UserInput],
     client_user_message_id: Option<String>,
 ) -> Option<app_server::TurnSteerRequest> {
-    if new_chat_active || (prompt.trim().is_empty() && attachments.is_empty()) {
-        return None;
-    }
-    let active_turn = active_turn?;
-    Some(app_server::TurnSteerRequest {
-        thread_id: active_turn.thread_id.clone(),
-        expected_turn_id: active_turn.turn_id.clone(),
-        prompt: prompt.to_string(),
-        attachments: attachments.to_vec(),
+    match submit_routing::active_submission_route(
+        active_turn,
+        new_chat_active,
+        prompt,
+        attachments,
         client_user_message_id,
-    })
+        submit_routing::ActiveFollowUpMode::SteerNow,
+    )? {
+        submit_routing::ActiveSubmissionRoute::Steer(request) => Some(request),
+        submit_routing::ActiveSubmissionRoute::Queue(_) => None,
+    }
 }
 
 #[cfg(target_arch = "wasm32")]

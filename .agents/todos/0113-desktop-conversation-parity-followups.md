@@ -87,6 +87,12 @@
   reorder, queue enablement, pause after interruption, and resume interrupted
   queue. Add Rust tests for queue state transitions plus one browser smoke for
   pause/resume if UI wiring changes.
+  - [x] Added a Rust-first active-submit routing model that distinguishes
+    queued follow-up intent from explicit steer-now intent. Current runtime
+    still routes through `SteerNow`; the remaining work is the visible queue
+    state, drain/resume behavior, edit/delete/reorder controls, and interruption
+    pause UI. Desktop reference:
+    `extracted/app-asar/webview/assets/queued-message-list-B8Ie-nMz.js`.
 
 - [ ] Composer draft persistence with queued prompts and attachments.
   Compare Desktop draft behavior against fast-ui temporary new-chat drafts,
