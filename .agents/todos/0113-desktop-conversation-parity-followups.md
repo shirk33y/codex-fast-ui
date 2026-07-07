@@ -38,6 +38,10 @@
   `.agents/scripts/0123-codex-long-conversation-capture.py`.
 - CLI JSON capture script:
   `.agents/scripts/0125-codex-cli-json-long-conversation-capture.py`.
+  2026-07-07 audit: script has required `.agents/scripts` metadata, runs three
+  separate `codex exec --json` captures, defaults to `gpt-5.4-mini` with
+  reasoning effort `low`, and writes raw JSONL, stderr, final messages, and
+  summary counts under `.agents/artifacts/`.
 
 ## Definition of 100% parity
 
