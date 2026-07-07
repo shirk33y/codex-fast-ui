@@ -48,13 +48,6 @@
   Dioxus `server-*` process before changing UI code. Run
   `scripts/stop-stale-dioxus.sh`; if the error persists after a browser reload,
   remove `.tmp/dx-session-cache` and `target/dx-dev` before restarting dev.
-- Waterfox Flatpak keeps a separate profile and origin storage under
-  `~/.var/app/net.waterfox.waterfox/`; Ctrl+Shift+R is not enough evidence that
-  `localhost:10000` storage/cache is clean. If a Dioxus startup error persists
-  only in Waterfox Flatpak after a clean dev restart, close/kill Waterfox first,
-  then clear the `http+++localhost+10000` and `http+++127.0.0.1+10000` origin
-  directories from that Flatpak profile or remove localhost site data from the
-  Waterfox UI. Do not delete live profile storage while Waterfox is running.
 - Preferred local restart:
   `scripts/dev.sh`
   (starts web by default, manages app-server, and uses `--hot-reload false`
@@ -166,8 +159,8 @@
 - The conversation list is cached in browser `localStorage` under
   `codex-fast-ui.conversations.v2`. The legacy
   `codex-fast-ui.conversations` key is intentionally ignored and removed on
-  load/save because stale Waterfox Flatpak profile storage has reproduced
-  browser-only startup failures that survive Ctrl+Shift+R.
+  load/save because stale browser origin state has reproduced startup failures
+  that survive a hard reload.
 - Thread selection is mirrored into the browser URL as `?thread=<id>`. When
   debugging selection or back/forward behavior, inspect the query string first.
 - Treat the DOM capture as a test artifact, not a source file. Store raw/live
