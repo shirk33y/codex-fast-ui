@@ -47,6 +47,8 @@ const MAX_THREAD_CACHE_PREVIEW_CHARS: usize = 240;
 const MAX_THREAD_CACHE_CWD_CHARS: usize = 512;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const MAX_THREAD_CACHE_STATUS_CHARS: usize = 64;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const MAX_THREAD_CACHE_STORAGE_BYTES: usize = 32 * 1024;
 const DEFAULT_EFFORT: &str = "medium";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -245,6 +247,14 @@ fn AppContent() -> Element {
         move || {
             if thread_cache_loaded() {
                 return;
+            }
+            match threads.read().as_ref() {
+                Some(Ok(list)) if list.error.is_none() => {
+                    thread_cache_loaded.set(true);
+                    return;
+                }
+                Some(Ok(_)) | Some(Err(_)) => {}
+                None => return,
             }
             thread_cache_loaded.set(true);
             let conversations = load_thread_cache();
@@ -3411,14 +3421,19 @@ fn sanitize_thread_cache(conversations: &[ConversationSummary]) -> Vec<Conversat
 
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 fn decode_thread_cache_payload(raw: &str) -> ThreadCacheDecode {
+    if raw.len() > MAX_THREAD_CACHE_STORAGE_BYTES {
+        return ThreadCacheDecode {
+            conversations: Vec::new(),
+            action: ThreadCacheStorageAction::Remove,
+        };
+    }
     let Ok(conversations) = serde_json::from_str::<Vec<ConversationSummary>>(raw) else {
         return ThreadCacheDecode {
             conversations: Vec::new(),
             action: ThreadCacheStorageAction::Remove,
         };
     };
-    let sanitized = sanitize_thread_cache(&conversations);
-    let canonical = serde_json::to_string(&sanitized).unwrap_or_else(|_| "[]".to_string());
+    let (sanitized, canonical) = encode_thread_cache_payload(&conversations);
     let action = if canonical == raw {
         ThreadCacheStorageAction::Keep
     } else if sanitized.is_empty() && !conversations.is_empty() {
@@ -3429,6 +3444,20 @@ fn decode_thread_cache_payload(raw: &str) -> ThreadCacheDecode {
     ThreadCacheDecode {
         conversations: sanitized,
         action,
+    }
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn encode_thread_cache_payload(
+    conversations: &[ConversationSummary],
+) -> (Vec<ConversationSummary>, String) {
+    let mut sanitized = sanitize_thread_cache(conversations);
+    loop {
+        let payload = serde_json::to_string(&sanitized).unwrap_or_else(|_| "[]".to_string());
+        if payload.len() <= MAX_THREAD_CACHE_STORAGE_BYTES || sanitized.is_empty() {
+            return (sanitized, payload);
+        }
+        sanitized.pop();
     }
 }
 
@@ -3500,11 +3529,8 @@ fn load_thread_cache() -> Vec<ConversationSummary> {
 fn save_thread_cache(conversations: &[ConversationSummary]) {
     if let Some(window) = web_sys::window() {
         if let Ok(Some(storage)) = window.local_storage() {
-            let conversations = sanitize_thread_cache(conversations);
-            let _ = storage.set_item(
-                THREAD_CACHE_STORAGE_KEY,
-                &serde_json::to_string(&conversations).unwrap_or_default(),
-            );
+            let (_, payload) = encode_thread_cache_payload(conversations);
+            let _ = storage.set_item(THREAD_CACHE_STORAGE_KEY, &payload);
             let _ = storage.remove_item(LEGACY_THREAD_CACHE_STORAGE_KEY);
         }
     }

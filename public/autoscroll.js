@@ -5,10 +5,14 @@
   window.__cfuAutoScrollBound = true;
 
   const THRESHOLD = 80; // px from bottom considered "at bottom"
+  const MAX_USER_NAV_TURNS = 80;
+  const MAX_COLLAPSIBLE_CODE_BLOCKS = 80;
+  const MAX_SCROLLABLE_OUTPUTS = 80;
   window.__cfuUserScrolled = false;
   let pendingUserAnchor = false;
   let lastUserSignature = '';
   let lastThreadId = '';
+  let pendingMutationFrame = 0;
   const scrollPositions = new Map();
 
   const getEl = () => document.getElementById('thread-scroll');
@@ -25,7 +29,8 @@
   }
 
   function bindScrollableOutputs(root = document) {
-    root.querySelectorAll('[data-autoscroll-output]').forEach((el) => {
+    const outputs = root.querySelectorAll('[data-autoscroll-output]');
+    [...outputs].slice(0, MAX_SCROLLABLE_OUTPUTS).forEach((el) => {
       if (el.__cfuOutputBound) return;
       el.__cfuOutputBound = true;
       const stick = () => {
@@ -38,7 +43,8 @@
   }
 
   function bindMarkdownCode(root = document) {
-    root.querySelectorAll('.markdown pre').forEach((pre) => {
+    const blocks = root.querySelectorAll('.markdown pre');
+    [...blocks].slice(0, MAX_COLLAPSIBLE_CODE_BLOCKS).forEach((pre) => {
       if (pre.__cfuCodeBound) return;
       pre.__cfuCodeBound = true;
       requestAnimationFrame(() => {
@@ -76,6 +82,17 @@
   function bindDynamicBlocks(root = document) {
     bindScrollableOutputs(root);
     bindMarkdownCode(root);
+  }
+
+  function scheduleMutationWork(el) {
+    if (pendingMutationFrame) return;
+    pendingMutationFrame = requestAnimationFrame(() => {
+      pendingMutationFrame = 0;
+      anchorSubmittedUser();
+      if (!window.__cfuUserScrolled) hardScrollBottom(el);
+      bindDynamicBlocks(el);
+      updateUserNavigationRail();
+    });
   }
 
   function userTurnLabel(turn, index) {
@@ -125,7 +142,7 @@
     const rail = ensureUserNavigationRail(el);
     if (!el || !rail) return;
     const turns = getUserTurns(el).filter((turn) => turn.dataset.contentSearchUnitKey);
-    if (turns.length < 2) {
+    if (turns.length < 2 || turns.length > MAX_USER_NAV_TURNS) {
       rail.hidden = true;
       rail.replaceChildren();
       rail.dataset.signature = '';
@@ -232,10 +249,7 @@
 
     // Stick to bottom on content changes unless user scrolled up.
     const mo = new MutationObserver(() => {
-      anchorSubmittedUser();
-      if (!window.__cfuUserScrolled) hardScrollBottom(el);
-      bindDynamicBlocks(el);
-      updateUserNavigationRail();
+      scheduleMutationWork(el);
     });
     mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-thread-id'] });
 

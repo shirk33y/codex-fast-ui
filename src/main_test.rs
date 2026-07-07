@@ -3,16 +3,16 @@ use super::{
     apply_live_stream_frames_to_snapshot, apply_live_thread_list_frames, choose_default_model,
     choose_selected_thread_id, composer_draft_key, conversations_for_sidebar,
     cwd_for_prompt_submit, decode_thread_cache_payload, default_effort_if_empty,
-    default_new_chat_cwd, filter_conversations_for_search, live_refresh_should_continue,
-    live_stream_frame_applies_locally, live_stream_refresh_plan, optional_string,
-    project_choices_from_conversations, protected_thread_is_listed, remove_conversation_from_list,
-    restart_thread_resource, sanitize_thread_cache, should_apply_initial_url_thread_id,
-    should_auto_select_thread, steer_request_for_submission, stream_frames_end_turn,
-    thread_id_for_submit, thread_id_from_search, thread_resource_matches, top_app_notice,
-    LiveThreadSnapshot, LocalLifecycleNotice, ThreadCacheStorageAction, ThreadResourcePayload,
-    ThreadResourceRefresh, MAX_THREAD_CACHE_CWD_CHARS, MAX_THREAD_CACHE_ENTRIES,
-    MAX_THREAD_CACHE_PREVIEW_CHARS, MAX_THREAD_CACHE_STATUS_CHARS, MAX_THREAD_CACHE_TITLE_CHARS,
-    NEW_CHAT_THREAD_ID,
+    default_new_chat_cwd, encode_thread_cache_payload, filter_conversations_for_search,
+    live_refresh_should_continue, live_stream_frame_applies_locally, live_stream_refresh_plan,
+    optional_string, project_choices_from_conversations, protected_thread_is_listed,
+    remove_conversation_from_list, restart_thread_resource, sanitize_thread_cache,
+    should_apply_initial_url_thread_id, should_auto_select_thread, steer_request_for_submission,
+    stream_frames_end_turn, thread_id_for_submit, thread_id_from_search, thread_resource_matches,
+    top_app_notice, LiveThreadSnapshot, LocalLifecycleNotice, ThreadCacheStorageAction,
+    ThreadResourcePayload, ThreadResourceRefresh, MAX_THREAD_CACHE_CWD_CHARS,
+    MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_PREVIEW_CHARS, MAX_THREAD_CACHE_STATUS_CHARS,
+    MAX_THREAD_CACHE_STORAGE_BYTES, MAX_THREAD_CACHE_TITLE_CHARS, NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
 use crate::components::shell::StopTurnAction;
@@ -382,6 +382,42 @@ fn thread_cache_decode_rewrites_large_legacy_sidebar_payload() {
         decoded.action,
         ThreadCacheStorageAction::Rewrite(_)
     ));
+}
+
+#[test]
+fn thread_cache_decode_removes_oversized_storage_payload() {
+    let raw = format!(
+        "[{}]",
+        (0..(MAX_THREAD_CACHE_STORAGE_BYTES + 1))
+            .map(|_| " ")
+            .collect::<String>()
+    );
+
+    let decoded = decode_thread_cache_payload(&raw);
+
+    assert!(decoded.conversations.is_empty());
+    assert_eq!(decoded.action, ThreadCacheStorageAction::Remove);
+}
+
+#[test]
+fn thread_cache_encode_caps_storage_payload_size() {
+    let long_text = "x".repeat(MAX_THREAD_CACHE_CWD_CHARS);
+    let conversations = (0..MAX_THREAD_CACHE_ENTRIES)
+        .map(|index| ConversationSummary {
+            id: format!("thread-{index}"),
+            title: long_text.clone(),
+            preview: long_text.clone(),
+            cwd: long_text.clone(),
+            updated_at: index as i64,
+            status: long_text.clone(),
+        })
+        .collect::<Vec<_>>();
+
+    let (sanitized, payload) = encode_thread_cache_payload(&conversations);
+
+    assert!(payload.len() <= MAX_THREAD_CACHE_STORAGE_BYTES);
+    assert!(sanitized.len() < MAX_THREAD_CACHE_ENTRIES);
+    assert!(!sanitized.is_empty());
 }
 
 #[test]
