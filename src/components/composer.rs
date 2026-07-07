@@ -74,7 +74,7 @@ pub fn Composer(
                 }
             } else if let Some(status_message) = status_message {
                 div {
-                    class: "flex items-center justify-between gap-3 px-1 text-xs text-muted",
+                    class: "flex items-center justify-between gap-3 px-1 text-xs text-bad",
                     "data-testid": "composer-status",
                     div { class: "min-w-0 truncate", "{status_message}" }
                 }
@@ -530,20 +530,24 @@ fn composer_status_message(status: Option<&str>) -> Option<String> {
     status
         .map(str::trim)
         .filter(|status| !status.is_empty())
-        .map(|status| match normalized_streaming_status(status) {
-            Some(label) => label.to_string(),
-            None => status.to_string(),
-        })
+        .filter(|status| !composer_non_error_status(status))
+        .map(str::to_string)
 }
 
-fn normalized_streaming_status(status: &str) -> Option<&'static str> {
-    if status.eq_ignore_ascii_case("Streaming response...")
-        || status.eq_ignore_ascii_case("Streaming message...")
-    {
-        Some("Generating response")
-    } else {
-        None
-    }
+fn composer_non_error_status(status: &str) -> bool {
+    matches!(
+        status.to_ascii_lowercase().as_str(),
+        "archiving chat..."
+            | "archived chat."
+            | "auto-approving requests..."
+            | "generating response"
+            | "sending response..."
+            | "steering response..."
+            | "stopping response..."
+            | "streaming message..."
+            | "streaming response..."
+            | "submitting..."
+    )
 }
 
 #[component]

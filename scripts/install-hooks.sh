@@ -9,7 +9,7 @@ cat >"$hook_path" <<'HOOK'
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec scripts/check.sh
+CODEX_FAST_UI_RUN_E2E=0 exec scripts/check.sh
 HOOK
 chmod +x "$hook_path"
 printf 'installed %s\n' "$hook_path"

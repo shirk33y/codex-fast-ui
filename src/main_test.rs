@@ -1154,6 +1154,48 @@ fn live_stream_refresh_plan_treats_turn_completed_as_local_frame() {
 }
 
 #[test]
+fn live_stream_refresh_plan_stops_on_idle_thread_status() {
+    let response = AppServerStreamResponse {
+        frames: vec![AppServerPushedFrame {
+            id: None,
+            method: "thread/status/changed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "status": {"type": "idle"}
+            }),
+        }],
+        closed: false,
+        error: None,
+    };
+
+    let plan = live_stream_refresh_plan(&response);
+
+    assert!(plan.refresh_snapshot);
+    assert!(plan.stop_stream);
+}
+
+#[test]
+fn live_stream_refresh_plan_keeps_stream_open_for_running_thread_status() {
+    let response = AppServerStreamResponse {
+        frames: vec![AppServerPushedFrame {
+            id: None,
+            method: "thread/status/changed".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "status": {"type": "active"}
+            }),
+        }],
+        closed: false,
+        error: None,
+    };
+
+    let plan = live_stream_refresh_plan(&response);
+
+    assert!(!plan.refresh_snapshot);
+    assert!(!plan.stop_stream);
+}
+
+#[test]
 fn completed_submit_frames_end_live_refresh() {
     let frames = vec![
         AppServerPushedFrame {
@@ -1331,6 +1373,8 @@ fn live_stream_agent_delta_updates_snapshot_before_completion() {
 
 #[test]
 fn live_stream_agent_delta_updates_snapshot_after_each_chunk() {
+    // Mirrors upstream's per-delta stream contract:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/sdk/python/tests/test_app_server_streaming.py#L76-L111
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),
         title: Some("Thread".to_string()),
@@ -1375,6 +1419,8 @@ fn live_stream_agent_delta_updates_snapshot_after_each_chunk() {
 
 #[test]
 fn live_stream_item_completion_replaces_delta_item_without_duplicate() {
+    // TUI finalization treats item completion as redundant after visible deltas:
+    // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/streaming.rs#L97-L113
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),
         title: Some("Thread".to_string()),

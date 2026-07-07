@@ -1427,15 +1427,31 @@ struct LiveStreamRefreshPlan {
 fn live_stream_refresh_plan(
     response: &app_server::AppServerStreamResponse,
 ) -> LiveStreamRefreshPlan {
+    let status_ended_turn = response
+        .frames
+        .iter()
+        .any(live_thread_status_frame_ends_live_turn);
     LiveStreamRefreshPlan {
         refresh_snapshot: response.error.is_some()
             || response.closed
+            || status_ended_turn
             || response
                 .frames
                 .iter()
                 .any(|frame| !live_stream_frame_applies_locally(frame)),
-        stop_stream: response.error.is_some() || response.closed,
+        stop_stream: response.error.is_some() || response.closed || status_ended_turn,
     }
+}
+
+fn live_thread_status_frame_ends_live_turn(frame: &app_server::AppServerPushedFrame) -> bool {
+    if frame.method != "thread/status/changed" {
+        return false;
+    }
+    let status = app_server::thread_status_label(&frame.params["status"]);
+    matches!(
+        status.trim().to_ascii_lowercase().as_str(),
+        "idle" | "system error"
+    )
 }
 
 fn live_stream_frame_applies_locally(frame: &app_server::AppServerPushedFrame) -> bool {

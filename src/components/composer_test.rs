@@ -173,21 +173,18 @@ fn composer_status_message_trims_blank_status() {
     assert_eq!(composer_status_message(None), None);
     assert_eq!(composer_status_message(Some("  ")), None);
     assert_eq!(
-        composer_status_message(Some("Sending response...")).as_deref(),
-        Some("Sending response...")
+        composer_status_message(Some("Failed to submit.")).as_deref(),
+        Some("Failed to submit.")
     );
 }
 
 #[test]
-fn composer_status_message_normalizes_raw_streaming_status() {
-    assert_eq!(
-        composer_status_message(Some(" Streaming response... ")).as_deref(),
-        Some("Generating response")
-    );
-    assert_eq!(
-        composer_status_message(Some("Streaming message...")).as_deref(),
-        Some("Generating response")
-    );
+fn composer_status_message_hides_non_error_status() {
+    assert_eq!(composer_status_message(Some(" Sending response... ")), None);
+    assert_eq!(composer_status_message(Some("Streaming response...")), None);
+    assert_eq!(composer_status_message(Some("Streaming message...")), None);
+    assert_eq!(composer_status_message(Some("Generating response")), None);
+    assert_eq!(composer_status_message(Some("Archived chat.")), None);
 }
 
 #[test]
