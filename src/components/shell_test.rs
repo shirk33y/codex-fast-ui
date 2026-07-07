@@ -1,9 +1,10 @@
 use super::{
     composer_is_disabled, empty_thread_message, header_copy_text, notice_class,
-    selected_project_label, status_dot_class, turn_active_elapsed_ms, turn_status_line,
-    visible_header_thread_status, AppNoticeTone,
+    selected_project_label, status_dot_class, stop_turn_action, turn_active_elapsed_ms,
+    turn_status_line, visible_header_thread_status, AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
+use crate::types::Turn;
 
 #[test]
 fn prefers_selected_thread_id_for_copy_payload() {
@@ -35,6 +36,49 @@ fn status_dot_highlights_active_states() {
 fn notice_class_distinguishes_info_and_error() {
     assert!(notice_class(&AppNoticeTone::Info).contains("text-ink"));
     assert!(notice_class(&AppNoticeTone::Error).contains("text-bad"));
+}
+
+#[test]
+fn stop_turn_action_targets_last_active_turn() {
+    let turns = vec![Turn {
+        user_message: None,
+        user_inputs: Vec::new(),
+        items: Vec::new(),
+        turn_id: Some("turn-1".to_string()),
+        status: None,
+        work_duration_ms: None,
+        active_started_at_ms: Some(1_000),
+    }];
+
+    let action = stop_turn_action(Some("thread-1"), &turns, Some("running")).unwrap();
+    assert_eq!(action.thread_id, "thread-1");
+    assert_eq!(action.turn_id, "turn-1");
+}
+
+#[test]
+fn stop_turn_action_requires_thread_turn_and_active_status() {
+    let idle_turn = Turn {
+        user_message: None,
+        user_inputs: Vec::new(),
+        items: Vec::new(),
+        turn_id: Some("turn-1".to_string()),
+        status: Some("completed".to_string()),
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+
+    assert_eq!(
+        stop_turn_action(Some("thread-1"), &[], Some("running")),
+        None
+    );
+    assert_eq!(
+        stop_turn_action(None, &[idle_turn.clone()], Some("running")),
+        None
+    );
+    assert_eq!(
+        stop_turn_action(Some("thread-1"), &[idle_turn], Some("idle")),
+        None
+    );
 }
 
 #[test]

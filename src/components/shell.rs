@@ -6,6 +6,7 @@ use crate::types::{
     ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
     PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, Turn,
 };
+use dioxus::html::Key;
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
 use gloo_timers::callback::Interval;
@@ -33,6 +34,12 @@ pub struct AppNotice {
     pub tone: AppNoticeTone,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StopTurnAction {
+    pub thread_id: String,
+    pub turn_id: String,
+}
+
 /// Main layout: sidebar + conversation thread + composer.
 #[component]
 pub fn AppShell(
@@ -47,6 +54,7 @@ pub fn AppShell(
     selected_model: String,
     selected_effort: String,
     thread_status: Option<String>,
+    stop_turn: Option<StopTurnAction>,
     composer_status: Option<String>,
     composer_error: Option<String>,
     notice: Option<AppNotice>,
@@ -63,6 +71,7 @@ pub fn AppShell(
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
     on_submit_prompt: EventHandler<PromptSubmission>,
+    on_stop_turn: EventHandler<StopTurnAction>,
     on_respond_pending_request: EventHandler<PendingRequestAction>,
 ) -> Element {
     // Filter out empty turns
@@ -98,7 +107,16 @@ pub fn AppShell(
     let current_time_ms = status_now_ms();
 
     rsx! {
-        div { class: "flex h-screen bg-page text-ink",
+        div {
+            class: "flex h-screen bg-page text-ink",
+            onkeydown: move |event| {
+                if event.key() == Key::Escape {
+                    if let Some(action) = stop_turn.clone() {
+                        event.prevent_default();
+                        on_stop_turn.call(action);
+                    }
+                }
+            },
             Sidebar {
                 conversations,
                 selected_thread_id: selected_thread_id.clone(),
@@ -128,6 +146,23 @@ pub fn AppShell(
                                 div { class: "hidden shrink-0 items-center gap-1 text-xs text-muted sm:flex",
                                     span { class: status_dot_class(thread_status) }
                                     span { "{thread_status}" }
+                                }
+                            }
+                            if let Some(stop_action) = stop_turn.clone() {
+                                button {
+                                    class: "inline-flex shrink-0 items-center gap-1 rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:bg-panel-soft hover:text-ink",
+                                    type: "button",
+                                    aria_label: "Stop response",
+                                    title: "Stop response (Esc)",
+                                    "data-testid": "stop-turn-button",
+                                    onclick: move |_| on_stop_turn.call(stop_action.clone()),
+                                    svg {
+                                        class: "size-3.5",
+                                        view_box: "0 0 20 20",
+                                        fill: "currentColor",
+                                        rect { x: "5", y: "5", width: "10", height: "10", rx: "1.5" }
+                                    }
+                                    span { "Stop" }
                                 }
                             }
                             if let Some(copy_text) = header_copy_text.clone() {
@@ -521,6 +556,32 @@ fn ProjectSelector(
     }
 }
 
+pub(crate) fn stop_turn_action(
+    selected_thread_id: Option<&str>,
+    turns: &[Turn],
+    thread_status: Option<&str>,
+) -> Option<StopTurnAction> {
+    let thread_id = selected_thread_id?.trim();
+    if thread_id.is_empty() {
+        return None;
+    }
+    let turn = turns.last()?;
+    let turn_id = turn.turn_id.as_deref()?.trim();
+    if turn_id.is_empty() {
+        return None;
+    }
+    let active = turn.active_started_at_ms.is_some()
+        || turn
+            .status
+            .as_deref()
+            .is_some_and(|status| is_interruptible_status(status))
+        || thread_status.is_some_and(is_interruptible_status);
+    active.then(|| StopTurnAction {
+        thread_id: thread_id.to_string(),
+        turn_id: turn_id.to_string(),
+    })
+}
+
 fn selected_project_label(selected_cwd: Option<&str>, choices: &[SelectChoice]) -> String {
     selected_cwd
         .and_then(|cwd| choices.iter().find(|choice| choice.value == cwd))
@@ -731,6 +792,23 @@ fn is_progress_status(status: &str) -> bool {
             | "thinking"
             | "in_progress"
             | "busy"
+    )
+}
+
+fn is_interruptible_status(status: &str) -> bool {
+    matches!(
+        normalized_status_key(status).as_str(),
+        "running"
+            | "working"
+            | "streaming"
+            | "streaming response"
+            | "thinking"
+            | "in_progress"
+            | "busy"
+            | "waiting on approval"
+            | "waiting_for_approval"
+            | "waiting on input"
+            | "waiting_on_input"
     )
 }
 

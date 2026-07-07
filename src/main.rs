@@ -393,6 +393,11 @@ fn AppContent() -> Element {
                 .map(|conversation| conversation.cwd.clone())
         })
     });
+    let stop_turn = components::shell::stop_turn_action(
+        selected_id.as_deref(),
+        &turns,
+        thread_status.as_deref(),
+    );
     let submit_snapshot_seed = (
         title.clone(),
         turns.clone(),
@@ -413,6 +418,7 @@ fn AppContent() -> Element {
             selected_model: selected_model.read().clone(),
             selected_effort: selected_effort.read().clone(),
             thread_status,
+            stop_turn: stop_turn.clone(),
             composer_status: composer_status_value,
             composer_error: composer_error_value,
             notice,
@@ -502,6 +508,45 @@ fn AppContent() -> Element {
                         ),
                     );
                 }
+            },
+            on_stop_turn: move |action: components::shell::StopTurnAction| {
+                let mut composer_status = composer_status;
+                let mut composer_error = composer_error;
+                let mut live_thread_snapshot = live_thread_snapshot;
+                let mut cached_threads = cached_threads;
+                let mut threads_resource = threads;
+                spawn(async move {
+                    composer_error.set(None);
+                    composer_status.set(Some("Stopping response...".to_string()));
+                    match app_server::interrupt_turn(action.thread_id.clone(), action.turn_id).await {
+                        Ok(response) if response.error.is_none() => {
+                            refresh_live_thread_snapshot(
+                                &action.thread_id,
+                                &mut live_thread_snapshot,
+                            )
+                            .await;
+                            if let Some(error) = refresh_for_live_turn(
+                                Some(action.thread_id.as_str()),
+                                &mut live_thread_snapshot,
+                                &mut cached_threads,
+                            )
+                            .await
+                            {
+                                composer_error.set(Some(error));
+                            }
+                            threads_resource.restart();
+                            composer_status.set(None);
+                        }
+                        Ok(response) => {
+                            composer_error.set(response.error);
+                            composer_status.set(None);
+                        }
+                        Err(err) => {
+                            composer_error.set(Some(app_server::user_facing_error_message(err)));
+                            composer_status.set(None);
+                        }
+                    }
+                });
             },
             on_submit_prompt: move |submission: components::composer::PromptSubmission| {
                 let client_request_id = next_client_request_id();
