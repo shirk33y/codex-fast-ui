@@ -89,8 +89,7 @@ pub fn AppShell(
     let project_selector_label =
         selected_project_label(selected_project_cwd.as_deref(), &project_choices);
     let composer_disabled = composer_is_disabled(error.as_deref(), list_error.as_deref());
-    #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
-    let mut status_now_ms = use_signal(now_millis);
+    let status_now_ms = use_signal(now_millis);
     #[cfg(target_arch = "wasm32")]
     let _status_time_refresh = use_hook({
         let mut status_now_ms = status_now_ms;

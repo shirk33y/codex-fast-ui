@@ -16,6 +16,11 @@ published crate is not a stable target for this repo:
   used from repo `rsx!`, including `DropdownMenuItem::on_select`; Cargo still
   pulls a parallel Dioxus 0.7.x stack through the primitive crate, so keep this
   dependency pinned and revisit when the upstream crate is actually 0.8-native.
+- Follow-up implementation result: primitive `DropdownMenuItem` was not a good
+  fit for searchable model/effort/project selects because its roving-focus
+  ownership fights the search input focus. Those selects now keep local option
+  buttons and copy only the primitive outside-dismiss pattern; the sidebar
+  thread menu still uses `DropdownMenu`.
 - `dioxus-nox` is not a full replacement: it targets 0.7.x, has select-like
   pieces, and lacks dropdown-menu/popover coverage.
 - `floating-ui-core` may help positioning only; it is not a full headless UI
@@ -27,18 +32,22 @@ published crate is not a stable target for this repo:
   branch or temporary dependency override.
 - [x] Verify compatibility with `dioxus = 0.8.0-alpha.0` using one existing
   popup/select component path, preferably model/effort select.
-- [x] If the PR branch compiles, replace the local ad hoc popup behavior with
-  official headless primitives for:
-  - [x] model select
-  - [x] effort select
-  - [x] project select
+- [x] If the PR branch compiles, replace ad hoc menu behavior where it fits:
+  - [x] model select uses a local searchable overlay plus primitive-derived
+    outside-dismiss behavior
+  - [x] effort select uses a local searchable overlay plus primitive-derived
+    outside-dismiss behavior
+  - [x] project select uses a local searchable overlay plus primitive-derived
+    outside-dismiss behavior
   - [x] sidebar thread menu
   - [ ] future project action menus, if any are added
 - [ ] If the PR branch does not compile cleanly, copy/vendor only the minimal
   primitive pattern needed for dropdown/popover/select rather than adding a
   registry dependency.
-- [x] Keep all styling local with Tailwind classes; the primitive layer should
-  own behavior, focus, keyboard, open/close, and outside-click semantics only.
+- [x] Keep all styling local with Tailwind classes; primitive code should own
+  behavior only where it does not break searchable input focus. The current
+  select overlay owns search focus locally and uses primitive-derived
+  outside-click/focus-dismiss semantics.
 - [x] Add Rust tests for state/adapters after the primitive choice is settled.
 - [x] Add one browser smoke for menu/select open/select/close behavior on test
   ports, not 10000.
@@ -54,7 +63,9 @@ published crate is not a stable target for this repo:
 
 ## Acceptance
 
-- Model, effort, project, and sidebar menus use the same behavior layer.
+- Model, effort, project, and sidebar menus share the same visual language; the
+  searchable selects use a small local behavior layer and the sidebar menu uses
+  `DropdownMenu`.
 - Menus are keyboard-usable and close on outside click/Escape.
 - No dead visible menu rows are introduced.
 - Full verification is run once near the end, not after every small edit.
