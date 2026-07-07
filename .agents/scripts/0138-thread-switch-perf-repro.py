@@ -30,6 +30,8 @@ UI_PORT = int(os.environ.get("CODEX_FAST_UI_PERF_UI_PORT", "10140"))
 APP_PORT = int(os.environ.get("CODEX_FAST_UI_PERF_APP_SERVER_PORT", "10141"))
 TURN_COUNT = int(os.environ.get("CODEX_FAST_UI_PERF_TURNS", "180"))
 SWITCH_COUNT = int(os.environ.get("CODEX_FAST_UI_PERF_SWITCHES", "12"))
+MARKDOWN_SECTIONS = int(os.environ.get("CODEX_FAST_UI_PERF_MARKDOWN_SECTIONS", "1"))
+MARKDOWN_CODE_LINES = int(os.environ.get("CODEX_FAST_UI_PERF_MARKDOWN_CODE_LINES", "24"))
 SESSION = os.environ.get("CODEX_FAST_UI_PERF_BROWSER_SESSION", f"cfu-thread-switch-perf-{uuid.uuid4().hex}")
 DX_TARGET_DIR = REPO / "target/dx-test/thread-switch-perf-repro"
 DX_SESSION_CACHE = ARTIFACT_DIR / "dx-session-cache"
@@ -104,16 +106,30 @@ def command_item(item_id, index):
 
 
 def markdown_body(label, index):
-    bullets = "\n".join(f"- {label} rendered markdown bullet {index:03}.{n}" for n in range(8))
-    code = "\n".join(f"let value_{n} = {index * n};" for n in range(24))
-    return (
-        f"### {label} assistant turn {index:03}\n\n"
-        f"{bullets}\n\n"
-        "```rust\n"
-        f"fn turn_{index:03}() {{\n{code}\n}}\n"
-        "```\n\n"
-        f"Final paragraph for {label} {index:03} with enough text to force markdown work."
-    )
+    sections = [f"### {label} assistant turn {index:03}\n"]
+    for section in range(MARKDOWN_SECTIONS):
+        bullets = "\n".join(
+            f"- {label} rendered markdown bullet {index:03}.{section:03}.{n}" for n in range(8)
+        )
+        table = "\n".join(
+            f"| row-{n} | {index * 1000 + section * 10 + n} | {label} generated cell |"
+            for n in range(4)
+        )
+        code = "\n".join(
+            f"    let value_{n} = input.wrapping_mul({n + 3}).wrapping_add({index + section + n});"
+            for n in range(MARKDOWN_CODE_LINES)
+        )
+        sections.append(
+            f"#### Section {index:03}.{section:03}\n\n"
+            f"{bullets}\n\n"
+            "| name | value | note |\n|---|---:|---|\n"
+            f"{table}\n\n"
+            "```rust\n"
+            f"fn turn_{index:03}_{section:03}(input: usize) -> usize {{\n{code}\n    value_{MARKDOWN_CODE_LINES - 1}\n}}\n"
+            "```\n\n"
+            f"Final paragraph for {label} {index:03}.{section:03} with enough text to force markdown work.\n"
+        )
+    return "\n".join(sections)
 
 
 def turns_for(thread_id):
@@ -505,6 +521,8 @@ def main():
             "keepWasmNames": KEEP_WASM_NAMES,
             "turnCountPerThread": TURN_COUNT,
             "switchCount": SWITCH_COUNT,
+            "markdownSectionsPerMessage": MARKDOWN_SECTIONS,
+            "markdownCodeLinesPerSection": MARKDOWN_CODE_LINES,
             "switchResult": parsed_switch,
             "traceSummary": summarize_trace(profile_path),
             "networkRequests": requests.splitlines()[-200:],

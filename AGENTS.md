@@ -65,9 +65,10 @@
   `.agents/scripts/`, must set both `CARGO_TARGET_DIR` and
   `CARGO_BUILD_TARGET_DIR` to a per-script path under `target/dx-test/`.
 - For browser performance profiling, use the opt-in Cargo profile
-  `wasm-profiling` with `dx serve --profile wasm-profiling --debug-symbols true
-  --keep-names`. This keeps Rust/WASM function names in traces without changing
-  the normal `scripts/dev.sh` flow.
+  `wasm-profiling` via `scripts/dev.sh --profile`. It passes
+  `dx serve --profile wasm-profiling --debug-symbols true --keep-names`, which
+  keeps Rust/WASM function names in traces without changing the normal
+  `scripts/dev.sh` flow.
 - `scripts/dev.sh` uses `target/dx-dev` for the interactive Dioxus target dir.
   Dioxus appends its own `dx/` segment under `CARGO_TARGET_DIR`, so do not set
   the default to `target/dx`; that creates confusing `target/dx/dx/...` paths.

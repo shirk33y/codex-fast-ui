@@ -167,6 +167,48 @@ fn repeated_markdown_sample(sample: &str, count: usize) -> Vec<String> {
         .collect()
 }
 
+fn long_markdown_sample(seed: usize, sections: usize) -> String {
+    let mut text = String::new();
+    text.push_str(&format!("# Long markdown {seed}\n\n"));
+    text.push_str("This sample is intentionally large enough to separate single-render cost from repeated render loops.\n\n");
+    for section in 0..sections {
+        text.push_str(&format!("## Section {seed}.{section}\n\n"));
+        text.push_str(
+            "- alpha with **bold** text and [link](https://example.com/alpha)\n\
+             - beta with `inline_code` and ~~deleted text~~\n\
+             - gamma with enough prose to exercise markdown parsing and HTML escaping\n\n",
+        );
+        text.push_str("| name | value | note |\n|---|---:|---|\n");
+        for row in 0..4 {
+            text.push_str(&format!(
+                "| row-{row} | {} | generated table cell {seed}-{section}-{row} |\n",
+                seed * 1000 + section * 10 + row
+            ));
+        }
+        text.push_str("\n```rust\n");
+        text.push_str(&format!(
+            "pub fn long_sample_{seed}_{section}(input: usize) -> usize {{\n"
+        ));
+        for line in 0..18 {
+            text.push_str(&format!(
+                "    let value_{line} = input.wrapping_mul({}).wrapping_add({});\n",
+                line + 3,
+                seed + section + line
+            ));
+        }
+        text.push_str("    value_17\n}\n");
+        text.push_str("```\n\n");
+        text.push_str("> quoted text with punctuation, numbers, and enough words to avoid tiny-block fast paths.\n\n");
+    }
+    text
+}
+
+fn long_markdown_corpus(count: usize, sections: usize) -> Vec<String> {
+    (0..count)
+        .map(|seed| long_markdown_sample(seed, sections))
+        .collect()
+}
+
 fn sample_items() -> Vec<ThreadItem> {
     vec![
         ThreadItem::UserMessage {
@@ -486,6 +528,10 @@ fn perf_report_many_metrics() {
 
     let markdown = markdown_corpus();
     let replay_markdown = repeated_markdown_sample(&markdown[0], 64);
+    let long_markdown = long_markdown_sample(0, 160);
+    let long_markdown_one = vec![long_markdown.clone()];
+    let long_markdown_hot = repeated_markdown_sample(&long_markdown, 16);
+    let long_markdown_unique = long_markdown_corpus(4, 160);
     let items = sample_items();
     let item_cases = sample_item_cases();
     let turns = sample_turns();
@@ -508,6 +554,27 @@ fn perf_report_many_metrics() {
     let cached_replay = measure("markdown_cache_replay", &replay_markdown, |text| {
         render_markdown_cached(text).len()
     });
+
+    let long_uncached_one = measure("long_markdown_uncached_one", &long_markdown_one, |text| {
+        render_markdown(text).len()
+    });
+
+    clear_markdown_cache_for_tests();
+    let long_cached_cold_one = measure(
+        "long_markdown_cached_cold_one",
+        &long_markdown_one,
+        |text| render_markdown_cached(text).len(),
+    );
+
+    let long_cached_hot = measure("long_markdown_cached_hot", &long_markdown_hot, |text| {
+        render_markdown_cached(text).len()
+    });
+
+    clear_markdown_cache_for_tests();
+    let long_unique_cached_cold =
+        measure("long_markdown_unique_cold", &long_markdown_unique, |text| {
+            render_markdown_cached(text).len()
+        });
 
     let item_render = measure_item_bundle("thread_item_render_all", &items, &repeats);
     let item_case_metrics: Vec<Metric> = item_cases
@@ -558,6 +625,10 @@ fn perf_report_many_metrics() {
     eprintln!("{}", uncached.line());
     eprintln!("{}", cached.line());
     eprintln!("{}", cached_replay.line());
+    eprintln!("{}", long_uncached_one.line());
+    eprintln!("{}", long_cached_cold_one.line());
+    eprintln!("{}", long_cached_hot.line());
+    eprintln!("{}", long_unique_cached_cold.line());
     eprintln!("{}", item_render.line());
     for metric in item_case_metrics {
         eprintln!("{}", metric.line());
@@ -576,6 +647,14 @@ fn perf_report_many_metrics() {
         "markdown cache did not improve total time"
     );
     assert!(cached_replay.bytes > 0, "expected cache replay samples");
+    assert!(
+        long_cached_hot.total <= long_cached_cold_one.total,
+        "long markdown hot cache should be cheaper than a cold render"
+    );
+    assert!(
+        long_unique_cached_cold.bytes > long_cached_cold_one.bytes,
+        "expected multiple long cold samples"
+    );
     assert!(turn_grouping.bytes > 0, "expected grouped turns");
     assert!(item_render.count > 0, "expected items to render");
     assert!(frame_render.count > 0, "expected frame render samples");

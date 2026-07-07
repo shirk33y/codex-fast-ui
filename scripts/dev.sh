@@ -8,7 +8,9 @@ log_file=".tmp/dev-native.log"
 app_pid=0
 app_server_watch_pid=0
 app_server_started=0
-mode="${1:-web}"
+mode="web"
+mode_seen=0
+profile=0
 web_addr="${CODEX_FAST_UI_ADDR:-127.0.0.1}"
 web_port="${CODEX_FAST_UI_PORT:-10000}"
 web_url="http://${web_addr}:${web_port}/"
@@ -25,6 +27,40 @@ owned_app_server_flag=".tmp/dev-owned-app-server"
 lock_file=".tmp/dev.lock"
 pid_file=".tmp/dev.pid"
 lock_fd=9
+
+usage() {
+  printf 'usage: %s [web|blitz|native|desktop] [--profile]\n' "$0" >&2
+  printf '       %s --profile\n' "$0" >&2
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    --profile)
+      profile=1
+      ;;
+    web | blitz | native | desktop)
+      if [[ "$mode_seen" -eq 1 ]]; then
+        usage
+        exit 2
+      fi
+      mode="$arg"
+      mode_seen=1
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      usage
+      exit 2
+      ;;
+  esac
+done
+
+if [[ "$profile" -eq 1 && "$mode" != "web" ]]; then
+  printf '%s\n' '--profile is only supported for web mode' >&2
+  exit 2
+fi
 
 run_without_dev_lock() {
   "$@" 9>&-
@@ -146,6 +182,28 @@ case "$mode" in
     run_without_dev_lock scripts/stop-stale-dioxus.sh
     printf 'codex-fast-ui web UI: %s\n' "$web_url"
     mkdir -p "$dx_session_cache"
+    dx_args=(
+      --web
+      --port "$web_port"
+      --addr "$web_addr"
+      --open false
+      --hot-reload false
+      --hot-patch false
+      --interactive false
+      --fullstack true
+      --force-sequential true
+      --watch true
+      --session-cache-dir "$dx_session_cache"
+      --no-default-features
+    )
+    if [[ "$profile" -eq 1 ]]; then
+      printf 'profiling build: wasm-profiling with debug symbols and kept names\n'
+      dx_args+=(
+        --profile wasm-profiling
+        --debug-symbols true
+        --keep-names
+      )
+    fi
     dx_env=(
       "CODEX_APP_SERVER_WS=${CODEX_APP_SERVER_WS:-$app_server_ws}"
     )
@@ -159,25 +217,14 @@ case "$mode" in
     watch_ui "web UI" env \
       "${dx_env[@]}" \
       dx serve \
-      --web \
-      --port "$web_port" \
-      --addr "$web_addr" \
-      --open false \
-      --hot-reload false \
-      --hot-patch false \
-      --interactive false \
-      --fullstack true \
-      --force-sequential true \
-      --watch true \
-      --session-cache-dir "$dx_session_cache" \
-      --no-default-features
+      "${dx_args[@]}"
     ;;
   blitz | native | desktop)
     : >"$log_file"
     watch_ui "native UI" env "RUST_BACKTRACE=${RUST_BACKTRACE:-1}" cargo run --no-default-features --features native
     ;;
   *)
-    printf 'usage: %s [web|blitz]\n' "$0" >&2
+    usage
     exit 2
     ;;
 esac
