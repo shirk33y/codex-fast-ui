@@ -10,6 +10,14 @@
 - Critical gaps in that coverage report: 0.
 - Latest local verification: `node .agents/scripts/0093-conversation-parity-coverage.mjs
   --fail-on-critical` passed with 0 critical gaps on 2026-07-07.
+- Original CLI/app-server event-test gaps from the parity batch are covered in
+  Rust now:
+  - `task_started_does_not_create_visible_turn_state`
+  - `turn_aborted_marks_current_turn_interrupted_with_duration`
+  - `late_turn_aborted_does_not_interrupt_active_turn`
+  - `mcp_tool_call_end_preserves_invocation_result_context_and_duration`
+  - `mcp_tool_call_end_preserves_error_result`
+  - `warning_and_error_events_are_visible_raw_items`
 - Remaining work below is the Desktop conversation UX and final live-behavior
   audit needed before calling parity 100%.
 - Do not mix in `.agents/todos/0124-conversation-block-height-cache-virtual-list.md`;
