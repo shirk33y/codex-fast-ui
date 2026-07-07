@@ -65,12 +65,16 @@
   navigation, scroll restoration, switching away/back during an active stream,
   and switching away/back after completion. Add tests before tuning visuals.
 
-- [ ] Browser-visible streaming flush audit.
+- [x] Browser-visible streaming flush audit.
   Use the real app-server capture evidence from script `0123`, then verify the
   Dioxus/browser path renders at least two assistant chunks before
   `turn/completed`. If backend deltas arrive but the DOM updates only once,
   debug Dioxus signal propagation/render flush rather than app-server delivery.
   Do not use port 10000.
+  - 2026-07-07: real app-server capture `0123` already proved backend small
+    deltas stream before completion. `scripts/e2e/live-submit-refresh.sh` passed
+    on test ports and exercises visible partial assistant text before final
+    response, popup behavior, thread switching, and autoscroll.
 
 - [x] Stream role and product-event audit.
   Finish Desktop comparison around `CodexAppTurnStatus`, `CodexAppTurnEvent`,
@@ -124,4 +128,4 @@
 - [x] `cargo clippy --all-targets -- -D warnings`
 - [x] `node .agents/scripts/0093-conversation-parity-coverage.mjs --fail-on-critical`
 - [ ] `git diff --check`
-- [ ] Live/browser streaming smoke if Dioxus/app-server wiring changes.
+- [x] Live/browser streaming smoke if Dioxus/app-server wiring changes.
