@@ -67,6 +67,21 @@
   confirmation, rename, copy actions, fork, side chat, heartbeat automation, and
   open in new window. Port only actions backed by the current app-server/web
   contract. Record unsupported actions with exact upstream permalink and reason.
+  - Current audit: Desktop renders pin/unpin, rename, archive with heartbeat
+    automation confirmation, open side chat, Copy submenu, Fork submenu,
+    heartbeat automation entry, and Open in New Window from
+    `extracted/app-asar/webview/assets/thread-overflow-menu-sWCLw7OA.js:462`.
+  - Fast UI currently exposes only Archive. It is backed by the
+    `thread/archive` server function and `thread_archive_params` contract test.
+  - Rename is not ready for the visible menu yet: `thread_name_set_params`
+    exists and has a contract test, but there is no server function, UI modal,
+    sidebar cache update, or error/status flow wired to it.
+  - Copy working directory/session id/deeplink/markdown should stay hidden until
+    clipboard helpers and markdown export are real app behavior rather than a
+    fake menu row.
+  - Pin/unpin, fork into local/worktree, side chat, heartbeat automation, and
+    open in new window should stay hidden until fast-ui has a backed local
+    contract or an explicit "unsupported in this UI" decision.
 
 - [ ] User-turn navigation and scroll restoration.
   Reverse-engineer `ThreadUserMessageNavigationRail` enough to cover user-turn
