@@ -23,8 +23,8 @@ fn notice_class_distinguishes_info_and_error() {
 }
 
 #[test]
-fn raw_pending_request_has_no_fake_action() {
-    let raw = PendingAppRequest {
+fn known_pending_request_kinds_do_not_get_fake_fallback_actions() {
+    let base = PendingAppRequest {
         request_id: 1,
         method: "unknown/request".to_string(),
         title: "Unknown request".to_string(),
@@ -33,12 +33,80 @@ fn raw_pending_request_has_no_fake_action() {
         turn_id: None,
         item_id: None,
         kind: PendingAppRequestKind::Raw {
-            method: "unknown/request".to_string(),
+            method: "raw".into(),
         },
         raw_params: json!({"x": 1}),
     };
 
+    let raw = PendingAppRequest {
+        kind: PendingAppRequestKind::Raw {
+            method: "unknown/request".to_string(),
+        },
+        ..base.clone()
+    };
+    let command = PendingAppRequest {
+        kind: PendingAppRequestKind::CommandApproval {
+            command: "cargo test".to_string(),
+            cwd: Some("/workspace".to_string()),
+            reason: Some("needs approval".to_string()),
+            decisions: vec!["accept".to_string(), "decline".to_string()],
+        },
+        ..base.clone()
+    };
+    let file_change = PendingAppRequest {
+        kind: PendingAppRequestKind::FileChangeApproval {
+            reason: Some("patch".to_string()),
+            grant_root: Some("/workspace".to_string()),
+            decisions: vec!["accept".to_string(), "decline".to_string()],
+        },
+        ..base.clone()
+    };
+    let user_input = PendingAppRequest {
+        kind: PendingAppRequestKind::RequestUserInput {
+            questions: Vec::new(),
+            auto_resolution_ms: None,
+        },
+        ..base
+    };
+
     assert!(!pending_request_has_fallback_action(&raw));
+    assert!(!pending_request_has_fallback_action(&command));
+    assert!(!pending_request_has_fallback_action(&file_change));
+    assert!(!pending_request_has_fallback_action(&user_input));
+}
+
+#[test]
+fn pending_request_fallback_action_is_limited_to_implicit_approval_surfaces() {
+    let base = PendingAppRequest {
+        request_id: 1,
+        method: "request".to_string(),
+        title: "Request".to_string(),
+        body: "Request payload".to_string(),
+        thread_id: Some("thread-1".to_string()),
+        turn_id: None,
+        item_id: None,
+        kind: PendingAppRequestKind::Raw {
+            method: "raw".into(),
+        },
+        raw_params: json!({}),
+    };
+
+    let permissions = PendingAppRequest {
+        kind: PendingAppRequestKind::PermissionsApproval {
+            reason: Some("needs permission".to_string()),
+        },
+        ..base.clone()
+    };
+    let elicitation = PendingAppRequest {
+        kind: PendingAppRequestKind::McpElicitation {
+            server_name: Some("server".to_string()),
+            message: Some("Need input".to_string()),
+        },
+        ..base
+    };
+
+    assert!(pending_request_has_fallback_action(&permissions));
+    assert!(pending_request_has_fallback_action(&elicitation));
 }
 
 #[test]
