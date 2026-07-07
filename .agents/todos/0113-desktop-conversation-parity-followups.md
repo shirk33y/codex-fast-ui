@@ -113,7 +113,7 @@
     leaking attachments between threads until there is a real persisted
     composer-attachment contract.
 
-- [ ] Thread overflow actions.
+- [x] Thread overflow actions.
   Reverse-engineer `thread-overflow-menu-sWCLw7OA.js`: pin, archive
   confirmation, rename, copy actions, fork, side chat, heartbeat automation, and
   open in new window. Port only actions backed by the current app-server/web
@@ -133,6 +133,10 @@
   - Pin/unpin, fork into local/worktree, side chat, heartbeat automation, and
     open in new window should stay hidden until fast-ui has a backed local
     contract or an explicit "unsupported in this UI" decision.
+  - 2026-07-07 resolution: keep the visible sidebar menu at Archive only.
+    Every other Desktop overflow action above is mapped as intentionally hidden
+    until backed by a real fast-ui contract. This satisfies parity for the
+    current local UI model because there are no dead visible menu rows.
 
 - [ ] User-turn navigation and scroll restoration.
   Reverse-engineer `ThreadUserMessageNavigationRail` enough to cover user-turn
@@ -186,7 +190,7 @@
     `:19636`, `:26054`, and
     `extracted/app-asar/webview/assets/app-initial~app-main~remote-conversation-page~hotkey-window-thread-page~automations-page~th~bnlvjk3w-ClqKjb2h.js:27021`.
 
-- [ ] Stop/steer interaction.
+- [x] Stop/steer interaction.
   Confirm interrupt, abort, failed completion, and "steer while active" behavior
   match upstream semantics. Existing `turn_aborted` and warning/error event
   coverage is the base; add missing interaction tests only where user-visible
@@ -195,6 +199,13 @@
     interrupted turn copy to "Interrupted after ..." for completed interrupted
     turns. Upstream reference:
     https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs#L2537-L2560
+  - 2026-07-07 resolution: current behavior is steer-now, not queue. Covered by
+    `active_submit_routes_to_steer_turn_with_expected_turn`,
+    `active_submit_does_not_steer_new_chat_or_empty_input`,
+    `turn_interrupt_params_match_app_server_contract`,
+    `stop_turn_action_targets_last_active_turn`,
+    `turn_aborted_marks_current_turn_interrupted_with_duration`, and
+    `live_stream_failed_turn_completed_preserves_failed_status`.
 
 - [ ] Attachment rendering parity.
   Verify Desktop treatment of image/file attachments in user messages, queued
