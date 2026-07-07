@@ -571,10 +571,7 @@ pub(crate) fn stop_turn_action(
         return None;
     }
     let active = turn.active_started_at_ms.is_some()
-        || turn
-            .status
-            .as_deref()
-            .is_some_and(|status| is_interruptible_status(status))
+        || turn.status.as_deref().is_some_and(is_interruptible_status)
         || thread_status.is_some_and(is_interruptible_status);
     active.then(|| StopTurnAction {
         thread_id: thread_id.to_string(),

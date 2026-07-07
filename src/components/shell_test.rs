@@ -72,7 +72,7 @@ fn stop_turn_action_requires_thread_turn_and_active_status() {
         None
     );
     assert_eq!(
-        stop_turn_action(None, &[idle_turn.clone()], Some("running")),
+        stop_turn_action(None, std::slice::from_ref(&idle_turn), Some("running")),
         None
     );
     assert_eq!(
