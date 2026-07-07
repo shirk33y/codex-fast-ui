@@ -36,9 +36,17 @@ const THREAD_CACHE_STORAGE_KEY: &str = "codex-fast-ui.conversations.v2";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const LEGACY_THREAD_CACHE_STORAGE_KEY: &str = "codex-fast-ui.conversations";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-const MAX_THREAD_CACHE_ENTRIES: usize = 200;
+const MAX_THREAD_CACHE_ENTRIES: usize = 120;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-const MAX_THREAD_CACHE_TEXT_CHARS: usize = 2048;
+const MAX_THREAD_CACHE_ID_CHARS: usize = 128;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const MAX_THREAD_CACHE_TITLE_CHARS: usize = 160;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const MAX_THREAD_CACHE_PREVIEW_CHARS: usize = 240;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const MAX_THREAD_CACHE_CWD_CHARS: usize = 512;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const MAX_THREAD_CACHE_STATUS_CHARS: usize = 64;
 const DEFAULT_EFFORT: &str = "medium";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -157,14 +165,16 @@ fn app() -> Element {
 #[component]
 fn AppContent() -> Element {
     let models = use_resource(app_server::list_models);
-    let cached_threads = use_signal(load_thread_cache);
+    let cached_threads = use_signal(Vec::<ConversationSummary>::new);
+    let mut thread_cache_loaded = use_signal(|| false);
     let initial_thread_id = initial_thread_id_from_url();
     let mut selected_thread_id = use_signal(|| initial_thread_id.clone());
     let mut sidebar_search_query = use_signal(String::new);
     let mut new_chat_active = use_signal(|| false);
     let mut selected_new_chat_cwd = use_signal(|| None::<String>);
-    let mut selected_model = use_signal(load_selected_model);
-    let mut selected_effort = use_signal(load_selected_effort);
+    let mut selected_model = use_signal(|| DEFAULT_MODEL.to_string());
+    let mut selected_effort = use_signal(|| DEFAULT_EFFORT.to_string());
+    let mut browser_preferences_loaded = use_signal(|| false);
     let mut composer_status = use_signal(|| None::<String>);
     let mut composer_error = use_signal(|| None::<String>);
     let mut composer_drafts = use_signal(BTreeMap::<String, String>::new);
@@ -230,6 +240,29 @@ fn AppContent() -> Element {
     let thread_result = thread.read().clone();
     let model_result = models.read().clone();
 
+    use_effect({
+        let mut cached_threads = cached_threads;
+        move || {
+            if thread_cache_loaded() {
+                return;
+            }
+            thread_cache_loaded.set(true);
+            let conversations = load_thread_cache();
+            if !conversations.is_empty() {
+                cached_threads.set(conversations);
+            }
+        }
+    });
+
+    use_effect(move || {
+        if browser_preferences_loaded() {
+            return;
+        }
+        selected_model.set(load_selected_model());
+        selected_effort.set(load_selected_effort());
+        browser_preferences_loaded.set(true);
+    });
+
     let url_thread_id_synced = use_signal(|| false);
     use_effect({
         let selected_thread_id = selected_thread_id;
@@ -278,7 +311,7 @@ fn AppContent() -> Element {
             }
 
             if let Some(Ok(list)) = &thread_list {
-                let conversations = list.conversations.clone();
+                let conversations = sanitize_thread_cache(&list.conversations);
                 if protected_thread_is_listed(protected_thread_id.peek().as_deref(), &conversations)
                 {
                     protected_thread_id.set(None);
@@ -318,6 +351,9 @@ fn AppContent() -> Element {
     use_effect({
         let selected_model = selected_model;
         move || {
+            if !browser_preferences_loaded() {
+                return;
+            }
             save_selected_model(&selected_model.read());
         }
     });
@@ -325,6 +361,9 @@ fn AppContent() -> Element {
     use_effect({
         let mut selected_effort = selected_effort;
         move || {
+            if !browser_preferences_loaded() {
+                return;
+            }
             if selected_effort.peek().trim().is_empty() {
                 selected_effort.set(DEFAULT_EFFORT.to_string());
                 return;
@@ -3330,7 +3369,11 @@ fn sanitize_thread_cache(conversations: &[ConversationSummary]) -> Vec<Conversat
     conversations
         .iter()
         .filter_map(|conversation| {
-            let id = sanitize_cache_text(&conversation.id);
+            let id = sanitize_cache_text(
+                &conversation.id,
+                MAX_THREAD_CACHE_ID_CHARS,
+                CacheTextMode::SingleLine,
+            );
             if id.is_empty() {
                 return None;
             }
@@ -3339,11 +3382,27 @@ fn sanitize_thread_cache(conversations: &[ConversationSummary]) -> Vec<Conversat
             }
             Some(ConversationSummary {
                 id,
-                title: sanitize_cache_text(&conversation.title),
-                preview: sanitize_cache_text(&conversation.preview),
-                cwd: sanitize_cache_text(&conversation.cwd),
+                title: sanitize_cache_text(
+                    &conversation.title,
+                    MAX_THREAD_CACHE_TITLE_CHARS,
+                    CacheTextMode::SingleLine,
+                ),
+                preview: sanitize_cache_text(
+                    &conversation.preview,
+                    MAX_THREAD_CACHE_PREVIEW_CHARS,
+                    CacheTextMode::SingleLine,
+                ),
+                cwd: sanitize_cache_text(
+                    &conversation.cwd,
+                    MAX_THREAD_CACHE_CWD_CHARS,
+                    CacheTextMode::SingleLine,
+                ),
                 updated_at: conversation.updated_at,
-                status: sanitize_cache_text(&conversation.status),
+                status: sanitize_cache_text(
+                    &conversation.status,
+                    MAX_THREAD_CACHE_STATUS_CHARS,
+                    CacheTextMode::SingleLine,
+                ),
             })
         })
         .take(MAX_THREAD_CACHE_ENTRIES)
@@ -3374,12 +3433,37 @@ fn decode_thread_cache_payload(raw: &str) -> ThreadCacheDecode {
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-fn sanitize_cache_text(value: &str) -> String {
-    let trimmed = value.trim();
-    if trimmed.chars().count() <= MAX_THREAD_CACHE_TEXT_CHARS {
-        return trimmed.to_string();
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CacheTextMode {
+    SingleLine,
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn sanitize_cache_text(value: &str, max_chars: usize, _mode: CacheTextMode) -> String {
+    let mut sanitized = String::new();
+    let mut previous_was_space = false;
+    let mut char_count = 0;
+    for ch in value.trim().chars() {
+        let ch = if ch.is_control() || ch.is_whitespace() {
+            ' '
+        } else {
+            ch
+        };
+        if ch == ' ' {
+            if previous_was_space {
+                continue;
+            }
+            previous_was_space = true;
+        } else {
+            previous_was_space = false;
+        }
+        if char_count >= max_chars {
+            break;
+        }
+        sanitized.push(ch);
+        char_count += 1;
     }
-    trimmed.chars().take(MAX_THREAD_CACHE_TEXT_CHARS).collect()
+    sanitized.trim().to_string()
 }
 
 #[cfg(target_arch = "wasm32")]

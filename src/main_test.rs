@@ -10,7 +10,8 @@ use super::{
     should_auto_select_thread, steer_request_for_submission, stream_frames_end_turn,
     thread_id_for_submit, thread_id_from_search, thread_resource_matches, top_app_notice,
     LiveThreadSnapshot, LocalLifecycleNotice, ThreadCacheStorageAction, ThreadResourcePayload,
-    ThreadResourceRefresh, MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_TEXT_CHARS,
+    ThreadResourceRefresh, MAX_THREAD_CACHE_CWD_CHARS, MAX_THREAD_CACHE_ENTRIES,
+    MAX_THREAD_CACHE_PREVIEW_CHARS, MAX_THREAD_CACHE_STATUS_CHARS, MAX_THREAD_CACHE_TITLE_CHARS,
     NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
@@ -226,7 +227,7 @@ fn thread_cache_sanitizer_drops_blank_ids_and_trims_fields() {
 
 #[test]
 fn thread_cache_sanitizer_caps_entries_and_text_size() {
-    let long_text = "x".repeat(MAX_THREAD_CACHE_TEXT_CHARS + 50);
+    let long_text = "x".repeat(MAX_THREAD_CACHE_CWD_CHARS + 50);
     let conversations = (0..(MAX_THREAD_CACHE_ENTRIES + 5))
         .map(|index| ConversationSummary {
             id: format!("thread-{index}"),
@@ -243,12 +244,39 @@ fn thread_cache_sanitizer_caps_entries_and_text_size() {
     assert_eq!(sanitized.len(), MAX_THREAD_CACHE_ENTRIES);
     assert_eq!(
         sanitized[0].title.chars().count(),
-        MAX_THREAD_CACHE_TEXT_CHARS
+        MAX_THREAD_CACHE_TITLE_CHARS
+    );
+    assert_eq!(
+        sanitized[0].preview.chars().count(),
+        MAX_THREAD_CACHE_PREVIEW_CHARS
+    );
+    assert_eq!(sanitized[0].cwd.chars().count(), MAX_THREAD_CACHE_CWD_CHARS);
+    assert_eq!(
+        sanitized[0].status.chars().count(),
+        MAX_THREAD_CACHE_STATUS_CHARS
     );
     assert_eq!(
         sanitized[MAX_THREAD_CACHE_ENTRIES - 1].id,
         format!("thread-{}", MAX_THREAD_CACHE_ENTRIES - 1)
     );
+}
+
+#[test]
+fn thread_cache_sanitizer_collapses_multiline_sidebar_text() {
+    let sanitized = sanitize_thread_cache(&[ConversationSummary {
+        id: " alpha\nbeta ".to_string(),
+        title: " First line\n\nSecond\tline ".to_string(),
+        preview: " Prompt\nwith\r\nmany lines ".to_string(),
+        cwd: " /workspace\n/project ".to_string(),
+        updated_at: 42,
+        status: " running\nnow ".to_string(),
+    }]);
+
+    assert_eq!(sanitized[0].id, "alpha beta");
+    assert_eq!(sanitized[0].title, "First line Second line");
+    assert_eq!(sanitized[0].preview, "Prompt with many lines");
+    assert_eq!(sanitized[0].cwd, "/workspace /project");
+    assert_eq!(sanitized[0].status, "running now");
 }
 
 #[test]
@@ -325,6 +353,35 @@ fn thread_cache_decode_keeps_canonical_payload() {
 
     assert_eq!(decoded.conversations, conversations);
     assert_eq!(decoded.action, ThreadCacheStorageAction::Keep);
+}
+
+#[test]
+fn thread_cache_decode_rewrites_large_legacy_sidebar_payload() {
+    let raw = serde_json::to_string(&vec![ConversationSummary {
+        id: "alpha".to_string(),
+        title: format!("{}\n{}", "t".repeat(600), "extra"),
+        preview: format!("{}\n{}", "p".repeat(2_048), "extra"),
+        cwd: "/workspace".to_string(),
+        updated_at: 10,
+        status: String::new(),
+    }])
+    .unwrap();
+
+    let decoded = decode_thread_cache_payload(&raw);
+
+    assert_eq!(decoded.conversations.len(), 1);
+    assert_eq!(
+        decoded.conversations[0].title.chars().count(),
+        MAX_THREAD_CACHE_TITLE_CHARS
+    );
+    assert_eq!(
+        decoded.conversations[0].preview.chars().count(),
+        MAX_THREAD_CACHE_PREVIEW_CHARS
+    );
+    assert!(matches!(
+        decoded.action,
+        ThreadCacheStorageAction::Rewrite(_)
+    ));
 }
 
 #[test]

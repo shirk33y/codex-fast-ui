@@ -161,6 +161,11 @@
   `codex-fast-ui.conversations` key is intentionally ignored and removed on
   load/save because stale browser origin state has reproduced startup failures
   that survive a hard reload.
+- Browser `localStorage` must not change the first hydrated render. Server-side
+  fullstack render cannot see browser storage, so initialize UI state from
+  deterministic defaults and load browser caches after mount/effect. Violating
+  this has reproduced Dioxus `node is undefined` / `tagName` interpreter
+  crashes after refresh.
 - Thread selection is mirrored into the browser URL as `?thread=<id>`. When
   debugging selection or back/forward behavior, inspect the query string first.
 - Treat the DOM capture as a test artifact, not a source file. Store raw/live
