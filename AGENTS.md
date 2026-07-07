@@ -34,6 +34,8 @@
 - Do not run clippy, pre-commit, browser E2E, or broad verification after every
   small change. Use focused compile/test checks while fixing, then run the full
   required verification once near the end.
+- Use `git commit --no-verify` when the staged change touches documentation
+  only, including `.agents/` notes, todos, plans, and `AGENTS.md`.
 
 ## Dioxus dev server
 
