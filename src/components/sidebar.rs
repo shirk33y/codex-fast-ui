@@ -227,7 +227,7 @@ fn ProjectGroup(
                     }
                 }
                 if has_more || has_less {
-                    div { class: "mt-1 flex h-7 items-center gap-3 px-8 text-sm",
+                    div { class: "mt-1 flex h-7 items-center gap-3 px-8 text-xs",
                         if has_more {
                             button {
                                 class: "text-left text-sidebar-muted hover:text-sidebar-ink",
@@ -236,7 +236,7 @@ fn ProjectGroup(
                                 "data-testid": "sidebar-show-more",
                                 "data-project-cwd": "{project_cwd_attr}",
                                 onclick: move |_| on_show_more.call(project_cwd_for_more.clone()),
-                                "Show more"
+                                "{show_more_label(hidden_count)}"
                             }
                         }
                         if has_less {
@@ -282,7 +282,7 @@ fn ThreadRow(
             "data-testid": "sidebar-thread-row",
             "data-thread-id": "{thread.id}",
             button {
-                class: "flex h-8 w-full items-center gap-2 rounded-lg pl-8 pr-2 text-left",
+                class: "{thread_select_class()}",
                 type: "button",
                 "data-testid": "sidebar-thread-select",
                 onclick: move |_| on_select_thread.call(thread_id_for_select.clone()),
@@ -329,6 +329,14 @@ fn ThreadRow(
             }
         }
     }
+}
+
+fn show_more_label(hidden_count: usize) -> String {
+    format!("Show more ({hidden_count})")
+}
+
+fn thread_select_class() -> &'static str {
+    "flex h-8 w-full items-center gap-2 rounded-lg pl-8 pr-2 text-left group-hover:pr-8 group-focus-within:pr-8"
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

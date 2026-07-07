@@ -1,6 +1,6 @@
 use super::{
-    group_projects, project_label, relative_time_at, sidebar_thread_window,
-    MAX_VISIBLE_THREADS_PER_PROJECT,
+    group_projects, project_label, relative_time_at, show_more_label, sidebar_thread_window,
+    thread_select_class, MAX_VISIBLE_THREADS_PER_PROJECT,
 };
 use crate::types::ConversationSummary;
 
@@ -39,6 +39,18 @@ fn many_threads_are_limited_until_show_more() {
     assert_eq!(collapsed.visible.len(), MAX_VISIBLE_THREADS_PER_PROJECT);
     assert_eq!(collapsed.hidden_count, 3);
     assert_eq!(collapsed.visible[0].id, "thread-0");
+}
+
+#[test]
+fn show_more_label_includes_hidden_count() {
+    assert_eq!(show_more_label(5), "Show more (5)");
+}
+
+#[test]
+fn thread_select_reserves_hover_space_for_action_menu() {
+    let class = thread_select_class();
+    assert!(class.contains("group-hover:pr-8"));
+    assert!(class.contains("group-focus-within:pr-8"));
 }
 
 #[test]
