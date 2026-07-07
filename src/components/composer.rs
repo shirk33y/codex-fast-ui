@@ -2,6 +2,9 @@ use crate::types::{user_input_text, ModelSummary, ThreadItem, Turn, UserInput};
 use base64::Engine as _;
 use dioxus::html::{Key, Modifiers};
 use dioxus::prelude::*;
+use dioxus_primitives::dropdown_menu::{
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ContextUsage {
@@ -45,7 +48,7 @@ pub fn Composer(
     let context_title = context_title(&context_usage);
     let model_options = model_select_options(&models);
     let effort_options = effort_select_options(&models, &selected_model);
-    let _ = status;
+    let status_message = composer_status_message(status.as_deref());
 
     rsx! {
         div {
@@ -55,6 +58,12 @@ pub fn Composer(
             if let Some(error) = error {
                 div { class: "flex items-center justify-between gap-3 px-1 text-xs",
                     div { class: "min-w-0 truncate text-bad", "{error}" }
+                }
+            } else if let Some(status_message) = status_message {
+                div {
+                    class: "flex items-center justify-between gap-3 px-1 text-xs text-muted",
+                    "data-testid": "composer-status",
+                    div { class: "min-w-0 truncate", "{status_message}" }
                 }
             }
             div { class: "rounded-lg border border-line bg-input-surface shadow-[0_8px_24px_rgba(0,0,0,0.22)]",
@@ -335,7 +344,7 @@ pub struct SelectChoice {
 }
 
 #[component]
-fn ComposerPopupSelect(
+pub fn ComposerPopupSelect(
     label: &'static str,
     selected_value: String,
     selected_label: String,
@@ -356,6 +365,12 @@ fn ComposerPopupSelect(
         selected_label
     };
     let search_id = format!("composer-{}-search", label.to_ascii_lowercase());
+    let on_open_change = move |next_open: bool| {
+        if !next_open {
+            query.set(String::new());
+        }
+        open.set(next_open);
+    };
     {
         let search_id = search_id.clone();
         use_effect(move || {
@@ -367,87 +382,121 @@ fn ComposerPopupSelect(
     }
 
     rsx! {
-        div {
+        DropdownMenu {
+            open: Some(is_open),
+            on_open_change,
             class: "relative inline-block",
             style: "{width_style}",
             "data-testid": "composer-select",
-            if is_open {
-                button {
-                    class: "fixed inset-0 z-40 cursor-default bg-transparent",
-                    type: "button",
-                    tabindex: "-1",
-                    aria_label: "Close {label} menu",
-                    onclick: move |_| {
-                        query.set(String::new());
-                        open.set(false);
-                    },
-                }
-            }
-            button {
+            DropdownMenuTrigger {
                 class: "relative z-30 inline-flex h-7 w-full items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
-                type: "button",
                 aria_label: "{label}",
                 "data-testid": "composer-select-trigger",
-                onclick: move |_| {
-                    query.set(String::new());
-                    open.set(true);
-                },
                 span { class: "min-w-0 flex-1 truncate", "{button_label}" }
                 SelectChevron { open: is_open }
             }
-            if is_open {
-                div {
-                    class: "absolute bottom-8 right-0 z-50 w-72 rounded-md border border-line bg-panel p-1 shadow-lg",
-                    "data-testid": "composer-popup-select",
-                    if searchable {
-                        div { class: "mb-1 flex h-8 items-center gap-1 rounded-md bg-panel-soft px-2 text-xs text-ink",
-                            input {
-                                id: "{search_id}",
-                                class: "min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-muted",
-                                value: "{query_value}",
-                                placeholder: "Search {label}",
-                                autofocus: true,
-                                aria_label: "Search {label}",
-                                "data-testid": "composer-select-search",
-                                oninput: move |event| query.set(event.value()),
-                                onkeydown: move |event| {
-                                    if event.key() == Key::Escape {
-                                        query.set(String::new());
-                                        open.set(false);
-                                    }
-                                },
-                            }
-                            SelectChevron { open: true }
+            DropdownMenuContent {
+                class: "absolute bottom-8 right-0 z-50 w-72 rounded-xl border border-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40",
+                "data-testid": "composer-popup-select",
+                if searchable {
+                    div { class: "mb-1.5 flex h-9 items-center gap-2 rounded-lg bg-[#202020] px-2.5 text-ink",
+                        svg {
+                            class: "size-4 shrink-0 text-muted",
+                            view_box: "0 0 24 24",
+                            fill: "none",
+                            stroke: "currentColor",
+                            stroke_width: "1.8",
+                            stroke_linecap: "round",
+                            stroke_linejoin: "round",
+                            circle { cx: "11", cy: "11", r: "7" }
+                            path { d: "m20 20-3.5-3.5" }
+                        }
+                        input {
+                            id: "{search_id}",
+                            class: "min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted",
+                            value: "{query_value}",
+                            placeholder: "Search {label}",
+                            autofocus: true,
+                            aria_label: "Search {label}",
+                            "data-testid": "composer-select-search",
+                            oninput: move |event| query.set(event.value()),
+                            onkeydown: move |event| {
+                                if event.key() == Key::Escape {
+                                    query.set(String::new());
+                                    open.set(false);
+                                }
+                            },
                         }
                     }
-                    div { class: "max-h-72 overflow-y-auto py-0.5",
-                        if let Some(label) = empty_state_label {
-                            div {
-                                class: "px-2 py-1.5 text-xs text-muted",
-                                "data-testid": "composer-select-no-results",
-                                "{label}"
-                            }
-                        } else {
-                            for choice in visible_options {
-                                button {
-                                    class: if choice.value == selected_value {
-                                        "flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-ink bg-panel-soft"
-                                    } else {
-                                        "flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-muted hover:bg-panel-soft hover:text-ink"
-                                    },
-                                    type: "button",
-                                    onclick: move |_| {
-                                        on_select.call(choice.value.clone());
-                                        query.set(String::new());
-                                        open.set(false);
-                                    },
-                                    span { class: "min-w-0 truncate", "{choice.label}" }
+                }
+                div { class: "max-h-72 overflow-y-auto py-0.5",
+                    if let Some(label) = empty_state_label {
+                        div {
+                            class: "px-2 py-2 text-sm text-muted",
+                            "data-testid": "composer-select-no-results",
+                            "{label}"
+                        }
+                    } else {
+                        for (index, choice) in visible_options.into_iter().enumerate() {
+                            DropdownMenuItem {
+                                index,
+                                value: choice.value.clone(),
+                                class: if choice.value == selected_value {
+                                    "flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-ink bg-[#2a2a2a]"
+                                } else {
+                                    "flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-muted hover:bg-[#242424] hover:text-ink"
+                                },
+                                on_select: move |value: String| {
+                                    on_select.call(value);
+                                    query.set(String::new());
+                                    open.set(false);
+                                },
+                                span { class: "flex size-5 shrink-0 items-center justify-center rounded border border-line-soft text-[10px] text-muted",
+                                    {choice_icon(label)}
+                                }
+                                span { class: "min-w-0 flex-1 truncate", "{choice.label}" }
+                                span { class: "flex size-4 shrink-0 items-center justify-center text-ink",
+                                    if choice.value == selected_value {
+                                        CheckIcon {}
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+fn choice_icon(label: &str) -> &'static str {
+    match label {
+        "Project" => "P",
+        "Model" => "M",
+        "Effort" => "E",
+        _ => "",
+    }
+}
+
+fn composer_status_message(status: Option<&str>) -> Option<String> {
+    status
+        .map(str::trim)
+        .filter(|status| !status.is_empty())
+        .map(str::to_string)
+}
+
+#[component]
+fn CheckIcon() -> Element {
+    rsx! {
+        svg {
+            class: "size-4",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "2",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            path { d: "M20 6 9 17l-5-5" }
         }
     }
 }

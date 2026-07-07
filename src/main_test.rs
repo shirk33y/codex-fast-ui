@@ -1,13 +1,14 @@
 use super::{
     append_local_lifecycle_notices, apply_live_stream_frame_to_snapshot,
     apply_live_stream_frames_to_snapshot, apply_live_thread_list_frames, choose_default_model,
-    choose_selected_thread_id, conversations_for_sidebar, default_effort_if_empty,
-    filter_conversations_for_search, live_refresh_should_continue,
-    live_stream_frame_applies_locally, live_stream_refresh_plan, optional_string,
-    protected_thread_is_listed, restart_thread_resource, should_apply_initial_url_thread_id,
+    choose_selected_thread_id, conversations_for_sidebar, cwd_for_prompt_submit,
+    default_effort_if_empty, default_new_chat_cwd, filter_conversations_for_search,
+    live_refresh_should_continue, live_stream_frame_applies_locally, live_stream_refresh_plan,
+    optional_string, project_choices_from_conversations, protected_thread_is_listed,
+    remove_conversation_from_list, restart_thread_resource, should_apply_initial_url_thread_id,
     should_auto_select_thread, stream_frames_end_turn, thread_id_for_submit, thread_id_from_search,
     thread_resource_matches, top_app_notice, LiveThreadSnapshot, LocalLifecycleNotice,
-    ThreadResourcePayload, ThreadResourceRefresh,
+    ThreadResourcePayload, ThreadResourceRefresh, NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
 use crate::types::{ConversationSummary, ModelSummary, ThreadItem, Turn};
@@ -514,6 +515,68 @@ fn optional_string_discards_blank_values() {
 }
 
 #[test]
+fn project_choices_are_unique_and_recent_first() {
+    let conversations = vec![
+        ConversationSummary {
+            cwd: "/workspace/alpha".to_string(),
+            updated_at: 10,
+            ..summary("old-alpha")
+        },
+        ConversationSummary {
+            cwd: "/workspace/beta".to_string(),
+            updated_at: 30,
+            ..summary("beta")
+        },
+        ConversationSummary {
+            cwd: "/workspace/alpha".to_string(),
+            updated_at: 40,
+            ..summary("new-alpha")
+        },
+        ConversationSummary {
+            cwd: "  ".to_string(),
+            updated_at: 50,
+            ..summary("no-project")
+        },
+    ];
+
+    let choices = project_choices_from_conversations(&conversations);
+
+    assert_eq!(choices.len(), 2);
+    assert_eq!(choices[0].value, "/workspace/alpha");
+    assert_eq!(choices[0].label, "alpha");
+    assert_eq!(choices[1].value, "/workspace/beta");
+}
+
+#[test]
+fn default_new_chat_project_keeps_valid_selection_or_uses_recent_project() {
+    let choices = project_choices_from_conversations(&[
+        ConversationSummary {
+            cwd: "/workspace/alpha".to_string(),
+            updated_at: 10,
+            ..summary("alpha")
+        },
+        ConversationSummary {
+            cwd: "/workspace/beta".to_string(),
+            updated_at: 20,
+            ..summary("beta")
+        },
+    ]);
+
+    assert_eq!(
+        default_new_chat_cwd(Some("/workspace/alpha"), &choices).as_deref(),
+        Some("/workspace/alpha")
+    );
+    assert_eq!(
+        default_new_chat_cwd(Some("/workspace/missing"), &choices).as_deref(),
+        Some("/workspace/beta")
+    );
+    assert_eq!(
+        default_new_chat_cwd(None, &choices).as_deref(),
+        Some("/workspace/beta")
+    );
+}
+
+#[test]
 fn blank_effort_defaults_to_medium() {
     assert_eq!(default_effort_if_empty(String::new()), "medium");
     assert_eq!(default_effort_if_empty("  ".to_string()), "medium");
@@ -534,6 +597,42 @@ fn new_chat_submit_ignores_stale_selected_thread() {
         thread_id_for_submit(Some("active-thread".to_string()), false).as_deref(),
         Some("active-thread")
     );
+}
+
+#[test]
+fn prompt_submit_cwd_uses_selected_project_only_for_new_chat() {
+    assert_eq!(
+        cwd_for_prompt_submit(
+            Some(NEW_CHAT_THREAD_ID),
+            false,
+            Some("/existing"),
+            Some("/project")
+        )
+        .as_deref(),
+        Some("/project")
+    );
+    assert_eq!(
+        cwd_for_prompt_submit(Some("thread-1"), false, Some("/existing"), Some("/project"))
+            .as_deref(),
+        Some("/existing")
+    );
+    assert_eq!(
+        cwd_for_prompt_submit(None, true, Some("/existing"), Some("  ")),
+        None
+    );
+}
+
+#[test]
+fn remove_conversation_from_list_removes_only_matching_thread() {
+    let mut conversations = vec![summary("alpha"), summary("beta")];
+
+    assert!(remove_conversation_from_list("alpha", &mut conversations));
+    assert_eq!(conversations.len(), 1);
+    assert_eq!(conversations[0].id, "beta");
+    assert!(!remove_conversation_from_list(
+        "missing",
+        &mut conversations
+    ));
 }
 
 #[test]

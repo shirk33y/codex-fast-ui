@@ -1,5 +1,6 @@
 use super::{
-    group_projects, relative_time_at, sidebar_thread_window, MAX_VISIBLE_THREADS_PER_PROJECT,
+    group_projects, project_label, relative_time_at, sidebar_thread_window,
+    MAX_VISIBLE_THREADS_PER_PROJECT,
 };
 use crate::types::ConversationSummary;
 
@@ -69,4 +70,11 @@ fn relative_time_changes_at_minute_boundaries() {
     assert_eq!(relative_time_at(now - 60, now), "1m");
     assert_eq!(relative_time_at(now - 120, now), "2m");
     assert_eq!(relative_time_at(now - 3_600, now), "1h");
+}
+
+#[test]
+fn project_label_uses_last_path_segment_or_no_project() {
+    assert_eq!(project_label("/workspace/codex-fast-ui"), "codex-fast-ui");
+    assert_eq!(project_label("/workspace/codex-fast-ui/"), "codex-fast-ui");
+    assert_eq!(project_label(""), "No project");
 }

@@ -9,10 +9,11 @@ mod thread_notifications;
 mod types;
 
 use base64::Engine as _;
-use components::shell::AppNotice;
+use components::{composer::SelectChoice, shell::AppNotice};
 use dioxus::prelude::*;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
+use std::collections::BTreeMap;
 pub(crate) use thread_notifications::{
     apply_live_thread_list_frames, conversation_title_from_name_or_preview,
     conversations_for_sidebar, filter_conversations_for_search,
@@ -139,6 +140,7 @@ fn AppContent() -> Element {
     let mut selected_thread_id = use_signal(|| initial_thread_id.clone());
     let mut sidebar_search_query = use_signal(String::new);
     let mut new_chat_active = use_signal(|| false);
+    let mut selected_new_chat_cwd = use_signal(|| None::<String>);
     let mut selected_model = use_signal(load_selected_model);
     let mut selected_effort = use_signal(load_selected_effort);
     let mut composer_status = use_signal(|| None::<String>);
@@ -372,7 +374,10 @@ fn AppContent() -> Element {
         ),
         None => (fallback_models(), None),
     };
-    let composer_status_value = None::<String>;
+    let project_choices = project_choices_from_conversations(&conversations);
+    let selected_project_cwd =
+        default_new_chat_cwd(selected_new_chat_cwd.read().as_deref(), &project_choices);
+    let composer_status_value = composer_status.read().clone();
     let composer_error_value = composer_error
         .read()
         .clone()
@@ -414,11 +419,14 @@ fn AppContent() -> Element {
             pending_requests: Vec::new(),
             sending: sending_prompt(),
             new_chat_active: new_chat_active(),
-            on_new_chat: move |_| {
+            project_choices: project_choices.clone(),
+            selected_project_cwd: selected_project_cwd.clone(),
+            on_new_chat: move |project_cwd: Option<String>| {
                 tracing::debug!(url = ?current_browser_url(), "ui new chat selected");
                 composer_error.set(None);
                 composer_status.set(None);
                 protected_thread_id.set(None);
+                selected_new_chat_cwd.set(project_cwd.or_else(|| selected_project_cwd.clone()));
                 new_chat_active.set(true);
                 selected_thread_id.set(Some(NEW_CHAT_THREAD_ID.to_string()));
                 bump_refresh(refresh_nonce);
@@ -430,8 +438,44 @@ fn AppContent() -> Element {
                 new_chat_active.set(false);
                 selected_thread_id.set(Some(thread_id));
             },
+            on_archive_thread: move |thread_id: String| {
+                let mut selected_thread_id = selected_thread_id;
+                let mut new_chat_active = new_chat_active;
+                let mut protected_thread_id = protected_thread_id;
+                let mut cached_threads = cached_threads;
+                let mut threads_resource = threads;
+                let mut composer_status = composer_status;
+                let mut composer_error = composer_error;
+                spawn(async move {
+                    composer_error.set(None);
+                    composer_status.set(Some("Archiving chat...".to_string()));
+                    match app_server::archive_thread(thread_id.clone()).await {
+                        Ok(response) if response.error.is_none() => {
+                            remove_conversation_from_cache(&thread_id, &mut cached_threads);
+                            if selected_thread_id.peek().as_deref() == Some(thread_id.as_str()) {
+                                protected_thread_id.set(None);
+                                new_chat_active.set(false);
+                                selected_thread_id.set(None);
+                            }
+                            threads_resource.restart();
+                            composer_status.set(Some("Archived chat.".to_string()));
+                        }
+                        Ok(response) => {
+                            composer_error.set(response.error);
+                            composer_status.set(None);
+                        }
+                        Err(err) => {
+                            composer_error.set(Some(app_server::user_facing_error_message(err)));
+                            composer_status.set(None);
+                        }
+                    }
+                });
+            },
             on_sidebar_search: move |search_query: String| {
                 sidebar_search_query.set(search_query);
+            },
+            on_select_project: move |cwd: String| {
+                selected_new_chat_cwd.set(optional_string(cwd));
             },
             on_select_model: move |model: String| {
                 let previous_model = selected_model.read().clone();
@@ -463,6 +507,7 @@ fn AppContent() -> Element {
                 let client_request_id = next_client_request_id();
                 let selected_thread_id_snapshot = selected_thread_id.read().clone();
                 let new_chat_active_snapshot = new_chat_active();
+                let selected_new_chat_cwd_snapshot = selected_new_chat_cwd.read().clone();
                 let submitted_prompt = submission.prompt.clone();
                 let submitted_attachments = submission.attachments.clone();
                 let seed_snapshot = submit_snapshot_seed.clone();
@@ -476,7 +521,12 @@ fn AppContent() -> Element {
                     submit_thread_id = ?submit_thread_id.as_deref(),
                     new_chat_active = new_chat_active_snapshot,
                     url = ?current_browser_url(),
-                    cwd = ?current_cwd.as_deref(),
+                    cwd = ?cwd_for_prompt_submit(
+                        selected_thread_id_snapshot.as_deref(),
+                        new_chat_active_snapshot,
+                        current_cwd.as_deref(),
+                        selected_new_chat_cwd_snapshot.as_deref(),
+                    ).as_deref(),
                     model = ?optional_string(selected_model.read().clone()).as_deref(),
                     effort = ?optional_string(selected_effort.read().clone()).as_deref(),
                     prompt_len = submission.prompt.trim().len(),
@@ -490,7 +540,12 @@ fn AppContent() -> Element {
                     attachments: submission.attachments,
                     model: optional_string(selected_model.read().clone()),
                     effort: optional_string(default_effort_if_empty(selected_effort.read().clone())),
-                    cwd: current_cwd.clone(),
+                    cwd: cwd_for_prompt_submit(
+                        selected_thread_id_snapshot.as_deref(),
+                        new_chat_active_snapshot,
+                        current_cwd.as_deref(),
+                        selected_new_chat_cwd_snapshot.as_deref(),
+                    ),
                 };
                 let submitting_new_thread = request.thread_id.is_none();
                 let mut selected_thread_id = selected_thread_id;
@@ -671,6 +726,76 @@ fn optional_string(value: String) -> Option<String> {
     } else {
         Some(value.to_string())
     }
+}
+
+fn project_choices_from_conversations(conversations: &[ConversationSummary]) -> Vec<SelectChoice> {
+    let mut latest_by_cwd = BTreeMap::<String, i64>::new();
+    for conversation in conversations {
+        if conversation.cwd.trim().is_empty() {
+            continue;
+        }
+        latest_by_cwd
+            .entry(conversation.cwd.clone())
+            .and_modify(|updated_at| *updated_at = (*updated_at).max(conversation.updated_at))
+            .or_insert(conversation.updated_at);
+    }
+
+    let mut projects = latest_by_cwd.into_iter().collect::<Vec<_>>();
+    projects.sort_by_key(|(_, updated_at)| std::cmp::Reverse(*updated_at));
+    projects
+        .into_iter()
+        .map(|(cwd, _)| SelectChoice {
+            label: components::sidebar::project_label(&cwd),
+            value: cwd,
+        })
+        .collect()
+}
+
+fn default_new_chat_cwd(selected_cwd: Option<&str>, choices: &[SelectChoice]) -> Option<String> {
+    selected_cwd
+        .and_then(|cwd| {
+            let cwd = cwd.trim();
+            choices
+                .iter()
+                .any(|choice| choice.value == cwd)
+                .then(|| cwd.to_string())
+        })
+        .or_else(|| choices.first().map(|choice| choice.value.clone()))
+}
+
+fn cwd_for_prompt_submit(
+    selected_thread_id: Option<&str>,
+    new_chat_active: bool,
+    current_cwd: Option<&str>,
+    selected_new_chat_cwd: Option<&str>,
+) -> Option<String> {
+    if new_chat_active || selected_thread_id == Some(NEW_CHAT_THREAD_ID) {
+        selected_new_chat_cwd.and_then(|cwd| optional_string(cwd.to_string()))
+    } else {
+        current_cwd.and_then(|cwd| optional_string(cwd.to_string()))
+    }
+}
+
+fn remove_conversation_from_list(
+    thread_id: &str,
+    conversations: &mut Vec<ConversationSummary>,
+) -> bool {
+    let original_len = conversations.len();
+    conversations.retain(|conversation| conversation.id != thread_id);
+    conversations.len() != original_len
+}
+
+fn remove_conversation_from_cache(
+    thread_id: &str,
+    cached_threads: &mut Signal<Vec<ConversationSummary>>,
+) -> bool {
+    let mut conversations = cached_threads.peek().clone();
+    let changed = remove_conversation_from_list(thread_id, &mut conversations);
+    if changed {
+        cached_threads.set(conversations.clone());
+        save_thread_cache(&conversations);
+    }
+    changed
 }
 
 fn default_effort_if_empty(effort: String) -> String {

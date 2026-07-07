@@ -1,9 +1,9 @@
 use super::{
-    attachment_draft_from_file, attachment_inputs, can_submit_prompt, context_chart_style,
-    context_percent, effort_label, effort_select_options, estimate_context_usage, file_data_url,
-    filter_select_options, image_mime_for_name, model_request_value, model_select_options,
-    normalize_prompt_text, select_empty_state_label, selected_effort_label,
-    selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
+    attachment_draft_from_file, attachment_inputs, can_submit_prompt, composer_status_message,
+    context_chart_style, context_percent, effort_label, effort_select_options,
+    estimate_context_usage, file_data_url, filter_select_options, image_mime_for_name,
+    model_request_value, model_select_options, normalize_prompt_text, select_empty_state_label,
+    selected_effort_label, selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
 };
 use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
 
@@ -111,6 +111,16 @@ fn composer_image_upload_builds_preview_draft() {
             name: "diagram.webp".to_string(),
             data_url: "data:image/webp;base64,cHJldmlldw==".to_string(),
         }
+    );
+}
+
+#[test]
+fn composer_status_message_trims_blank_status() {
+    assert_eq!(composer_status_message(None), None);
+    assert_eq!(composer_status_message(Some("  ")), None);
+    assert_eq!(
+        composer_status_message(Some(" Streaming response... ")).as_deref(),
+        Some("Streaming response...")
     );
 }
 

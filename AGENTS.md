@@ -27,6 +27,14 @@
   summary label (`Created/Edited N files`), document resource card, then diff
   card with `+N/-N`, `Undo`, `Review`, and `Details`.
 
+## Workflow efficiency
+
+- Batch related edits across files before verification. Prefer one larger
+  coherent patch over many tiny edit/check loops.
+- Do not run clippy, pre-commit, browser E2E, or broad verification after every
+  small change. Use focused compile/test checks while fixing, then run the full
+  required verification once near the end.
+
 ## Dioxus dev server
 
 - Before trusting any browser-visible build error, stop stale project dev

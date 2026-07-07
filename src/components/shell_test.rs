@@ -1,7 +1,9 @@
 use super::{
-    composer_is_disabled, empty_thread_message, header_copy_text, notice_class, status_dot_class,
-    turn_active_elapsed_ms, turn_status_line, visible_header_thread_status, AppNoticeTone,
+    composer_is_disabled, empty_thread_message, header_copy_text, notice_class,
+    selected_project_label, status_dot_class, turn_active_elapsed_ms, turn_status_line,
+    visible_header_thread_status, AppNoticeTone,
 };
+use crate::components::composer::SelectChoice;
 
 #[test]
 fn prefers_selected_thread_id_for_copy_payload() {
@@ -205,4 +207,28 @@ fn empty_conversation_list_with_error_reports_error_loading_conversations() {
     let message = empty_thread_message(true, None, Some("idle"), Some("boom"), true);
 
     assert_eq!(message, "Error loading conversations.");
+}
+
+#[test]
+fn selected_project_label_prefers_selected_choice_then_first_choice() {
+    let choices = vec![
+        SelectChoice {
+            value: "/workspace/alpha".to_string(),
+            label: "alpha".to_string(),
+        },
+        SelectChoice {
+            value: "/workspace/beta".to_string(),
+            label: "beta".to_string(),
+        },
+    ];
+
+    assert_eq!(
+        selected_project_label(Some("/workspace/beta"), &choices),
+        "beta"
+    );
+    assert_eq!(
+        selected_project_label(Some("/workspace/missing"), &choices),
+        "alpha"
+    );
+    assert_eq!(selected_project_label(None, &[]), "Project");
 }

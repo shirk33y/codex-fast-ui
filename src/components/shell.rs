@@ -1,5 +1,7 @@
 use super::sidebar::Sidebar;
-use crate::components::composer::{estimate_context_usage, Composer, PromptSubmission};
+use crate::components::composer::{
+    estimate_context_usage, Composer, ComposerPopupSelect, PromptSubmission, SelectChoice,
+};
 use crate::types::{
     ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
     PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, Turn,
@@ -51,9 +53,13 @@ pub fn AppShell(
     pending_requests: Vec<PendingAppRequest>,
     sending: bool,
     new_chat_active: bool,
-    on_new_chat: EventHandler<()>,
+    project_choices: Vec<SelectChoice>,
+    selected_project_cwd: Option<String>,
+    on_new_chat: EventHandler<Option<String>>,
     on_select_thread: EventHandler<String>,
+    on_archive_thread: EventHandler<String>,
     on_sidebar_search: EventHandler<String>,
+    on_select_project: EventHandler<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
     on_submit_prompt: EventHandler<PromptSubmission>,
@@ -71,6 +77,8 @@ pub fn AppShell(
         && error.is_none()
         && list_error.is_none()
         && (new_chat_active || conversations_empty);
+    let project_selector_label =
+        selected_project_label(selected_project_cwd.as_deref(), &project_choices);
     let composer_disabled = composer_is_disabled(error.as_deref(), list_error.as_deref());
     #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
     let mut status_now_ms = use_signal(now_millis);
@@ -99,6 +107,7 @@ pub fn AppShell(
                 new_chat_active,
                 on_new_chat,
                 on_select_thread,
+                on_archive_thread,
                 on_search: on_sidebar_search,
             }
 
@@ -164,6 +173,14 @@ pub fn AppShell(
                                     on_select_model,
                                     on_select_effort,
                                     on_submit_prompt,
+                                }
+                                if new_chat_active && !project_choices.is_empty() {
+                                    ProjectSelector {
+                                        choices: project_choices.clone(),
+                                        selected_cwd: selected_project_cwd.clone(),
+                                        selected_label: project_selector_label.clone(),
+                                        on_select: on_select_project,
+                                    }
                                 }
                             }
                         }
@@ -457,27 +474,59 @@ fn PendingRequestActions(
                     }
                 },
                 _ => rsx! {
-                    button {
+                    span {
                         class: "rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:text-ink",
-                        type: "button",
-                        onclick: {
-                            let request = request.clone();
-                            move |_| {
-                                on_respond.call(PendingRequestAction {
-                                    request_id: request.request_id,
-                                    method: request.method.clone(),
-                                    response: PendingRequestResponse::Raw {
-                                        result: serde_json::json!({}),
-                                    },
-                                });
-                            }
-                        },
-                        "Dismiss"
+                        "data-testid": "pending-request-unsupported",
+                        "Unsupported"
                     }
                 },
             }
         }
     }
+}
+
+#[component]
+fn ProjectSelector(
+    choices: Vec<SelectChoice>,
+    selected_cwd: Option<String>,
+    selected_label: String,
+    on_select: EventHandler<String>,
+) -> Element {
+    rsx! {
+        div {
+            class: "mt-2 flex items-center gap-2 px-1 text-xs text-muted",
+            "data-testid": "new-chat-project-selector",
+            svg {
+                class: "size-3.5 shrink-0",
+                view_box: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                stroke_width: "1.8",
+                stroke_linecap: "round",
+                stroke_linejoin: "round",
+                rect { x: "3", y: "4", width: "18", height: "16", rx: "2" }
+                path { d: "M8 4v16" }
+                path { d: "M3 9h18" }
+            }
+            ComposerPopupSelect {
+                label: "Project",
+                selected_value: selected_cwd.unwrap_or_default(),
+                selected_label,
+                options: choices,
+                searchable: true,
+                width_style: "width: max-content; max-width: 18rem;",
+                on_select,
+            }
+        }
+    }
+}
+
+fn selected_project_label(selected_cwd: Option<&str>, choices: &[SelectChoice]) -> String {
+    selected_cwd
+        .and_then(|cwd| choices.iter().find(|choice| choice.value == cwd))
+        .map(|choice| choice.label.clone())
+        .or_else(|| choices.first().map(|choice| choice.label.clone()))
+        .unwrap_or_else(|| "Project".to_string())
 }
 
 fn visible_decision(decision: &str) -> bool {

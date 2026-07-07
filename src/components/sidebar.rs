@@ -1,5 +1,9 @@
 use crate::types::{ConversationProject, ConversationSummary};
+use dioxus::html::Key;
 use dioxus::prelude::*;
+use dioxus_primitives::dropdown_menu::{
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+};
 #[cfg(target_arch = "wasm32")]
 use gloo_timers::callback::Interval;
 #[cfg(target_arch = "wasm32")]
@@ -21,8 +25,9 @@ pub fn Sidebar(
     list_error: Option<String>,
     search_query: String,
     new_chat_active: bool,
-    on_new_chat: EventHandler<()>,
+    on_new_chat: EventHandler<Option<String>>,
     on_select_thread: EventHandler<String>,
+    on_archive_thread: EventHandler<String>,
     on_search: EventHandler<String>,
 ) -> Element {
     #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
@@ -83,7 +88,7 @@ pub fn Sidebar(
                     type: "button",
                     aria_label: "New chat",
                     "data-testid": "new-chat-button",
-                    onclick: move |_| on_new_chat.call(()),
+                    onclick: move |_| on_new_chat.call(None),
                     SidebarIcon { kind: SidebarIconKind::NewChat }
                     span { "New chat" }
                 }
@@ -141,6 +146,8 @@ pub fn Sidebar(
                             *entry = entry.saturating_sub(1);
                         },
                         on_select_thread,
+                        on_new_chat,
+                        on_archive_thread,
                     }
                 }
             }
@@ -159,6 +166,8 @@ fn ProjectGroup(
     on_show_more: EventHandler<String>,
     on_show_less: EventHandler<String>,
     on_select_thread: EventHandler<String>,
+    on_new_chat: EventHandler<Option<String>>,
+    on_archive_thread: EventHandler<String>,
 ) -> Element {
     let thread_window = sidebar_thread_window(&project.threads, visible_page);
     let hidden_count = thread_window.hidden_count;
@@ -166,6 +175,8 @@ fn ProjectGroup(
     let has_more = hidden_count > 0;
     let has_less = visible_page > 0 && project.threads.len() > MAX_VISIBLE_THREADS_PER_PROJECT;
     let project_cwd_for_toggle = project.cwd.clone();
+    let project_cwd_for_new_chat = project.cwd.clone();
+    let project_cwd_for_new_chat_key = project.cwd.clone();
     let project_cwd_for_more = project.cwd.clone();
     let project_cwd_for_less = project.cwd.clone();
     let project_cwd_attr = project.cwd.clone();
@@ -173,14 +184,34 @@ fn ProjectGroup(
 
     rsx! {
         section { class: "mb-5",
-            button {
-                class: "mb-1 flex h-7 w-full items-center gap-2 px-2 text-left text-sm text-sidebar-ink hover:text-ink",
-                type: "button",
-                aria_label: "Toggle project",
-                onclick: move |_| on_toggle_project.call(project_cwd_for_toggle.clone()),
-                SidebarIcon { kind: SidebarIconKind::Project }
-                div { class: "min-w-0 flex-1",
-                    div { class: "truncate", "{project.label}" }
+            div { class: "group/project mb-1 flex h-7 w-full items-center gap-1 text-sm text-sidebar-ink",
+                button {
+                    class: "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left hover:text-ink",
+                    type: "button",
+                    aria_label: "Toggle project",
+                    onclick: move |_| on_toggle_project.call(project_cwd_for_toggle.clone()),
+                    SidebarIcon { kind: SidebarIconKind::Project }
+                    div { class: "min-w-0 flex-1",
+                        div { class: "truncate", "{project.label}" }
+                    }
+                }
+                button {
+                    class: "hidden size-6 shrink-0 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink group-hover/project:flex group-focus-within/project:flex",
+                    type: "button",
+                    aria_label: "New chat in project",
+                    "data-testid": "sidebar-project-new-chat",
+                    onclick: move |event| {
+                        event.stop_propagation();
+                        on_new_chat.call(Some(project_cwd_for_new_chat.clone()));
+                    },
+                    onkeydown: move |event| {
+                        if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
+                            event.prevent_default();
+                            event.stop_propagation();
+                            on_new_chat.call(Some(project_cwd_for_new_chat_key.clone()));
+                        }
+                    },
+                    SidebarIcon { kind: SidebarIconKind::NewChat }
                 }
             }
             if !collapsed {
@@ -191,6 +222,7 @@ fn ProjectGroup(
                             thread,
                             current_time,
                             on_select_thread,
+                            on_archive_thread,
                         }
                     }
                 }
@@ -231,6 +263,7 @@ fn ThreadRow(
     selected: bool,
     current_time: i64,
     on_select_thread: EventHandler<String>,
+    on_archive_thread: EventHandler<String>,
 ) -> Element {
     let row_class = if selected {
         "group relative h-8 rounded-lg bg-sidebar-active text-sm text-sidebar-ink"
@@ -240,6 +273,8 @@ fn ThreadRow(
 
     let age = relative_time_at(thread.updated_at, current_time);
     let active = selected && matches!(thread.status.as_str(), "active" | "running" | "in_progress");
+    let thread_id_for_select = thread.id.clone();
+    let thread_id_for_archive = thread.id.clone();
 
     rsx! {
         div {
@@ -250,7 +285,7 @@ fn ThreadRow(
                 class: "flex h-8 w-full items-center gap-2 rounded-lg pl-8 pr-2 text-left",
                 type: "button",
                 "data-testid": "sidebar-thread-select",
-                onclick: move |_| on_select_thread.call(thread.id.clone()),
+                onclick: move |_| on_select_thread.call(thread_id_for_select.clone()),
                 div { class: "min-w-0 flex-1 truncate pr-1", "{thread.title}" }
                 if active {
                     span { class: "size-3 shrink-0 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin" }
@@ -262,14 +297,12 @@ fn ThreadRow(
                     }
                 }
             }
-            div {
+            DropdownMenu {
                 class: "absolute right-1 top-1 hidden shrink-0 group-hover:block group-focus-within:block",
-                button {
+                DropdownMenuTrigger {
                     class: "flex size-6 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink",
-                    type: "button",
                     aria_label: "Conversation actions",
                     "data-testid": "sidebar-thread-menu-trigger",
-                    onclick: move |event| event.stop_propagation(),
                     svg {
                         class: "size-4",
                         view_box: "0 0 24 24",
@@ -279,19 +312,17 @@ fn ThreadRow(
                         circle { cx: "19", cy: "12", r: "1.7" }
                     }
                 }
-                div {
-                    class: "pointer-events-none absolute right-0 top-7 z-50 hidden w-36 rounded-md border border-sidebar-line bg-panel p-1 text-xs shadow-xl group-focus-within:pointer-events-auto group-focus-within:block",
+                DropdownMenuContent {
+                    class: "absolute right-0 top-7 z-50 w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40",
                     "data-testid": "sidebar-thread-menu",
-                    button {
-                        class: "flex h-7 w-full items-center rounded px-2 text-left text-sidebar-ink hover:bg-sidebar-hover",
-                        type: "button",
-                        onclick: move |event| event.stop_propagation(),
-                        "Pin chat"
-                    }
-                    button {
-                        class: "flex h-7 w-full items-center rounded px-2 text-left text-sidebar-ink hover:bg-sidebar-hover",
-                        type: "button",
-                        onclick: move |event| event.stop_propagation(),
+                    DropdownMenuItem {
+                        index: 0usize,
+                        value: thread_id_for_archive.clone(),
+                        class: "flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
+                        on_select: move |thread_id: String| {
+                            on_archive_thread.call(thread_id);
+                        },
+                        span { class: "flex size-5 shrink-0 items-center justify-center rounded border border-line-soft text-[10px] text-muted", "A" }
                         "Archive chat"
                     }
                 }
@@ -404,7 +435,7 @@ fn sidebar_thread_window(
     }
 }
 
-fn project_label(cwd: &str) -> String {
+pub(crate) fn project_label(cwd: &str) -> String {
     cwd.rsplit('/')
         .find(|part| !part.is_empty())
         .unwrap_or("No project")

@@ -14,8 +14,12 @@ const browserCandidates = [
   "/usr/bin/chromium",
   "/usr/bin/google-chrome",
   "/usr/bin/chrome",
-  "/var/lib/flatpak/exports/bin/com.google.Chrome",
-  "/var/lib/flatpak/exports/bin/org.chromium.Chromium",
+  ...(process.env.DISPLAY
+    ? [
+        "/var/lib/flatpak/exports/bin/com.google.Chrome",
+        "/var/lib/flatpak/exports/bin/org.chromium.Chromium",
+      ]
+    : []),
 ].filter(Boolean);
 
 async function firstExisting(paths) {
@@ -119,6 +123,34 @@ try {
   if (bodyLength === 0) {
     errors.push("body rendered no text after app load");
   }
+
+  await smokeDropdownMenu("Model");
+  await smokeDropdownMenu("Effort");
+
+  const newChatButton = page.getByTestId("new-chat-button");
+  if ((await newChatButton.count()) > 0) {
+    await newChatButton.first().click();
+    await page.waitForTimeout(250);
+    if ((await page.getByLabel("Project").count()) > 0) {
+      await smokeDropdownMenu("Project");
+    }
+  }
+
+  const threadMenuTrigger = page.getByTestId("sidebar-thread-menu-trigger");
+  if ((await threadMenuTrigger.count()) > 0) {
+    const trigger = threadMenuTrigger.first();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expectVisible(
+      '[data-testid="sidebar-thread-menu"]',
+      "sidebar thread menu opens",
+    );
+    await page.keyboard.press("Escape");
+    await expectHidden(
+      '[data-testid="sidebar-thread-menu"]',
+      "sidebar thread menu closes on Escape",
+    );
+  }
 } catch (error) {
   errors.push(`navigation failed: ${error.stack ?? error.message}`);
 } finally {
@@ -142,3 +174,64 @@ if (errors.length > 0) {
 }
 
 console.log(`runtime smoke ok: ${url}`);
+
+async function smokeDropdownMenu(label) {
+  const trigger = page.getByLabel(label).first();
+  if ((await trigger.count()) === 0) {
+    errors.push(`${label} dropdown trigger was not rendered`);
+    return;
+  }
+
+  await trigger.focus();
+  const focusedLabel = await page.evaluate(
+    () => document.activeElement?.getAttribute("aria-label") ?? "",
+  );
+  if (focusedLabel !== label) {
+    errors.push(`${label} dropdown trigger did not receive focus`);
+  }
+
+  await page.keyboard.press("Enter");
+  await expectVisible(
+    '[data-testid="composer-popup-select"]',
+    `${label} dropdown opens from keyboard`,
+  );
+
+  await page.keyboard.press("Escape");
+  await expectHidden(
+    '[data-testid="composer-popup-select"]',
+    `${label} dropdown closes on Escape`,
+  );
+
+  await trigger.click();
+  await expectVisible(
+    '[data-testid="composer-popup-select"]',
+    `${label} dropdown opens from click`,
+  );
+  await page.mouse.click(4, 4);
+  await expectHidden(
+    '[data-testid="composer-popup-select"]',
+    `${label} dropdown closes on outside click`,
+  );
+}
+
+async function expectVisible(selector, description) {
+  try {
+    await page
+      .locator(selector)
+      .first()
+      .waitFor({ state: "visible", timeout: 2_000 });
+  } catch (error) {
+    errors.push(`${description}: ${error.message}`);
+  }
+}
+
+async function expectHidden(selector, description) {
+  try {
+    await page
+      .locator(selector)
+      .first()
+      .waitFor({ state: "hidden", timeout: 2_000 });
+  } catch (error) {
+    errors.push(`${description}: ${error.message}`);
+  }
+}

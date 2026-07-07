@@ -12,14 +12,10 @@
 
 ## Findings
 
-- [ ] Sidebar thread overflow menu is visual-only.
-  `src/components/sidebar.rs:267-296` renders the `Conversation actions`
-  trigger plus `Pin chat` and `Archive chat`, but each click only calls
-  `event.stop_propagation()`. `thread/archive` already has a server function in
-  `src/app_server.rs:297-309`; wire Archive to it, update sidebar cache through
-  existing thread notification/list refresh behavior, and add a confirmation if
-  Desktop parity requires one. Pin has no visible fast-ui app-server adapter yet;
-  either implement the real contract or hide it until supported.
+- [x] Sidebar thread overflow menu is visual-only.
+  Archive is now wired to the app-server adapter, updates the sidebar cache, and
+  the old visible dead Pin row is hidden. The menu uses the shared headless
+  dropdown primitive instead of a focus-only fake popup.
 
 - [ ] Thread rename/copy/fork/action menu parity is missing from the sidebar.
   The current menu exposes only dead Pin/Archive rows, while parity todo 0113
@@ -44,20 +40,14 @@
   route it through `turn/steer`, and cover attachments plus expected-turn-id
   mismatch.
 
-- [ ] Composer status prop is ignored.
-  `src/components/composer.rs:32` accepts `status`, but `src/components/composer.rs:48`
-  discards it with `let _ = status;`. Either render a compact status near the
-  composer controls or remove the prop and push all status through shell-level
-  state. If kept, add a render test for submitting, auto-approving, and
-  streaming labels.
+- [x] Composer status prop is ignored.
+  Composer now renders compact non-empty status text and has helper coverage for
+  blank/trimmed status values.
 
-- [ ] Raw pending-request dismissal replies with empty JSON for unknown request
+- [x] Raw pending-request dismissal replies with empty JSON for unknown request
   kinds.
-  `src/components/shell.rs:459-476` renders `Dismiss` for every unhandled
-  `PendingAppRequestKind` and responds with `{}`. Audit current app-server
-  request methods. For each known request, render an explicit action and
-  response payload; for truly unknown requests, label the button as unsupported
-  or keep the request visible instead of silently sending an empty result.
+  Unknown pending request kinds now render as unsupported instead of sending an
+  empty `{}` response.
 
 - [ ] `status_bar` and `run_status` are legacy parallel rendering paths.
   `src/components/status_bar.rs` renders status rows using
