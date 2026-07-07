@@ -313,7 +313,7 @@ fn AppContent() -> Element {
     let cached_threads_snapshot = cached_threads.read().clone();
     let conversations: Vec<ConversationSummary> = match &thread_list {
         Some(Ok(list)) => conversations_for_sidebar(
-            Some(&list),
+            Some(list),
             &cached_threads_snapshot,
             sidebar_search_query.read().as_str(),
         ),
