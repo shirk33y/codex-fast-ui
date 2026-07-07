@@ -1,16 +1,16 @@
 use super::{
     append_local_lifecycle_notices, apply_live_stream_frame_to_snapshot,
     apply_live_stream_frames_to_snapshot, apply_live_thread_list_frames, choose_default_model,
-    choose_selected_thread_id, conversations_for_sidebar, cwd_for_prompt_submit,
-    default_effort_if_empty, default_new_chat_cwd, filter_conversations_for_search,
-    live_refresh_should_continue, live_stream_frame_applies_locally, live_stream_refresh_plan,
-    optional_string, project_choices_from_conversations, protected_thread_is_listed,
-    remove_conversation_from_list, restart_thread_resource, sanitize_thread_cache,
-    should_apply_initial_url_thread_id, should_auto_select_thread, steer_request_for_submission,
-    stream_frames_end_turn, thread_id_for_submit, thread_id_from_search, thread_resource_matches,
-    top_app_notice, LiveThreadSnapshot, LocalLifecycleNotice, ThreadResourcePayload,
-    ThreadResourceRefresh, MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_TEXT_CHARS,
-    NEW_CHAT_THREAD_ID,
+    choose_selected_thread_id, composer_draft_key, conversations_for_sidebar,
+    cwd_for_prompt_submit, default_effort_if_empty, default_new_chat_cwd,
+    filter_conversations_for_search, live_refresh_should_continue,
+    live_stream_frame_applies_locally, live_stream_refresh_plan, optional_string,
+    project_choices_from_conversations, protected_thread_is_listed, remove_conversation_from_list,
+    restart_thread_resource, sanitize_thread_cache, should_apply_initial_url_thread_id,
+    should_auto_select_thread, steer_request_for_submission, stream_frames_end_turn,
+    thread_id_for_submit, thread_id_from_search, thread_resource_matches, top_app_notice,
+    LiveThreadSnapshot, LocalLifecycleNotice, ThreadResourcePayload, ThreadResourceRefresh,
+    MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_TEXT_CHARS, NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse};
 use crate::components::shell::StopTurnAction;
@@ -726,6 +726,28 @@ fn prompt_submit_cwd_uses_selected_project_only_for_new_chat() {
         cwd_for_prompt_submit(None, true, Some("/existing"), Some("  ")),
         None
     );
+}
+
+#[test]
+fn composer_draft_key_separates_threads_and_new_chat_projects() {
+    assert_eq!(
+        composer_draft_key(Some("thread-1"), false, Some("/project"), Some("/existing")),
+        "thread:thread-1"
+    );
+    assert_eq!(
+        composer_draft_key(
+            Some(NEW_CHAT_THREAD_ID),
+            false,
+            Some("/project"),
+            Some("/existing")
+        ),
+        "new-chat:/project"
+    );
+    assert_eq!(
+        composer_draft_key(None, true, None, Some("/fallback")),
+        "new-chat:/fallback"
+    );
+    assert_eq!(composer_draft_key(None, false, None, None), "local-fixture");
 }
 
 #[test]

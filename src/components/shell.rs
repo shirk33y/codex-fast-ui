@@ -40,6 +40,24 @@ pub struct StopTurnAction {
     pub turn_id: String,
 }
 
+fn composer_prompt_key(
+    selected_thread_id: Option<&str>,
+    new_chat_active: bool,
+    selected_project_cwd: Option<&str>,
+) -> String {
+    if new_chat_active || selected_thread_id == Some("new-chat") {
+        return selected_project_cwd
+            .filter(|cwd| !cwd.trim().is_empty())
+            .map(|cwd| format!("new-chat:{cwd}"))
+            .unwrap_or_else(|| "new-chat".to_string());
+    }
+
+    selected_thread_id
+        .filter(|thread_id| !thread_id.trim().is_empty())
+        .map(|thread_id| format!("thread:{thread_id}"))
+        .unwrap_or_else(|| "local-fixture".to_string())
+}
+
 /// Main layout: sidebar + conversation thread + composer.
 #[component]
 pub fn AppShell(
@@ -54,6 +72,7 @@ pub fn AppShell(
     models: Vec<ModelSummary>,
     selected_model: String,
     selected_effort: String,
+    composer_prompt: String,
     thread_status: Option<String>,
     stop_turn: Option<StopTurnAction>,
     composer_status: Option<String>,
@@ -72,6 +91,7 @@ pub fn AppShell(
     on_select_project: EventHandler<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
+    on_composer_prompt_change: EventHandler<String>,
     on_submit_prompt: EventHandler<PromptSubmission>,
     on_stop_turn: EventHandler<StopTurnAction>,
     on_respond_pending_request: EventHandler<PendingRequestAction>,
@@ -90,6 +110,11 @@ pub fn AppShell(
     let project_selector_label =
         selected_project_label(selected_project_cwd.as_deref(), &project_choices);
     let composer_disabled = composer_is_disabled(error.as_deref(), list_error.as_deref());
+    let composer_key = composer_prompt_key(
+        selected_thread_id.as_deref(),
+        new_chat_active,
+        selected_project_cwd.as_deref(),
+    );
     let status_now_ms = use_signal(now_millis);
     #[cfg(target_arch = "wasm32")]
     let _status_time_refresh = use_hook({
@@ -188,6 +213,8 @@ pub fn AppShell(
                                     models: models.clone(),
                                     selected_model: selected_model.clone(),
                                     selected_effort: selected_effort.clone(),
+                                    draft_key: composer_key.clone(),
+                                    prompt_text: composer_prompt.clone(),
                                     context_usage: estimate_context_usage(&turns, Some(200_000)),
                                     sending,
                                     disabled: composer_disabled,
@@ -195,6 +222,7 @@ pub fn AppShell(
                                     error: composer_error.clone(),
                                     on_select_model,
                                     on_select_effort,
+                                    on_prompt_change: on_composer_prompt_change,
                                     on_submit_prompt,
                                 }
                                 if new_chat_active && !project_choices.is_empty() {
@@ -276,6 +304,8 @@ pub fn AppShell(
                                 models,
                                 selected_model,
                                 selected_effort,
+                                draft_key: composer_key,
+                                prompt_text: composer_prompt,
                                 context_usage: estimate_context_usage(&turns, Some(200_000)),
                                 sending,
                                 disabled: composer_disabled,
@@ -283,6 +313,7 @@ pub fn AppShell(
                                 error: composer_error,
                                 on_select_model,
                                 on_select_effort,
+                                on_prompt_change: on_composer_prompt_change,
                                 on_submit_prompt,
                             }
                         }

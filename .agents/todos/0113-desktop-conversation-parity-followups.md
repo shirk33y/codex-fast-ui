@@ -102,6 +102,16 @@
   Compare Desktop draft behavior against fast-ui temporary new-chat drafts,
   multiple unsent prompts, and attachment summaries. Add tests for switching
   threads while drafts/queued messages are present.
+  - [x] Text prompt drafts are now parent-owned and keyed by existing thread id
+    or by New chat project cwd. Switching between existing threads or between
+    New chat projects no longer shares one global composer text, and a submitted
+    draft is cleared only for the active draft key. Covered by
+    `composer_draft_key_separates_threads_and_new_chat_projects`.
+  - Remaining: attachment draft persistence and queued prompt attachment
+    summaries. Current image attachment drafts are browser `File` reads scoped
+    to the mounted composer; they are reset on draft-key changes to avoid
+    leaking attachments between threads until there is a real persisted
+    composer-attachment contract.
 
 - [ ] Thread overflow actions.
   Reverse-engineer `thread-overflow-menu-sWCLw7OA.js`: pin, archive

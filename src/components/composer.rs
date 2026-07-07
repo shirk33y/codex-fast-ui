@@ -28,6 +28,8 @@ pub fn Composer(
     models: Vec<ModelSummary>,
     selected_model: String,
     selected_effort: String,
+    draft_key: String,
+    prompt_text: String,
     context_usage: ContextUsage,
     sending: bool,
     disabled: bool,
@@ -35,11 +37,21 @@ pub fn Composer(
     error: Option<String>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
+    on_prompt_change: EventHandler<String>,
     on_submit_prompt: EventHandler<PromptSubmission>,
 ) -> Element {
-    let mut prompt_text = use_signal(String::new);
     let mut attachment_drafts = use_signal(Vec::<AttachmentDraft>::new);
-    let current_text = prompt_text.read().clone();
+    let mut active_draft_key = use_signal(|| draft_key.clone());
+    use_effect({
+        let draft_key = draft_key.clone();
+        move || {
+            if active_draft_key.peek().as_str() != draft_key.as_str() {
+                active_draft_key.set(draft_key.clone());
+                attachment_drafts.set(Vec::new());
+            }
+        }
+    });
+    let current_text = prompt_text;
     let current_attachments = attachment_drafts.read().clone();
     let can_submit =
         can_submit_prompt(&current_text, &current_attachments) && !sending && !disabled;
@@ -48,6 +60,8 @@ pub fn Composer(
     let model_options = model_select_options(&models);
     let effort_options = effort_select_options(&models, &selected_model);
     let status_message = composer_status_message(status.as_deref());
+    let prompt_for_enter = current_text.clone();
+    let prompt_for_click = current_text.clone();
 
     rsx! {
         div {
@@ -122,7 +136,7 @@ pub fn Composer(
                         placeholder: "Ask Codex",
                         disabled,
                         autofocus: true,
-                        oninput: move |event| prompt_text.set(normalize_prompt_text(&event.value())),
+                        oninput: move |event| on_prompt_change.call(normalize_prompt_text(&event.value())),
                         onkeydown: move |event| {
                             if disabled {
                                 event.prevent_default();
@@ -132,12 +146,12 @@ pub fn Composer(
                                 && !event.modifiers().contains(Modifiers::SHIFT)
                             {
                                 event.prevent_default();
-                                let prompt = { prompt_text.peek().clone() };
+                                let prompt = prompt_for_enter.clone();
                                 let drafts = { attachment_drafts.peek().clone() };
                                 if !can_submit_prompt(&prompt, &drafts) {
                                     return;
                                 }
-                                prompt_text.set(String::new());
+                                on_prompt_change.call(String::new());
                                 attachment_drafts.set(Vec::new());
                                 on_submit_prompt.call(PromptSubmission {
                                     prompt,
@@ -209,12 +223,12 @@ pub fn Composer(
                             aria_label: "Send prompt",
                             "data-testid": "composer-send-button",
                             onclick: move |_| {
-                                let prompt = { prompt_text.peek().clone() };
+                                let prompt = prompt_for_click.clone();
                                 let drafts = { attachment_drafts.peek().clone() };
                                 if !can_submit_prompt(&prompt, &drafts) {
                                     return;
                                 }
-                                prompt_text.set(String::new());
+                                on_prompt_change.call(String::new());
                                 attachment_drafts.set(Vec::new());
                                 on_submit_prompt.call(PromptSubmission {
                                     prompt,

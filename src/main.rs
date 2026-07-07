@@ -154,6 +154,7 @@ fn AppContent() -> Element {
     let mut selected_effort = use_signal(load_selected_effort);
     let mut composer_status = use_signal(|| None::<String>);
     let mut composer_error = use_signal(|| None::<String>);
+    let mut composer_drafts = use_signal(BTreeMap::<String, String>::new);
     let live_thread_snapshot = use_signal(|| None::<LiveThreadSnapshot>);
     let local_lifecycle_notices = use_signal(Vec::<LocalLifecycleNotice>::new);
     let mut protected_thread_id = use_signal(|| None::<String>);
@@ -404,12 +405,25 @@ fn AppContent() -> Element {
         &turns,
         thread_status.as_deref(),
     );
+    let composer_draft_key_value = composer_draft_key(
+        selected_id.as_deref(),
+        new_chat_active(),
+        selected_project_cwd.as_deref(),
+        current_cwd.as_deref(),
+    );
+    let composer_prompt_value = composer_drafts
+        .read()
+        .get(&composer_draft_key_value)
+        .cloned()
+        .unwrap_or_default();
     let submit_snapshot_seed = (
         title.clone(),
         turns.clone(),
         thread_status.clone(),
         thread_cwd.clone(),
     );
+    let prompt_change_draft_key = composer_draft_key_value.clone();
+    let submit_draft_key = composer_draft_key_value.clone();
 
     rsx! {
         components::shell::AppShell {
@@ -424,6 +438,7 @@ fn AppContent() -> Element {
             models: model_list,
             selected_model: selected_model.read().clone(),
             selected_effort: selected_effort.read().clone(),
+            composer_prompt: composer_prompt_value,
             thread_status,
             stop_turn: stop_turn.clone(),
             composer_status: composer_status_value,
@@ -520,6 +535,9 @@ fn AppContent() -> Element {
                     );
                 }
             },
+            on_composer_prompt_change: move |prompt: String| {
+                set_composer_draft(&mut composer_drafts, prompt_change_draft_key.clone(), prompt);
+            },
             on_stop_turn: move |action: components::shell::StopTurnAction| {
                 let mut composer_status = composer_status;
                 let mut composer_error = composer_error;
@@ -560,6 +578,11 @@ fn AppContent() -> Element {
                 });
             },
             on_submit_prompt: move |submission: components::composer::PromptSubmission| {
+                set_composer_draft(
+                    &mut composer_drafts,
+                    submit_draft_key.clone(),
+                    String::new(),
+                );
                 let client_request_id = next_client_request_id();
                 let selected_thread_id_snapshot = selected_thread_id.read().clone();
                 let new_chat_active_snapshot = new_chat_active();
@@ -906,6 +929,36 @@ fn cwd_for_prompt_submit(
     } else {
         current_cwd.and_then(|cwd| optional_string(cwd.to_string()))
     }
+}
+
+fn composer_draft_key(
+    selected_thread_id: Option<&str>,
+    new_chat_active: bool,
+    selected_new_chat_cwd: Option<&str>,
+    current_cwd: Option<&str>,
+) -> String {
+    if new_chat_active || selected_thread_id == Some(NEW_CHAT_THREAD_ID) {
+        return selected_new_chat_cwd
+            .or(current_cwd)
+            .and_then(|cwd| optional_string(cwd.to_string()))
+            .map(|cwd| format!("new-chat:{cwd}"))
+            .unwrap_or_else(|| "new-chat".to_string());
+    }
+
+    selected_thread_id
+        .and_then(|thread_id| optional_string(thread_id.to_string()))
+        .map(|thread_id| format!("thread:{thread_id}"))
+        .unwrap_or_else(|| "local-fixture".to_string())
+}
+
+fn set_composer_draft(drafts: &mut Signal<BTreeMap<String, String>>, key: String, prompt: String) {
+    let mut next = drafts.peek().clone();
+    if prompt.trim().is_empty() {
+        next.remove(&key);
+    } else {
+        next.insert(key, prompt);
+    }
+    drafts.set(next);
 }
 
 fn remove_conversation_from_list(
