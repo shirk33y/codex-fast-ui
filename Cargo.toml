@@ -68,3 +68,9 @@ native = ["dep:dioxus-native", "dioxus/native", "server"]
 lto = true
 opt-level = 3
 codegen-units = 1
+
+[profile.wasm-profiling]
+inherits = "dev"
+debug = true
+opt-level = 1
+incremental = true
