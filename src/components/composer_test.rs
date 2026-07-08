@@ -1,9 +1,11 @@
 use super::{
     attachment_draft_from_file, attachment_draft_key, attachment_inputs, can_submit_prompt,
-    composer_status_message, composer_stop_button_visible, context_chart_style, context_percent,
-    effort_label, effort_select_options, estimate_context_usage, file_data_url,
-    filter_select_options, image_mime_for_name, model_request_value, model_select_options,
-    normalize_prompt_text, select_empty_state_label, select_option_class, selected_effort_label,
+    composer_attach_button_class, composer_attach_icon_class, composer_prompt_min_height_style,
+    composer_prompt_rows, composer_status_message, composer_stop_button_visible,
+    composer_surface_class, context_chart_style, context_percent, effort_label,
+    effort_select_options, estimate_context_usage, file_data_url, filter_select_options,
+    image_mime_for_name, model_request_value, model_select_options, normalize_prompt_text,
+    select_empty_state_label, select_option_class, selected_effort_label,
     selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
 };
 use crate::components::shell::StopTurnAction;
@@ -94,6 +96,15 @@ fn composer_allows_attachment_only_submit() {
             detail: None,
         }]
     );
+}
+
+#[test]
+fn composer_surface_is_shorter_rounder_and_has_larger_attach_icon() {
+    assert!(composer_surface_class().contains("rounded-xl"));
+    assert_eq!(composer_prompt_min_height_style(), "min-height: 3.5rem;");
+    assert_eq!(composer_prompt_rows(), "2");
+    assert!(composer_attach_button_class().contains("rounded-lg"));
+    assert_eq!(composer_attach_icon_class(), "size-5");
 }
 
 #[test]

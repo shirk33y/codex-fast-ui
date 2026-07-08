@@ -401,7 +401,7 @@ fn conversation_scroll_class() -> &'static str {
 }
 
 fn conversation_content_class() -> &'static str {
-    "mx-auto max-w-[52rem] px-4 pb-56 pt-1.5"
+    "mx-auto max-w-[49.5rem] px-4 pb-56 pt-1.5"
 }
 
 fn composer_overlay_class() -> &'static str {
@@ -409,7 +409,7 @@ fn composer_overlay_class() -> &'static str {
 }
 
 fn composer_shell_class() -> &'static str {
-    "pointer-events-auto mx-auto max-w-[52rem] px-4 pb-3 pt-2"
+    "pointer-events-auto mx-auto max-w-[49.5rem] px-4 pb-3 pt-2"
 }
 
 #[component]

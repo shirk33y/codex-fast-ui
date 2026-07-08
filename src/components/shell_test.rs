@@ -839,6 +839,7 @@ fn conversation_scroll_uses_full_body_with_bottom_buffer() {
     assert!(scroll_class.contains("overflow-y-auto"));
 
     let content_class = conversation_content_class();
+    assert!(content_class.contains("max-w-[49.5rem]"));
     assert!(content_class.contains("pb-56"));
 }
 
@@ -851,6 +852,7 @@ fn composer_overlay_does_not_paint_over_conversation() {
     assert!(overlay_class.contains("pointer-events-none"));
 
     assert!(composer_shell_class().contains("pointer-events-auto"));
+    assert!(composer_shell_class().contains("max-w-[49.5rem]"));
 }
 
 #[test]

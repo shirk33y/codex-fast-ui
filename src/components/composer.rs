@@ -82,7 +82,7 @@ pub fn Composer(
                     div { class: "min-w-0 truncate", "{status_message}" }
                 }
             }
-            div { class: "rounded-lg border border-line bg-input-surface shadow-[0_8px_24px_rgba(0,0,0,0.22)]",
+            div { class: "{composer_surface_class()}",
                 input {
                     id: "composer-file-input",
                     class: "sr-only",
@@ -132,9 +132,9 @@ pub fn Composer(
                     textarea {
                         id: "composer-prompt",
                         class: "max-h-40 w-full resize-none bg-transparent py-1.5 text-sm leading-5 text-ink outline-none placeholder:text-muted",
-                        style: "min-height: 4.75rem;",
+                        style: "{composer_prompt_min_height_style()}",
                         "data-testid": "composer-prompt",
-                        rows: "3",
+                        rows: "{composer_prompt_rows()}",
                         value: "{current_text}",
                         placeholder: "Ask Codex",
                         disabled,
@@ -166,7 +166,7 @@ pub fn Composer(
                 }
                 div { class: "flex items-center justify-between gap-2 px-2 pb-2 pt-1.5",
                     label {
-                        class: "flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-panel-soft hover:text-ink",
+                        class: "{composer_attach_button_class()}",
                         r#for: "composer-file-input",
                         role: "button",
                         tabindex: "0",
@@ -179,7 +179,7 @@ pub fn Composer(
                             }
                         },
                         svg {
-                            class: "size-4",
+                            class: "{composer_attach_icon_class()}",
                             view_box: "0 0 24 24",
                             fill: "none",
                             stroke: "currentColor",
@@ -326,6 +326,26 @@ fn AttachmentImageIcon() -> Element {
             path { d: "m21 15-5-5L5 21" }
         }
     }
+}
+
+fn composer_surface_class() -> &'static str {
+    "rounded-xl border border-line bg-input-surface shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
+}
+
+fn composer_prompt_min_height_style() -> &'static str {
+    "min-height: 3.5rem;"
+}
+
+fn composer_prompt_rows() -> &'static str {
+    "2"
+}
+
+fn composer_attach_button_class() -> &'static str {
+    "flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-panel-soft hover:text-ink"
+}
+
+fn composer_attach_icon_class() -> &'static str {
+    "size-5"
 }
 
 fn can_submit_prompt(prompt: &str, attachments: &[AttachmentDraft]) -> bool {
