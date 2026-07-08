@@ -1,6 +1,6 @@
 use super::{
     group_projects, project_label, relative_time_at, show_more_label, sidebar_thread_window,
-    thread_select_class, MAX_VISIBLE_THREADS_PER_PROJECT,
+    thread_select_class, CODEY_LOGO_SRC, MAX_VISIBLE_THREADS_PER_PROJECT,
 };
 use crate::types::ConversationSummary;
 
@@ -27,6 +27,11 @@ fn group_projects_sorts_projects_and_threads_by_recency() {
     assert_eq!(projects[1].cwd, "/workspace/a");
     assert_eq!(projects[1].threads[0].id, "new-a");
     assert_eq!(projects[1].threads[1].id, "old-a");
+}
+
+#[test]
+fn sidebar_logo_uses_public_asset_path() {
+    assert_eq!(CODEY_LOGO_SRC, "/codey-logo.png");
 }
 
 #[test]

@@ -28,23 +28,26 @@ to `.agents/done/` as they ship.
   a Dioxus persistent-caching library.
 
 ## Layout / polish
-- [ ] **Install `codey-logo.png`** (header/sidebar/empty state).
+- [x] **Install `codey-logo.png`** (header/sidebar/empty state).
 - [ ] **Align thread title in header** with the status dot and status text; no
   shift on title-length change.
-- [ ] **Improve navigation chips (left rail).** Add a popup naming the target
-  turn (first words of the user message); ensure rail + popup never overlap the
-  conversation column.
+- [ ] **Improve navigation chips (left rail).** Minimized rail should look like
+  slim vertical turn markers beside the conversation column. On hover/focus,
+  show a compact dark popup with the target turn title (first words of the user
+  message) plus small metadata/action hints. The minimized rail and popup must
+  never overlap conversation content; reserve layout space when visible, and
+  hide the rail entirely when there is not enough horizontal room to display it.
 - [ ] **Add copy buttons everywhere (on hover)** for code blocks, command
   output, agent messages, reasoning.
 - [ ] **Decrease `py` in chat bubble** (user message); verify desktop parity.
 - [ ] **Move scroll-to-bottom button above the prompt window**, not inside the
   composer. Hide when already at bottom.
 - [ ] **Sort effort levels by effort** in the composer select.
-- [ ] **Darker colors (like in Codex).** Diff CSS vars against `extracted/`
+- [x] **Darker colors (like in Codex).** Diff CSS vars against `extracted/`
   theme; rebuild `public/tailwind.generated.css`.
 
 ## Behavior
-- [ ] **Fix uploads.** Reproduce attachment add + submit; verify
+- [x] **Fix uploads.** Reproduce attachment add + submit; verify
   `params.input[].text`/image shape reaches the app-server on `turn/start`.
 - [ ] **"Worked/ed for ..." at the start of a turn, not the end.** Show working
   indicator on turn start; resolve to final duration on `turn/completed` via

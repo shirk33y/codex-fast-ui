@@ -13,6 +13,7 @@ use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAX_VISIBLE_THREADS_PER_PROJECT: usize = 5;
+pub(crate) const CODEY_LOGO_SRC: &str = "/codey-logo.png";
 #[cfg(target_arch = "wasm32")]
 const RELATIVE_TIME_REFRESH_MS: u32 = 15_000;
 
@@ -78,7 +79,15 @@ pub fn Sidebar(
             role: "navigation",
             aria_label: "Conversations",
             "data-testid": "sidebar",
-            div { class: "px-2.5 pt-2 pb-6",
+            div { class: "px-2.5 pt-3 pb-6",
+                div { class: "mb-3 flex items-center px-2 py-2",
+                    img {
+                        class: "h-auto max-h-12 w-full max-w-[170px] object-contain",
+                        src: CODEY_LOGO_SRC,
+                        alt: "Codey",
+                        "data-testid": "sidebar-logo",
+                    }
+                }
                 button {
                     class: if new_chat_active {
                         "flex h-8 w-full items-center gap-2 rounded-lg bg-sidebar-active px-2 text-left text-sm text-sidebar-ink"
