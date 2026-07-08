@@ -275,6 +275,11 @@
   background-color: var(--color-code) !important;
 }
 
+.markdown.prose.cfu-prose :where(code):not(:where(pre code, [class~="not-prose"], [class~="not-prose"] *))::before,
+.markdown.prose.cfu-prose :where(code):not(:where(pre code, [class~="not-prose"], [class~="not-prose"] *))::after {
+  content: none !important;
+}
+
 .cfu-code-wrap pre {
   margin: 0;
   padding-top: 2.15rem;
