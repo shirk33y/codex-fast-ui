@@ -1,4 +1,5 @@
 @import "tailwindcss" source("../src");
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -47,162 +48,132 @@
     color: var(--color-ink);
   }
 
-  .markdown {
-    color: color-mix(in oklab, #ffffff 88%, transparent);
-    line-height: 1.375rem;
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .prose.cfu-prose {
+    --tw-prose-body: color-mix(in oklab, #ffffff 88%, transparent);
+    --tw-prose-headings: #ffffff;
+    --tw-prose-lead: var(--color-faint);
+    --tw-prose-links: #ffffff;
+    --tw-prose-bold: #ffffff;
+    --tw-prose-counters: var(--color-muted);
+    --tw-prose-bullets: var(--color-muted);
+    --tw-prose-hr: var(--color-line-soft);
+    --tw-prose-quotes: var(--color-faint);
+    --tw-prose-quote-borders: var(--color-line-soft);
+    --tw-prose-captions: var(--color-muted);
+    --tw-prose-code: #f4f4f5;
+    --tw-prose-pre-code: #f4f4f5;
+    --tw-prose-pre-bg: var(--color-code);
+    --tw-prose-th-borders: var(--color-line-soft);
+    --tw-prose-td-borders: var(--color-line-soft);
     font-weight: 445;
   }
 
-  .markdown > :first-child {
+  .prose.cfu-prose :where(:first-child):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     margin-top: 0;
   }
 
-  .markdown > :last-child {
+  .prose.cfu-prose :where(:last-child):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     margin-bottom: 0;
   }
 
-  .markdown p {
-    margin: 0 0 0.6875rem;
-  }
-
-  .markdown > * + * {
+  .prose.cfu-prose :where(p):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     margin-top: 0;
+    margin-bottom: 0.6875rem;
   }
 
-  .markdown p + p {
-    margin-top: 0;
-  }
-
-  .markdown > h1 + *,
-  .markdown > h2 + *,
-  .markdown > h3 + *,
-  .markdown > h4 + *,
-  .markdown > h5 + *,
-  .markdown > h6 + * {
-    margin-top: 0.25rem;
-  }
-
-  .markdown h1,
-  .markdown h2,
-  .markdown h3,
-  .markdown h4,
-  .markdown h5,
-  .markdown h6 {
-    margin: 0;
-    margin-bottom: 0.25rem;
-    padding-bottom: 0;
-    color: #ffffff;
-    font-weight: 600;
-    line-height: 1.375rem;
-    border-bottom: 0;
-  }
-
-  .markdown > h1,
-  .markdown > h2,
-  .markdown > h3,
-  .markdown > h4,
-  .markdown > h5,
-  .markdown > h6 {
+  .prose.cfu-prose :where(h1, h2, h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     margin-top: 0.5rem;
-  }
-
-  .markdown > :first-child {
-    margin-top: 0;
-  }
-
-  .markdown h1 {
+    margin-bottom: 0.25rem;
     font-size: 1rem;
+    line-height: 1.375rem;
   }
 
-  .markdown h2 {
-    font-size: 1rem;
-  }
-
-  .markdown h3 {
-    font-size: 1rem;
-  }
-
-  .markdown h4,
-  .markdown h5,
-  .markdown h6 {
+  .prose.cfu-prose :where(h4, h5, h6):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0.5rem;
+    margin-bottom: 0.25rem;
     font-size: 0.9375rem;
+    line-height: 1.375rem;
   }
 
-  .markdown ul,
-  .markdown ol {
-    margin: 0 0 0.6875rem;
+  .prose.cfu-prose :where(ul, ol):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0;
+    margin-bottom: 0.6875rem;
     padding-left: 1rem;
   }
 
-  .markdown ul {
-    list-style: disc;
+  .prose.cfu-prose :where(li):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0;
+    margin-bottom: 0.25rem;
   }
 
-  .markdown ol {
-    list-style: decimal;
-  }
-
-  .markdown li {
-    margin: 0 0 0.25rem;
-  }
-
-  .markdown li > p {
+  .prose.cfu-prose :where(li > p):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     margin: 0;
   }
 
-  .markdown blockquote {
-    margin: 0 0 0.6875rem;
+  .prose.cfu-prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0;
+    margin-bottom: 0.6875rem;
     padding-left: 0.75rem;
-    border-left: 2px solid var(--color-line-soft);
-    color: var(--color-muted);
+    border-left-width: 2px;
+    font-style: normal;
   }
 
-  .markdown hr {
-    margin: 0.75rem 0;
-    border-color: var(--color-line-soft);
+  .prose.cfu-prose :where(hr):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
   }
 
-  .markdown code {
+  .prose.cfu-prose :where(code):not(:where(pre code, [class~="not-prose"], [class~="not-prose"] *)) {
     padding: 0.125rem 0.375rem;
     border-radius: 0.375rem;
     background: var(--color-inline-code);
-    color: #f4f4f5;
     font-size: 0.875em;
     font-weight: 500;
   }
 
-  .markdown pre {
-    margin: 0 0 0.6875rem;
+  .prose.cfu-prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::before,
+  .prose.cfu-prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::after {
+    content: none;
+  }
+
+  .prose.cfu-prose :where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0;
+    margin-bottom: 0.6875rem;
     padding: 2.15rem 0.625rem 0.75rem;
-    overflow: auto;
     border-radius: 0.5rem;
     background: var(--color-code) !important;
     background-color: var(--color-code) !important;
   }
 
-  .markdown pre code {
+  .prose.cfu-prose :where(pre code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     padding: 0;
     background: transparent !important;
     background-color: transparent !important;
-    color: inherit;
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.5rem;
   }
 
-  .markdown .contains-task-list {
+  .prose.cfu-prose :where(.contains-task-list):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     list-style: none;
     padding-left: 0;
   }
 
-  .markdown .task-list-item {
+  .prose.cfu-prose :where(.task-list-item):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     display: flex;
     align-items: flex-start;
     gap: 0.45rem;
-    margin: 0 0 0.25rem;
   }
 
-  .markdown .task-list-item-checkbox {
+  .prose.cfu-prose :where(.task-list-item-checkbox):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     width: 0.875rem;
     height: 0.875rem;
     flex: 0 0 auto;
@@ -210,26 +181,12 @@
     accent-color: #5a5a5a;
   }
 
-  .markdown table {
+  .prose.cfu-prose :where(table):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     display: block;
     width: 100%;
     overflow: auto;
     margin: 0.4rem 0;
     border-collapse: collapse;
-  }
-
-  .markdown th,
-  .markdown td {
-    padding: 0.325rem 0.45rem;
-    border-bottom: 1px solid var(--color-line-soft);
-    vertical-align: top;
-    border-right: 0;
-  }
-
-  select,
-  textarea,
-  button {
-    font: inherit;
   }
 }
 

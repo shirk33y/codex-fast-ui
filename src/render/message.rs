@@ -9,6 +9,8 @@ use crate::types::{HookPromptFragment, UserInput};
 
 static MARKDOWN_CACHE: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
 static SYNTAX_HIGHLIGHTER: OnceLock<comrak::plugins::syntect::SyntectAdapter> = OnceLock::new();
+pub(crate) const MARKDOWN_CLASS: &str =
+    "markdown prose prose-neutral prose-invert prose-sm cfu-prose max-w-3xl text-[14px] leading-[22px]";
 const USER_PROMPT_COLLAPSE_CHARS: usize = 900;
 const USER_PROMPT_COLLAPSE_LINES: usize = 14;
 
@@ -162,7 +164,7 @@ pub fn AgentMessageView(text: String, _phase: Option<String>) -> Element {
     rsx! {
         article { class: "py-1.5 px-4",
             div {
-                class: "markdown max-w-3xl text-[14px] leading-[22px]",
+                class: MARKDOWN_CLASS,
                 dangerous_inner_html: "{html}"
             }
         }

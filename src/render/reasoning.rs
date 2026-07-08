@@ -11,6 +11,10 @@ pub fn ReasoningView(summary: Vec<String>, content: Vec<String>) -> Element {
 
     let html = crate::render::message::render_markdown_cached(&display_text);
     let label = reasoning_label(&summary);
+    let content_class = format!(
+        "mt-2 border-l border-line pl-3 text-faint {}",
+        crate::render::message::MARKDOWN_CLASS
+    );
 
     rsx! {
         article { class: "py-2 px-4",
@@ -24,7 +28,7 @@ pub fn ReasoningView(summary: Vec<String>, content: Vec<String>) -> Element {
                     }
                     span { "{label}" }
                 }
-                div { class: "mt-2 border-l border-line pl-3 text-[15px] leading-7 text-faint prose",
+                div { class: content_class,
                     dangerous_inner_html: "{html}"
                 }
             }
@@ -78,6 +82,10 @@ pub fn PlanView(text: String) -> Element {
         return rsx! {};
     }
     let html = crate::render::message::render_markdown(&text);
+    let content_class = format!(
+        "mt-2 border-l border-line pl-3 text-faint {}",
+        crate::render::message::MARKDOWN_CLASS
+    );
 
     rsx! {
         article { class: "py-2 px-4",
@@ -91,7 +99,7 @@ pub fn PlanView(text: String) -> Element {
                     }
                     span { "Plan" }
                 }
-                div { class: "mt-2 border-l border-line pl-3 text-[15px] leading-7 text-faint prose",
+                div { class: content_class,
                     dangerous_inner_html: "{html}"
                 }
             }

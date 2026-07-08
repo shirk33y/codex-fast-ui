@@ -1,6 +1,6 @@
 use super::{
     collapsed_user_prompt, render_markdown, should_collapse_user_prompt, user_message_attachments,
-    UserMessageView,
+    AgentMessageView, UserMessageView,
 };
 use crate::types::UserInput;
 use dioxus::prelude::*;
@@ -21,6 +21,21 @@ fn task_list_items_render_as_checkboxes() {
     assert!(html.contains("class=\"task-list-item\""));
     assert!(html.contains("class=\"task-list-item-checkbox\" checked=\"\" disabled=\"\""));
     assert!(html.contains("class=\"task-list-item-checkbox\" disabled=\"\""));
+}
+
+#[test]
+fn agent_message_uses_tailwind_typography_classes() {
+    let html = dioxus_ssr::render_element(dioxus::prelude::rsx! {
+        AgentMessageView {
+            text: "hello".to_string(),
+            _phase: None::<String>,
+        }
+    });
+
+    assert!(html.contains("prose"), "{html}");
+    assert!(html.contains("cfu-prose"), "{html}");
+    assert!(html.contains("markdown"), "{html}");
+    assert!(!html.contains("markdown max-w-3xl"), "{html}");
 }
 
 #[test]
