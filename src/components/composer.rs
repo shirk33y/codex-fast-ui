@@ -1,8 +1,11 @@
+use crate::components::attachments::{
+    draft_preview, AttachmentDraft, AttachmentGallery, AttachmentPreview, AttachmentThumb,
+};
 use crate::components::popup::use_outside_dismiss;
 use crate::platform;
 use crate::types::{user_input_text, ModelSummary, ThreadItem, Turn, UserInput};
 use base64::Engine as _;
-use dioxus::html::{Key, Modifiers};
+use dioxus::html::{FileData, HasFileData, Key, Modifiers};
 use dioxus::prelude::*;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -17,11 +20,7 @@ pub struct ContextUsage {
     pub max_tokens: Option<u64>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct AttachmentDraft {
-    name: String,
-    data_url: String,
-}
+const COMPOSER_FILE_INPUT_ID: &str = "composer-file-input";
 
 #[component]
 pub fn Composer(
@@ -43,7 +42,18 @@ pub fn Composer(
     on_stop_turn: EventHandler<crate::components::shell::StopTurnAction>,
 ) -> Element {
     let mut attachment_drafts = use_signal(Vec::<AttachmentDraft>::new);
+    let mut preview_attachment = use_signal(|| None::<AttachmentPreview>);
     let mut active_draft_key = use_signal(|| draft_key.clone());
+    let mut drag_overlay_visible = use_signal(|| false);
+    let mut attach_menu_open = use_signal(|| false);
+    use_document_file_drag_overlay(drag_overlay_visible);
+    use_outside_dismiss(
+        "composer-attach-menu".to_string(),
+        attach_menu_open,
+        move || {
+            attach_menu_open.set(false);
+        },
+    );
     use_effect({
         let draft_key = draft_key.clone();
         move || {
@@ -71,6 +81,19 @@ pub fn Composer(
             class: "space-y-1.5",
             "data-testid": "composer",
             "data-cfu-sending": if sending { "true" } else { "false" },
+            if drag_overlay_visible() {
+                div {
+                    class: "{drag_overlay_class()}",
+                    "data-testid": "composer-drag-overlay",
+                    ondragover: move |event| event.prevent_default(),
+                    ondrop: move |event| {
+                        event.prevent_default();
+                        drag_overlay_visible.set(false);
+                        append_attachment_files(event.files(), attachment_drafts, false);
+                    },
+                    div { "Drop files here" }
+                }
+            }
             if let Some(error) = error {
                 div { class: "flex items-center justify-between gap-3 px-1 text-xs",
                     div { class: "min-w-0 truncate text-bad", "{error}" }
@@ -82,9 +105,16 @@ pub fn Composer(
                     div { class: "min-w-0 truncate", "{status_message}" }
                 }
             }
-            div { class: "{composer_surface_class()}",
+            div {
+                class: "{composer_surface_class()}",
+                "data-testid": "composer-drop-zone",
+                ondragover: move |event| event.prevent_default(),
+                ondrop: move |event| {
+                    event.prevent_default();
+                    append_attachment_files(event.files(), attachment_drafts, false);
+                },
                 input {
-                    id: "composer-file-input",
+                    id: "{COMPOSER_FILE_INPUT_ID}",
                     class: "sr-only",
                     r#type: "file",
                     accept: "image/*",
@@ -92,38 +122,22 @@ pub fn Composer(
                     name: "attachments",
                     "data-testid": "composer-file-input",
                     onchange: move |event| {
-                        let files = event.files();
-                        if files.is_empty() {
-                            return;
-                        }
-                        spawn({
-                            let mut attachment_drafts = attachment_drafts;
-                            async move {
-                                for file in files {
-                                    let name = file.name();
-                                    if let Ok(bytes) = file.read_bytes().await {
-                                        attachment_drafts
-                                            .write()
-                                            .push(attachment_draft_from_file(&name, &bytes));
-                                    }
-                                }
-                                crate::platform::clear_input_value_by_id("composer-file-input");
-                            }
-                        });
+                        append_selected_attachment_files(event.files(), attachment_drafts);
                     },
                 }
                 if !current_attachments.is_empty() {
                     div { class: "flex flex-wrap gap-2 px-2 pt-2", "data-testid": "composer-attachments",
                         for (index, attachment) in current_attachments.iter().cloned().enumerate() {
-                            ComposerAttachmentPreview {
+                            AttachmentThumb {
                                 key: "{attachment_draft_key(&attachment, index)}",
-                                attachment,
+                                attachment: draft_preview(&attachment),
                                 on_remove: move |_| {
                                     let mut drafts = attachment_drafts.write();
                                     if index < drafts.len() {
                                         drafts.remove(index);
                                     }
                                 },
+                                on_preview: move |attachment| preview_attachment.set(Some(attachment)),
                             }
                         }
                     }
@@ -165,27 +179,69 @@ pub fn Composer(
                     }
                 }
                 div { class: "flex items-center justify-between gap-2 px-2 pb-2 pt-1.5",
-                    label {
-                        class: "{composer_attach_button_class()}",
-                        r#for: "composer-file-input",
-                        role: "button",
-                        tabindex: "0",
-                        aria_label: "Attach image",
-                        "data-testid": "composer-attach-button",
-                        onkeydown: move |event| {
-                            if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
-                                event.prevent_default();
-                                crate::platform::click_element_by_id("composer-file-input");
+                    div {
+                        id: "composer-attach-menu",
+                        class: "relative shrink-0",
+                        button {
+                            class: "{composer_attach_button_class()}",
+                            type: "button",
+                            aria_label: "Add attachment",
+                            aria_expanded: attach_menu_open(),
+                            aria_haspopup: "menu",
+                            "data-testid": "composer-attach-button",
+                            onclick: move |event| {
+                                event.stop_propagation();
+                                attach_menu_open.toggle();
+                            },
+                            onkeydown: move |event| {
+                                if event.key() == Key::Escape {
+                                    event.stop_propagation();
+                                    attach_menu_open.set(false);
+                                }
+                            },
+                            svg {
+                                class: "{composer_attach_icon_class()}",
+                                view_box: "0 0 24 24",
+                                fill: "none",
+                                stroke: "currentColor",
+                                stroke_width: "2",
+                                line { x1: "12", y1: "5", x2: "12", y2: "19" }
+                                line { x1: "5", y1: "12", x2: "19", y2: "12" }
                             }
-                        },
-                        svg {
-                            class: "{composer_attach_icon_class()}",
-                            view_box: "0 0 24 24",
-                            fill: "none",
-                            stroke: "currentColor",
-                            stroke_width: "2",
-                            line { x1: "12", y1: "5", x2: "12", y2: "19" }
-                            line { x1: "5", y1: "12", x2: "19", y2: "12" }
+                        }
+                        div {
+                            class: "{composer_attach_menu_class(attach_menu_open())}",
+                            role: "menu",
+                            "data-testid": "composer-attach-menu",
+                            div { class: "px-2.5 pb-1 pt-1 text-xs text-muted", "Add" }
+                            button {
+                                class: "{composer_attach_menu_item_class()}",
+                                type: "button",
+                                role: "menuitem",
+                                "data-testid": "composer-attach-files",
+                                onclick: move |event| {
+                                    event.stop_propagation();
+                                    attach_menu_open.set(false);
+                                    crate::platform::click_element_by_id(COMPOSER_FILE_INPUT_ID);
+                                },
+                                onkeydown: move |event| {
+                                    if event.key() == Key::Escape {
+                                        event.stop_propagation();
+                                        attach_menu_open.set(false);
+                                    }
+                                },
+                                svg {
+                                    class: "size-4 shrink-0",
+                                    view_box: "0 0 24 24",
+                                    fill: "none",
+                                    stroke: "currentColor",
+                                    stroke_width: "2",
+                                    stroke_linecap: "round",
+                                    stroke_linejoin: "round",
+                                    path { d: "m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" }
+                                }
+                                span { "Files and folders" }
+                            }
                         }
                     }
                     div { class: "ml-auto flex min-w-0 items-center justify-end gap-2",
@@ -257,7 +313,7 @@ pub fn Composer(
                                     rect { x: "5", y: "5", width: "10", height: "10", rx: "1.5" }
                                 }
                             } else if sending {
-                                span { class: "size-3 rounded-full border border-page/30 border-t-page animate-spin" }
+                                span { class: "cfu-delayed-spinner size-3 rounded-full border border-page/30 border-t-page animate-spin" }
                             } else {
                                 svg {
                                     class: "size-4",
@@ -270,60 +326,12 @@ pub fn Composer(
                     }
                 }
             }
-        }
-    }
-}
-
-#[component]
-fn ComposerAttachmentPreview(attachment: AttachmentDraft, on_remove: EventHandler<()>) -> Element {
-    rsx! {
-        div {
-            class: "group relative h-20 w-20 overflow-hidden rounded-lg border border-line-soft bg-panel",
-            title: "{attachment.name}",
-            "data-testid": "composer-attachment-preview",
-            img {
-                class: "h-full w-full object-cover",
-                src: "{attachment.data_url}",
-                alt: "{attachment.name}",
-            }
-            div {
-                class: "absolute inset-x-0 bottom-0 flex items-center gap-1 bg-input-surface/90 px-1.5 py-1 text-[10px] leading-3 text-ink backdrop-blur",
-                "data-testid": "composer-attachment-label",
-                AttachmentImageIcon {}
-                span { class: "min-w-0 flex-1 truncate", "{attachment.name}" }
-            }
-            button {
-                class: "absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-ink text-page shadow-lg hover:bg-faint",
-                type: "button",
-                aria_label: "Remove attachment",
-                "data-testid": "composer-attachment-remove",
-                onclick: move |_| on_remove.call(()),
-                svg {
-                    class: "size-3",
-                    view_box: "0 0 20 20",
-                    fill: "currentColor",
-                    path { d: "M5.28 4.22a.75.75 0 0 0-1.06 1.06L8.94 10l-4.72 4.72a.75.75 0 1 0 1.06 1.06L10 11.06l4.72 4.72a.75.75 0 1 0 1.06-1.06L11.06 10l4.72-4.72a.75.75 0 1 0-1.06-1.06L10 8.94 5.28 4.22Z" }
+            if let Some(attachment) = preview_attachment.read().clone() {
+                AttachmentGallery {
+                    attachment,
+                    on_close: move |_| preview_attachment.set(None),
                 }
             }
-        }
-    }
-}
-
-#[component]
-fn AttachmentImageIcon() -> Element {
-    rsx! {
-        svg {
-            class: "size-3 shrink-0",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "2",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            "data-testid": "attachment-image-icon",
-            rect { x: "3", y: "3", width: "18", height: "18", rx: "2", ry: "2" }
-            circle { cx: "8.5", cy: "8.5", r: "1.5" }
-            path { d: "m21 15-5-5L5 21" }
         }
     }
 }
@@ -348,6 +356,21 @@ fn composer_attach_icon_class() -> &'static str {
     "size-5"
 }
 
+fn composer_attach_menu_class(open: bool) -> String {
+    let display = if open { "block" } else { "hidden" };
+    format!(
+        "absolute bottom-10 left-0 z-50 {display} w-44 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40"
+    )
+}
+
+fn composer_attach_menu_item_class() -> &'static str {
+    "flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]"
+}
+
+fn drag_overlay_class() -> &'static str {
+    "fixed inset-0 z-[90] flex items-center justify-center bg-black/88 px-4 text-center text-2xl font-medium text-accent backdrop-blur-sm"
+}
+
 fn can_submit_prompt(prompt: &str, attachments: &[AttachmentDraft]) -> bool {
     !prompt.trim().is_empty() || !attachments.is_empty()
 }
@@ -358,6 +381,47 @@ fn attachment_draft_key(attachment: &AttachmentDraft, index: usize) -> String {
         attachment.name,
         attachment.data_url.len()
     )
+}
+
+fn append_attachment_files(
+    files: Vec<FileData>,
+    mut attachment_drafts: Signal<Vec<AttachmentDraft>>,
+    clear_file_input: bool,
+) {
+    if files.is_empty() {
+        return;
+    }
+    spawn(async move {
+        for file in files {
+            let name = file.name();
+            if let Ok(bytes) = file.read_bytes().await {
+                attachment_drafts
+                    .write()
+                    .push(attachment_draft_from_file(&name, &bytes));
+            }
+        }
+        if clear_file_input {
+            crate::platform::clear_input_value_by_id(COMPOSER_FILE_INPUT_ID);
+        }
+    });
+}
+
+fn append_selected_attachment_files(
+    files: Vec<FileData>,
+    mut attachment_drafts: Signal<Vec<AttachmentDraft>>,
+) {
+    if !files.is_empty() {
+        append_attachment_files(files, attachment_drafts, true);
+        return;
+    }
+    spawn(async move {
+        for (name, bytes) in platform::read_file_input_files_by_id(COMPOSER_FILE_INPUT_ID).await {
+            attachment_drafts
+                .write()
+                .push(attachment_draft_from_file(&name, &bytes));
+        }
+        platform::clear_input_value_by_id(COMPOSER_FILE_INPUT_ID);
+    });
 }
 
 fn attachment_inputs(attachments: Vec<AttachmentDraft>) -> Vec<UserInput> {
@@ -398,6 +462,82 @@ fn image_mime_for_name(name: &str) -> &'static str {
         "svg" => "image/svg+xml",
         _ => "application/octet-stream",
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn use_document_file_drag_overlay(mut visible: Signal<bool>) {
+    use_effect_with_cleanup(move || {
+        let mut eval = dioxus::document::eval(
+            "let depth = 0;
+            const hasFiles = event => Array.from(event.dataTransfer?.types || []).includes('Files');
+            const show = event => {
+                if (!hasFiles(event)) return;
+                event.preventDefault();
+                depth += 1;
+                dioxus.send(true);
+            };
+            const keep = event => {
+                if (!hasFiles(event)) return;
+                event.preventDefault();
+                dioxus.send(true);
+            };
+            const hide = event => {
+                if (hasFiles(event)) event.preventDefault();
+                depth = Math.max(0, depth - 1);
+                if (
+                    depth === 0 ||
+                    event.clientX <= 0 ||
+                    event.clientY <= 0 ||
+                    event.clientX >= window.innerWidth ||
+                    event.clientY >= window.innerHeight
+                ) {
+                    depth = 0;
+                    dioxus.send(false);
+                }
+            };
+            const reset = event => {
+                if (hasFiles(event)) event.preventDefault();
+                depth = 0;
+                dioxus.send(false);
+            };
+            document.addEventListener('dragenter', show, true);
+            document.addEventListener('dragover', keep, true);
+            document.addEventListener('dragleave', hide, true);
+            document.addEventListener('drop', reset, true);
+            await dioxus.recv();
+            document.removeEventListener('dragenter', show, true);
+            document.removeEventListener('dragover', keep, true);
+            document.removeEventListener('dragleave', hide, true);
+            document.removeEventListener('drop', reset, true);",
+        );
+        spawn(async move {
+            while let Ok(next_visible) = eval.recv().await {
+                visible.set(next_visible);
+            }
+        });
+        Box::new(move || {
+            let _ = eval.send(true);
+        })
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn use_document_file_drag_overlay(_visible: Signal<bool>) {}
+
+#[cfg(target_arch = "wasm32")]
+fn use_effect_with_cleanup<F: FnMut() -> C + 'static, C: FnOnce() + 'static>(mut effect: F) {
+    let mut cleanup = use_hook(|| CopyValue::new(None as Option<C>));
+    use_effect(move || {
+        if let Some(cleanup) = cleanup.take() {
+            cleanup();
+        }
+        cleanup.set(Some(effect()));
+    });
+    use_drop(move || {
+        if let Some(cleanup) = cleanup.take() {
+            cleanup();
+        }
+    });
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

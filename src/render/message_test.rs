@@ -3,6 +3,7 @@ use super::{
     UserMessageView,
 };
 use crate::types::UserInput;
+use dioxus::prelude::*;
 
 #[test]
 fn fenced_code_is_syntax_highlighted() {
@@ -137,4 +138,52 @@ fn user_message_attachments_match_tui_image_only_inputs() {
             .collect::<Vec<_>>(),
         vec!["remote.png", "local.png"]
     );
+}
+
+#[test]
+fn user_message_renders_attachment_thumbs_above_bubble_without_remove_buttons() {
+    let html = dioxus_ssr::render_element(dioxus::prelude::rsx! {
+        UserMessageView {
+            text: "review these".to_string(),
+            content: vec![
+                UserInput::Image {
+                    url: "data:image/png;base64,first".to_string(),
+                    detail: None,
+                },
+                UserInput::Image {
+                    url: "https://example.com/second.webp".to_string(),
+                    detail: None,
+                },
+                UserInput::Text {
+                    text: "review these".to_string(),
+                    text_elements: Vec::new(),
+                },
+            ],
+        }
+    });
+
+    assert_eq!(
+        html.match_indices(r#"data-testid="attachment-thumb""#)
+            .count(),
+        2,
+        "{html}"
+    );
+    assert_eq!(
+        html.match_indices(r#"data-testid="attachment-remove""#)
+            .count(),
+        0,
+        "{html}"
+    );
+    assert!(html.contains(r#"data-testid="user-attachments""#), "{html}");
+    assert!(
+        html.contains(r#"data-testid="user-message-bubble""#),
+        "{html}"
+    );
+    let attachments_index = html
+        .find(r#"data-testid="user-attachments""#)
+        .expect("user attachments should render");
+    let bubble_index = html
+        .find(r#"data-testid="user-message-bubble""#)
+        .expect("user bubble should render");
+    assert!(attachments_index < bubble_index, "{html}");
 }

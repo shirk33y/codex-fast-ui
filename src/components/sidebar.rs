@@ -211,7 +211,7 @@ pub(crate) fn sidebar_class() -> &'static str {
 }
 
 pub(crate) fn sidebar_background_class() -> &'static str {
-    "pointer-events-none sticky top-0 z-0 -mb-[100vh] h-screen w-full overflow-hidden"
+    "pointer-events-none absolute inset-0 z-0 overflow-hidden"
 }
 
 pub(crate) fn sidebar_background_image_class() -> &'static str {
@@ -244,7 +244,7 @@ fn SidebarEmptyState(
                 span { class: "w-full text-left", "No matching conversations." }
             } else {
                 span {
-                    class: "inline-block size-3 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin",
+                    class: "cfu-delayed-spinner inline-block size-3 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin",
                     aria_label: "Loading chats",
                     "data-testid": "sidebar-loading-spinner",
                 }
@@ -391,7 +391,7 @@ fn ThreadRow(
                 onclick: move |_| on_select_thread.call(thread_id_for_select.clone()),
                 div { class: "min-w-0 flex-1 truncate pr-1", "{thread.title}" }
                 if active {
-                    span { class: "size-3 shrink-0 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin" }
+                    span { class: "cfu-delayed-spinner size-3 shrink-0 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin" }
                 } else if !age.is_empty() {
                     div {
                         class: "shrink-0 text-xs tabular-nums text-sidebar-muted group-hover:hidden group-focus-within:hidden",

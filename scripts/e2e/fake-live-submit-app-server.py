@@ -45,11 +45,13 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
-def user_item(item_id: str, text: str):
+def user_item(item_id: str, text: str, content=None):
+    if content is None:
+        content = [{"type": "text", "text": text}]
     return {
         "type": "userMessage",
         "id": item_id,
-        "content": [{"type": "text", "text": text}],
+        "content": content,
     }
 
 
@@ -102,7 +104,11 @@ def generated_turns(thread_id: str):
             {
                 "id": turn["turn_id"],
                 "items": [
-                    user_item(f"user-{turn['turn_id']}", turn["prompt"]),
+                    user_item(
+                        f"user-{turn['turn_id']}",
+                        turn["prompt"],
+                        turn.get("content"),
+                    ),
                     agent_item(f"agent-{turn['turn_id']}", visible_text),
                 ],
             }
@@ -232,7 +238,7 @@ def thread_list_payload():
     return threads
 
 
-def start_turn(thread_id: str, prompt: str):
+def start_turn(thread_id: str, prompt: str, content=None):
     if prompt == EXISTING_PROMPT_TEXT:
         final_text = EXISTING_ASSISTANT_FINAL
     elif prompt == NEW_PROMPT_TEXT:
@@ -247,6 +253,7 @@ def start_turn(thread_id: str, prompt: str):
     turns.append({
         "turn_id": f"turn-{thread_id}-{len(turns)}",
         "prompt": prompt,
+        "content": content,
         "final_text": final_text,
     })
     state["read_counts"][thread_id] = 0
@@ -272,6 +279,13 @@ def prompt_from_params(params) -> str:
         if item.get("type") == "text" and isinstance(item.get("text"), str):
             return item["text"]
     return PROMPT_TEXT
+
+
+def user_content_from_params(params, prompt: str):
+    content = params.get("input")
+    if isinstance(content, list) and content:
+        return content
+    return [{"type": "text", "text": prompt}]
 
 
 def response_for(message):
@@ -330,14 +344,14 @@ def response_for(message):
         if thread_id not in state["loaded_threads"]:
             return error_response(request_id, -32600, f"thread not found: {thread_id}")
         prompt = prompt_from_params(params)
-        turn_id = start_turn(thread_id, prompt)
+        turn_id = start_turn(thread_id, prompt, user_content_from_params(params, prompt))
         result = {"turn": {"id": turn_id}}
     elif method == "turn/steer":
         thread_id = params.get("threadId") or THREAD_NEW
         if thread_id not in state["loaded_threads"]:
             return error_response(request_id, -32600, f"thread not found: {thread_id}")
         prompt = prompt_from_params(params)
-        turn_id = start_turn(thread_id, prompt)
+        turn_id = start_turn(thread_id, prompt, user_content_from_params(params, prompt))
         result = {"turnId": turn_id}
     else:
         result = {}

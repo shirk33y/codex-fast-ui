@@ -246,7 +246,7 @@ pub fn AppShell(
                                     conversations_empty,
                                 ) {
                                     div {
-                                        class: "size-4 rounded-full border-2 border-muted border-t-ink animate-spin",
+                                        class: "cfu-delayed-spinner size-4 rounded-full border-2 border-muted border-t-ink animate-spin",
                                         aria_label: "Loading thread",
                                         "data-testid": "thread-loading-spinner",
                                     }

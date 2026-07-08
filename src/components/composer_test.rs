@@ -1,12 +1,13 @@
 use super::{
     attachment_draft_from_file, attachment_draft_key, attachment_inputs, can_submit_prompt,
-    composer_attach_button_class, composer_attach_icon_class, composer_prompt_min_height_style,
-    composer_prompt_rows, composer_status_message, composer_stop_button_visible,
-    composer_surface_class, context_chart_style, context_percent, effort_label,
-    effort_select_options, estimate_context_usage, file_data_url, filter_select_options,
-    image_mime_for_name, model_request_value, model_select_options, normalize_prompt_text,
-    select_empty_state_label, select_option_class, selected_effort_label,
-    selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
+    composer_attach_button_class, composer_attach_icon_class, composer_attach_menu_class,
+    composer_attach_menu_item_class, composer_prompt_min_height_style, composer_prompt_rows,
+    composer_status_message, composer_stop_button_visible, composer_surface_class,
+    context_chart_style, context_percent, drag_overlay_class, effort_label, effort_select_options,
+    estimate_context_usage, file_data_url, filter_select_options, image_mime_for_name,
+    model_request_value, model_select_options, normalize_prompt_text, select_empty_state_label,
+    select_option_class, selected_effort_label, selected_model_placeholder, AttachmentDraft,
+    ContextUsage, SelectChoice,
 };
 use crate::components::shell::StopTurnAction;
 use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
@@ -105,6 +106,27 @@ fn composer_surface_is_shorter_rounder_and_has_larger_attach_icon() {
     assert_eq!(composer_prompt_rows(), "2");
     assert!(composer_attach_button_class().contains("rounded-lg"));
     assert_eq!(composer_attach_icon_class(), "size-5");
+}
+
+#[test]
+fn composer_attach_menu_opens_above_and_to_the_right() {
+    let open_class = composer_attach_menu_class(true);
+    let closed_class = composer_attach_menu_class(false);
+
+    assert!(open_class.contains("absolute bottom-10 left-0"));
+    assert!(open_class.contains("block"));
+    assert!(closed_class.contains("hidden"));
+    assert!(composer_attach_menu_item_class().contains("hover:bg-[#242424]"));
+}
+
+#[test]
+fn drag_overlay_dims_full_page_with_accent_label() {
+    let class = drag_overlay_class();
+
+    assert!(class.contains("fixed"));
+    assert!(class.contains("inset-0"));
+    assert!(class.contains("bg-black/88"));
+    assert!(class.contains("text-accent"));
 }
 
 #[test]

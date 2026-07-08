@@ -1,13 +1,12 @@
 use super::{
-    composer_is_disabled, empty_thread_is_loading, empty_thread_message,
-    composer_overlay_class, composer_shell_class, conversation_body_class,
-    conversation_content_class, conversation_scroll_class, header_actions_menu_position_class,
-    header_actions_trigger_class, header_bar_class, header_title_class, notice_class,
-    pending_request_has_fallback_action, scroll_to_bottom_button_class, selected_project_label,
-    show_centered_composer, status_dot_class, stop_turn_action, thread_item_key,
-    turn_active_elapsed_ms, turn_display_items, turn_has_inline_user_message,
-    turn_has_steering_message, turn_key, turn_navigation_key, turn_status_line,
-    visible_header_thread_status, AppNoticeTone,
+    composer_is_disabled, composer_overlay_class, composer_shell_class, conversation_body_class,
+    conversation_content_class, conversation_scroll_class, empty_thread_is_loading,
+    empty_thread_message, header_actions_menu_position_class, header_actions_trigger_class,
+    header_bar_class, header_title_class, notice_class, pending_request_has_fallback_action,
+    scroll_to_bottom_button_class, selected_project_label, show_centered_composer,
+    status_dot_class, stop_turn_action, thread_item_key, turn_active_elapsed_ms,
+    turn_display_items, turn_has_inline_user_message, turn_has_steering_message, turn_key,
+    turn_navigation_key, turn_status_line, visible_header_thread_status, AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
 use crate::types::{PendingAppRequest, PendingAppRequestKind, ThreadItem, Turn, UserInput};

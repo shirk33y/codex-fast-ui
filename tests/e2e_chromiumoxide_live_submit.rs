@@ -27,6 +27,13 @@ async fn e2e_composer_and_sidebar_controls() -> TestResult<()> {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "browser e2e; run explicitly"]
+async fn e2e_composer_attachments_upload_and_drop() -> TestResult<()> {
+    let harness = start_harness("chromiumoxide-composer-attachments-upload-and-drop")?;
+    e2e_chromiumoxide_flow::run_composer_attachments_upload_and_drop(&harness).await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "browser e2e; run explicitly"]
 async fn e2e_existing_thread_submit() -> TestResult<()> {
     let harness = start_harness("chromiumoxide-existing-thread-submit")?;
     e2e_chromiumoxide_flow::run_existing_thread_submit(&harness).await

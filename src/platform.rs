@@ -153,6 +153,48 @@ pub fn clear_input_value_by_id(id: &str) {
 pub fn clear_input_value_by_id(_id: &str) {}
 
 #[cfg(target_arch = "wasm32")]
+pub async fn read_file_input_files_by_id(id: &str) -> Vec<(String, Vec<u8>)> {
+    use wasm_bindgen::JsCast;
+
+    let Some(window) = web_sys::window() else {
+        return Vec::new();
+    };
+    let Some(document) = window.document() else {
+        return Vec::new();
+    };
+    let Some(element) = document.get_element_by_id(id) else {
+        return Vec::new();
+    };
+    let Ok(input) = element.dyn_into::<web_sys::HtmlInputElement>() else {
+        return Vec::new();
+    };
+    let Some(files) = input.files() else {
+        return Vec::new();
+    };
+
+    let mut result = Vec::new();
+    for index in 0..files.length() {
+        let Some(file) = files.get(index) else {
+            continue;
+        };
+        let name = file.name();
+        let Ok(buffer) = wasm_bindgen_futures::JsFuture::from(file.array_buffer()).await else {
+            continue;
+        };
+        let array = js_sys::Uint8Array::new(&buffer);
+        let mut bytes = vec![0; array.length() as usize];
+        array.copy_to(&mut bytes);
+        result.push((name, bytes));
+    }
+    result
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub async fn read_file_input_files_by_id(_id: &str) -> Vec<(String, Vec<u8>)> {
+    Vec::new()
+}
+
+#[cfg(target_arch = "wasm32")]
 pub fn scroll_conversation_to_bottom() {
     use wasm_bindgen::JsCast;
 

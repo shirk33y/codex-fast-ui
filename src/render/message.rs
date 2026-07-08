@@ -2,6 +2,9 @@ use dioxus::prelude::*;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
+use crate::components::attachments::{
+    attachment_label, non_empty_image_source, AttachmentGallery, AttachmentPreview, AttachmentThumb,
+};
 use crate::types::{HookPromptFragment, UserInput};
 
 static MARKDOWN_CACHE: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
@@ -17,6 +20,7 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
         return rsx! {};
     }
     let mut expanded = use_signal(|| false);
+    let mut preview_attachment = use_signal(|| None::<AttachmentPreview>);
     let collapsible = should_collapse_user_prompt(&text);
     let display_text = if collapsible && !expanded() {
         collapsed_user_prompt(&text)
@@ -30,9 +34,11 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
                 if !attachments.is_empty() {
                     div { class: "flex max-w-full flex-wrap justify-end gap-2", "data-testid": "user-attachments",
                         for (attachment_index, attachment) in attachments.into_iter().enumerate() {
-                            UserAttachmentThumb {
+                            AttachmentThumb {
                                 key: "{attachment_key(&attachment, attachment_index)}",
                                 attachment,
+                                on_remove: None,
+                                on_preview: move |attachment| preview_attachment.set(Some(attachment)),
                             }
                         }
                     }
@@ -65,116 +71,36 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
                     }
                 }
             }
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct UserAttachment {
-    pub label: String,
-    pub source: Option<String>,
-}
-
-#[component]
-fn UserAttachmentThumb(attachment: UserAttachment) -> Element {
-    let source = attachment.source.clone();
-    rsx! {
-        div {
-            class: "relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-panel text-[11px] leading-4 text-muted",
-            title: "{attachment.label}",
-            "data-testid": "user-attachment",
-            if let Some(source) = source {
-                img {
-                    class: "h-full w-full object-cover",
-                    src: "{source}",
-                    alt: "{attachment.label}",
-                    loading: "lazy",
+            if let Some(attachment) = preview_attachment.read().clone() {
+                AttachmentGallery {
+                    attachment,
+                    on_close: move |_| preview_attachment.set(None),
                 }
-            } else {
-                div { class: "flex h-full w-full flex-col items-center justify-center gap-1 px-1 pb-5 text-center",
-                    div {
-                        class: "flex size-8 items-center justify-center rounded-md bg-panel-soft text-faint",
-                        "data-testid": "user-attachment-icon",
-                        AttachmentImageIcon {}
-                    }
-                }
-            }
-            div {
-                class: "absolute inset-x-0 bottom-0 flex items-center gap-1 bg-input-surface/90 px-1.5 py-1 text-[10px] leading-3 text-ink backdrop-blur",
-                "data-testid": "user-attachment-label",
-                AttachmentImageIcon {}
-                span { class: "min-w-0 flex-1 truncate", "{attachment.label}" }
             }
         }
     }
 }
 
-fn attachment_key(attachment: &UserAttachment, index: usize) -> String {
+fn attachment_key(attachment: &AttachmentPreview, index: usize) -> String {
     let source = attachment.source.as_deref().unwrap_or_default();
     format!("attachment:{index}:{}:{source}", attachment.label)
 }
 
-#[component]
-fn AttachmentImageIcon() -> Element {
-    rsx! {
-        svg {
-            class: "size-3 shrink-0",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "2",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            "data-testid": "attachment-image-icon",
-            rect { x: "3", y: "3", width: "18", height: "18", rx: "2", ry: "2" }
-            circle { cx: "8.5", cy: "8.5", r: "1.5" }
-            path { d: "m21 15-5-5L5 21" }
-        }
-    }
-}
-
-pub fn user_message_attachments(content: &[UserInput]) -> Vec<UserAttachment> {
+pub fn user_message_attachments(content: &[UserInput]) -> Vec<AttachmentPreview> {
     content
         .iter()
         .filter_map(|input| match input {
-            UserInput::Image { url, .. } => Some(UserAttachment {
+            UserInput::Image { url, .. } => Some(AttachmentPreview {
                 label: attachment_label(url),
                 source: non_empty_image_source(url),
             }),
-            UserInput::LocalImage { path, .. } => Some(UserAttachment {
+            UserInput::LocalImage { path, .. } => Some(AttachmentPreview {
                 label: attachment_label(path),
                 source: non_empty_image_source(path),
             }),
             _ => None,
         })
         .collect()
-}
-
-fn non_empty_image_source(value: &str) -> Option<String> {
-    let value = value.trim();
-    if value.is_empty() {
-        None
-    } else if value.starts_with("data:")
-        || value.starts_with("http://")
-        || value.starts_with("https://")
-    {
-        Some(value.to_string())
-    } else {
-        None
-    }
-}
-
-fn attachment_label(value: &str) -> String {
-    let value = value.trim();
-    if value.starts_with("data:") {
-        return "image".to_string();
-    }
-    value
-        .rsplit(['/', '\\'])
-        .next()
-        .filter(|label| !label.is_empty())
-        .unwrap_or("image")
-        .to_string()
 }
 
 pub fn should_collapse_user_prompt(text: &str) -> bool {

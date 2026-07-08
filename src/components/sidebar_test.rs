@@ -41,8 +41,8 @@ fn sidebar_background_uses_smoked_glass_asset_layer() {
     assert_eq!(SIDEBAR_BACKGROUND_SRC, "/sidebar-smoked-glass-bg.jpg");
     assert!(sidebar_class().contains("isolate"));
     assert!(sidebar_class().contains("bg-sidebar"));
-    assert!(sidebar_background_class().contains("sticky top-0"));
-    assert!(sidebar_background_class().contains("-mb-[100vh]"));
+    assert!(sidebar_background_class().contains("absolute inset-0"));
+    assert!(!sidebar_background_class().contains("sticky"));
     assert!(sidebar_background_image_class().contains("opacity-35"));
     assert!(sidebar_background_image_class().contains("blur-xl"));
     assert!(sidebar_background_image_class().contains("saturate-125"));
