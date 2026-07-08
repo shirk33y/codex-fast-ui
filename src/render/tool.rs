@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
-use crate::hooks::terminal::{strip_ansi, terminal_preview};
+use crate::hooks::terminal::{strip_ansi, terminal_preview, terminal_styled_spans};
+use crate::types::McpToolCallAppContext;
 
 #[component]
 pub fn WorkSummaryView(duration_ms: Option<i64>, command_count: usize) -> Element {
@@ -36,25 +37,22 @@ pub fn CommandExecView(
     duration_ms: Option<i64>,
     active_elapsed_ms: Option<i64>,
 ) -> Element {
-    let clean_output = output
+    let raw_output = output
         .as_deref()
-        .map(strip_ansi)
-        .filter(|value| !value.trim().is_empty());
+        .filter(|value| !strip_ansi(value).trim().is_empty());
+    let clean_output = raw_output.map(strip_ansi);
     let has_output = clean_output.is_some();
     if command.trim().is_empty() && !has_output && exit_code.is_none() {
         return rsx! {};
     }
 
     let mut show_full_output = use_signal(|| false);
-    let preview = clean_output
-        .as_deref()
-        .map(|output| terminal_preview(output, 12, 2400));
+    let preview = raw_output.map(|output| terminal_preview(output, 12, 2400));
     let output_is_full = show_full_output();
-    let output_text = match (&clean_output, &preview, output_is_full) {
-        (Some(output), _, true) => output.clone(),
-        (_, Some(preview), false) => preview.text.clone(),
-        _ => String::new(),
-    };
+    let output_text =
+        command_output_display_text(clean_output.as_deref(), preview.as_ref(), output_is_full);
+    let output_source = command_output_display_source(raw_output, preview.as_ref(), output_is_full);
+    let output_spans = terminal_styled_spans(&output_source);
     let output_truncated = preview
         .as_ref()
         .map(|preview| preview.truncated)
@@ -64,11 +62,7 @@ pub fn CommandExecView(
     let label = command_status_label(&command, &status, exit_code, live_elapsed_ms);
     let dot_class = tool_dot_class(&status, exit_code);
     let default_open = matches!(status.as_str(), "running" | "in_progress");
-    let output_class = if output_is_full {
-        "overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
-    } else {
-        "max-h-[15rem] overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
-    };
+    let output_class = command_output_class(output_is_full);
 
     rsx! {
         article { class: "cfu-live-chunk px-2 py-1",
@@ -100,7 +94,10 @@ pub fn CommandExecView(
                                 "data-scrollable": "true",
                                 "data-autoscroll-output": "true",
                                 "data-full-output": if output_is_full { "true" } else { "false" },
-                                "{output_text}"
+                                "aria-label": "{output_text}",
+                                for span in output_spans {
+                                    span { class: "{span.class}", "{span.text}" }
+                                }
                             }
                             if output_truncated {
                                 button {
@@ -146,6 +143,38 @@ fn command_status_label(
     }
 }
 
+fn command_output_display_text(
+    clean_output: Option<&str>,
+    preview: Option<&crate::hooks::terminal::TerminalPreview>,
+    output_is_full: bool,
+) -> String {
+    match (clean_output, preview, output_is_full) {
+        (Some(output), _, true) => output.to_string(),
+        (_, Some(preview), false) => preview.text.clone(),
+        _ => String::new(),
+    }
+}
+
+fn command_output_display_source(
+    raw_output: Option<&str>,
+    preview: Option<&crate::hooks::terminal::TerminalPreview>,
+    output_is_full: bool,
+) -> String {
+    match (raw_output, preview, output_is_full) {
+        (Some(output), _, true) => output.to_string(),
+        (_, Some(preview), false) => preview.styled_text.clone(),
+        _ => String::new(),
+    }
+}
+
+fn command_output_class(output_is_full: bool) -> &'static str {
+    if output_is_full {
+        "cfu-command-output overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
+    } else {
+        "cfu-command-output max-h-[15rem] overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
+    }
+}
+
 fn tool_dot_class(status: &str, exit_code: Option<i32>) -> &'static str {
     match status {
         "running" | "in_progress" => "inline-block size-2 shrink-0 rounded-full bg-warn",
@@ -162,15 +191,24 @@ pub fn McpToolCallView(
     tool: String,
     arguments: serde_json::Value,
     status: String,
+    app_context: Option<McpToolCallAppContext>,
+    mcp_app_resource_uri: Option<String>,
+    plugin_id: Option<String>,
     result: Option<String>,
     error: Option<String>,
     duration_ms: Option<i64>,
     active_elapsed_ms: Option<i64>,
 ) -> Element {
     let title = mcp_invocation_label(&server, &tool, &arguments);
+    let app_detail = mcp_app_detail_text(
+        app_context.as_ref(),
+        mcp_app_resource_uri.as_deref(),
+        plugin_id.as_deref(),
+    );
     let has_body = result
         .as_deref()
         .or(error.as_deref())
+        .or(app_detail.as_deref())
         .map(|s| !s.trim().is_empty())
         .unwrap_or(false);
     let live_elapsed_ms = running_duration_ms(&status, duration_ms, active_elapsed_ms);
@@ -190,6 +228,7 @@ pub fn McpToolCallView(
                         }
                     }
                     div { class: "border-t border-line-soft",
+                        if let Some(detail) = app_detail { pre { class: "max-h-[15rem] overflow-auto bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint", "data-scrollable": "true", "{detail}" } }
                         if let Some(e) = error { pre { class: "max-h-[15rem] overflow-auto bg-code px-3 py-2 font-mono text-[12px] leading-5 text-bad", "data-scrollable": "true", "{e}" } }
                         if let Some(r) = result { pre { class: "max-h-[15rem] overflow-auto bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint", "data-scrollable": "true", "{r}" } }
                     }
@@ -203,6 +242,51 @@ pub fn McpToolCallView(
             }
         }
     }
+}
+
+pub(crate) fn mcp_app_detail_text(
+    app_context: Option<&McpToolCallAppContext>,
+    mcp_app_resource_uri: Option<&str>,
+    plugin_id: Option<&str>,
+) -> Option<String> {
+    let mut lines = Vec::new();
+
+    if let Some(context) = app_context {
+        let app = non_blank(context.app_name.as_deref()).unwrap_or(context.connector_id.trim());
+        if !app.is_empty() {
+            lines.push(format!("App: {app}"));
+        }
+        if let Some(action) = non_blank(context.action_name.as_deref()) {
+            lines.push(format!("Action: {action}"));
+        }
+        let context_resource = non_blank(context.resource_uri.as_deref());
+        if let Some(resource) = context_resource.or_else(|| non_blank(mcp_app_resource_uri)) {
+            lines.push(format!("Resource: {resource}"));
+        }
+        if let Some(resource) =
+            non_blank(mcp_app_resource_uri).filter(|resource| context_resource != Some(*resource))
+        {
+            lines.push(format!("MCP resource: {resource}"));
+        }
+        if let Some(template) = non_blank(context.template_id.as_deref()) {
+            lines.push(format!("Template: {template}"));
+        }
+        if let Some(link) = non_blank(context.link_id.as_deref()) {
+            lines.push(format!("Link: {link}"));
+        }
+    } else if let Some(resource) = non_blank(mcp_app_resource_uri) {
+        lines.push(format!("Resource: {resource}"));
+    }
+
+    if let Some(plugin) = non_blank(plugin_id) {
+        lines.push(format!("Plugin: {plugin}"));
+    }
+
+    (!lines.is_empty()).then(|| lines.join("\n"))
+}
+
+fn non_blank(value: Option<&str>) -> Option<&str> {
+    value.map(str::trim).filter(|value| !value.is_empty())
 }
 
 fn mcp_invocation_label(server: &str, tool: &str, arguments: &serde_json::Value) -> String {
@@ -466,10 +550,13 @@ pub fn SleepView(duration_ms: u64) -> Element {
 #[cfg(test)]
 mod tool_test {
     use super::{
-        command_status_label, mcp_error_display_text, mcp_invocation_label,
+        command_output_class, command_output_display_source, command_output_display_text,
+        command_status_label, mcp_app_detail_text, mcp_error_display_text, mcp_invocation_label,
         mcp_result_display_text, mcp_status_label_for, tool_status_label, web_search_detail,
         web_search_header,
     };
+    use crate::hooks::terminal::{strip_ansi, terminal_preview, terminal_styled_spans};
+    use crate::types::McpToolCallAppContext;
     use serde_json::json;
 
     #[test]
@@ -482,6 +569,62 @@ mod tool_test {
             command_status_label("cargo test", "completed", Some(1), None),
             "Failed: cargo test"
         );
+    }
+
+    #[test]
+    fn command_output_display_text_switches_from_preview_to_full_output() {
+        let clean_output = (0..15)
+            .map(|i| format!("line{i}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let preview = terminal_preview(&clean_output, 12, 2400);
+
+        assert_eq!(
+            command_output_display_text(Some(&clean_output), Some(&preview), false)
+                .lines()
+                .next(),
+            Some("line3")
+        );
+        assert_eq!(
+            command_output_display_text(Some(&clean_output), Some(&preview), false)
+                .lines()
+                .count(),
+            12
+        );
+        assert_eq!(
+            command_output_display_text(Some(&clean_output), Some(&preview), true)
+                .lines()
+                .count(),
+            15
+        );
+    }
+
+    #[test]
+    fn command_output_display_source_preserves_vt100_color_spans() {
+        let raw_output = (0..15)
+            .map(|i| format!("\x1b[32mline{i}\x1b[0m"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let preview = terminal_preview(&raw_output, 12, 2400);
+        let preview_source =
+            command_output_display_source(Some(&raw_output), Some(&preview), false);
+        let full_source = command_output_display_source(Some(&raw_output), Some(&preview), true);
+
+        assert_eq!(strip_ansi(&preview_source).lines().next(), Some("line3"));
+        assert_eq!(strip_ansi(&preview_source).lines().count(), 12);
+        assert_eq!(strip_ansi(&full_source).lines().count(), 15);
+        assert!(terminal_styled_spans(&preview_source)
+            .iter()
+            .any(|span| span.class == "cfu-ansi-green"));
+    }
+
+    #[test]
+    fn command_output_class_uses_terminal_soft_wrap_policy() {
+        let class = command_output_class(false);
+
+        assert!(class.contains("cfu-command-output"));
+        assert!(!class.contains("whitespace-pre-wrap"));
+        assert!(!class.contains("break-words"));
     }
 
     #[test]
@@ -551,16 +694,44 @@ mod tool_test {
                 "content": [
                     {"type": "text", "text": "Found styling guidance"},
                     {"type": "image", "data": "ignored"},
-                    {"type": "resource", "resource": {"uri": "file:///tmp/result.md"}},
+                    {"type": "resource", "resource": {"uri": "mcp://result/document"}},
                     {"type": "resource_link", "uri": "https://example.test/result"}
                 ],
                 "structuredContent": {"count": 1}
             })),
-            "Found styling guidance\n<image content>\nembedded resource: file:///tmp/result.md\nlink: https://example.test/result"
+            "Found styling guidance\n<image content>\nembedded resource: mcp://result/document\nlink: https://example.test/result"
         );
         assert_eq!(
             mcp_error_display_text(&json!({"message": "network timeout"})),
             "Error: network timeout"
+        );
+    }
+
+    #[test]
+    fn mcp_app_detail_text_summarizes_app_resource_context() {
+        let context = McpToolCallAppContext {
+            connector_id: "calendar".to_string(),
+            link_id: Some("link-1".to_string()),
+            resource_uri: Some("app://calendar/event-1".to_string()),
+            app_name: Some("Calendar".to_string()),
+            template_id: Some("template-1".to_string()),
+            action_name: Some("Create event".to_string()),
+        };
+
+        assert_eq!(
+            mcp_app_detail_text(
+                Some(&context),
+                Some("app://legacy-calendar/event-1"),
+                Some("plugin@test"),
+            )
+            .as_deref(),
+            Some(
+                "App: Calendar\nAction: Create event\nResource: app://calendar/event-1\nMCP resource: app://legacy-calendar/event-1\nTemplate: template-1\nLink: link-1\nPlugin: plugin@test"
+            )
+        );
+        assert_eq!(
+            mcp_app_detail_text(None, Some("app://resource-only"), None).as_deref(),
+            Some("Resource: app://resource-only")
         );
     }
 

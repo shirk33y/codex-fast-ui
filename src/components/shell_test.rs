@@ -1,12 +1,112 @@
 use super::{
     composer_is_disabled, empty_thread_is_loading, empty_thread_message, notice_class,
     pending_request_has_fallback_action, selected_project_label, status_dot_class,
-    stop_turn_action, turn_active_elapsed_ms, turn_navigation_key, turn_status_line,
-    visible_header_thread_status, AppNoticeTone,
+    stop_turn_action, thread_item_key, turn_active_elapsed_ms, turn_display_items,
+    turn_has_inline_user_message, turn_has_steering_message, turn_key, turn_navigation_key,
+    turn_status_line, visible_header_thread_status, AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
-use crate::types::{PendingAppRequest, PendingAppRequestKind, Turn};
-use serde_json::json;
+use crate::types::{PendingAppRequest, PendingAppRequestKind, ThreadItem, Turn, UserInput};
+use dioxus::prelude::*;
+use serde_json::{json, Value};
+
+fn render_turn_html(turn: Turn) -> String {
+    dioxus_ssr::render_element(rsx! {
+        super::TurnView {
+            turn,
+            turn_index: 0,
+            is_last: true,
+            thread_status: Some("running".to_string()),
+            current_time_ms: 1_000,
+        }
+    })
+}
+
+fn count_html_occurrences(html: &str, needle: &str) -> usize {
+    html.match_indices(needle).count()
+}
+
+fn recorded_steer_replay_turn() -> Turn {
+    let fixture: Value = serde_json::from_str(include_str!(
+        "../../tests/fixtures/steer-thread-read-snapshot.json"
+    ))
+    .expect("steer replay fixture should be valid json");
+    let turn = fixture
+        .get("turns")
+        .and_then(Value::as_array)
+        .and_then(|turns| turns.first())
+        .expect("steer replay fixture should contain one turn");
+    let items = turn
+        .get("items")
+        .and_then(Value::as_array)
+        .expect("steer replay turn should contain items")
+        .iter()
+        .map(recorded_steer_replay_item)
+        .collect();
+
+    Turn {
+        user_message: None,
+        user_inputs: Vec::new(),
+        items,
+        turn_id: turn.get("id").and_then(Value::as_str).map(str::to_string),
+        status: turn
+            .get("status")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+        work_duration_ms: turn.get("durationMs").and_then(Value::as_i64),
+        active_started_at_ms: None,
+    }
+}
+
+fn recorded_steer_replay_item(item: &Value) -> ThreadItem {
+    let id = item
+        .get("id")
+        .and_then(Value::as_str)
+        .expect("fixture item should have id")
+        .to_string();
+    match item.get("type").and_then(Value::as_str) {
+        Some("userMessage") => ThreadItem::UserMessage {
+            id,
+            client_id: item
+                .get("clientId")
+                .and_then(Value::as_str)
+                .map(str::to_string),
+            content: recorded_steer_replay_content(item),
+        },
+        Some("agentMessage") => ThreadItem::AgentMessage {
+            id,
+            text: item
+                .get("text")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+            phase: item
+                .get("phase")
+                .and_then(Value::as_str)
+                .map(str::to_string),
+        },
+        item_type => panic!("unsupported fixture item type: {item_type:?}"),
+    }
+}
+
+fn recorded_steer_replay_content(item: &Value) -> Vec<UserInput> {
+    item.get("content")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|input| match input.get("type").and_then(Value::as_str) {
+            Some("text") => Some(UserInput::Text {
+                text: input
+                    .get("text")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string(),
+                text_elements: Vec::new(),
+            }),
+            _ => None,
+        })
+        .collect()
+}
 
 #[test]
 fn status_dot_highlights_active_states() {
@@ -153,6 +253,41 @@ fn stop_turn_action_requires_thread_turn_and_active_status() {
 }
 
 #[test]
+fn stop_turn_action_does_not_target_completed_turn_from_stale_thread_status() {
+    let completed_turn = Turn {
+        user_message: None,
+        user_inputs: Vec::new(),
+        items: Vec::new(),
+        turn_id: Some("turn-1".to_string()),
+        status: Some("completed".to_string()),
+        work_duration_ms: Some(1_000),
+        active_started_at_ms: None,
+    };
+
+    assert_eq!(
+        stop_turn_action(Some("thread-1"), &[completed_turn], Some("running")),
+        None
+    );
+}
+
+#[test]
+fn stop_turn_action_uses_interruptible_thread_status() {
+    let turn = Turn {
+        user_message: None,
+        user_inputs: Vec::new(),
+        items: Vec::new(),
+        turn_id: Some("turn-1".to_string()),
+        status: None,
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+
+    let action = stop_turn_action(Some("thread-1"), &[turn], Some("running")).unwrap();
+    assert_eq!(action.thread_id, "thread-1");
+    assert_eq!(action.turn_id, "turn-1");
+}
+
+#[test]
 fn user_turn_navigation_key_prefers_turn_id() {
     let with_id = Turn {
         user_message: Some("hello".to_string()),
@@ -170,6 +305,386 @@ fn user_turn_navigation_key_prefers_turn_id() {
 
     assert_eq!(turn_navigation_key(&with_id, 3), "user-turn:turn-1");
     assert_eq!(turn_navigation_key(&without_id, 3), "user-turn-index:3");
+}
+
+#[test]
+fn turn_key_prefers_steering_restore_message_id() {
+    let turn = Turn {
+        user_message: None,
+        user_inputs: Vec::new(),
+        items: vec![crate::types::ThreadItem::SteeringUserMessage {
+            id: "steer-1".to_string(),
+            restore_message_id: "restore-1".to_string(),
+            content: Vec::new(),
+        }],
+        turn_id: Some("turn-1".to_string()),
+        status: None,
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+
+    assert_eq!(turn_key(&turn, 3), "turn:restore-1");
+    assert_eq!(turn_navigation_key(&turn, 3), "user-turn:restore-1");
+}
+
+#[test]
+fn steering_items_are_rendered_after_normal_turn_items() {
+    let turn = Turn {
+        user_message: Some("hello".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "first".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::SteeringUserMessage {
+                id: "steer-1".to_string(),
+                restore_message_id: "restore-1".to_string(),
+                content: Vec::new(),
+            },
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-2".to_string(),
+                text: "second".to_string(),
+                phase: None,
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: None,
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+
+    assert!(turn_has_steering_message(&turn));
+    let items = turn_display_items(&turn);
+    assert!(matches!(
+        &items[0],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-1"
+    ));
+    assert!(matches!(
+        &items[1],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-2"
+    ));
+    assert!(matches!(
+        &items[2],
+        crate::types::ThreadItem::SteeringUserMessage { id, .. } if id == "steer-1"
+    ));
+}
+
+#[test]
+fn explicit_steering_message_hides_redundant_steered_marker() {
+    let turn = Turn {
+        user_message: Some("hello".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "first".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::SteeringUserMessage {
+                id: "steer-1".to_string(),
+                restore_message_id: "restore-1".to_string(),
+                content: vec![UserInput::Text {
+                    text: "change course".to_string(),
+                    text_elements: Vec::new(),
+                }],
+            },
+            crate::types::ThreadItem::Steered {
+                id: "steered-1".to_string(),
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: None,
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+
+    let items = turn_display_items(&turn);
+    assert_eq!(items.len(), 2);
+    assert!(matches!(
+        &items[0],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-1"
+    ));
+    assert!(matches!(
+        &items[1],
+        crate::types::ThreadItem::SteeringUserMessage { id, .. } if id == "steer-1"
+    ));
+    assert!(items
+        .iter()
+        .all(|item| !matches!(item, crate::types::ThreadItem::Steered { .. })));
+}
+
+#[test]
+fn rendered_turn_dedupes_transient_plain_and_explicit_steer_bubbles() {
+    let turn = Turn {
+        user_message: Some("generate long poem".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "generated response before steer".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::UserMessage {
+                id: "local-steer-1".to_string(),
+                client_id: Some("ui-1".to_string()),
+                content: vec![UserInput::Text {
+                    text: "stop".to_string(),
+                    text_elements: Vec::new(),
+                }],
+            },
+            crate::types::ThreadItem::SteeringUserMessage {
+                id: "server-steer-1".to_string(),
+                restore_message_id: "restore-1".to_string(),
+                content: vec![UserInput::Text {
+                    text: "stop".to_string(),
+                    text_elements: Vec::new(),
+                }],
+            },
+            crate::types::ThreadItem::Steered {
+                id: "steered-1".to_string(),
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: Some("running".to_string()),
+        work_duration_ms: None,
+        active_started_at_ms: Some(0),
+    };
+
+    let html = render_turn_html(turn);
+
+    assert_eq!(
+        count_html_occurrences(&html, r#"data-testid="user-message-bubble""#),
+        2,
+        "{html}"
+    );
+    assert_eq!(count_html_occurrences(&html, ">stop<"), 1, "{html}");
+    assert!(!html.contains("Steered conversation"), "{html}");
+    let response_index = html
+        .find("generated response before steer")
+        .expect("rendered response should be visible");
+    let steer_index = html.find(">stop<").expect("steer bubble should be visible");
+    assert!(response_index < steer_index, "{html}");
+}
+
+#[test]
+fn steered_items_are_treated_like_steering_notes() {
+    let turn = Turn {
+        user_message: Some("hello".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "first".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::Steered {
+                id: "steered-1".to_string(),
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: None,
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+
+    assert!(turn_has_steering_message(&turn));
+    let items = turn_display_items(&turn);
+    assert!(matches!(
+        &items[1],
+        crate::types::ThreadItem::Steered { id } if id == "steered-1"
+    ));
+}
+
+#[test]
+fn rendered_turn_keeps_followup_bubble_under_growing_response() {
+    let turn = Turn {
+        user_message: Some("generate long poem".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "first generated chunk".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::UserMessage {
+                id: "user-2".to_string(),
+                client_id: Some("ui-1".to_string()),
+                content: vec![UserInput::Text {
+                    text: "stop".to_string(),
+                    text_elements: Vec::new(),
+                }],
+            },
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-2".to_string(),
+                text: "later generated chunk".to_string(),
+                phase: None,
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: Some("running".to_string()),
+        work_duration_ms: None,
+        active_started_at_ms: Some(0),
+    };
+
+    let html = render_turn_html(turn);
+    let first_chunk_index = html
+        .find("first generated chunk")
+        .expect("first response chunk should be visible");
+    let later_chunk_index = html
+        .find("later generated chunk")
+        .expect("later response chunk should be visible");
+    let steer_index = html.find(">stop<").expect("steer bubble should be visible");
+
+    assert!(first_chunk_index < later_chunk_index, "{html}");
+    assert!(later_chunk_index < steer_index, "{html}");
+    assert_eq!(count_html_occurrences(&html, ">stop<"), 1, "{html}");
+    assert!(html.contains("Steered conversation"), "{html}");
+}
+
+#[test]
+fn user_messages_after_agent_response_are_rendered_as_steering_followups() {
+    let turn = Turn {
+        user_message: Some("generate long poem".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "first generated chunk".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::UserMessage {
+                id: "user-2".to_string(),
+                client_id: Some("ui-1783487035849".to_string()),
+                content: vec![crate::types::UserInput::Text {
+                    text: "stop".to_string(),
+                    text_elements: Vec::new(),
+                }],
+            },
+            crate::types::ThreadItem::UserMessage {
+                id: "user-3".to_string(),
+                client_id: Some("ui-1783487045602".to_string()),
+                content: vec![crate::types::UserInput::Text {
+                    text: "stop again".to_string(),
+                    text_elements: Vec::new(),
+                }],
+            },
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-2".to_string(),
+                text: "final generated chunk".to_string(),
+                phase: None,
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: Some("running".to_string()),
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+
+    assert!(turn_has_steering_message(&turn));
+    let items = turn_display_items(&turn);
+    assert!(matches!(
+        &items[0],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-1"
+    ));
+    assert!(matches!(
+        &items[1],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-2"
+    ));
+    assert!(matches!(
+        &items[2],
+        crate::types::ThreadItem::UserMessage { id, .. } if id == "user-2"
+    ));
+    assert!(matches!(
+        &items[3],
+        crate::types::ThreadItem::UserMessage { id, .. } if id == "user-3"
+    ));
+    assert!(matches!(
+        &items[4],
+        crate::types::ThreadItem::Steered { id } if id == "inferred-steered:turn-1"
+    ));
+}
+
+#[test]
+fn recorded_steer_replay_renders_followup_bubbles_under_generated_response() {
+    let turn = recorded_steer_replay_turn();
+
+    assert!(turn_has_inline_user_message(&turn));
+    assert!(turn_has_steering_message(&turn));
+    let items = turn_display_items(&turn);
+
+    assert!(matches!(
+        &items[0],
+        crate::types::ThreadItem::UserMessage { id, .. } if id == "item-56"
+    ));
+    assert!(matches!(
+        &items[1],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "item-57"
+    ));
+    assert!(matches!(
+        &items[2],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "item-60"
+    ));
+    assert!(matches!(
+        &items[3],
+        crate::types::ThreadItem::UserMessage { id, .. } if id == "item-58"
+    ));
+    assert!(matches!(
+        &items[4],
+        crate::types::ThreadItem::UserMessage { id, .. } if id == "item-59"
+    ));
+    assert!(matches!(
+        &items[5],
+        crate::types::ThreadItem::Steered { id } if id == "inferred-steered:019f401c-6ec3-7271-b4ed-8d7153302f44"
+    ));
+}
+
+#[test]
+fn late_user_followup_does_not_hide_field_user_message() {
+    let turn = Turn {
+        user_message: Some("generate long poem".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "first generated chunk".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::UserMessage {
+                id: "user-2".to_string(),
+                client_id: Some("ui-1783487035849".to_string()),
+                content: vec![crate::types::UserInput::Text {
+                    text: "stop".to_string(),
+                    text_elements: Vec::new(),
+                }],
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: Some("running".to_string()),
+        work_duration_ms: None,
+        active_started_at_ms: None,
+    };
+
+    assert!(turn_has_steering_message(&turn));
+    assert!(!turn_has_inline_user_message(&turn));
+}
+
+#[test]
+fn steering_message_and_steered_marker_have_distinct_keys() {
+    let steering_message = crate::types::ThreadItem::SteeringUserMessage {
+        id: "steer-1".to_string(),
+        restore_message_id: "restore-1".to_string(),
+        content: Vec::new(),
+    };
+    let steered_marker = crate::types::ThreadItem::Steered {
+        id: "steer-1".to_string(),
+    };
+
+    assert_ne!(
+        thread_item_key(&steering_message, 0),
+        thread_item_key(&steered_marker, 1)
+    );
 }
 
 #[test]

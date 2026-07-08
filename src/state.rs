@@ -581,6 +581,7 @@ fn file_change_entries(payload: &serde_json::Value) -> Vec<FileChangeEntry> {
                 change_type: change["type"].as_str().unwrap_or("edit").to_string(),
                 additions,
                 deletions: 0,
+                diff: change["diff"].as_str().map(String::from),
             }
         })
         .collect()

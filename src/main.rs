@@ -100,6 +100,8 @@ type LoadedThreadPayload = (
     Option<String>,
 );
 
+type SubmitSnapshotSeed = (Option<String>, Vec<Turn>, Option<String>, Option<String>);
+
 fn main() {
     init_logging();
     tracing::info!(
@@ -655,6 +657,26 @@ fn AppContent() -> Element {
                 let submitted_prompt = submission.prompt.clone();
                 let submitted_attachments = submission.attachments.clone();
                 let active_turn_action = stop_turn.clone();
+                let seed_snapshot = submit_snapshot_seed.clone();
+                let submit_thread_id = thread_id_for_submit(
+                    selected_thread_id_snapshot.clone(),
+                    new_chat_active_snapshot,
+                );
+                let submit_request = app_server::PromptSubmitRequest {
+                    thread_id: submit_thread_id,
+                    client_request_id: Some(client_request_id.clone()),
+                    prompt: submitted_prompt.clone(),
+                    attachments: submitted_attachments.clone(),
+                    model: optional_string(selected_model.read().clone()),
+                    effort: optional_string(default_effort_if_empty(selected_effort.read().clone())),
+                    cwd: cwd_for_prompt_submit(
+                        selected_thread_id_snapshot.as_deref(),
+                        new_chat_active_snapshot,
+                        current_cwd.as_deref(),
+                        selected_new_chat_cwd_snapshot.as_deref(),
+                    ),
+                };
+                let submitting_new_thread = submit_request.thread_id.is_none();
                 if let Some(request) = steer_request_for_submission(
                     active_turn_action.as_ref(),
                     new_chat_active_snapshot,
@@ -671,8 +693,11 @@ fn AppContent() -> Element {
                         attachments = request.attachments.len(),
                         "ui steer active turn"
                     );
+                    let selected_thread_id = selected_thread_id;
                     let mut threads_resource = threads;
                     let mut live_thread_snapshot = live_thread_snapshot;
+                    let new_chat_active = new_chat_active;
+                    let protected_thread_id = protected_thread_id;
                     let mut cached_threads = cached_threads;
                     let mut composer_status = composer_status;
                     let mut composer_error = composer_error;
@@ -681,50 +706,125 @@ fn AppContent() -> Element {
                         composer_error.set(None);
                         composer_status.set(Some("Steering response...".to_string()));
                         sending_prompt.set(true);
-                        match app_server::steer_turn(request).await {
-                            Ok(response) => {
-                                sending_prompt.set(false);
-                                if let Some(error) = response.error {
-                                    composer_error.set(Some(error));
-                                    composer_status.set(None);
-                                    return;
-                                }
-                                apply_live_stream_frames_to_signal(
-                                    &active_thread_id,
-                                    &mut live_thread_snapshot,
-                                    &response.pushed_frames,
-                                );
-                                if let Some(error) =
-                                    app_server::error_message_from_frames(&response.pushed_frames)
-                                {
+                        let mut request = request;
+                        let mut retried_after_turn_mismatch = false;
+                        loop {
+                            match app_server::steer_turn(request.clone()).await {
+                                Ok(response) => {
+                                    if let Some(error) = response.error {
+                                        match active_turn_steer_race(&error) {
+                                            Some(ActiveTurnSteerRace::Missing) => {
+                                                sending_prompt.set(false);
+                                                composer_status
+                                                    .set(Some("Submitting...".to_string()));
+                                                match app_server::submit_prompt(
+                                                    submit_request.clone(),
+                                                )
+                                                .await
+                                                {
+                                                    Ok(response) => {
+                                                        finalize_submit_prompt_response(
+                                                            response,
+                                                            submitted_prompt.clone(),
+                                                            submitted_attachments.clone(),
+                                                            seed_snapshot.clone(),
+                                                            submitting_new_thread,
+                                                            selected_thread_id,
+                                                            live_thread_snapshot,
+                                                            new_chat_active,
+                                                            protected_thread_id,
+                                                            cached_threads,
+                                                            composer_status,
+                                                            composer_error,
+                                                            || threads_resource.restart(),
+                                                        )
+                                                        .await;
+                                                    }
+                                                    Err(err) => {
+                                                        composer_error.set(Some(
+                                                            app_server::user_facing_error_message(
+                                                                err,
+                                                            ),
+                                                        ));
+                                                        composer_status.set(None);
+                                                    }
+                                                }
+                                                return;
+                                            }
+                                            Some(ActiveTurnSteerRace::ExpectedTurnMismatch {
+                                                actual_turn_id,
+                                            }) if !retried_after_turn_mismatch
+                                                && actual_turn_id != request.expected_turn_id =>
+                                            {
+                                                request.expected_turn_id = actual_turn_id;
+                                                retried_after_turn_mismatch = true;
+                                                continue;
+                                            }
+                                            _ => {
+                                                sending_prompt.set(false);
+                                                composer_error.set(Some(error));
+                                                composer_status.set(None);
+                                                return;
+                                            }
+                                        }
+                                    }
+                                   sending_prompt.set(false);
+                                   if let Some(error) =
+                                       app_server::error_message_from_frames(&response.pushed_frames)
+                                   {
+                                       refresh_live_thread_snapshot(
+                                           &active_thread_id,
+                                           &mut live_thread_snapshot,
+                                       )
+                                       .await;
+                                       threads_resource.restart();
+                                       composer_error.set(Some(error));
+                                       composer_status.set(None);
+                                       return;
+                                    }
+                                    // Steer rewinds the conversation server-side to the restore
+                                    // point. Keep the local steering marker before the refresh so
+                                    // lagging thread/read snapshots preserve the visible response.
+                                    apply_steer_response_to_snapshot(
+                                        &mut live_thread_snapshot,
+                                        &request,
+                                        &response,
+                                    );
                                     refresh_live_thread_snapshot(
                                         &active_thread_id,
                                         &mut live_thread_snapshot,
                                     )
                                     .await;
+                                    apply_live_thread_list_frames_to_signal(
+                                        &mut cached_threads,
+                                        &response.pushed_frames,
+                                    );
+                                    apply_live_stream_frames_to_signal(
+                                        &active_thread_id,
+                                        &mut live_thread_snapshot,
+                                        &response.pushed_frames,
+                                    );
+                                    composer_status.set(Some("Streaming response...".to_string()));
+                                    if let Some(error) = refresh_for_live_turn(
+                                        Some(active_thread_id.as_str()),
+                                        &mut live_thread_snapshot,
+                                        &mut cached_threads,
+                                    )
+                                    .await
+                                    {
+                                        composer_error.set(Some(error));
+                                    }
                                     threads_resource.restart();
-                                    composer_error.set(Some(error));
                                     composer_status.set(None);
                                     return;
                                 }
-                                composer_status.set(Some("Streaming response...".to_string()));
-                                if let Some(error) = refresh_for_live_turn(
-                                    Some(active_thread_id.as_str()),
-                                    &mut live_thread_snapshot,
-                                    &mut cached_threads,
-                                )
-                                .await
-                                {
-                                    composer_error.set(Some(error));
+                                Err(err) => {
+                                    sending_prompt.set(false);
+                                    composer_error
+                                        .set(Some(app_server::user_facing_error_message(err)));
+                                    composer_status.set(None);
+                                    return;
                                 }
-                                threads_resource.restart();
-                                composer_status.set(None);
-                            }
-                            Err(err) => {
-                                sending_prompt.set(false);
-                                composer_error
-                                    .set(Some(app_server::user_facing_error_message(err)));
-                                composer_status.set(None);
                             }
                         }
                     });
@@ -753,21 +853,7 @@ fn AppContent() -> Element {
                     attachments = submission.attachments.len(),
                     "ui submit prompt"
                 );
-                let request = app_server::PromptSubmitRequest {
-                    thread_id: submit_thread_id,
-                    client_request_id: Some(client_request_id),
-                    prompt: submission.prompt,
-                    attachments: submission.attachments,
-                    model: optional_string(selected_model.read().clone()),
-                    effort: optional_string(default_effort_if_empty(selected_effort.read().clone())),
-                    cwd: cwd_for_prompt_submit(
-                        selected_thread_id_snapshot.as_deref(),
-                        new_chat_active_snapshot,
-                        current_cwd.as_deref(),
-                        selected_new_chat_cwd_snapshot.as_deref(),
-                    ),
-                };
-                let submitting_new_thread = request.thread_id.is_none();
+                let request = submit_request;
                 let mut selected_thread_id = selected_thread_id;
                 let mut threads_resource = threads;
                 let mut live_thread_snapshot = live_thread_snapshot;
@@ -1135,6 +1221,131 @@ fn steer_request_for_submission(
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum ActiveTurnSteerRace {
+    Missing,
+    ExpectedTurnMismatch { actual_turn_id: String },
+}
+
+fn active_turn_steer_race(error: &str) -> Option<ActiveTurnSteerRace> {
+    let message = error.strip_prefix("turn/steer failed: ")?;
+    let message = message.rsplit_once(" (code ")?.0;
+    if message == "no active turn to steer" {
+        return Some(ActiveTurnSteerRace::Missing);
+    }
+
+    let actual_turn_id = message
+        .strip_prefix("expected active turn id `")?
+        .split_once("` but found `")?
+        .1
+        .strip_suffix('`')?
+        .to_string();
+    Some(ActiveTurnSteerRace::ExpectedTurnMismatch { actual_turn_id })
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn finalize_submit_prompt_response(
+    response: app_server::PromptSubmitResponse,
+    submitted_prompt: String,
+    submitted_attachments: Vec<UserInput>,
+    seed_snapshot: SubmitSnapshotSeed,
+    submitting_new_thread: bool,
+    mut selected_thread_id: Signal<Option<String>>,
+    mut live_thread_snapshot: Signal<Option<LiveThreadSnapshot>>,
+    mut new_chat_active: Signal<bool>,
+    mut protected_thread_id: Signal<Option<String>>,
+    mut cached_threads: Signal<Vec<ConversationSummary>>,
+    mut composer_status: Signal<Option<String>>,
+    mut composer_error: Signal<Option<String>>,
+    mut restart_threads: impl FnMut(),
+) {
+    let active_thread_id = response.thread_id.clone();
+    if let Some(thread_id) = &active_thread_id {
+        if submitting_new_thread {
+            protected_thread_id.set(Some(thread_id.clone()));
+            restart_threads();
+        }
+        selected_thread_id.set(Some(thread_id.clone()));
+        new_chat_active.set(false);
+    }
+    if let Some(thread_id) = active_thread_id.as_deref() {
+        let (title, turns, status, cwd) = seed_snapshot;
+        seed_live_thread_snapshot(
+            thread_id,
+            &mut live_thread_snapshot,
+            title,
+            turns,
+            None,
+            status,
+            cwd,
+        );
+        apply_optimistic_user_turn_to_signal(
+            thread_id,
+            &mut live_thread_snapshot,
+            response.turn_id.as_deref(),
+            &submitted_prompt,
+            &submitted_attachments,
+        );
+    }
+    let auto_actions = app_server::auto_response_actions_from_frames(&response.pushed_frames);
+    if !auto_actions.is_empty() {
+        composer_status.set(Some("Auto-approving requests...".to_string()));
+        for action in auto_actions {
+            match app_server::respond_to_pending_request(action).await {
+                Ok(result) => {
+                    if let Some(error) = result.error {
+                        composer_error.set(Some(error));
+                        composer_status.set(None);
+                        return;
+                    }
+                }
+                Err(err) => {
+                    composer_error.set(Some(app_server::user_facing_error_message(err)));
+                    composer_status.set(None);
+                    return;
+                }
+            }
+        }
+    }
+    if let Some(thread_id) = active_thread_id.as_deref() {
+        apply_live_thread_list_frames_to_signal(&mut cached_threads, &response.pushed_frames);
+        apply_live_stream_frames_to_signal(
+            thread_id,
+            &mut live_thread_snapshot,
+            &response.pushed_frames,
+        );
+    }
+    if let Some(error) = app_server::error_message_from_frames(&response.pushed_frames) {
+        if let Some(thread_id) = active_thread_id.as_deref() {
+            refresh_live_thread_snapshot(thread_id, &mut live_thread_snapshot).await;
+        }
+        restart_threads();
+        composer_error.set(Some(error));
+        composer_status.set(None);
+        return;
+    }
+    if stream_frames_end_turn(&response.pushed_frames) {
+        if let Some(thread_id) = active_thread_id.as_deref() {
+            refresh_live_thread_snapshot(thread_id, &mut live_thread_snapshot).await;
+        }
+        restart_threads();
+        composer_status.set(None);
+        return;
+    }
+    composer_status.set(Some("Streaming response...".to_string()));
+    if let Some(error) = refresh_for_live_turn(
+        active_thread_id.as_deref(),
+        &mut live_thread_snapshot,
+        &mut cached_threads,
+    )
+    .await
+    {
+        composer_error.set(Some(error));
+    }
+    restart_threads();
+    composer_status.set(None);
+}
+
 #[cfg(target_arch = "wasm32")]
 fn next_client_request_id() -> String {
     format!("ui-{:.0}", js_sys::Date::now())
@@ -1298,15 +1509,13 @@ async fn refresh_live_thread_snapshot(
     thread_id: &str,
     snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
 ) {
+    let previous_snapshot = snapshot.peek().as_ref().cloned();
     match app_server::read_thread(thread_id.to_string()).await {
-        Ok(thread) => snapshot.set(Some(LiveThreadSnapshot {
-            thread_id: thread_id.to_string(),
-            title: thread.title,
-            turns: thread.turns,
-            error: thread.error,
-            status: thread.status,
-            cwd: thread.cwd,
-        })),
+        Ok(thread) => snapshot.set(Some(live_thread_snapshot_from_response(
+            thread_id,
+            thread,
+            previous_snapshot.as_ref(),
+        ))),
         Err(err) => snapshot.set(Some(LiveThreadSnapshot {
             thread_id: thread_id.to_string(),
             title: None,
@@ -1316,6 +1525,248 @@ async fn refresh_live_thread_snapshot(
             cwd: None,
         })),
     }
+}
+
+fn live_thread_snapshot_from_response(
+    thread_id: &str,
+    thread: app_server::AppServerThreadResponse,
+    previous_snapshot: Option<&LiveThreadSnapshot>,
+) -> LiveThreadSnapshot {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: thread_id.to_string(),
+        title: thread.title,
+        turns: thread.turns,
+        error: thread.error,
+        status: thread.status,
+        cwd: thread.cwd,
+    };
+    if let Some(previous_snapshot) = previous_snapshot {
+        preserve_steering_items_from_previous_snapshot(&mut snapshot, previous_snapshot);
+    }
+    snapshot
+}
+
+pub(crate) fn preserve_steering_items_from_previous_snapshot(
+    fresh_snapshot: &mut LiveThreadSnapshot,
+    previous_snapshot: &LiveThreadSnapshot,
+) {
+    for previous_turn in previous_snapshot.turns.iter() {
+        let steering_items = previous_turn
+            .items
+            .iter()
+            .filter(|item| {
+                matches!(
+                    item,
+                    ThreadItem::SteeringUserMessage { .. } | ThreadItem::Steered { .. }
+                )
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        if steering_items.is_empty() {
+            continue;
+        }
+        let restore_message_id = steering_items.iter().find_map(|item| match item {
+            ThreadItem::SteeringUserMessage {
+                restore_message_id, ..
+            } => Some(restore_message_id.as_str()),
+            _ => None,
+        });
+        let target_turn_index = fresh_snapshot
+            .turns
+            .iter()
+            .position(|turn| {
+                turn.turn_id == previous_turn.turn_id
+                    || restore_message_id.is_some_and(|restore_message_id| {
+                        turn.turn_id.as_deref() == Some(restore_message_id)
+                    })
+                    || (turn.user_message == previous_turn.user_message
+                        && turn.user_inputs == previous_turn.user_inputs)
+            })
+            .or_else(|| fresh_snapshot.turns.len().checked_sub(1));
+        let Some(target_turn_index) = target_turn_index else {
+            continue;
+        };
+        let snapshot_status = fresh_snapshot.status.as_deref();
+        let previous_turn_was_active = previous_turn.active_started_at_ms.is_some()
+            || live_thread_status_is_active(previous_snapshot.status.as_deref());
+        if let Some(target_turn) = fresh_snapshot.turns.get_mut(target_turn_index) {
+            if turn_refresh_is_still_active(snapshot_status, target_turn)
+                || previous_turn_was_active
+            {
+                preserve_live_agent_messages(target_turn, previous_turn);
+            }
+            for steering_item in steering_items {
+                if !target_turn
+                    .items
+                    .iter()
+                    .any(|item| steering_item_matches(item, &steering_item))
+                {
+                    target_turn.items.push(steering_item);
+                }
+            }
+        }
+    }
+}
+
+fn turn_refresh_is_still_active(snapshot_status: Option<&str>, turn: &Turn) -> bool {
+    turn.active_started_at_ms.is_some()
+        || turn
+            .status
+            .as_deref()
+            .is_some_and(|status| normalized_turn_status_key(status) != "completed")
+        || live_thread_status_is_active(snapshot_status)
+}
+
+fn preserve_live_agent_messages(target_turn: &mut Turn, previous_turn: &Turn) {
+    for previous_item in previous_turn.items.iter() {
+        let ThreadItem::AgentMessage {
+            id: previous_id,
+            text: previous_text,
+            ..
+        } = previous_item
+        else {
+            continue;
+        };
+        let existing_index = target_turn.items.iter().position(|item| {
+            matches!(
+                item,
+                ThreadItem::AgentMessage { id, .. } if id == previous_id
+            )
+        });
+        if let Some(existing_index) = existing_index {
+            if let ThreadItem::AgentMessage { text, .. } = &mut target_turn.items[existing_index] {
+                if previous_text.len() > text.len() && previous_text.starts_with(text.as_str()) {
+                    *text = previous_text.clone();
+                }
+            }
+        } else {
+            target_turn.items.push(previous_item.clone());
+        }
+    }
+}
+
+fn steering_item_matches(existing: &ThreadItem, incoming: &ThreadItem) -> bool {
+    match (existing, incoming) {
+        (
+            ThreadItem::SteeringUserMessage {
+                id: existing_id,
+                restore_message_id: existing_restore_id,
+                content: existing_content,
+                ..
+            },
+            ThreadItem::SteeringUserMessage {
+                id: incoming_id,
+                restore_message_id: incoming_restore_id,
+                content: incoming_content,
+                ..
+            },
+        ) => {
+            existing_restore_id == incoming_restore_id
+                || existing_id == incoming_id
+                || existing_content == incoming_content
+        }
+        (
+            ThreadItem::Steered { id: existing_id },
+            ThreadItem::SteeringUserMessage {
+                restore_message_id, ..
+            },
+        )
+        | (
+            ThreadItem::SteeringUserMessage {
+                restore_message_id, ..
+            },
+            ThreadItem::Steered { id: existing_id },
+        ) => steering_marker_id_matches_restore_id(existing_id, restore_message_id),
+        (ThreadItem::Steered { id: existing_id }, ThreadItem::Steered { id: incoming_id }) => {
+            existing_id == incoming_id
+        }
+        (
+            ThreadItem::UserMessage {
+                content: existing_content,
+                ..
+            },
+            ThreadItem::SteeringUserMessage {
+                content: incoming_content,
+                ..
+            },
+        ) => existing_content == incoming_content,
+        _ => false,
+    }
+}
+
+fn steering_marker_id_matches_restore_id(marker_id: &str, restore_message_id: &str) -> bool {
+    marker_id == restore_message_id || marker_id.strip_prefix("steer:") == Some(restore_message_id)
+}
+
+fn apply_steer_response_to_snapshot(
+    snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+    request: &app_server::TurnSteerRequest,
+    response: &app_server::TurnSteerResponse,
+) {
+    let Some(mut live_snapshot) = snapshot.peek().clone() else {
+        return;
+    };
+    if apply_steer_response_to_live_snapshot(&mut live_snapshot, request, response) {
+        snapshot.set(Some(live_snapshot));
+    }
+}
+
+fn apply_steer_response_to_live_snapshot(
+    live_snapshot: &mut LiveThreadSnapshot,
+    request: &app_server::TurnSteerRequest,
+    response: &app_server::TurnSteerResponse,
+) -> bool {
+    if live_snapshot.thread_id != request.thread_id {
+        return false;
+    }
+    let steering_turn_index = response
+        .turn_id
+        .as_deref()
+        .and_then(|turn_id| {
+            live_snapshot
+                .turns
+                .iter()
+                .position(|turn| turn.turn_id.as_deref() == Some(turn_id))
+        })
+        .or_else(|| live_snapshot.turns.len().checked_sub(1));
+    let Some(steering_turn_index) = steering_turn_index else {
+        return false;
+    };
+    if let Some(turn) = live_snapshot.turns.get_mut(steering_turn_index) {
+        if turn.items.iter().any(|item| {
+            matches!(
+                item,
+                ThreadItem::SteeringUserMessage {
+                    restore_message_id,
+                    ..
+                } if restore_message_id == &request.expected_turn_id
+            )
+        }) {
+            return false;
+        }
+        let mut content = request.attachments.clone();
+        let prompt = request.prompt.trim();
+        if !prompt.is_empty() {
+            content.insert(
+                0,
+                UserInput::Text {
+                    text: prompt.to_string(),
+                    text_elements: Vec::new(),
+                },
+            );
+        }
+        let steering_id = response
+            .turn_id
+            .clone()
+            .unwrap_or_else(|| format!("steer:{}", request.expected_turn_id));
+        turn.items.push(ThreadItem::SteeringUserMessage {
+            id: steering_id,
+            restore_message_id: request.expected_turn_id.clone(),
+            content,
+        });
+        return true;
+    }
+    false
 }
 
 fn choose_default_model(models: &[ModelSummary]) -> Option<String> {
@@ -1387,6 +1838,19 @@ async fn refresh_for_live_turn(
             }
         };
         let refresh_plan = live_stream_refresh_plan(&stream_response);
+        tracing::debug!(
+            thread_id = %thread_id,
+            closed = stream_response.closed,
+            frame_count = stream_response.frames.len(),
+            frame_methods = ?stream_response
+                .frames
+                .iter()
+                .map(|frame| frame.method.as_str())
+                .collect::<Vec<_>>(),
+            refresh_snapshot = refresh_plan.refresh_snapshot,
+            stop_stream = refresh_plan.stop_stream,
+            "ui live stream event received"
+        );
         let frame_error = if stream_response
             .frames
             .iter()
@@ -1403,6 +1867,12 @@ async fn refresh_for_live_turn(
                 &thread_id,
                 live_thread_snapshot,
                 &stream_response.frames,
+            );
+            tracing::debug!(
+            thread_id = %thread_id,
+            snapshot_changed,
+            needs_render_yield = live_stream_response_needs_render_yield(&stream_response),
+                "ui live stream frames applied"
             );
             // Upstream TUI explicitly redraws after every streaming delta:
             // https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/tui/src/chatwidget/streaming.rs#L388-L422
@@ -1922,7 +2392,7 @@ fn apply_live_turn_plan_updated(
         return false;
     }
     let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     mark_turn_active(turn);
@@ -1946,7 +2416,7 @@ fn apply_live_turn_diff_updated(
         return false;
     };
     let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     mark_turn_active(turn);
@@ -1976,7 +2446,7 @@ fn apply_live_turn_moderation_metadata(
         return false;
     };
     let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     upsert_turn_item(
@@ -2062,7 +2532,7 @@ fn apply_live_error(snapshot: &mut LiveThreadSnapshot, params: &serde_json::Valu
         return false;
     };
     let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     if params
@@ -2205,7 +2675,7 @@ fn apply_live_turn_aborted(snapshot: &mut LiveThreadSnapshot, params: &serde_jso
         .and_then(|turn| turn.get("id"))
         .and_then(serde_json::Value::as_str)
         .or_else(|| params.get("turnId").and_then(serde_json::Value::as_str));
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     turn.status = Some("interrupted".to_string());
@@ -2266,6 +2736,34 @@ fn apply_live_turn_completed(
             }
         }
     }
+    if turn_item
+        .items
+        .iter()
+        .any(|item| matches!(item, ThreadItem::SteeringUserMessage { .. }))
+        && !turn_item
+            .items
+            .iter()
+            .any(|item| matches!(item, ThreadItem::Steered { .. }))
+    {
+        let steering_id = turn_item
+            .items
+            .iter()
+            .find_map(|item| match item {
+                ThreadItem::SteeringUserMessage { id, .. } => Some(id.clone()),
+                _ => None,
+            })
+            .unwrap_or_else(|| {
+                turn_id
+                    .map(|turn_id| format!("steered:{turn_id}"))
+                    .unwrap_or_else(|| "steered".to_string())
+            });
+        let steered_id = if steering_id.starts_with("steered:") {
+            steering_id
+        } else {
+            format!("steered:{steering_id}")
+        };
+        turn_item.items.push(ThreadItem::Steered { id: steered_id });
+    }
     snapshot.status = Some("idle".to_string());
     true
 }
@@ -2284,13 +2782,55 @@ fn append_live_agent_delta(snapshot: &mut LiveThreadSnapshot, params: &serde_jso
         .and_then(serde_json::Value::as_str)
         .filter(|id| !id.is_empty())
         .unwrap_or("live-agent-message");
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let matched_turn_index = turn_id.and_then(|turn_id| {
+        snapshot
+            .turns
+            .iter()
+            .position(|turn| turn.turn_id.as_deref() == Some(turn_id))
+    });
+    let matched_turn_item_ids = matched_turn_index.map(|index| {
+        snapshot.turns[index]
+            .items
+            .iter()
+            .filter_map(thread_item_id)
+            .collect::<Vec<_>>()
+    });
+    tracing::debug!(
+        turn_id = ?turn_id,
+        item_id,
+        delta_len = delta.len(),
+        snapshot_status = ?snapshot.status,
+        turns_len = snapshot.turns.len(),
+        matched_turn_index,
+        latest_turn_id = ?snapshot.turns.last().and_then(|turn| turn.turn_id.as_deref()),
+        matched_turn_active = matched_turn_index
+            .and_then(|index| snapshot.turns.get(index))
+            .is_some_and(|turn| turn.active_started_at_ms.is_some()),
+        matched_turn_status = ?matched_turn_index
+            .and_then(|index| snapshot.turns.get(index))
+            .and_then(|turn| turn.status.as_deref()),
+        matched_turn_item_ids = ?matched_turn_item_ids,
+        "ui live agent delta received"
+    );
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
+        tracing::debug!(
+            turn_id = ?turn_id,
+            item_id,
+            "ui live agent delta skipped because target turn is closed"
+        );
         return false;
     };
     mark_turn_active(turn);
     let item = agent_message_item_mut(turn, item_id);
     if let ThreadItem::AgentMessage { text, .. } = item {
         text.push_str(delta);
+        tracing::debug!(
+            turn_id = ?turn_id,
+            item_id,
+            delta_len = delta.len(),
+            current_len = text.len(),
+            "ui live agent delta appended"
+        );
         return true;
     }
     false
@@ -2310,7 +2850,7 @@ fn append_live_plan_delta(snapshot: &mut LiveThreadSnapshot, params: &serde_json
         .and_then(serde_json::Value::as_str)
         .filter(|id| !id.is_empty())
         .unwrap_or("live-plan");
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     mark_turn_active(turn);
@@ -2354,7 +2894,7 @@ fn append_live_reasoning_delta(
         .get(index_key)
         .and_then(serde_json::Value::as_i64)
         .unwrap_or_default();
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     mark_turn_active(turn);
@@ -2386,7 +2926,7 @@ fn append_live_reasoning_section_break(
         .get("summaryIndex")
         .and_then(serde_json::Value::as_i64)
         .unwrap_or_default();
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     mark_turn_active(turn);
@@ -2428,7 +2968,7 @@ fn append_live_command_output_delta(
         .and_then(serde_json::Value::as_str)
         .filter(|id| !id.is_empty())
         .unwrap_or("live-command");
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     mark_turn_active(turn);
@@ -2605,7 +3145,7 @@ fn append_live_terminal_interaction(
         .and_then(serde_json::Value::as_str)
         .filter(|id| !id.is_empty())
         .unwrap_or("live-command");
-    let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
+    let Some(turn) = ensure_incremental_live_turn(snapshot, turn_id) else {
         return false;
     };
     mark_turn_active(turn);
@@ -3185,8 +3725,37 @@ fn apply_live_item_snapshot(
             let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
                 return false;
             };
-            turn.user_message = Some(types::user_input_text(&content));
-            turn.user_inputs = content;
+            if should_promote_user_message_to_turn(turn) {
+                turn.user_message = Some(types::user_input_text(&content));
+                turn.user_inputs = content;
+            } else if user_message_matches_turn(turn, &content) {
+                if turn.user_inputs.is_empty() && !content.is_empty() {
+                    turn.user_inputs = content;
+                }
+            } else if !turn.items.iter().any(|existing| {
+                matches!(
+                    existing,
+                    ThreadItem::UserMessage {
+                        content: existing_content,
+                        ..
+                    } if existing_content == &content
+                )
+            }) {
+                turn.items.push(ThreadItem::UserMessage {
+                    id: params
+                        .get("item")
+                        .and_then(|item| item.get("id"))
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("user-message")
+                        .to_string(),
+                    client_id: params
+                        .get("item")
+                        .and_then(|item| item.get("clientId"))
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                    content,
+                });
+            }
             true
         }
         item => {
@@ -3197,6 +3766,21 @@ fn apply_live_item_snapshot(
             true
         }
     }
+}
+
+fn should_promote_user_message_to_turn(turn: &Turn) -> bool {
+    turn.user_message.is_none()
+        && turn.user_inputs.is_empty()
+        && !turn
+            .items
+            .iter()
+            .any(|item| matches!(item, ThreadItem::AgentMessage { .. }))
+}
+
+fn user_message_matches_turn(turn: &Turn, content: &[UserInput]) -> bool {
+    turn.user_message
+        .as_deref()
+        .is_some_and(|message| message == user_input_text(content))
 }
 
 fn apply_live_item_status(item: &mut ThreadItem, method: &str) {
@@ -3271,6 +3855,57 @@ fn ensure_live_turn<'a>(
         });
     }
     snapshot.turns.last_mut()
+}
+
+fn ensure_incremental_live_turn<'a>(
+    snapshot: &'a mut LiveThreadSnapshot,
+    turn_id: Option<&str>,
+) -> Option<&'a mut Turn> {
+    if let Some(turn_id) = turn_id {
+        if incremental_turn_is_closed(snapshot, turn_id) {
+            return None;
+        }
+    }
+    ensure_live_turn(snapshot, turn_id)
+}
+
+fn incremental_turn_is_closed(snapshot: &LiveThreadSnapshot, turn_id: &str) -> bool {
+    let Some(index) = snapshot
+        .turns
+        .iter()
+        .position(|turn| turn.turn_id.as_deref() == Some(turn_id))
+    else {
+        return false;
+    };
+    let turn = &snapshot.turns[index];
+    if turn.active_started_at_ms.is_some() {
+        return false;
+    }
+    let latest_turn = index + 1 == snapshot.turns.len();
+    let latest_active_turn = latest_turn
+        && (live_thread_status_is_active(snapshot.status.as_deref())
+            || latest_turn_is_pending_stream_placeholder(turn));
+    if latest_active_turn {
+        return false;
+    }
+    true
+}
+
+fn latest_turn_is_pending_stream_placeholder(turn: &Turn) -> bool {
+    turn.status.is_none() && turn.work_duration_ms.is_none() && turn.items.is_empty()
+}
+
+fn live_thread_status_is_active(status: Option<&str>) -> bool {
+    status
+        .map(normalized_turn_status_key)
+        .is_some_and(|status| {
+            status == "active"
+                || status == "inprogress"
+                || status == "in progress"
+                || status == "running"
+                || status == "waiting on approval"
+                || status == "waiting on input"
+        })
 }
 
 fn ensure_live_inactive_turn<'a>(
@@ -3377,9 +4012,32 @@ fn command_execution_item_mut<'a>(turn: &'a mut Turn, item_id: &str) -> &'a mut 
 
 fn upsert_turn_item(turn: &mut Turn, item: ThreadItem) {
     if let ThreadItem::UserMessage { content, .. } = &item {
-        if turn.user_message.is_none() {
+        if should_promote_user_message_to_turn(turn) {
             turn.user_message = Some(user_input_text(content));
             turn.user_inputs = content.clone();
+            return;
+        }
+        if user_message_matches_turn(turn, content) {
+            if turn.user_inputs.is_empty() && !content.is_empty() {
+                turn.user_inputs = content.clone();
+            }
+            return;
+        }
+        if turn.items.iter().any(|existing| {
+            item_matches_incoming(existing, &item, thread_item_id(&item).unwrap_or(""))
+        }) {
+            return;
+        }
+        if turn.items.iter().any(|existing| {
+            matches!(
+                existing,
+                ThreadItem::UserMessage {
+                    content: existing_content,
+                    ..
+                } if existing_content == content
+            )
+        }) {
+            return;
         }
         if turn.user_inputs.is_empty() && !content.is_empty() {
             turn.user_inputs = content.clone();
@@ -3392,19 +4050,45 @@ fn upsert_turn_item(turn: &mut Turn, item: ThreadItem) {
         {
             turn.user_inputs = content.clone();
         }
-        return;
     }
     if let Some(item_id) = thread_item_id(&item) {
         if let Some(index) = turn
             .items
             .iter()
-            .position(|existing| item_id_matches(existing, item_id))
+            .position(|existing| item_matches_incoming(existing, &item, item_id))
         {
             turn.items[index] = item;
             return;
         }
     }
+    if let Some(index) = turn
+        .items
+        .iter()
+        .position(|existing| steering_item_matches(existing, &item))
+    {
+        turn.items[index] = item;
+        return;
+    }
     turn.items.push(item);
+}
+
+fn item_matches_incoming(existing: &ThreadItem, incoming: &ThreadItem, incoming_id: &str) -> bool {
+    if thread_item_id(existing) != Some(incoming_id) {
+        return false;
+    }
+    matches!(
+        (existing, incoming),
+        (
+            ThreadItem::SteeringUserMessage { .. },
+            ThreadItem::SteeringUserMessage { .. }
+        ) | (ThreadItem::Steered { .. }, ThreadItem::Steered { .. })
+    ) || !matches!(
+        existing,
+        ThreadItem::SteeringUserMessage { .. } | ThreadItem::Steered { .. }
+    ) && !matches!(
+        incoming,
+        ThreadItem::SteeringUserMessage { .. } | ThreadItem::Steered { .. }
+    )
 }
 
 fn item_id_matches(item: &ThreadItem, item_id: &str) -> bool {
@@ -3414,6 +4098,8 @@ fn item_id_matches(item: &ThreadItem, item_id: &str) -> bool {
 fn thread_item_id(item: &ThreadItem) -> Option<&str> {
     match item {
         ThreadItem::UserMessage { id, .. }
+        | ThreadItem::SteeringUserMessage { id, .. }
+        | ThreadItem::Steered { id }
         | ThreadItem::HookPrompt { id, .. }
         | ThreadItem::AgentMessage { id, .. }
         | ThreadItem::Reasoning { id, .. }

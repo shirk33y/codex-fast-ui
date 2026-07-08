@@ -20,7 +20,7 @@ use std::collections::HashMap;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use std::sync::{Mutex, OnceLock};
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
-use std::time::Instant;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 const LIVE_STREAM_MAX_FRAMES_PER_TICK: usize = 1;
@@ -28,6 +28,9 @@ const LIVE_STREAM_MAX_FRAMES_PER_TICK: usize = 1;
 const LIVE_STREAM_FRAME_TIMEOUT_MS: u64 = 120;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 const LIVE_STREAM_EVENT_FRAME_TIMEOUT_MS: u64 = 120;
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+const EVENT_TRACE_ENV: &str = "CODEX_FAST_UI_EVENT_TRACE";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThread {
@@ -294,6 +297,14 @@ pub async fn stream_turn_events(
                         .map(|frame| frame.method.as_str())
                         .collect::<Vec<_>>(),
                     "app-server stream event send"
+                );
+                write_event_trace(
+                    "server_fn:stream_turn_events:send",
+                    Some("stream_turn_events"),
+                    serde_json::json!({
+                        "thread_id": &thread_id,
+                        "response": response,
+                    }),
                 );
                 if tx.send(response).await.is_err() {
                     break;
@@ -755,6 +766,16 @@ async fn stream_turn_updates_via_app_server_with_timeout(
     thread_id: &str,
     timeout_ms: u64,
 ) -> Result<AppServerStreamResponse, String> {
+    let url = app_server_url();
+    stream_turn_updates_via_app_server_with_timeout_and_url(thread_id, timeout_ms, &url).await
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn stream_turn_updates_via_app_server_with_timeout_and_url(
+    thread_id: &str,
+    timeout_ms: u64,
+    app_server_url: &str,
+) -> Result<AppServerStreamResponse, String> {
     if thread_has_pending_request(thread_id) {
         tokio::time::sleep(std::time::Duration::from_millis(timeout_ms)).await;
         return Ok(AppServerStreamResponse {
@@ -765,6 +786,17 @@ async fn stream_turn_updates_via_app_server_with_timeout(
     }
 
     let Some(mut client) = take_client_for_live_turn(thread_id) else {
+        write_event_trace(
+            "app_server:stream_tick",
+            Some("stream_turn_updates"),
+            serde_json::json!({
+                "thread_id": thread_id,
+                "closed": true,
+                "frames": [],
+                "error": null,
+                "reason": "no_live_turn_client",
+            }),
+        );
         return Ok(AppServerStreamResponse {
             frames: Vec::new(),
             closed: true,
@@ -776,7 +808,46 @@ async fn stream_turn_updates_via_app_server_with_timeout(
         .drain_pushed_frames(LIVE_STREAM_MAX_FRAMES_PER_TICK, timeout_ms)
         .await;
     match frames_result {
-        Ok((frames, closed)) => {
+        Ok((mut frames, closed)) => {
+            let mut closed = closed || app_server_frames_end_turn(&frames);
+            if closed && !app_server_frames_end_turn(&frames) {
+                match reconnect_live_turn_client(thread_id, app_server_url).await {
+                    Ok(mut reconnected) => {
+                        let pending_frames = reconnected.take_pending_frames();
+                        frames.extend(pending_frames);
+                        closed = app_server_frames_end_turn(&frames);
+                        if !closed {
+                            store_live_turn_client(thread_id, reconnected);
+                        }
+                    }
+                    Err(err) => {
+                        tracing::warn!(
+                            thread_id,
+                            error = %err,
+                            "app-server stream reconnect failed"
+                        );
+                        write_event_trace(
+                            "app_server:stream_tick",
+                            Some("stream_turn_updates"),
+                            serde_json::json!({
+                                "thread_id": thread_id,
+                                "closed": true,
+                                "frames": &frames,
+                                "error": user_facing_error_message(&err),
+                                "reason": "reconnect_failed",
+                            }),
+                        );
+                        return Ok(AppServerStreamResponse {
+                            frames,
+                            closed: true,
+                            error: Some(user_facing_error_message(err)),
+                        });
+                    }
+                }
+            } else if !closed {
+                store_live_turn_client(thread_id, client);
+            }
+
             if closed || !frames.is_empty() {
                 tracing::debug!(
                     thread_id,
@@ -789,26 +860,100 @@ async fn stream_turn_updates_via_app_server_with_timeout(
                 tracing::trace!(thread_id, "app-server stream empty tick");
             }
             register_pending_requests_for_thread(thread_id, &frames);
-            let closed = closed || app_server_frames_end_turn(&frames);
-            if !closed {
-                store_live_turn_client(thread_id, client);
-            }
+            write_event_trace(
+                "app_server:stream_tick",
+                Some("stream_turn_updates"),
+                serde_json::json!({
+                    "thread_id": thread_id,
+                    "closed": closed,
+                    "frames": &frames,
+                    "error": null,
+                }),
+            );
             Ok(AppServerStreamResponse {
                 frames,
                 closed,
                 error: None,
             })
         }
-        Err(err) => Ok(AppServerStreamResponse {
-            frames: Vec::new(),
-            closed: true,
-            error: Some(err),
-        }),
+        Err(err) if is_reconnectable_stream_error(&err) => {
+            match reconnect_live_turn_client(thread_id, app_server_url).await {
+                Ok(mut reconnected) => {
+                    let frames = reconnected.take_pending_frames();
+                    let closed = app_server_frames_end_turn(&frames);
+                    register_pending_requests_for_thread(thread_id, &frames);
+                    if !closed {
+                        store_live_turn_client(thread_id, reconnected);
+                    }
+                    Ok(AppServerStreamResponse {
+                        frames,
+                        closed,
+                        error: None,
+                    })
+                }
+                Err(reconnect_err) => {
+                    let error = user_facing_error_message(reconnect_err);
+                    write_event_trace(
+                        "app_server:stream_tick",
+                        Some("stream_turn_updates"),
+                        serde_json::json!({
+                            "thread_id": thread_id,
+                            "closed": true,
+                            "frames": [],
+                            "error": &error,
+                            "reason": "reconnect_after_receive_error_failed",
+                        }),
+                    );
+                    Ok(AppServerStreamResponse {
+                        frames: Vec::new(),
+                        closed: true,
+                        error: Some(error),
+                    })
+                }
+            }
+        }
+        Err(err) => {
+            write_event_trace(
+                "app_server:stream_tick",
+                Some("stream_turn_updates"),
+                serde_json::json!({
+                    "thread_id": thread_id,
+                    "closed": true,
+                    "frames": [],
+                    "error": &err,
+                }),
+            );
+            Ok(AppServerStreamResponse {
+                frames: Vec::new(),
+                closed: true,
+                error: Some(err),
+            })
+        }
     }
 }
 
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn reconnect_live_turn_client(
+    thread_id: &str,
+    app_server_url: &str,
+) -> Result<AppServerClient, String> {
+    tracing::debug!(thread_id = %thread_id, "app-server live stream reconnect");
+    let mut client = AppServerClient::connect(app_server_url).await?;
+    let request = thread_action_resume_request(thread_id);
+    resume_thread(&mut client, thread_id, &request).await?;
+    Ok(client)
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn is_reconnectable_stream_error(error: &str) -> bool {
+    error.starts_with("stream receive failed:")
+}
+
 fn app_server_frames_end_turn(frames: &[AppServerPushedFrame]) -> bool {
-    frames.iter().any(|frame| frame.method == "turn/completed")
+    frames.iter().any(|frame| {
+        frame.method == "turn/completed"
+            || (frame.method == "error" && !frame.params["willRetry"].as_bool().unwrap_or(false))
+    })
 }
 
 #[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
@@ -1108,6 +1253,14 @@ where
     let started_at = Instant::now();
     let params_summary = app_server_params_summary(&params);
     tracing::debug!(method = %method, id, params = %params_summary, "app-server round trip start");
+    write_event_trace(
+        "app_server:request",
+        Some(method),
+        serde_json::json!({
+            "id": id,
+            "params": &params,
+        }),
+    );
     let message = serde_json::json!({
         "id": id,
         "method": method,
@@ -1120,15 +1273,38 @@ where
     .await
     .map_err(|err| {
         tracing::warn!(method = %method, error = %err, "app-server send failed");
+        write_event_trace(
+            "app_server:send_error",
+            Some(method),
+            serde_json::json!({
+                "id": id,
+                "error": err.to_string(),
+            }),
+        );
         format!("{method} send failed: {err}")
     })?;
     loop {
         let Some(frame) = ws.next().await else {
             tracing::warn!(method = %method, id, "app-server response stream closed");
+            write_event_trace(
+                "app_server:closed",
+                Some(method),
+                serde_json::json!({
+                    "id": id,
+                }),
+            );
             return Err(format!("{method} response stream closed"));
         };
         let frame = frame.map_err(|err| {
             tracing::warn!(method = %method, id, error = %err, "app-server receive failed");
+            write_event_trace(
+                "app_server:receive_error",
+                Some(method),
+                serde_json::json!({
+                    "id": id,
+                    "error": err.to_string(),
+                }),
+            );
             format!("{method} receive failed: {err}")
         })?;
         let tokio_tungstenite::tungstenite::Message::Text(raw) = frame else {
@@ -1136,8 +1312,25 @@ where
         };
         let frame: Value = serde_json::from_str(&raw).map_err(|err| {
             tracing::warn!(method = %method, id, error = %err, "app-server returned invalid JSON");
+            write_event_trace(
+                "app_server:invalid_json",
+                Some(method),
+                serde_json::json!({
+                    "id": id,
+                    "raw": raw.to_string(),
+                    "error": err.to_string(),
+                }),
+            );
             format!("{method} returned invalid JSON: {err}")
         })?;
+        write_event_trace(
+            "app_server:frame",
+            Some(method),
+            serde_json::json!({
+                "request_id": id,
+                "frame": &frame,
+            }),
+        );
         match classify_app_server_frame(frame) {
             AppServerFrame::Response {
                 id: response_id,
@@ -1146,9 +1339,27 @@ where
             } if response_id == id => {
                 if let Some(error) = error {
                     tracing::warn!(method = %method, id, params = %params_summary, error = %error, "app-server round trip failed");
+                    write_event_trace(
+                        "app_server:response_error",
+                        Some(method),
+                        serde_json::json!({
+                            "id": id,
+                            "error": &error,
+                            "elapsed_ms": started_at.elapsed().as_millis() as u64,
+                        }),
+                    );
                     return Err(app_server_rpc_error_text(method, &error));
                 }
                 tracing::debug!(method = %method, id, params = %params_summary, elapsed_ms = started_at.elapsed().as_millis() as u64, "app-server round trip complete");
+                write_event_trace(
+                    "app_server:response",
+                    Some(method),
+                    serde_json::json!({
+                        "id": id,
+                        "result": &result,
+                        "elapsed_ms": started_at.elapsed().as_millis() as u64,
+                    }),
+                );
                 return Ok(result.unwrap_or(Value::Null));
             }
             AppServerFrame::Request(request) | AppServerFrame::Notification(request) => {
@@ -1185,6 +1396,13 @@ where
         };
         let frame: Value = serde_json::from_str(&raw)
             .map_err(|err| format!("stream returned invalid JSON: {err}"))?;
+        write_event_trace(
+            "app_server:stream_frame",
+            None,
+            serde_json::json!({
+                "frame": &frame,
+            }),
+        );
         match classify_app_server_frame(frame) {
             AppServerFrame::Request(request) | AppServerFrame::Notification(request) => {
                 return Ok((Some(request), false));
@@ -1527,6 +1745,13 @@ where
             Error = tokio_tungstenite::tungstenite::Error,
         > + Unpin,
 {
+    write_event_trace(
+        "app_server:notify",
+        Some(method),
+        serde_json::json!({
+            "params": &params,
+        }),
+    );
     let message = serde_json::json!({ "method": method, "params": params }).to_string();
     ws.send(tokio_tungstenite::tungstenite::Message::Text(
         message.into(),
@@ -1546,6 +1771,14 @@ where
             Error = tokio_tungstenite::tungstenite::Error,
         > + Unpin,
 {
+    write_event_trace(
+        "app_server:send_response",
+        None,
+        serde_json::json!({
+            "id": id,
+            "result": &result,
+        }),
+    );
     let message = serde_json::json!({ "id": id, "result": result }).to_string();
     ws.send(tokio_tungstenite::tungstenite::Message::Text(
         message.into(),
@@ -1560,6 +1793,49 @@ where
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 fn app_server_url() -> String {
     std::env::var("CODEX_APP_SERVER_WS").unwrap_or_else(|_| "ws://127.0.0.1:4500".to_string())
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn write_event_trace(event: &str, method: Option<&str>, data: Value) {
+    let Ok(path) = std::env::var(EVENT_TRACE_ENV) else {
+        return;
+    };
+    if path.trim().is_empty() {
+        return;
+    }
+
+    let line = event_trace_line(event, method, data);
+    match std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+    {
+        Ok(mut file) => {
+            if let Err(err) = std::io::Write::write_all(&mut file, line.as_bytes()) {
+                tracing::warn!(path = %path, error = %err, "event trace write failed");
+            }
+        }
+        Err(err) => {
+            tracing::warn!(path = %path, error = %err, "event trace open failed");
+        }
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn event_trace_line(event: &str, method: Option<&str>, data: Value) -> String {
+    let ts_ms = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis() as u64)
+        .unwrap_or_default();
+    let mut record = serde_json::json!({
+        "ts_ms": ts_ms,
+        "event": event,
+        "data": data,
+    });
+    if let Some(method) = method {
+        record["method"] = Value::String(method.to_string());
+    }
+    format!("{record}\n")
 }
 
 pub(crate) fn user_facing_error_message(error: impl std::fmt::Display) -> String {
@@ -1764,20 +2040,28 @@ fn turn_from_value(turn: &Value) -> Option<Turn> {
         .as_array()
         .map(|items| items.iter().filter_map(item_from_value).collect())
         .unwrap_or_default();
-    let user_inputs = items.iter().find_map(|item| {
-        if let ThreadItem::UserMessage { content, .. } = item {
-            Some(content.clone())
-        } else {
-            None
+    let mut user_inputs = None;
+    let mut response_items = Vec::new();
+    let mut seen_agent_message = false;
+    for item in items {
+        match item {
+            ThreadItem::UserMessage { content, .. }
+                if user_inputs.is_none() && !seen_agent_message =>
+            {
+                user_inputs = Some(content);
+            }
+            ThreadItem::AgentMessage { .. } => {
+                seen_agent_message = true;
+                response_items.push(item);
+            }
+            item => {
+                response_items.push(item);
+            }
         }
-    });
+    }
     let user_message = user_inputs
         .as_ref()
         .map(|content| user_input_text(content.as_slice()));
-    let response_items = items
-        .into_iter()
-        .filter(|item| !matches!(item, ThreadItem::UserMessage { .. }))
-        .collect::<Vec<_>>();
     if user_message.is_none() && response_items.is_empty() {
         return None;
     }
@@ -1799,6 +2083,15 @@ pub(crate) fn item_from_value(item: &Value) -> Option<ThreadItem> {
             client_id: item["clientId"].as_str().map(String::from),
             content: extract_user_content(&item["content"]),
         }),
+        "steeringUserMessage" => Some(ThreadItem::SteeringUserMessage {
+            id: text(item, "id"),
+            restore_message_id: item["restoreMessage"]["id"]
+                .as_str()
+                .map(String::from)
+                .unwrap_or_else(|| text(item, "id")),
+            content: extract_user_content(item.get("input").unwrap_or(&item["content"])),
+        }),
+        "steered" => Some(ThreadItem::Steered { id: text_id(item) }),
         "hookPrompt" => Some(ThreadItem::HookPrompt {
             id: text_id(item),
             fragments: hook_prompt_fragments(&item["fragments"]),
@@ -1982,6 +2275,7 @@ fn file_change_entries(changes: &Value) -> Vec<FileChangeEntry> {
                     change_type: patch_change_type(change),
                     additions,
                     deletions,
+                    diff: change["diff"].as_str().map(String::from),
                 }
             })
             .collect(),
@@ -2002,6 +2296,7 @@ fn file_change_entries(changes: &Value) -> Vec<FileChangeEntry> {
                     change_type: patch_change_type(change),
                     additions,
                     deletions,
+                    diff: change["diff"].as_str().map(String::from),
                 }
             })
             .collect(),

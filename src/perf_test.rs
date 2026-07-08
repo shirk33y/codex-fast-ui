@@ -219,6 +219,7 @@ fn sample_items() -> Vec<ThreadItem> {
                 text_elements: Vec::new(),
             }],
         },
+        ThreadItem::Steered { id: "st1".into() },
         ThreadItem::HookPrompt {
             id: "h1".into(),
             fragments: vec![HookPromptFragment {
@@ -342,24 +343,25 @@ fn sample_item_cases() -> Vec<(&'static str, ThreadItem)> {
         .map(|(idx, item)| {
             let label = match idx {
                 0 => "render_item_user",
-                1 => "render_item_hook_prompt",
-                2 => "render_item_agent",
-                3 => "render_item_reasoning",
-                4 => "render_item_plan",
-                5 => "render_item_command",
-                6 => "render_item_file_change",
-                7 => "render_item_mcp",
-                8 => "render_item_dynamic",
-                9 => "render_item_web_search",
-                10 => "render_item_sleep",
-                11 => "render_item_image_view",
-                12 => "render_item_image_generation",
-                13 => "render_item_collab",
-                14 => "render_item_subagent",
-                15 => "render_item_context_compaction",
-                16 => "render_item_lifecycle_notice",
-                17 => "render_item_review_entered",
-                18 => "render_item_review_exited",
+                1 => "render_item_steered",
+                2 => "render_item_hook_prompt",
+                3 => "render_item_agent",
+                4 => "render_item_reasoning",
+                5 => "render_item_plan",
+                6 => "render_item_command",
+                7 => "render_item_file_change",
+                8 => "render_item_mcp",
+                9 => "render_item_dynamic",
+                10 => "render_item_web_search",
+                11 => "render_item_sleep",
+                12 => "render_item_image_view",
+                13 => "render_item_image_generation",
+                14 => "render_item_collab",
+                15 => "render_item_subagent",
+                16 => "render_item_context_compaction",
+                17 => "render_item_lifecycle_notice",
+                18 => "render_item_review_entered",
+                19 => "render_item_review_exited",
                 _ => "render_item_raw",
             };
             (label, item)
@@ -370,6 +372,8 @@ fn sample_item_cases() -> Vec<(&'static str, ThreadItem)> {
 fn item_payload_size(item: &ThreadItem) -> usize {
     match item {
         ThreadItem::UserMessage { content, .. } => user_input_text(content).len(),
+        ThreadItem::SteeringUserMessage { content, .. } => user_input_text(content).len(),
+        ThreadItem::Steered { .. } => 1,
         ThreadItem::HookPrompt { fragments, .. } => {
             fragments.iter().map(|fragment| fragment.text.len()).sum()
         }

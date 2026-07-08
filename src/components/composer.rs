@@ -35,10 +35,12 @@ pub fn Composer(
     disabled: bool,
     status: Option<String>,
     error: Option<String>,
+    stop_turn: Option<crate::components::shell::StopTurnAction>,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
     on_prompt_change: EventHandler<String>,
     on_submit_prompt: EventHandler<PromptSubmission>,
+    on_stop_turn: EventHandler<crate::components::shell::StopTurnAction>,
 ) -> Element {
     let mut attachment_drafts = use_signal(Vec::<AttachmentDraft>::new);
     let mut active_draft_key = use_signal(|| draft_key.clone());
@@ -55,6 +57,7 @@ pub fn Composer(
     let current_attachments = attachment_drafts.read().clone();
     let can_submit =
         can_submit_prompt(&current_text, &current_attachments) && !sending && !disabled;
+    let show_stop_button = composer_stop_button_visible(stop_turn.as_ref());
     let chart_style = context_chart_style(&context_usage);
     let context_title = context_title(&context_usage);
     let model_options = model_select_options(&models);
@@ -213,16 +216,27 @@ pub fn Composer(
                             div { class: "absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-input-surface" }
                         }
                         button {
-                            class: if can_submit {
+                            class: if show_stop_button {
+                                "flex size-8 shrink-0 items-center justify-center rounded-md bg-bad text-page hover:bg-bad/90"
+                            } else if can_submit {
                                 "flex size-8 shrink-0 items-center justify-center rounded-md bg-ink text-page hover:bg-faint"
                             } else {
                                 "flex size-8 shrink-0 items-center justify-center rounded-md bg-panel-soft text-muted"
                             },
-                            disabled: !can_submit,
+                            disabled: !show_stop_button && !can_submit,
                             type: "button",
-                            aria_label: "Send prompt",
+                            aria_label: if show_stop_button { "Stop response" } else { "Send prompt" },
+                            title: if show_stop_button {
+                                "Stop response (Esc)"
+                            } else {
+                                "Send prompt"
+                            },
                             "data-testid": "composer-send-button",
                             onclick: move |_| {
+                                if let Some(stop_turn) = stop_turn.clone() {
+                                    on_stop_turn.call(stop_turn);
+                                    return;
+                                }
                                 let prompt = prompt_for_click.clone();
                                 let drafts = { attachment_drafts.peek().clone() };
                                 if !can_submit_prompt(&prompt, &drafts) {
@@ -235,7 +249,14 @@ pub fn Composer(
                                     attachments: attachment_inputs(drafts),
                                 });
                             },
-                            if sending {
+                            if show_stop_button {
+                                svg {
+                                    class: "size-4",
+                                    view_box: "0 0 20 20",
+                                    fill: "currentColor",
+                                    rect { x: "5", y: "5", width: "10", height: "10", rx: "1.5" }
+                                }
+                            } else if sending {
                                 span { class: "size-3 rounded-full border border-page/30 border-t-page animate-spin" }
                             } else {
                                 svg {
@@ -580,6 +601,12 @@ fn SelectChevron(open: bool) -> Element {
 
 fn normalize_prompt_text(value: &str) -> String {
     value.replace("\r\n", " ").replace(['\r', '\n'], " ")
+}
+
+pub(crate) fn composer_stop_button_visible(
+    stop_turn: Option<&crate::components::shell::StopTurnAction>,
+) -> bool {
+    stop_turn.is_some()
 }
 
 pub fn estimate_context_usage(turns: &[Turn], max_tokens: Option<u64>) -> ContextUsage {

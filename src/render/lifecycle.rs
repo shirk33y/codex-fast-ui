@@ -82,13 +82,14 @@ fn file_change_entry_key(entry: &FileChangeEntry, index: usize) -> String {
 #[component]
 fn FileResourceCard(entry: FileChangeEntry) -> Element {
     let name = file_name(&entry.path);
+    let meta = file_resource_meta(&entry.path);
     rsx! {
         div { class: "flex items-center justify-between rounded border border-line bg-panel px-3 py-2 text-sm text-ink",
             div { class: "flex min-w-0 items-center gap-2",
                 IconFile { }
                 div { class: "min-w-0",
                     div { class: "truncate font-medium", "{name}" }
-                    div { class: "text-xs text-muted", "Document · MD" }
+                    div { class: "text-xs text-muted", "{meta}" }
                 }
             }
             div { class: "text-xs text-muted", "Open" }
@@ -99,7 +100,8 @@ fn FileResourceCard(entry: FileChangeEntry) -> Element {
 #[component]
 fn FileDiffCard(entry: FileChangeEntry) -> Element {
     let name = file_name(&entry.path);
-    let action = "Edited";
+    let action = file_change_action_label(&entry.change_type);
+    let diff = file_change_diff_details(&entry);
     rsx! {
         div { class: "rounded border border-line bg-panel text-sm text-ink",
             div { class: "flex items-center justify-between px-3 py-2",
@@ -119,6 +121,13 @@ fn FileDiffCard(entry: FileChangeEntry) -> Element {
                 }
             }
             div { class: "border-t border-line px-3 py-1 text-xs text-muted", "Details" }
+            if let Some(diff) = diff {
+                pre {
+                    class: "overflow-x-auto border-t border-line bg-surface px-3 py-2 text-xs leading-5 text-ink",
+                    "data-testid": "file-change-diff-body",
+                    "{diff}"
+                }
+            }
         }
     }
 }
@@ -142,6 +151,33 @@ fn file_name(path: &str) -> String {
     path.rsplit('/').next().unwrap_or(path).to_string()
 }
 
+fn file_resource_meta(path: &str) -> String {
+    let extension = file_name(path)
+        .rsplit_once('.')
+        .map(|(_, extension)| extension.trim())
+        .filter(|extension| !extension.is_empty())
+        .map(str::to_ascii_uppercase)
+        .unwrap_or_else(|| "FILE".to_string());
+    format!("Document · {extension}")
+}
+
+fn file_change_action_label(change_type: &str) -> &'static str {
+    match change_type.trim().to_ascii_lowercase().as_str() {
+        "add" | "create" | "created" => "Created",
+        "delete" | "remove" | "removed" | "deleted" => "Deleted",
+        _ => "Edited",
+    }
+}
+
+pub(crate) fn file_change_diff_details(entry: &FileChangeEntry) -> Option<String> {
+    entry
+        .diff
+        .as_deref()
+        .map(str::trim)
+        .filter(|diff| !diff.is_empty())
+        .map(String::from)
+}
+
 /// Context compaction notice.
 #[component]
 pub fn ContextCompactionView() -> Element {
@@ -160,6 +196,21 @@ pub fn LifecycleNoticeView(text: String) -> Element {
             label,
         }
     }
+}
+
+#[component]
+pub fn SteeredConversationView() -> Element {
+    rsx! {
+        div { class: steered_conversation_class(),
+            span { class: "block truncate text-token-conversation-summary-trailing",
+                "Steered conversation"
+            }
+        }
+    }
+}
+
+pub fn steered_conversation_class() -> &'static str {
+    "px-4 py-2 text-sm text-muted"
 }
 
 pub(crate) fn lifecycle_notice_divider_label(text: &str) -> String {

@@ -1,11 +1,12 @@
 use super::{
     attachment_draft_from_file, attachment_draft_key, attachment_inputs, can_submit_prompt,
-    composer_status_message, context_chart_style, context_percent, effort_label,
-    effort_select_options, estimate_context_usage, file_data_url, filter_select_options,
-    image_mime_for_name, model_request_value, model_select_options, normalize_prompt_text,
-    select_empty_state_label, select_option_class, selected_effort_label,
+    composer_status_message, composer_stop_button_visible, context_chart_style, context_percent,
+    effort_label, effort_select_options, estimate_context_usage, file_data_url,
+    filter_select_options, image_mime_for_name, model_request_value, model_select_options,
+    normalize_prompt_text, select_empty_state_label, select_option_class, selected_effort_label,
     selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
 };
+use crate::components::shell::StopTurnAction;
 use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
 
 #[test]
@@ -185,6 +186,15 @@ fn composer_status_message_hides_non_error_status() {
     assert_eq!(composer_status_message(Some("Streaming message...")), None);
     assert_eq!(composer_status_message(Some("Generating response")), None);
     assert_eq!(composer_status_message(Some("Archived chat.")), None);
+}
+
+#[test]
+fn composer_stop_button_visible_only_for_active_stop_action() {
+    assert!(composer_stop_button_visible(Some(&StopTurnAction {
+        thread_id: "thread-1".to_string(),
+        turn_id: "turn-1".to_string(),
+    })));
+    assert!(!composer_stop_button_visible(None));
 }
 
 #[test]

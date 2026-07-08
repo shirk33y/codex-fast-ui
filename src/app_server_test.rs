@@ -16,19 +16,19 @@ use super::{
     AppServerThread, PromptSubmitRequest, TurnSteerRequest, JSONRPC_INVALID_REQUEST,
 };
 use crate::types::{
-    CollabAgentState, ConversationSummary, HookPromptFragment, McpToolCallAppContext,
-    PendingAppRequestKind, PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn,
-    UserInput,
+    user_input_text, CollabAgentState, ConversationSummary, HookPromptFragment,
+    McpToolCallAppContext, PendingAppRequestKind, PendingRequestResponse, PendingUserInputAnswer,
+    ThreadItem, Turn, UserInput,
 };
 use serde_json::{json, Value};
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use super::{
-    register_pending_requests_for_thread, remove_pending_request,
-    respond_to_pending_request_via_app_server, steer_turn_with_client,
+    app_server_next_pushed_frame, event_trace_line, register_pending_requests_for_thread,
+    remove_pending_request, respond_to_pending_request_via_app_server, steer_turn_with_client,
     stream_turn_updates_via_app_server, stream_turn_updates_via_app_server_with_timeout,
-    submit_prompt_with_client, take_client_for_live_turn, thread_has_pending_request,
-    AppServerClient,
+    stream_turn_updates_via_app_server_with_timeout_and_url, submit_prompt_with_client,
+    take_client_for_live_turn, thread_has_pending_request, AppServerClient,
 };
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use crate::types::PendingRequestAction;
@@ -187,6 +187,24 @@ fn app_server_rpc_error_text_keeps_jsonrpc_code() {
     );
 }
 
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[test]
+fn event_trace_line_is_jsonl_record() {
+    let line = event_trace_line(
+        "app_server:request",
+        Some("thread/read"),
+        json!({"id": 7, "params": {"threadId": "thread-1"}}),
+    );
+
+    assert!(line.ends_with('\n'));
+    let record: Value = serde_json::from_str(line.trim_end()).expect("valid event trace json");
+    assert_eq!(record["event"], "app_server:request");
+    assert_eq!(record["method"], "thread/read");
+    assert_eq!(record["data"]["id"], 7);
+    assert_eq!(record["data"]["params"]["threadId"], "thread-1");
+    assert!(record["ts_ms"].as_u64().is_some());
+}
+
 #[test]
 fn turn_start_response_requires_turn_id() {
     assert_eq!(
@@ -204,6 +222,10 @@ fn turn_start_response_requires_turn_id() {
 enum ScriptedRpcResponse {
     Result(Value),
     ResultWithPushes {
+        result: Value,
+        pushes: Vec<Value>,
+    },
+    ResultWithPushesThenClose {
         result: Value,
         pushes: Vec<Value>,
     },
@@ -246,6 +268,18 @@ fn rpc_result_with_pushes(
     ScriptedRpcStep {
         method: method.to_string(),
         response: ScriptedRpcResponse::ResultWithPushes { result, pushes },
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn rpc_result_with_pushes_then_close(
+    method: &'static str,
+    result: Value,
+    pushes: Vec<Value>,
+) -> ScriptedRpcStep {
+    ScriptedRpcStep {
+        method: method.to_string(),
+        response: ScriptedRpcResponse::ResultWithPushesThenClose { result, pushes },
     }
 }
 
@@ -304,103 +338,125 @@ async fn spawn_scripted_app_server(
     );
     let calls = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let server_calls = std::sync::Arc::clone(&calls);
+    let server_steps = std::sync::Arc::new(std::sync::Mutex::new(
+        std::collections::VecDeque::from(steps),
+    ));
 
     let handle = tokio::spawn(async move {
-        let (stream, _) = listener.accept().await.expect("accept app-server client");
-        let mut ws = tokio_tungstenite::accept_async(stream)
-            .await
-            .expect("accept websocket");
-        let mut steps = std::collections::VecDeque::from(steps);
+        loop {
+            let (stream, _) = listener.accept().await.expect("accept app-server client");
+            let mut ws = tokio_tungstenite::accept_async(stream)
+                .await
+                .expect("accept websocket");
 
-        while let Some(frame) = ws.next().await {
-            let Ok(tokio_tungstenite::tungstenite::Message::Text(raw)) = frame else {
-                continue;
-            };
-            let message: Value = serde_json::from_str(&raw).expect("client sent JSON-RPC");
-            let Some(method) = message.get("method").and_then(Value::as_str) else {
-                continue;
-            };
-            if message.get("id").is_none() {
-                continue;
-            }
+            while let Some(frame) = ws.next().await {
+                let Ok(tokio_tungstenite::tungstenite::Message::Text(raw)) = frame else {
+                    continue;
+                };
+                let message: Value = serde_json::from_str(&raw).expect("client sent JSON-RPC");
+                let Some(method) = message.get("method").and_then(Value::as_str) else {
+                    continue;
+                };
+                if message.get("id").is_none() {
+                    continue;
+                }
 
-            server_calls
-                .lock()
-                .expect("scripted method log lock")
-                .push((
-                    method.to_string(),
-                    message.get("params").cloned().unwrap_or(Value::Null),
-                ));
+                server_calls
+                    .lock()
+                    .expect("scripted method log lock")
+                    .push((
+                        method.to_string(),
+                        message.get("params").cloned().unwrap_or(Value::Null),
+                    ));
 
-            let id = message["id"].clone();
-            let step = steps.pop_front().unwrap_or_else(|| ScriptedRpcStep {
-                method: method.to_string(),
-                response: ScriptedRpcResponse::Error(json!({
-                    "code": -32603,
-                    "message": format!("unexpected method: {method}"),
-                })),
-            });
-            let response = if step.method != method {
-                json!({
-                    "id": id,
-                    "error": {
-                        "code": -32603,
-                        "message": format!("expected {}, got {method}", step.method),
+                let id = message["id"].clone();
+                let step = server_steps
+                    .lock()
+                    .expect("scripted steps lock")
+                    .pop_front()
+                    .unwrap_or_else(|| ScriptedRpcStep {
+                        method: method.to_string(),
+                        response: ScriptedRpcResponse::Error(json!({
+                            "code": -32603,
+                            "message": format!("unexpected method: {method}"),
+                        })),
+                    });
+                let response = if step.method != method {
+                    json!({
+                        "id": id,
+                        "error": {
+                            "code": -32603,
+                            "message": format!("expected {}, got {method}", step.method),
+                        }
+                    })
+                } else {
+                    match step.response.clone() {
+                        ScriptedRpcResponse::Result(result) => {
+                            json!({ "id": id, "result": result })
+                        }
+                        ScriptedRpcResponse::ResultWithPushes { result, .. }
+                        | ScriptedRpcResponse::ResultWithPushesThenClose { result, .. } => {
+                            json!({ "id": id, "result": result })
+                        }
+                        ScriptedRpcResponse::ResultWithDelayedPushes { result, .. } => {
+                            json!({ "id": id, "result": result })
+                        }
+                        ScriptedRpcResponse::ResultWithTimedPushes { result, .. } => {
+                            json!({ "id": id, "result": result })
+                        }
+                        ScriptedRpcResponse::Error(error) => json!({ "id": id, "error": error }),
                     }
-                })
-            } else {
-                match step.response.clone() {
-                    ScriptedRpcResponse::Result(result) => json!({ "id": id, "result": result }),
-                    ScriptedRpcResponse::ResultWithPushes { result, .. } => {
-                        json!({ "id": id, "result": result })
+                };
+                ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                    response.to_string().into(),
+                ))
+                .await
+                .expect("send scripted app-server response");
+                match step.response {
+                    ScriptedRpcResponse::ResultWithPushes { pushes, .. } => {
+                        for push in pushes {
+                            ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                                push.to_string().into(),
+                            ))
+                            .await
+                            .expect("send scripted app-server push");
+                        }
                     }
-                    ScriptedRpcResponse::ResultWithDelayedPushes { result, .. } => {
-                        json!({ "id": id, "result": result })
+                    ScriptedRpcResponse::ResultWithPushesThenClose { pushes, .. } => {
+                        for push in pushes {
+                            ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                                push.to_string().into(),
+                            ))
+                            .await
+                            .expect("send scripted app-server push before close");
+                        }
+                        ws.close(None).await.expect("close scripted app-server ws");
+                        break;
                     }
-                    ScriptedRpcResponse::ResultWithTimedPushes { result, .. } => {
-                        json!({ "id": id, "result": result })
-                    }
-                    ScriptedRpcResponse::Error(error) => json!({ "id": id, "error": error }),
-                }
-            };
-            ws.send(tokio_tungstenite::tungstenite::Message::Text(
-                response.to_string().into(),
-            ))
-            .await
-            .expect("send scripted app-server response");
-            match step.response {
-                ScriptedRpcResponse::ResultWithPushes { pushes, .. } => {
-                    for push in pushes {
-                        ws.send(tokio_tungstenite::tungstenite::Message::Text(
-                            push.to_string().into(),
-                        ))
-                        .await
-                        .expect("send scripted app-server push");
-                    }
-                }
-                ScriptedRpcResponse::ResultWithDelayedPushes {
-                    pushes, delay_ms, ..
-                } => {
-                    tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
-                    for push in pushes {
-                        ws.send(tokio_tungstenite::tungstenite::Message::Text(
-                            push.to_string().into(),
-                        ))
-                        .await
-                        .expect("send delayed scripted app-server push");
-                    }
-                }
-                ScriptedRpcResponse::ResultWithTimedPushes { pushes, .. } => {
-                    for (delay_ms, push) in pushes {
+                    ScriptedRpcResponse::ResultWithDelayedPushes {
+                        pushes, delay_ms, ..
+                    } => {
                         tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
-                        ws.send(tokio_tungstenite::tungstenite::Message::Text(
-                            push.to_string().into(),
-                        ))
-                        .await
-                        .expect("send timed scripted app-server push");
+                        for push in pushes {
+                            ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                                push.to_string().into(),
+                            ))
+                            .await
+                            .expect("send delayed scripted app-server push");
+                        }
                     }
+                    ScriptedRpcResponse::ResultWithTimedPushes { pushes, .. } => {
+                        for (delay_ms, push) in pushes {
+                            tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                            ws.send(tokio_tungstenite::tungstenite::Message::Text(
+                                push.to_string().into(),
+                            ))
+                            .await
+                            .expect("send timed scripted app-server push");
+                        }
+                    }
+                    ScriptedRpcResponse::Result(_) | ScriptedRpcResponse::Error(_) => {}
                 }
-                ScriptedRpcResponse::Result(_) | ScriptedRpcResponse::Error(_) => {}
             }
         }
     });
@@ -966,6 +1022,185 @@ async fn live_stream_continues_after_listener_gap_like_page_refresh() {
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 #[tokio::test]
+async fn live_stream_reconnects_and_resumes_after_websocket_close_mid_turn() {
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
+        rpc_result_with_pushes_then_close(
+            "turn/start",
+            json!({ "turn": { "id": "turn-reconnect" } }),
+            vec![json!({
+                "method": "item/agentMessage/delta",
+                "params": {
+                    "threadId": "thread-reconnect",
+                    "turnId": "turn-reconnect",
+                    "itemId": "agent-reconnect",
+                    "delta": "hel"
+                }
+            })],
+        ),
+        rpc_result("initialize", json!({})),
+        rpc_result_with_delayed_pushes(
+            "thread/resume",
+            json!({}),
+            vec![
+                json!({
+                    "method": "item/agentMessage/delta",
+                    "params": {
+                        "threadId": "thread-reconnect",
+                        "turnId": "turn-reconnect",
+                        "itemId": "agent-reconnect",
+                        "delta": "lo"
+                    }
+                }),
+                json!({
+                    "method": "turn/completed",
+                    "params": {
+                        "threadId": "thread-reconnect",
+                        "turn": { "id": "turn-reconnect", "status": "completed" }
+                    }
+                }),
+            ],
+            10,
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response = submit_prompt_with_client(client, test_prompt_request(Some("thread-reconnect")))
+        .await
+        .expect("submit prompt");
+    assert!(response.pushed_frames.is_empty());
+
+    let first =
+        stream_turn_updates_via_app_server_with_timeout_and_url("thread-reconnect", 50, &url)
+            .await
+            .expect("first reconnect stream tick");
+    assert_eq!(first.frames.len(), 1);
+    assert_eq!(first.frames[0].method, "item/agentMessage/delta");
+    assert_eq!(first.frames[0].params["delta"].as_str(), Some("hel"));
+    assert!(!first.closed);
+
+    let reconnected =
+        stream_turn_updates_via_app_server_with_timeout_and_url("thread-reconnect", 50, &url)
+            .await
+            .expect("reconnect stream tick");
+    assert!(reconnected.frames.is_empty());
+    assert!(!reconnected.closed);
+    assert!(reconnected.error.is_none());
+
+    let second =
+        stream_turn_updates_via_app_server_with_timeout_and_url("thread-reconnect", 80, &url)
+            .await
+            .expect("post-reconnect delta stream tick");
+    assert_eq!(second.frames.len(), 1);
+    assert_eq!(second.frames[0].method, "item/agentMessage/delta");
+    assert_eq!(second.frames[0].params["delta"].as_str(), Some("lo"));
+    assert!(!second.closed);
+
+    let completed =
+        stream_turn_updates_via_app_server_with_timeout_and_url("thread-reconnect", 80, &url)
+            .await
+            .expect("post-reconnect completed stream tick");
+    let stored_client = take_client_for_live_turn("thread-reconnect");
+    handle.abort();
+
+    assert_eq!(completed.frames.len(), 1);
+    assert_eq!(completed.frames[0].method, "turn/completed");
+    assert!(completed.closed);
+    assert!(stored_client.is_none());
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        [
+            "initialize",
+            "thread/resume",
+            "turn/start",
+            "initialize",
+            "thread/resume"
+        ]
+    );
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn live_stream_terminal_error_closes_active_stream_without_reconnect() {
+    let (url, calls, handle) = spawn_scripted_app_server(vec![
+        rpc_result("initialize", json!({})),
+        rpc_result("thread/resume", json!({})),
+        rpc_result_with_pushes(
+            "turn/start",
+            json!({ "turn": { "id": "turn-terminal-error" } }),
+            vec![
+                json!({
+                    "method": "item/agentMessage/delta",
+                    "params": {
+                        "threadId": "thread-terminal-error",
+                        "turnId": "turn-terminal-error",
+                        "itemId": "agent-terminal-error",
+                        "delta": "partial"
+                    }
+                }),
+                json!({
+                    "method": "error",
+                    "params": {
+                        "threadId": "thread-terminal-error",
+                        "turnId": "turn-terminal-error",
+                        "error": {"message": "provider failed"},
+                        "willRetry": false
+                    }
+                }),
+            ],
+        ),
+    ])
+    .await;
+    let client = AppServerClient::connect(&url)
+        .await
+        .expect("connect client");
+
+    let response =
+        submit_prompt_with_client(client, test_prompt_request(Some("thread-terminal-error")))
+            .await
+            .expect("submit prompt");
+    assert!(response.pushed_frames.is_empty());
+
+    let first_tick =
+        stream_turn_updates_via_app_server_with_timeout_and_url("thread-terminal-error", 50, &url)
+            .await
+            .expect("terminal error first stream tick");
+    assert_eq!(first_tick.frames.len(), 1);
+    assert_eq!(first_tick.frames[0].method, "item/agentMessage/delta");
+    assert_eq!(
+        first_tick.frames[0].params["delta"].as_str(),
+        Some("partial")
+    );
+    assert!(!first_tick.closed);
+
+    let terminal_tick =
+        stream_turn_updates_via_app_server_with_timeout_and_url("thread-terminal-error", 50, &url)
+            .await
+            .expect("terminal error stream tick");
+    let stored_client = take_client_for_live_turn("thread-terminal-error");
+    handle.abort();
+
+    assert_eq!(terminal_tick.frames.len(), 1);
+    assert_eq!(terminal_tick.frames[0].method, "error");
+    assert_eq!(
+        error_message_from_frames(&terminal_tick.frames).as_deref(),
+        Some("provider failed")
+    );
+    assert!(terminal_tick.closed);
+    assert!(terminal_tick.error.is_none());
+    assert!(stored_client.is_none());
+    assert_eq!(
+        scripted_call_methods(&calls).as_slice(),
+        ["initialize", "thread/resume", "turn/start"]
+    );
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
 async fn live_stream_continues_after_switching_to_other_thread_and_back() {
     let (url, _calls, handle) = spawn_scripted_app_server(vec![
         rpc_result("initialize", json!({})),
@@ -1452,6 +1687,29 @@ fn app_server_stream_ends_on_turn_completed_frame() {
 }
 
 #[test]
+fn app_server_stream_ends_on_terminal_error_but_not_retrying_error() {
+    let terminal_error = vec![AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "error": {"message": "provider failed"},
+            "willRetry": false
+        }),
+    }];
+    let retrying_error = vec![AppServerPushedFrame {
+        id: None,
+        method: "error".to_string(),
+        params: json!({
+            "error": {"message": "provider failed"},
+            "willRetry": true
+        }),
+    }];
+
+    assert!(app_server_frames_end_turn(&terminal_error));
+    assert!(!app_server_frames_end_turn(&retrying_error));
+}
+
+#[test]
 fn app_server_params_summary_keeps_context_without_prompt_text() {
     let params = turn_start_params(
         "thread-1",
@@ -1682,6 +1940,17 @@ fn turn_steer_params_preserve_text_and_keep_expected_turn() {
 }
 
 #[test]
+fn item_from_value_parses_steered() {
+    let item = item_from_value(&json!({
+        "type": "steered",
+        "id": "steered-1"
+    }))
+    .expect("steered item");
+
+    assert!(matches!(item, ThreadItem::Steered { id } if id == "steered-1"));
+}
+
+#[test]
 fn turn_steer_params_null_empty_client_message_id() {
     let params = turn_steer_params(&TurnSteerRequest {
         thread_id: "thread-1".to_string(),
@@ -1752,6 +2021,64 @@ fn app_server_frame_classifier_keeps_error_and_unknown_frames() {
         classify_app_server_frame(json!({"unexpected": true})),
         AppServerFrame::Unknown(json!({"unexpected": true}))
     );
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn pushed_frame_reader_skips_unknown_frames_until_notification() {
+    let frames = vec![
+        Ok(tokio_tungstenite::tungstenite::Message::Text(
+            json!({"unexpected": true}).to_string().into(),
+        )),
+        Ok(tokio_tungstenite::tungstenite::Message::Text(
+            json!({
+                "method": "item/agentMessage/delta",
+                "params": {
+                    "threadId": "thread-1",
+                    "turnId": "turn-1",
+                    "itemId": "agent-1",
+                    "delta": "hello"
+                }
+            })
+            .to_string()
+            .into(),
+        )),
+    ];
+    let mut stream = futures_util::stream::iter(frames);
+
+    let (frame, closed) = app_server_next_pushed_frame(&mut stream, 5)
+        .await
+        .expect("read pushed frame");
+
+    assert!(!closed);
+    assert_eq!(
+        frame,
+        Some(AppServerPushedFrame {
+            id: None,
+            method: "item/agentMessage/delta".to_string(),
+            params: json!({
+                "threadId": "thread-1",
+                "turnId": "turn-1",
+                "itemId": "agent-1",
+                "delta": "hello"
+            }),
+        })
+    );
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+#[tokio::test]
+async fn pushed_frame_reader_reports_invalid_json() {
+    let frames = vec![Ok(tokio_tungstenite::tungstenite::Message::Text(
+        "{not json".into(),
+    ))];
+    let mut stream = futures_util::stream::iter(frames);
+
+    let error = app_server_next_pushed_frame(&mut stream, 5)
+        .await
+        .expect_err("invalid JSON should fail the stream tick");
+
+    assert!(error.contains("stream returned invalid JSON"));
 }
 
 #[test]
@@ -2052,6 +2379,25 @@ fn app_server_user_message_preserves_structured_content() {
 }
 
 #[test]
+fn app_server_reasoning_summary_without_content_stays_visible() {
+    let item = item_from_value(&json!({
+        "type": "reasoning",
+        "id": "reasoning-1",
+        "summary": ["**Summary**\n\nChecked the repository state."],
+        "content": []
+    }));
+
+    assert_eq!(
+        item,
+        Some(ThreadItem::Reasoning {
+            id: "reasoning-1".to_string(),
+            summary: vec!["**Summary**\n\nChecked the repository state.".to_string()],
+            content: Vec::new(),
+        })
+    );
+}
+
+#[test]
 fn app_server_turn_uses_text_projection_but_keeps_response_items() {
     let turn = turn_from_value(&json!({
         "id": "turn-1",
@@ -2092,6 +2438,95 @@ fn app_server_turn_uses_text_projection_but_keeps_response_items() {
     assert_eq!(turn.status.as_deref(), Some("interrupted"));
     assert_eq!(turn.work_duration_ms, Some(500));
     assert_eq!(turn.items.len(), 1);
+}
+
+#[test]
+fn app_server_turn_keeps_user_messages_after_agent_as_steering_followups() {
+    let fixture: Value = serde_json::from_str(include_str!(
+        "../tests/fixtures/steer-thread-read-snapshot.json"
+    ))
+    .expect("steer replay fixture should be valid json");
+    let turn_value = fixture
+        .get("turns")
+        .and_then(Value::as_array)
+        .and_then(|turns| turns.first())
+        .expect("steer replay fixture should contain one turn");
+
+    let turn = turn_from_value(turn_value).expect("turn");
+
+    assert_eq!(turn.user_message.as_deref(), Some("generate long poem"));
+    assert_eq!(turn.items.len(), 4);
+    assert!(matches!(
+        &turn.items[0],
+        ThreadItem::AgentMessage { id, .. } if id == "item-57"
+    ));
+    assert!(matches!(
+        &turn.items[1],
+        ThreadItem::UserMessage { id, content, .. }
+            if id == "item-58" && user_input_text(content) == "stop"
+    ));
+    assert!(matches!(
+        &turn.items[2],
+        ThreadItem::UserMessage { id, content, .. }
+            if id == "item-59" && user_input_text(content) == "stop again"
+    ));
+    assert!(matches!(
+        &turn.items[3],
+        ThreadItem::AgentMessage { id, .. } if id == "item-60"
+    ));
+}
+
+#[test]
+fn app_server_steering_turn_keeps_restore_message_id_and_visible_content() {
+    let turn = turn_from_value(&json!({
+        "id": "turn-2",
+        "status": "running",
+        "durationMs": 1_250,
+        "items": [
+            {
+                "type": "steeringUserMessage",
+                "id": "steer-1",
+                "restoreMessage": {"id": "restore-1"},
+                "input": [
+                    {"type": "text", "text": "continue from here"},
+                    {"type": "image", "url": "https://example.com/steer.png"}
+                ],
+                "attachments": []
+            },
+            {
+                "type": "agentMessage",
+                "id": "agent-1",
+                "text": "done"
+            }
+        ]
+    }))
+    .expect("turn");
+
+    assert_eq!(turn.user_message, None);
+    assert_eq!(turn.user_inputs, Vec::<UserInput>::new());
+    assert!(matches!(
+        &turn.items[0],
+        ThreadItem::SteeringUserMessage {
+            id,
+            restore_message_id,
+            content,
+        } if id == "steer-1"
+            && restore_message_id == "restore-1"
+            && content == &vec![
+                UserInput::Text {
+                    text: "continue from here".to_string(),
+                    text_elements: Vec::new(),
+                },
+                UserInput::Image {
+                    url: "https://example.com/steer.png".to_string(),
+                    detail: None,
+                },
+            ]
+    ));
+    assert!(matches!(
+        &turn.items[1],
+        ThreadItem::AgentMessage { id, text, .. } if id == "agent-1" && text == "done"
+    ));
 }
 
 #[test]
@@ -2155,10 +2590,12 @@ fn app_server_file_change_accepts_v2_array_changes() {
                 && entries[0].change_type == "update"
                 && entries[0].additions == 1
                 && entries[0].deletions == 1
+                && entries[0].diff.as_deref() == Some("--- a/src/lib.rs\n+++ b/src/lib.rs\n-old\n+new\n")
                 && entries[1].path == "/repo/src/new.rs"
                 && entries[1].change_type == "add"
                 && entries[1].additions == 1
                 && entries[1].deletions == 0
+                && entries[1].diff.as_deref() == Some("+++ b/src/new.rs\n+created\n")
     ));
 }
 

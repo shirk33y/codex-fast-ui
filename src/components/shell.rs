@@ -3,7 +3,7 @@ use crate::components::composer::{
     estimate_context_usage, Composer, ComposerPopupSelect, PromptSubmission, SelectChoice,
 };
 use crate::types::{
-    ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
+    user_input_text, ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
     PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn,
 };
 use dioxus::html::Key;
@@ -115,6 +115,7 @@ pub fn AppShell(
         new_chat_active,
         selected_project_cwd.as_deref(),
     );
+    let stop_turn_for_escape = stop_turn.clone();
     let status_now_ms = use_signal(now_millis);
     #[cfg(target_arch = "wasm32")]
     let _status_time_refresh = use_hook({
@@ -136,7 +137,7 @@ pub fn AppShell(
             class: "flex h-screen bg-page text-ink",
             onkeydown: move |event| {
                 if event.key() == Key::Escape {
-                    if let Some(action) = stop_turn.clone() {
+                    if let Some(action) = stop_turn_for_escape.clone() {
                         event.prevent_default();
                         on_stop_turn.call(action);
                     }
@@ -175,23 +176,6 @@ pub fn AppShell(
                                     span { "{thread_status}" }
                                 }
                             }
-                            if let Some(stop_action) = stop_turn.clone() {
-                                button {
-                                    class: "inline-flex shrink-0 items-center gap-1 rounded-md border border-line-soft px-2 py-1 text-xs text-muted hover:border-line hover:bg-panel-soft hover:text-ink",
-                                    type: "button",
-                                    aria_label: "Stop response",
-                                    title: "Stop response (Esc)",
-                                    "data-testid": "stop-turn-button",
-                                    onclick: move |_| on_stop_turn.call(stop_action.clone()),
-                                    svg {
-                                        class: "size-3.5",
-                                        view_box: "0 0 20 20",
-                                        fill: "currentColor",
-                                        rect { x: "5", y: "5", width: "10", height: "10", rx: "1.5" }
-                                    }
-                                    span { "Stop" }
-                                }
-                            }
                         }
                     }
                 }
@@ -220,10 +204,12 @@ pub fn AppShell(
                                     disabled: composer_disabled,
                                     status: composer_status.clone(),
                                     error: composer_error.clone(),
+                                    stop_turn: stop_turn.clone(),
                                     on_select_model,
                                     on_select_effort,
                                     on_prompt_change: on_composer_prompt_change,
                                     on_submit_prompt,
+                                    on_stop_turn,
                                 }
                                 if new_chat_active && !project_choices.is_empty() {
                                     ProjectSelector {
@@ -311,10 +297,12 @@ pub fn AppShell(
                                 disabled: composer_disabled,
                                 status: composer_status,
                                 error: composer_error,
+                                stop_turn: stop_turn.clone(),
                                 on_select_model,
                                 on_select_effort,
                                 on_prompt_change: on_composer_prompt_change,
                                 on_submit_prompt,
+                                on_stop_turn,
                             }
                         }
                     }
@@ -610,6 +598,12 @@ pub(crate) fn stop_turn_action(
     if turn_id.is_empty() {
         return None;
     }
+    if turn.status.as_deref().is_some_and(is_terminal_turn_status) {
+        return None;
+    }
+    if turn.active_started_at_ms.is_none() && turn.work_duration_ms.is_some() {
+        return None;
+    }
     let active = turn.active_started_at_ms.is_some()
         || turn.status.as_deref().is_some_and(is_interruptible_status)
         || thread_status.is_some_and(is_interruptible_status);
@@ -736,7 +730,13 @@ fn TurnView(
     thread_status: Option<String>,
     current_time_ms: i64,
 ) -> Element {
-    let has_user_turn = turn.user_message.is_some() || !turn.user_inputs.is_empty();
+    let has_inline_user_message = turn_has_inline_user_message(&turn);
+    let has_steering_message = turn_has_steering_message(&turn);
+    let turn_items = turn_display_items(&turn);
+    let has_user_turn = turn.user_message.is_some()
+        || !turn.user_inputs.is_empty()
+        || has_inline_user_message
+        || has_steering_message;
     let navigation_key = if has_user_turn {
         turn_navigation_key(&turn, turn_index)
     } else {
@@ -761,13 +761,13 @@ fn TurnView(
             "data-role": "turn",
             "data-user-turn": "{has_user_turn}",
             "data-content-search-unit-key": "{navigation_key}",
-            if turn.user_message.is_some() || !turn.user_inputs.is_empty() {
+            if (turn.user_message.is_some() || !turn.user_inputs.is_empty()) && !has_inline_user_message {
                 crate::render::UserMessageView {
                     text: turn.user_message.clone().unwrap_or_default(),
                     content: turn.user_inputs.clone(),
                 }
             }
-            for (item_index, item) in turn.items.iter().cloned().enumerate() {
+            for (item_index, item) in turn_items.into_iter().enumerate() {
                 TurnItemView {
                     key: "{thread_item_key(&item, item_index)}",
                     item,
@@ -785,34 +785,142 @@ fn TurnView(
     }
 }
 
+fn turn_has_steering_message(turn: &Turn) -> bool {
+    let mut seen_agent_message = false;
+    turn.items.iter().any(|item| {
+        if is_steering_followup_item(item, seen_agent_message) {
+            return true;
+        }
+        if matches!(item, ThreadItem::AgentMessage { .. }) {
+            seen_agent_message = true;
+        }
+        false
+    })
+}
+
+fn turn_has_inline_user_message(turn: &Turn) -> bool {
+    for item in &turn.items {
+        if matches!(item, ThreadItem::AgentMessage { .. }) {
+            return false;
+        }
+        if matches!(item, ThreadItem::UserMessage { .. }) {
+            return true;
+        }
+    }
+    false
+}
+
+fn turn_display_items(turn: &Turn) -> Vec<ThreadItem> {
+    let mut normal_items = Vec::with_capacity(turn.items.len());
+    let mut steering_items = Vec::new();
+    let mut seen_agent_message = false;
+    let mut inferred_plain_steering = false;
+    let mut has_explicit_steered_marker = false;
+    let mut has_explicit_steering_message = false;
+    for item in &turn.items {
+        if matches!(item, ThreadItem::Steered { .. }) {
+            has_explicit_steered_marker = true;
+        }
+        if matches!(item, ThreadItem::SteeringUserMessage { .. }) {
+            has_explicit_steering_message = true;
+        }
+        if is_steering_followup_item(item, seen_agent_message) {
+            if matches!(item, ThreadItem::UserMessage { .. }) {
+                inferred_plain_steering = true;
+            }
+            steering_items.push(item.clone());
+        } else {
+            if matches!(item, ThreadItem::AgentMessage { .. }) {
+                seen_agent_message = true;
+            }
+            normal_items.push(item.clone());
+        }
+    }
+    if inferred_plain_steering && !has_explicit_steered_marker {
+        steering_items.push(ThreadItem::Steered {
+            id: turn
+                .turn_id
+                .as_deref()
+                .map(|turn_id| format!("inferred-steered:{turn_id}"))
+                .unwrap_or_else(|| "inferred-steered".to_string()),
+        });
+    }
+    if has_explicit_steering_message {
+        steering_items.retain(|item| !matches!(item, ThreadItem::Steered { .. }));
+        remove_plain_steering_duplicates(&mut steering_items);
+    }
+    normal_items.extend(steering_items);
+    normal_items
+}
+
+fn remove_plain_steering_duplicates(items: &mut Vec<ThreadItem>) {
+    let explicit_steering_texts = items
+        .iter()
+        .filter_map(|item| match item {
+            ThreadItem::SteeringUserMessage { content, .. } => {
+                let text = user_input_text(content);
+                (!text.trim().is_empty()).then_some(text)
+            }
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+
+    items.retain(|item| match item {
+        ThreadItem::UserMessage { content, .. } => {
+            let text = user_input_text(content);
+            text.trim().is_empty()
+                || !explicit_steering_texts
+                    .iter()
+                    .any(|existing| existing == &text)
+        }
+        _ => true,
+    });
+}
+
+fn is_steering_followup_item(item: &ThreadItem, seen_agent_message: bool) -> bool {
+    matches!(
+        item,
+        ThreadItem::SteeringUserMessage { .. } | ThreadItem::Steered { .. }
+    ) || (seen_agent_message && matches!(item, ThreadItem::UserMessage { .. }))
+}
+
 #[component]
 fn TurnItemView(item: ThreadItem, active_elapsed_ms: Option<i64>) -> Element {
     crate::render::render_item_with_timing(&item, active_elapsed_ms)
 }
 
 fn turn_key(turn: &Turn, index: usize) -> String {
-    turn.turn_id
-        .as_deref()
-        .filter(|id| !id.trim().is_empty())
+    turn_restore_message_id(turn)
+        .or_else(|| turn.turn_id.as_deref().filter(|id| !id.trim().is_empty()))
         .map(|id| format!("turn:{id}"))
         .unwrap_or_else(|| format!("turn-index:{index}"))
 }
 
 fn turn_navigation_key(turn: &Turn, index: usize) -> String {
-    turn.turn_id
-        .as_deref()
-        .filter(|id| !id.trim().is_empty())
+    turn_restore_message_id(turn)
+        .or_else(|| turn.turn_id.as_deref().filter(|id| !id.trim().is_empty()))
         .map(|id| format!("user-turn:{id}"))
         .unwrap_or_else(|| format!("user-turn-index:{index}"))
+}
+
+fn turn_restore_message_id(turn: &Turn) -> Option<&str> {
+    turn.items.iter().rev().find_map(|item| match item {
+        ThreadItem::SteeringUserMessage {
+            restore_message_id, ..
+        } => Some(restore_message_id.as_str()),
+        _ => None,
+    })
 }
 
 fn pending_request_key(request: &PendingAppRequest) -> String {
     format!("pending:{}:{}", request.method, request.request_id)
 }
 
-fn thread_item_key(item: &ThreadItem, index: usize) -> String {
+pub(crate) fn thread_item_key(item: &ThreadItem, index: usize) -> String {
     let item_id = match item {
         ThreadItem::UserMessage { id, .. }
+        | ThreadItem::SteeringUserMessage { id, .. }
+        | ThreadItem::Steered { id }
         | ThreadItem::HookPrompt { id, .. }
         | ThreadItem::AgentMessage { id, .. }
         | ThreadItem::Reasoning { id, .. }
@@ -835,7 +943,11 @@ fn thread_item_key(item: &ThreadItem, index: usize) -> String {
     };
     item_id
         .filter(|id| !id.trim().is_empty())
-        .map(|id| format!("item:{id}"))
+        .map(|id| match item {
+            ThreadItem::SteeringUserMessage { .. } => format!("item:steering:{id}"),
+            ThreadItem::Steered { .. } => format!("item:steered:{id}"),
+            _ => format!("item:{id}"),
+        })
         .unwrap_or_else(|| format!("item-index:{index}"))
 }
 
@@ -937,6 +1049,13 @@ fn is_interruptible_status(status: &str) -> bool {
             | "waiting_for_approval"
             | "waiting on input"
             | "waiting_on_input"
+    )
+}
+
+fn is_terminal_turn_status(status: &str) -> bool {
+    matches!(
+        normalized_status_key(status).as_str(),
+        "completed" | "complete" | "failed" | "interrupted" | "cancelled" | "canceled"
     )
 }
 

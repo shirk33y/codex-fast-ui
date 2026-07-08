@@ -66,6 +66,8 @@ pub struct FileChangeEntry {
     pub change_type: String,
     pub additions: usize,
     pub deletions: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diff: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -257,6 +259,14 @@ pub enum ThreadItem {
         id: String,
         client_id: Option<String>,
         content: Vec<UserInput>,
+    },
+    SteeringUserMessage {
+        id: String,
+        restore_message_id: String,
+        content: Vec<UserInput>,
+    },
+    Steered {
+        id: String,
     },
     HookPrompt {
         id: String,

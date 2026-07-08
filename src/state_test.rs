@@ -192,6 +192,7 @@ fn patch_apply_end_becomes_human_file_change_label() {
                 change_type: "add".to_string(),
                 additions: 1,
                 deletions: 0,
+                diff: None,
             }],
         })
     );

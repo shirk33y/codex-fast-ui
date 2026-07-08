@@ -26,6 +26,13 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
             let text = user_input_text(content);
             rsx! { UserMessageView { text: text.clone(), content: content.clone() } }
         }
+        ThreadItem::SteeringUserMessage { content, .. } => {
+            let text = user_input_text(content);
+            rsx! { UserMessageView { text: text.clone(), content: content.clone() } }
+        }
+        ThreadItem::Steered { .. } => {
+            rsx! { SteeredConversationView {} }
+        }
         ThreadItem::HookPrompt { fragments, .. } => {
             rsx! { HookPromptView { fragments: fragments.clone() } }
         }
@@ -67,6 +74,9 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
             tool,
             status,
             arguments,
+            app_context,
+            mcp_app_resource_uri,
+            plugin_id,
             result,
             error,
             duration_ms,
@@ -77,6 +87,9 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
                 tool: tool.clone(),
                 arguments: arguments.clone(),
                 status: status.clone(),
+                app_context: app_context.clone(),
+                mcp_app_resource_uri: mcp_app_resource_uri.clone(),
+                plugin_id: plugin_id.clone(),
                 result: result.as_ref().map(mcp_result_display_text),
                 error: error.as_ref().map(mcp_error_display_text),
                 duration_ms: *duration_ms,
