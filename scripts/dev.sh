@@ -205,7 +205,7 @@ if ! flock -n "$lock_fd"; then
     printf ' pid=%s' "$(cat "$pid_file" 2>/dev/null || true)"
   fi
   printf '\n'
-  printf 'stop the existing server before starting another one: scripts/stop-stale-dioxus.sh\n' >&2
+  printf 'stop the existing server before starting another one: scripts/stop-stale-dioxus.sh --dev\n' >&2
   exit 75
 fi
 printf '%s\n' "$$" >"$pid_file"
@@ -219,7 +219,7 @@ case "$mode" in
   web)
     log_file=".tmp/dev-web.log"
     : >"$log_file"
-    run_without_dev_lock scripts/stop-stale-dioxus.sh
+    run_without_dev_lock scripts/stop-stale-dioxus.sh --dev
     printf 'codex-fast-ui web UI: %s\n' "$web_url"
     if [[ -n "$event_trace_file" ]]; then
       setup_event_trace

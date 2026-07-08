@@ -72,6 +72,7 @@ fn run_e2e(args: Vec<String>) -> Result<()> {
     }
     if build {
         build_e2e_bundle(&repo_root, &dx_target_dir, &bundle_root, &log_dir)?;
+        write_bundle_stamp(&bundle_web_dir)?;
     }
     ensure_server_bundle(&bundle_web_dir)?;
 
@@ -181,6 +182,11 @@ fn ensure_server_bundle(bundle_web_dir: &Path) -> Result<()> {
     if !autoscroll.is_file() {
         return Err(format!("missing browser support asset: {}", autoscroll.display()).into());
     }
+    Ok(())
+}
+
+fn write_bundle_stamp(bundle_web_dir: &Path) -> Result<()> {
+    fs::write(bundle_web_dir.join(".bundle-stamp"), b"ok\n")?;
     Ok(())
 }
 

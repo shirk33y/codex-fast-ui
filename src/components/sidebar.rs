@@ -207,7 +207,7 @@ pub fn Sidebar(
 }
 
 pub(crate) fn sidebar_class() -> &'static str {
-    "relative isolate hidden h-screen w-[294px] shrink-0 flex-col overflow-y-auto border-r border-sidebar-line bg-sidebar text-sidebar-ink lg:flex"
+    "cfu-sidebar-scroll relative isolate hidden h-screen w-[294px] shrink-0 flex-col overflow-y-auto border-r border-sidebar-line bg-sidebar text-sidebar-ink lg:flex"
 }
 
 pub(crate) fn sidebar_background_class() -> &'static str {
@@ -369,9 +369,9 @@ fn ThreadRow(
     on_archive_thread: EventHandler<String>,
 ) -> Element {
     let row_class = if selected {
-        "group relative h-8 rounded-lg bg-sidebar-active text-sm text-sidebar-ink"
+        "group relative h-8 rounded-lg bg-sidebar-active text-sm text-sidebar-ink [container-type:inline-size]"
     } else {
-        "group relative h-8 rounded-lg text-sm text-sidebar-ink hover:bg-sidebar-hover"
+        "group relative h-8 rounded-lg text-sm text-sidebar-ink hover:bg-sidebar-hover [container-type:inline-size]"
     };
 
     let age = relative_time_at(thread.updated_at, current_time);
@@ -394,7 +394,7 @@ fn ThreadRow(
                     span { class: "cfu-delayed-spinner size-3 shrink-0 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin" }
                 } else if !age.is_empty() {
                     div {
-                        class: "shrink-0 text-xs tabular-nums text-sidebar-muted group-hover:hidden group-focus-within:hidden",
+                        class: "w-8 shrink-0 overflow-hidden text-right text-xs tabular-nums text-sidebar-muted group-hover:hidden group-focus-within:hidden @max-[11rem]:hidden",
                         "data-testid": "sidebar-thread-relative-time",
                         "{age}"
                     }

@@ -2,6 +2,7 @@ use super::sidebar::{dom_id_suffix, ConversationActionsMenu, Sidebar};
 use crate::components::composer::{
     estimate_context_usage, Composer, ComposerPopupSelect, PromptSubmission, SelectChoice,
 };
+use crate::platform;
 use crate::types::{
     user_input_text, ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
     PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn,
@@ -133,6 +134,9 @@ pub fn AppShell(
         selected_project_cwd.as_deref(),
     );
     let stop_turn_for_escape = stop_turn.clone();
+    let mut file_drag_visible = use_signal(|| false);
+    let mut file_drag_canceled = use_signal(|| false);
+    let file_drag_visible_now = file_drag_visible();
     let status_now_ms = use_signal(now_millis);
     #[cfg(target_arch = "wasm32")]
     let _status_time_refresh = use_hook({
@@ -152,8 +156,54 @@ pub fn AppShell(
     rsx! {
         div {
             class: "flex h-screen bg-page text-ink",
+            ondragenter: move |event| {
+                if !platform::drag_event_has_files(&event) {
+                    return;
+                }
+                event.prevent_default();
+                if file_drag_canceled() {
+                    return;
+                }
+                platform::set_file_drop_canceled(false);
+                file_drag_visible.set(true);
+            },
+            ondragover: move |event| {
+                if !platform::drag_event_has_files(&event) {
+                    return;
+                }
+                event.prevent_default();
+                if !file_drag_canceled() {
+                    file_drag_visible.set(true);
+                }
+            },
+            ondragleave: move |event| {
+                if !platform::drag_event_has_files(&event) {
+                    return;
+                }
+                event.prevent_default();
+                if platform::drag_event_left_window(&event) {
+                    file_drag_visible.set(false);
+                    file_drag_canceled.set(false);
+                    platform::set_file_drop_canceled(false);
+                }
+            },
+            ondrop: move |event| {
+                if !platform::drag_event_has_files(&event) {
+                    return;
+                }
+                event.prevent_default();
+                file_drag_visible.set(false);
+                file_drag_canceled.set(false);
+            },
             onkeydown: move |event| {
                 if event.key() == Key::Escape {
+                    if file_drag_visible() {
+                        event.prevent_default();
+                        file_drag_visible.set(false);
+                        file_drag_canceled.set(true);
+                        platform::set_file_drop_canceled(true);
+                        return;
+                    }
                     if let Some(action) = stop_turn_for_escape.clone() {
                         event.prevent_default();
                         on_stop_turn.call(action);
@@ -220,11 +270,18 @@ pub fn AppShell(
                                         status: composer_status.clone(),
                                         error: composer_error.clone(),
                                         stop_turn: stop_turn.clone(),
+                                        file_drag_visible: file_drag_visible_now,
                                         on_select_model,
                                         on_select_effort,
                                         on_prompt_change: on_composer_prompt_change,
                                         on_submit_prompt,
                                         on_stop_turn,
+                                        on_file_drag_visible_change: move |visible| {
+                                            file_drag_visible.set(visible);
+                                            if !visible {
+                                                file_drag_canceled.set(false);
+                                            }
+                                        },
                                     }
                                     if new_chat_active && !project_choices.is_empty() {
                                         ProjectSelector {
@@ -299,11 +356,18 @@ pub fn AppShell(
                                     status: composer_status,
                                     error: composer_error,
                                     stop_turn: stop_turn.clone(),
+                                    file_drag_visible: file_drag_visible_now,
                                     on_select_model,
                                     on_select_effort,
                                     on_prompt_change: on_composer_prompt_change,
                                     on_submit_prompt,
                                     on_stop_turn,
+                                    on_file_drag_visible_change: move |visible| {
+                                        file_drag_visible.set(visible);
+                                        if !visible {
+                                            file_drag_canceled.set(false);
+                                        }
+                                    },
                                 }
                             }
                         }
@@ -393,7 +457,7 @@ fn header_actions_menu_position_class() -> &'static str {
 }
 
 fn conversation_body_class() -> &'static str {
-    "relative min-h-0 flex-1 overflow-hidden"
+    "cfu-conversation-body relative min-h-0 flex-1 overflow-hidden"
 }
 
 fn conversation_scroll_class() -> &'static str {

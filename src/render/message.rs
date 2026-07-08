@@ -29,10 +29,12 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
     } else {
         text.clone()
     };
+    let copy_text = text.clone();
+    let mut copied = use_signal(|| false);
 
     rsx! {
         article { class: "flex justify-end py-1.5 px-4", "data-role": "user", "data-testid": "user-message",
-            div { class: "flex max-w-[78%] flex-col items-end gap-2",
+            div { class: "cfu-user-message-shell flex max-w-[78%] flex-col items-end gap-2",
                 if !attachments.is_empty() {
                     div { class: "flex max-w-full flex-wrap justify-end gap-2", "data-testid": "user-attachments",
                         for (attachment_index, attachment) in attachments.into_iter().enumerate() {
@@ -46,28 +48,48 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
                     }
                 }
                 if !text.trim().is_empty() {
-                    div { class: "rounded-2xl bg-user-bubble px-3 py-1.5 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
-                        div { class: "whitespace-pre-wrap break-words", "{display_text}" }
-                        if collapsible {
+                    div { class: "flex max-w-full flex-col items-end",
+                        div { class: "rounded-2xl bg-user-bubble px-3 py-1.5 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
+                            div { class: "whitespace-pre-wrap break-words", "{display_text}" }
+                            if collapsible {
+                                button {
+                                    class: "mt-1 inline-flex items-center gap-1 text-sm text-muted hover:text-ink",
+                                    type: "button",
+                                    "data-testid": "user-message-toggle",
+                                    onclick: move |_| {
+                                        let next = !expanded();
+                                        expanded.set(next);
+                                    },
+                                    if expanded() {
+                                        "Show less"
+                                    } else {
+                                        "Show more"
+                                    }
+                                    svg {
+                                        class: if expanded() { "size-3 rotate-180" } else { "size-3" },
+                                        view_box: "0 0 20 20",
+                                        fill: "currentColor",
+                                        path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
+                                    }
+                                }
+                            }
+                        }
+                        div { class: "cfu-user-message-actions",
                             button {
-                                class: "mt-1 inline-flex items-center gap-1 text-sm text-muted hover:text-ink",
+                                class: if copied() { "cfu-message-copy is-copied" } else { "cfu-message-copy" },
                                 type: "button",
-                                "data-testid": "user-message-toggle",
+                                title: if copied() { "Copied" } else { "Copy" },
+                                "aria-label": if copied() { "Copied" } else { "Copy message" },
+                                "data-testid": "user-message-copy",
                                 onclick: move |_| {
-                                    let next = !expanded();
-                                    expanded.set(next);
+                                    crate::platform::copy_text(copy_text.clone());
+                                    copied.set(true);
+                                    spawn(async move {
+                                        copy_checkmark_delay().await;
+                                        copied.set(false);
+                                    });
                                 },
-                                if expanded() {
-                                    "Show less"
-                                } else {
-                                    "Show more"
-                                }
-                                svg {
-                                    class: if expanded() { "size-3 rotate-180" } else { "size-3" },
-                                    view_box: "0 0 20 20",
-                                    fill: "currentColor",
-                                    path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
-                                }
+                                CopyGlyph { copied: copied() }
                             }
                         }
                     }
@@ -86,6 +108,38 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
 fn attachment_key(attachment: &AttachmentPreview, index: usize) -> String {
     let source = attachment.source.as_deref().unwrap_or_default();
     format!("attachment:{index}:{}:{source}", attachment.label)
+}
+
+#[component]
+fn CopyGlyph(copied: bool) -> Element {
+    if copied {
+        rsx! {
+            svg {
+                class: "cfu-copy-check",
+                view_box: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                stroke_width: "2",
+                stroke_linecap: "round",
+                stroke_linejoin: "round",
+                path { d: "M20 6 9 17l-5-5" }
+            }
+        }
+    } else {
+        rsx! {
+            svg {
+                class: "cfu-copy-icon",
+                view_box: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                stroke_width: "2",
+                stroke_linecap: "round",
+                stroke_linejoin: "round",
+                rect { x: "9", y: "9", width: "13", height: "13", rx: "2", ry: "2" }
+                path { d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" }
+            }
+        }
+    }
 }
 
 pub fn user_message_attachments(content: &[UserInput]) -> Vec<AttachmentPreview> {
@@ -163,10 +217,22 @@ pub fn AgentMessageView(text: String, _phase: Option<String>) -> Element {
 
     rsx! {
         article { class: "py-1.5 px-4",
-            div {
-                class: MARKDOWN_CLASS,
-                dangerous_inner_html: "{html}"
+            MarkdownHtmlView {
+                html,
+                class: MARKDOWN_CLASS.to_string(),
             }
+        }
+    }
+}
+
+#[component]
+pub fn MarkdownHtmlView(html: String, class: String) -> Element {
+    use_markdown_copy_handler();
+
+    rsx! {
+        div {
+            class,
+            dangerous_inner_html: "{html}"
         }
     }
 }
@@ -202,7 +268,148 @@ pub fn render_markdown(text: &str) -> String {
     let mut plugins = comrak::options::Plugins::default();
     plugins.render.codefence_syntax_highlighter = Some(syntax_highlighter);
 
-    comrak::markdown_to_html_with_plugins(text, &options, &plugins)
+    let html = comrak::markdown_to_html_with_plugins(text, &options, &plugins);
+    enhance_markdown_html(&html)
+}
+
+fn enhance_markdown_html(html: &str) -> String {
+    enhance_tables(&enhance_code_blocks(html))
+}
+
+fn enhance_code_blocks(html: &str) -> String {
+    let mut output = String::with_capacity(html.len());
+    let mut cursor = 0;
+    while let Some(relative_start) = html[cursor..].find("<pre") {
+        let start = cursor + relative_start;
+        let Some(pre_tag_end) = html[start..].find('>').map(|offset| start + offset) else {
+            break;
+        };
+        let code_start = pre_tag_end + 1;
+        if !html[code_start..].starts_with("<code") {
+            output.push_str(&html[cursor..=pre_tag_end]);
+            cursor = code_start;
+            continue;
+        }
+        let Some(relative_end) = html[code_start..].find("</code></pre>") else {
+            break;
+        };
+        let end = code_start + relative_end + "</code></pre>".len();
+        output.push_str(&html[cursor..start]);
+        output.push_str(r#"<div class="cfu-code-wrap">"#);
+        if let Some(language) = extract_attr_value(&html[start..=pre_tag_end], "lang") {
+            output.push_str(r#"<span class="cfu-code-language">"#);
+            output.push_str(&escape_html_text(&language));
+            output.push_str("</span>");
+        }
+        output.push_str(CODE_COPY_BUTTON_HTML);
+        output.push_str(&html[start..end]);
+        output.push_str("</div>");
+        cursor = end;
+    }
+    output.push_str(&html[cursor..]);
+    output
+}
+
+fn enhance_tables(html: &str) -> String {
+    let mut output = String::with_capacity(html.len());
+    let mut cursor = 0;
+    while let Some(relative_start) = html[cursor..].find("<table") {
+        let start = cursor + relative_start;
+        let Some(relative_end) = html[start..].find("</table>") else {
+            break;
+        };
+        let end = start + relative_end + "</table>".len();
+        output.push_str(&html[cursor..start]);
+        output.push_str(r#"<div class="cfu-table-copy-wrap">"#);
+        output.push_str(TABLE_COPY_BUTTON_HTML);
+        output.push_str(&html[start..end]);
+        output.push_str("</div>");
+        cursor = end;
+    }
+    output.push_str(&html[cursor..]);
+    output
+}
+
+const CODE_COPY_BUTTON_HTML: &str = r#"<button class="cfu-code-copy" type="button" aria-label="Copy code" title="Copy" data-cfu-copy-kind="code"><svg class="cfu-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="cfu-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></button>"#;
+
+const TABLE_COPY_BUTTON_HTML: &str = r#"<button class="cfu-table-copy" type="button" aria-label="Copy table" title="Copy table" data-cfu-copy-kind="table"><span class="cfu-copy-label">Copy table</span><svg class="cfu-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="cfu-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></button>"#;
+
+fn extract_attr_value(tag: &str, name: &str) -> Option<String> {
+    let needle = format!(r#"{name}=""#);
+    let start = tag.find(&needle)? + needle.len();
+    let end = tag[start..].find('"')? + start;
+    Some(tag[start..end].to_string())
+}
+
+fn escape_html_text(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
+#[cfg(target_arch = "wasm32")]
+fn use_markdown_copy_handler() {
+    use_effect(move || {
+        let _ = dioxus::document::eval(
+            "if (!window.__cfuMarkdownCopyHandlerInstalled) {
+                window.__cfuMarkdownCopyHandlerInstalled = true;
+                const copiedTimers = new WeakMap();
+                const tableText = table => Array.from(table.rows || [])
+                    .map(row => Array.from(row.cells || [])
+                        .map(cell => (cell.innerText || '').trim())
+                        .join('\\t'))
+                    .join('\\n');
+                const setCopied = button => {
+                    button.classList.add('is-copied');
+                    button.setAttribute('aria-label', 'Copied');
+                    button.setAttribute('title', 'Copied');
+                    const previousTimer = copiedTimers.get(button);
+                    if (previousTimer) clearTimeout(previousTimer);
+                    copiedTimers.set(button, setTimeout(() => {
+                        button.classList.remove('is-copied');
+                        const label = button.dataset.cfuCopyKind === 'table' ? 'Copy table' : 'Copy code';
+                        button.setAttribute('aria-label', label);
+                        button.setAttribute('title', button.dataset.cfuCopyKind === 'table' ? 'Copy table' : 'Copy');
+                    }, 2000));
+                };
+                document.addEventListener('click', async event => {
+                    const button = event.target?.closest?.('[data-cfu-copy-kind]');
+                    if (!button) return;
+                    const kind = button.dataset.cfuCopyKind;
+                    let text = '';
+                    if (kind === 'code') {
+                        text = button.closest('.cfu-code-wrap')?.querySelector('pre code')?.innerText || '';
+                    } else if (kind === 'table') {
+                        const table = button.closest('.cfu-table-copy-wrap')?.querySelector('table');
+                        text = table ? tableText(table) : '';
+                    }
+                    if (!text.trim()) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        setCopied(button);
+                    } catch (error) {
+                        console.warn('clipboard copy failed', error);
+                    }
+                }, true);
+            }",
+        );
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn use_markdown_copy_handler() {}
+
+#[cfg(target_arch = "wasm32")]
+async fn copy_checkmark_delay() {
+    gloo_timers::future::TimeoutFuture::new(2_000).await;
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+async fn copy_checkmark_delay() {
+    tokio::time::sleep(std::time::Duration::from_millis(2_000)).await;
 }
 
 pub fn render_markdown_cached(text: &str) -> String {

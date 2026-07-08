@@ -28,8 +28,9 @@ pub fn ReasoningView(summary: Vec<String>, content: Vec<String>) -> Element {
                     }
                     span { "{label}" }
                 }
-                div { class: content_class,
-                    dangerous_inner_html: "{html}"
+                crate::render::message::MarkdownHtmlView {
+                    html,
+                    class: content_class,
                 }
             }
         }
@@ -99,8 +100,9 @@ pub fn PlanView(text: String) -> Element {
                     }
                     span { "Plan" }
                 }
-                div { class: content_class,
-                    dangerous_inner_html: "{html}"
+                crate::render::message::MarkdownHtmlView {
+                    html,
+                    class: content_class,
                 }
             }
         }

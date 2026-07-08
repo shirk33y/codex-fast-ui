@@ -35,18 +35,18 @@ pub fn Composer(
     status: Option<String>,
     error: Option<String>,
     stop_turn: Option<crate::components::shell::StopTurnAction>,
+    file_drag_visible: bool,
     on_select_model: EventHandler<String>,
     on_select_effort: EventHandler<String>,
     on_prompt_change: EventHandler<String>,
     on_submit_prompt: EventHandler<PromptSubmission>,
     on_stop_turn: EventHandler<crate::components::shell::StopTurnAction>,
+    on_file_drag_visible_change: EventHandler<bool>,
 ) -> Element {
     let mut attachment_drafts = use_signal(Vec::<AttachmentDraft>::new);
     let mut preview_attachment = use_signal(|| None::<AttachmentPreview>);
     let mut active_draft_key = use_signal(|| draft_key.clone());
-    let mut drag_overlay_visible = use_signal(|| false);
     let mut attach_menu_open = use_signal(|| false);
-    use_document_file_drag_overlay(drag_overlay_visible);
     use_outside_dismiss(
         "composer-attach-menu".to_string(),
         attach_menu_open,
@@ -54,6 +54,9 @@ pub fn Composer(
             attach_menu_open.set(false);
         },
     );
+    use_effect(|| {
+        platform::ensure_file_drag_overlay_listeners();
+    });
     use_effect({
         let draft_key = draft_key.clone();
         move || {
@@ -75,24 +78,29 @@ pub fn Composer(
     let status_message = composer_status_message(status.as_deref());
     let prompt_for_enter = current_text.clone();
     let prompt_for_click = current_text.clone();
+    let drag_overlay_class = drag_overlay_class(file_drag_visible);
 
     rsx! {
         div {
             class: "space-y-1.5",
             "data-testid": "composer",
             "data-cfu-sending": if sending { "true" } else { "false" },
-            if drag_overlay_visible() {
-                div {
-                    class: "{drag_overlay_class()}",
-                    "data-testid": "composer-drag-overlay",
-                    ondragover: move |event| event.prevent_default(),
-                    ondrop: move |event| {
-                        event.prevent_default();
-                        drag_overlay_visible.set(false);
-                        append_attachment_files(event.files(), attachment_drafts, false);
-                    },
-                    div { "Drop files here" }
-                }
+            div {
+                class: "{drag_overlay_class}",
+                "data-testid": "composer-drag-overlay",
+                ondragover: move |event| event.prevent_default(),
+                ondrop: move |event| {
+                    event.prevent_default();
+                    if platform::file_drop_canceled() {
+                        platform::set_file_drop_canceled(false);
+                        on_file_drag_visible_change.call(false);
+                        return;
+                    }
+                    append_dropped_attachment_files(event, attachment_drafts);
+                    platform::set_file_drop_canceled(false);
+                    on_file_drag_visible_change.call(false);
+                },
+                div { "Drop files here" }
             }
             if let Some(error) = error {
                 div { class: "flex items-center justify-between gap-3 px-1 text-xs",
@@ -111,7 +119,14 @@ pub fn Composer(
                 ondragover: move |event| event.prevent_default(),
                 ondrop: move |event| {
                     event.prevent_default();
-                    append_attachment_files(event.files(), attachment_drafts, false);
+                    if platform::file_drop_canceled() {
+                        platform::set_file_drop_canceled(false);
+                        on_file_drag_visible_change.call(false);
+                        return;
+                    }
+                    append_dropped_attachment_files(event, attachment_drafts);
+                    platform::set_file_drop_canceled(false);
+                    on_file_drag_visible_change.call(false);
                 },
                 input {
                     id: "{COMPOSER_FILE_INPUT_ID}",
@@ -367,8 +382,11 @@ fn composer_attach_menu_item_class() -> &'static str {
     "flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]"
 }
 
-fn drag_overlay_class() -> &'static str {
-    "fixed inset-0 z-[90] flex items-center justify-center bg-black/88 px-4 text-center text-2xl font-medium text-accent backdrop-blur-sm"
+fn drag_overlay_class(visible: bool) -> String {
+    let visibility = if visible { "" } else { " hidden" };
+    format!(
+        "fixed inset-0 z-[90] flex items-center justify-center bg-black/88 px-4 text-center text-2xl font-medium text-accent backdrop-blur-sm{visibility}"
+    )
 }
 
 fn can_submit_prompt(prompt: &str, attachments: &[AttachmentDraft]) -> bool {
@@ -424,6 +442,52 @@ fn append_selected_attachment_files(
     });
 }
 
+#[cfg(target_arch = "wasm32")]
+fn append_raw_attachment_files(
+    files: Vec<(String, Vec<u8>)>,
+    mut attachment_drafts: Signal<Vec<AttachmentDraft>>,
+) {
+    if files.is_empty() {
+        return;
+    }
+    for (name, bytes) in files {
+        attachment_drafts
+            .write()
+            .push(attachment_draft_from_file(&name, &bytes));
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn append_dropped_attachment_files(
+    event: dioxus::html::DragEvent,
+    attachment_drafts: Signal<Vec<AttachmentDraft>>,
+) {
+    let files = event.files();
+    if !files.is_empty() {
+        append_attachment_files(files, attachment_drafts, false);
+        return;
+    }
+
+    let native_event = event.data.downcast::<web_sys::DragEvent>().cloned();
+    let Some(native_event) = native_event else {
+        return;
+    };
+    spawn(async move {
+        append_raw_attachment_files(
+            platform::read_drag_event_files(native_event).await,
+            attachment_drafts,
+        );
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn append_dropped_attachment_files(
+    event: dioxus::html::DragEvent,
+    attachment_drafts: Signal<Vec<AttachmentDraft>>,
+) {
+    append_attachment_files(event.files(), attachment_drafts, false);
+}
+
 fn attachment_inputs(attachments: Vec<AttachmentDraft>) -> Vec<UserInput> {
     attachments
         .into_iter()
@@ -462,82 +526,6 @@ fn image_mime_for_name(name: &str) -> &'static str {
         "svg" => "image/svg+xml",
         _ => "application/octet-stream",
     }
-}
-
-#[cfg(target_arch = "wasm32")]
-fn use_document_file_drag_overlay(mut visible: Signal<bool>) {
-    use_effect_with_cleanup(move || {
-        let mut eval = dioxus::document::eval(
-            "let depth = 0;
-            const hasFiles = event => Array.from(event.dataTransfer?.types || []).includes('Files');
-            const show = event => {
-                if (!hasFiles(event)) return;
-                event.preventDefault();
-                depth += 1;
-                dioxus.send(true);
-            };
-            const keep = event => {
-                if (!hasFiles(event)) return;
-                event.preventDefault();
-                dioxus.send(true);
-            };
-            const hide = event => {
-                if (hasFiles(event)) event.preventDefault();
-                depth = Math.max(0, depth - 1);
-                if (
-                    depth === 0 ||
-                    event.clientX <= 0 ||
-                    event.clientY <= 0 ||
-                    event.clientX >= window.innerWidth ||
-                    event.clientY >= window.innerHeight
-                ) {
-                    depth = 0;
-                    dioxus.send(false);
-                }
-            };
-            const reset = event => {
-                if (hasFiles(event)) event.preventDefault();
-                depth = 0;
-                dioxus.send(false);
-            };
-            document.addEventListener('dragenter', show, true);
-            document.addEventListener('dragover', keep, true);
-            document.addEventListener('dragleave', hide, true);
-            document.addEventListener('drop', reset, true);
-            await dioxus.recv();
-            document.removeEventListener('dragenter', show, true);
-            document.removeEventListener('dragover', keep, true);
-            document.removeEventListener('dragleave', hide, true);
-            document.removeEventListener('drop', reset, true);",
-        );
-        spawn(async move {
-            while let Ok(next_visible) = eval.recv().await {
-                visible.set(next_visible);
-            }
-        });
-        Box::new(move || {
-            let _ = eval.send(true);
-        })
-    });
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn use_document_file_drag_overlay(_visible: Signal<bool>) {}
-
-#[cfg(target_arch = "wasm32")]
-fn use_effect_with_cleanup<F: FnMut() -> C + 'static, C: FnOnce() + 'static>(mut effect: F) {
-    let mut cleanup = use_hook(|| CopyValue::new(None as Option<C>));
-    use_effect(move || {
-        if let Some(cleanup) = cleanup.take() {
-            cleanup();
-        }
-        cleanup.set(Some(effect()));
-    });
-    use_drop(move || {
-        if let Some(cleanup) = cleanup.take() {
-            cleanup();
-        }
-    });
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

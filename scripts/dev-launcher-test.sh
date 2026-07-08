@@ -101,12 +101,12 @@ if [[ "$output" != *"already running"* ]]; then
   exit 1
 fi
 
-if [[ "$output" != *"scripts/stop-stale-dioxus.sh"* ]]; then
+if [[ "$output" != *"scripts/stop-stale-dioxus.sh --dev"* ]]; then
   printf 'expected promoted stop script path, got:\n%s\n' "$output" >&2
   exit 1
 fi
 
-(cd "$lock_test_dir" && scripts/stop-stale-dioxus.sh)
+(cd "$lock_test_dir" && scripts/stop-stale-dioxus.sh --dev)
 for _ in {1..50}; do
   if ! kill -0 "$lock_holder_pid" 2>/dev/null; then
     break

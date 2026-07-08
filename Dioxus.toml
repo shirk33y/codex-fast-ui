@@ -15,7 +15,7 @@ watch_path = ["src", "public"]
 
 [web.resource]
 style = ["tailwind.generated.css"]
-script = []
+script = ["autoscroll.js", "file-drag-overlay.js"]
 
 [web.resource.dev]
-script = []
+script = ["autoscroll.js", "file-drag-overlay.js"]

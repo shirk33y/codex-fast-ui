@@ -59,15 +59,18 @@
 
 ## Dioxus dev server
 
-- Before trusting any browser-visible build error, stop stale project dev
-  servers with `scripts/stop-stale-dioxus.sh`. Old `dx serve`
-  processes keep serving stale WASM/build overlays and have repeatedly made
-  fixed code look broken.
+- Before trusting any browser-visible build error, clean isolated test Dioxus
+  processes with `scripts/stop-stale-dioxus.sh`. Use
+  `scripts/stop-stale-dioxus.sh --dev` only when intentionally stopping the
+  interactive dev server. Old `dx serve` processes keep serving stale
+  WASM/build overlays and have repeatedly made fixed code look broken.
 - If the browser reports `root is undefined`, `NS_ERROR_CORRUPTED_CONTENT`, or
   a blocked `/wasm/codex-fast-ui.js` MIME type, suspect a stale generated
-  Dioxus `server-*` process before changing UI code. Run
-  `scripts/stop-stale-dioxus.sh`; if the error persists after a browser reload,
-  remove `.tmp/dx-session-cache` and `target/dx-dev` before restarting dev.
+  Dioxus `server-*` process before changing UI code. For test runs, run
+  `scripts/stop-stale-dioxus.sh`; for the interactive server, ask or explicitly
+  use `scripts/stop-stale-dioxus.sh --dev`. If the error persists after a
+  browser reload, remove `.tmp/dx-session-cache` and `target/dx-dev` before
+  restarting dev.
 - Preferred local restart:
   `scripts/dev.sh`
   (starts web by default, manages app-server, and uses `--hot-reload false`
@@ -195,7 +198,8 @@
   when the test UI is running on the default test port.
   Keep the active fixture in `public/codex-dioxus-ui-session.jsonl`; Dioxus copies
   that into its generated public output. If the served byte count is stale, run
-  `scripts/stop-stale-dioxus.sh` and restart `dx serve` before
+  `scripts/stop-stale-dioxus.sh` for test servers or
+  `scripts/stop-stale-dioxus.sh --dev` for the interactive server before
   trusting a DOM capture.
 - The conversation list is cached in browser `localStorage` under
   `codex-fast-ui.conversations.v2`. The legacy

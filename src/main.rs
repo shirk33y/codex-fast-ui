@@ -157,7 +157,6 @@ fn init_logging() {
 fn app() -> Element {
     rsx! {
         document::Style { "{APP_STYLESHEET}" }
-        document::Script { src: "/autoscroll.js" }
         SuspenseBoundary {
             fallback: move |_| rsx! {
                 div { class: "flex items-center justify-center h-screen bg-page",

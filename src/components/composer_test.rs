@@ -121,12 +121,14 @@ fn composer_attach_menu_opens_above_and_to_the_right() {
 
 #[test]
 fn drag_overlay_dims_full_page_with_accent_label() {
-    let class = drag_overlay_class();
+    let class = drag_overlay_class(true);
 
     assert!(class.contains("fixed"));
     assert!(class.contains("inset-0"));
     assert!(class.contains("bg-black/88"));
     assert!(class.contains("text-accent"));
+    assert!(!class.contains("hidden"));
+    assert!(drag_overlay_class(false).contains("hidden"));
 }
 
 #[test]

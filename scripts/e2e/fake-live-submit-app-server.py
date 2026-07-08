@@ -121,16 +121,22 @@ def generated_turns(thread_id: str):
 def alpha_turns():
     turns = []
     for index in range(34):
+        assistant_text = f"Alpha history assistant line {index:02}"
+        if index == 0:
+            assistant_text += (
+                "\n\nInline `src/render/message.rs` sample.\n\n"
+                "```text\ncopy-code-e2e\n```\n\n"
+                "| Key | Value |\n"
+                "| --- | --- |\n"
+                "| copy | table-e2e |\n"
+            )
         turns.append(
             {
                 "id": f"alpha-history-{index}",
                 "durationMs": 50,
                 "items": [
                     user_item(f"alpha-user-{index}", f"Alpha history user line {index:02}"),
-                    agent_item(
-                        f"alpha-agent-{index}",
-                        f"Alpha history assistant line {index:02}",
-                    ),
+                    agent_item(f"alpha-agent-{index}", assistant_text),
                 ],
             }
         )

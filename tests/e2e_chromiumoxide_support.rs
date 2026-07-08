@@ -5,7 +5,7 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use chromiumoxide::browser::{Browser, BrowserConfig};
 use chromiumoxide::fetcher::{BrowserFetcher, BrowserFetcherOptions};
@@ -833,26 +833,78 @@ fn find_local_chrome() -> Option<PathBuf> {
 }
 
 fn resolve_bundle_dir(repo_root: &Path) -> TestResult<PathBuf> {
-    let path = env::var("CODEX_FAST_UI_E2E_BUNDLE_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| repo_root.join("target/dx-test/chromiumoxide-live-submit/bundle"));
-    if path.join("server").is_file() && path.join("public").is_dir() {
+    let configured_bundle_dir = env::var_os("CODEX_FAST_UI_E2E_BUNDLE_DIR").map(PathBuf::from);
+    let path = configured_bundle_dir
+        .clone()
+        .unwrap_or_else(|| repo_root.join("target/dx-test/chromiumoxide-live-submit/bundle"));
+    if configured_bundle_dir.is_none()
+        && (!bundle_ready(&path) || bundle_is_stale(repo_root, &path)?)
+    {
+        build_bundle(repo_root)?;
+    }
+    if bundle_ready(&path) {
         return Ok(path);
     }
-    if env::var_os("CODEX_FAST_UI_E2E_BUNDLE_DIR").is_none() {
-        build_bundle(repo_root)?;
-        if path.join("server").is_file() && path.join("public").is_dir() {
-            return Ok(path);
-        }
-    }
     let web_path = path.join("web");
-    if web_path.join("server").is_file() && web_path.join("public").is_dir() {
+    if bundle_ready(&web_path) {
         return Ok(web_path);
     }
     Err(test_error(format!(
         "missing Dioxus server bundle: {}; run `cargo xtask e2e --build-only`",
         path.display()
     )))
+}
+
+fn bundle_ready(path: &Path) -> bool {
+    path.join("server").is_file() && path.join("public").is_dir()
+}
+
+fn bundle_is_stale(repo_root: &Path, bundle_dir: &Path) -> TestResult<bool> {
+    let Some(stamp_mtime) = bundle_dir
+        .join(".bundle-stamp")
+        .metadata()
+        .and_then(|metadata| metadata.modified())
+        .ok()
+    else {
+        return Ok(true);
+    };
+    for path in bundle_inputs(repo_root) {
+        if path.exists() && has_file_newer_than(&path, stamp_mtime)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn bundle_inputs(repo_root: &Path) -> Vec<PathBuf> {
+    [
+        "src",
+        "public",
+        "Cargo.toml",
+        "Cargo.lock",
+        "Dioxus.toml",
+        "package.json",
+        "package-lock.json",
+    ]
+    .into_iter()
+    .map(|path| repo_root.join(path))
+    .collect()
+}
+
+fn has_file_newer_than(path: &Path, cutoff: SystemTime) -> TestResult<bool> {
+    let metadata = fs::metadata(path)?;
+    if metadata.is_file() {
+        return Ok(metadata.modified()? > cutoff);
+    }
+    if !metadata.is_dir() {
+        return Ok(false);
+    }
+    for entry in fs::read_dir(path)? {
+        if has_file_newer_than(&entry?.path(), cutoff)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn build_bundle(repo_root: &Path) -> TestResult<()> {

@@ -1,12 +1,34 @@
 #!/usr/bin/env bash
-# DESCRIPTION: Stop stale codex-fast-ui Dioxus dev processes and leaked dev locks.
-# USAGE: scripts/stop-stale-dioxus.sh
+# DESCRIPTION: Stop stale codex-fast-ui Dioxus test processes. Pass --dev for the interactive dev server.
+# USAGE: scripts/stop-stale-dioxus.sh [--dev]
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 lock_file="$repo_root/.tmp/dev.lock"
 pid_file="$repo_root/.tmp/dev.pid"
-dx_target_input="${CODEX_FAST_UI_DX_TARGET_DIR:-${CARGO_TARGET_DIR:-target/dx-dev}}"
+include_dev=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --dev)
+      include_dev=1
+      ;;
+    -h|--help)
+      sed -n '2,3p' "$0" | sed 's/^# //'
+      exit 0
+      ;;
+    *)
+      printf 'unknown argument: %s\n' "$arg" >&2
+      exit 64
+      ;;
+  esac
+done
+
+default_dx_target="target/dx-test"
+if [[ "$include_dev" -eq 1 ]]; then
+  default_dx_target="target/dx-dev"
+fi
+dx_target_input="${CODEX_FAST_UI_DX_TARGET_DIR:-${CARGO_TARGET_DIR:-$default_dx_target}}"
 dx_target_dir="$dx_target_input"
 # Keep this only to clean up processes launched before the dx-dev/dx-test split.
 legacy_dx_target_dir="$repo_root/target/dx"
@@ -45,11 +67,13 @@ find_dioxus_generated_servers() {
   while read -r pid command; do
     [[ -n "${pid:-}" ]] || continue
     cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
-    if [[ "$command" == *"$dx_target_dir/"*"/server-"* || "$command" == *"$legacy_dx_target_dir/"*"/server-"* ]]; then
+    if [[ "$command" == *"$dx_target_dir/"*"/server-"* ]]; then
+      printf '%s %s\n' "$pid" "$command"
+    elif [[ "$include_dev" -eq 1 && "$command" == *"$legacy_dx_target_dir/"*"/server-"* ]]; then
       printf '%s %s\n' "$pid" "$command"
     elif [[ "$cwd" == "$repo_root" && -n "${dx_target_rel:-}" && "$dx_target_rel" != ..* && "$command" == *"$dx_target_rel/"*"/server-"* ]]; then
       printf '%s %s\n' "$pid" "$command"
-    elif [[ "$cwd" == "$repo_root" && -n "${legacy_dx_target_rel:-}" && "$legacy_dx_target_rel" != ..* && "$command" == *"$legacy_dx_target_rel/"*"/server-"* ]]; then
+    elif [[ "$include_dev" -eq 1 && "$cwd" == "$repo_root" && -n "${legacy_dx_target_rel:-}" && "$legacy_dx_target_rel" != ..* && "$command" == *"$legacy_dx_target_rel/"*"/server-"* ]]; then
       printf '%s %s\n' "$pid" "$command"
     elif [[ "$cwd" == "$repo_root" && "$dx_target_input" != /* && "$command" == *"$dx_target_input/"*"/server-"* ]]; then
       printf '%s %s\n' "$pid" "$command"
@@ -87,14 +111,16 @@ stop_pid() {
   found=1
 }
 
-while read -r pid command; do
-  [[ -n "${pid:-}" ]] || continue
-  is_self_or_ancestor "$pid" && continue
-  cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
-  if [[ "$cwd" == "$repo_root" ]]; then
-    stop_pid "$pid" "dioxus server" "$command"
-  fi
-done < <(find_dx_serve)
+if [[ "$include_dev" -eq 1 ]]; then
+  while read -r pid command; do
+    [[ -n "${pid:-}" ]] || continue
+    is_self_or_ancestor "$pid" && continue
+    cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+    if [[ "$cwd" == "$repo_root" ]]; then
+      stop_pid "$pid" "dioxus server" "$command"
+    fi
+  done < <(find_dx_serve)
+fi
 
 while read -r pid command; do
   [[ -n "${pid:-}" ]] || continue
@@ -102,24 +128,28 @@ while read -r pid command; do
   stop_pid "$pid" "dioxus generated server" "$command"
 done < <(find_dioxus_generated_servers)
 
-while read -r pid; do
-  [[ -n "${pid:-}" ]] || continue
-  stop_pid "$pid" "dev lock holder" "$(process_command "$pid")"
-done < <(find_dev_lock_holders)
+if [[ "$include_dev" -eq 1 ]]; then
+  while read -r pid; do
+    [[ -n "${pid:-}" ]] || continue
+    stop_pid "$pid" "dev lock holder" "$(process_command "$pid")"
+  done < <(find_dev_lock_holders)
+fi
 
 if [[ "$found" -eq 1 ]]; then
   sleep 1
 fi
 
-while read -r pid command; do
-  [[ -n "${pid:-}" ]] || continue
-  is_self_or_ancestor "$pid" && continue
-  cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
-  if [[ "$cwd" == "$repo_root" ]]; then
-    printf 'force-stopping stale dioxus server pid=%s cmd=%s\n' "$pid" "$command"
-    kill -9 "$pid" 2>/dev/null || true
-  fi
-done < <(find_dx_serve)
+if [[ "$include_dev" -eq 1 ]]; then
+  while read -r pid command; do
+    [[ -n "${pid:-}" ]] || continue
+    is_self_or_ancestor "$pid" && continue
+    cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+    if [[ "$cwd" == "$repo_root" ]]; then
+      printf 'force-stopping stale dioxus server pid=%s cmd=%s\n' "$pid" "$command"
+      kill -9 "$pid" 2>/dev/null || true
+    fi
+  done < <(find_dx_serve)
+fi
 
 while read -r pid command; do
   [[ -n "${pid:-}" ]] || continue
@@ -129,15 +159,17 @@ while read -r pid command; do
   kill -9 "$pid" 2>/dev/null || true
 done < <(find_dioxus_generated_servers)
 
-while read -r pid; do
-  [[ -n "${pid:-}" ]] || continue
-  is_self_or_ancestor "$pid" && continue
-  kill -0 "$pid" 2>/dev/null || continue
-  printf 'force-stopping stale dev lock holder pid=%s cmd=%s\n' "$pid" "$(process_command "$pid")"
-  kill -9 "$pid" 2>/dev/null || true
-done < <(find_dev_lock_holders)
+if [[ "$include_dev" -eq 1 ]]; then
+  while read -r pid; do
+    [[ -n "${pid:-}" ]] || continue
+    is_self_or_ancestor "$pid" && continue
+    kill -0 "$pid" 2>/dev/null || continue
+    printf 'force-stopping stale dev lock holder pid=%s cmd=%s\n' "$pid" "$(process_command "$pid")"
+    kill -9 "$pid" 2>/dev/null || true
+  done < <(find_dev_lock_holders)
+fi
 
-if [[ -f "$pid_file" ]]; then
+if [[ "$include_dev" -eq 1 && -f "$pid_file" ]]; then
   pid="$(cat "$pid_file" 2>/dev/null || true)"
   if [[ -z "${pid:-}" ]] || ! kill -0 "$pid" 2>/dev/null; then
     rm -f "$pid_file"

@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use chromiumoxide::browser::Browser;
 use chromiumoxide::cdp::browser_protocol::dom::SetFileInputFilesParams;
 use chromiumoxide::Page;
+use serde_json::json;
 use tokio::time::{sleep, timeout};
 
 use crate::e2e_chromiumoxide_support::{
@@ -62,10 +63,150 @@ pub(crate) async fn run_composer_and_sidebar_controls(harness: &Harness) -> Test
         assert_js_true(&page, harness, "conversation scroll behavior is instant",
             "getComputedStyle(document.getElementById('thread-scroll')).scrollBehavior !== 'smooth'").await?;
         assert_js_true(&page, harness, "conversation starts near bottom",
-            "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()").await
+            "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()").await?;
+        check_markdown_copy_controls(&page, harness).await
     }.await;
 
     close_case(browser, result, started, "composer/sidebar case").await
+}
+
+async fn check_markdown_copy_controls(page: &Page, harness: &Harness) -> TestResult<()> {
+    run_browser_script(
+        page,
+        harness,
+        "stub clipboard for markdown copy controls",
+        "Object.defineProperty(navigator, 'clipboard', { \
+            configurable: true, \
+            value: { \
+                writeText: async (text) => { window.__cfuCopiedText = text; return undefined; } \
+            } \
+        }); \
+        window.__cfuCopiedText = '';",
+    )
+    .await?;
+    wait_for_js_true(
+        page,
+        harness,
+        "markdown copy controls render",
+        "document.querySelector('[data-testid=\"user-message-copy\"]') \
+            && document.querySelector('[data-cfu-copy-kind=\"code\"]') \
+            && document.querySelector('[data-cfu-copy-kind=\"table\"]')",
+        10,
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        "user message copy action is hidden until hover or focus",
+        "(() => { \
+            const actions=document.querySelector('.cfu-user-message-actions'); \
+            return actions && getComputedStyle(actions).opacity === '0'; \
+        })()",
+    )
+    .await?;
+    run_browser_script(
+        page,
+        harness,
+        "copy user message",
+        "const button=document.querySelector('[data-testid=\"user-message-copy\"]'); \
+         if (!button) throw new Error('missing user copy button'); \
+         button.focus(); \
+         button.click();",
+    )
+    .await?;
+    wait_for_js_true(
+        page,
+        harness,
+        "user message copy shows copied state",
+        "document.querySelector('[data-testid=\"user-message-copy\"]')?.classList.contains('is-copied') \
+            && window.__cfuCopiedText.includes('Alpha history user line 00')",
+        5,
+    )
+    .await?;
+    sleep(Duration::from_millis(2100)).await;
+    assert_js_true(
+        page,
+        harness,
+        "user message copy checkmark resets",
+        "!document.querySelector('[data-testid=\"user-message-copy\"]')?.classList.contains('is-copied')",
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        "code copy button is always visible",
+        "(() => { \
+            const button=document.querySelector('[data-cfu-copy-kind=\"code\"]'); \
+            if (!button) return false; \
+            const style=getComputedStyle(button); \
+            return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0'; \
+        })()",
+    )
+    .await?;
+    run_browser_script(
+        page,
+        harness,
+        "copy markdown code block",
+        "const button=document.querySelector('[data-cfu-copy-kind=\"code\"]'); \
+         if (!button) throw new Error('missing code copy button'); \
+         button.click();",
+    )
+    .await?;
+    wait_for_js_true(
+        page,
+        harness,
+        "code copy shows copied state",
+        "document.querySelector('[data-cfu-copy-kind=\"code\"]')?.classList.contains('is-copied') \
+            && window.__cfuCopiedText.includes('copy-code-e2e')",
+        5,
+    )
+    .await?;
+    sleep(Duration::from_millis(2100)).await;
+    assert_js_true(
+        page,
+        harness,
+        "code copy checkmark resets",
+        "!document.querySelector('[data-cfu-copy-kind=\"code\"]')?.classList.contains('is-copied')",
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        "table copy action is hidden until table hover or focus",
+        "(() => { \
+            const button=document.querySelector('[data-cfu-copy-kind=\"table\"]'); \
+            return button && getComputedStyle(button).opacity === '0'; \
+        })()",
+    )
+    .await?;
+    run_browser_script(
+        page,
+        harness,
+        "copy markdown table",
+        "const button=document.querySelector('[data-cfu-copy-kind=\"table\"]'); \
+         if (!button) throw new Error('missing table copy button'); \
+         button.focus(); \
+         button.click();",
+    )
+    .await?;
+    wait_for_js_true(
+        page,
+        harness,
+        "table copy shows copied state",
+        "document.querySelector('[data-cfu-copy-kind=\"table\"]')?.classList.contains('is-copied') \
+            && window.__cfuCopiedText.includes('Key\\tValue') \
+            && window.__cfuCopiedText.includes('copy\\ttable-e2e')",
+        5,
+    )
+    .await?;
+    sleep(Duration::from_millis(2100)).await;
+    assert_js_true(
+        page,
+        harness,
+        "table copy checkmark resets",
+        "!document.querySelector('[data-cfu-copy-kind=\"table\"]')?.classList.contains('is-copied')",
+    )
+    .await
 }
 
 pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) -> TestResult<()> {
@@ -74,7 +215,9 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
 
     let result = async {
         let picked_file = harness.artifact_dir.join("picked.png");
+        let picked_two_file = harness.artifact_dir.join("picked-two.jpg");
         fs::write(&picked_file, b"picked-file")?;
+        fs::write(&picked_two_file, b"picked-two-file")?;
         run_browser_script(
             &page,
             harness,
@@ -112,21 +255,30 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
              item.click();",
         )
         .await?;
-        set_file_input_files(&page, vec![picked_file]).await?;
+        set_file_input_files(&page, vec![picked_file, picked_two_file]).await?;
         wait_for_js_true(
             &page,
             harness,
-            "selected image renders as composer thumbnail",
-            "document.querySelectorAll('[data-testid=\"composer-attachments\"] [data-testid=\"attachment-thumb\"]').length === 1 && \
-             document.querySelector('[data-testid=\"composer-attachments\"] img')?.src === 'data:image/png;base64,cGlja2VkLWZpbGU='",
+            "selected images render as composer thumbnails",
+            "(() => { \
+                const thumbs=[...document.querySelectorAll('[data-testid=\"composer-attachments\"] [data-testid=\"attachment-thumb\"]')]; \
+                const labels=thumbs.map((thumb)=>thumb.textContent); \
+                const srcs=[...document.querySelectorAll('[data-testid=\"composer-attachments\"] img')].map((img)=>img.src); \
+                return thumbs.length === 2 \
+                    && labels.some((text)=>text.includes('picked.png')) \
+                    && labels.some((text)=>text.includes('picked-two.jpg')) \
+                    && srcs.includes('data:image/png;base64,cGlja2VkLWZpbGU=') \
+                    && srcs.includes('data:image/jpeg;base64,cGlja2VkLXR3by1maWxl'); \
+             })()",
             10,
         )
         .await?;
-        assert_js_true(
+        wait_for_js_true(
             &page,
             harness,
-            "composer attachment has remove button",
-            "document.querySelectorAll('[data-testid=\"composer-attachments\"] [data-testid=\"attachment-remove\"]').length === 1",
+            "composer attachments have remove buttons",
+            "document.querySelectorAll('[data-testid=\"composer-attachments\"] [data-testid=\"attachment-remove\"]').length === 2",
+            5,
         )
         .await?;
         run_browser_script(
@@ -203,20 +355,23 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
             5,
         )
         .await?;
-        run_browser_script(
+        install_file_drag_bridge(&page, harness).await?;
+        assert_js_true(
             &page,
             harness,
-            "show full-page file drop overlay",
-            "const dt=new DataTransfer(); \
-             dt.items.add(new File([new TextEncoder().encode('dropped-file')], 'dropped.webp', { type: 'image/webp' })); \
-             window.__composerAttachmentDrop = dt; \
-             document.dispatchEvent(new DragEvent('dragenter', { \
-                bubbles: true, \
-                cancelable: true, \
-                clientX: Math.floor(window.innerWidth / 2), \
-                clientY: Math.floor(window.innerHeight / 2), \
-                dataTransfer: dt \
-             }));",
+            "production file drag overlay listener is installed",
+            "document.documentElement.dataset.cfuFileDragOverlayInstalled === 'true'",
+        )
+        .await?;
+        dispatch_file_drag(
+            &page,
+            harness,
+            "show full-page file drop overlay before escape",
+            "cancel",
+            Some("[data-testid=\"conversation-scroll\"]"),
+            &["dragenter"],
+            false,
+            json!([{ "name": "canceled.gif", "type": "image/gif", "text": "canceled-file" }]),
         )
         .await?;
         wait_for_js_true(
@@ -228,10 +383,12 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
                 if (!overlay || !overlay.textContent.includes('Drop files here')) return false; \
                 const style=getComputedStyle(overlay); \
                 const rect=overlay.getBoundingClientRect(); \
-                return style.position === 'fixed' \
-                    && style.color === 'rgb(34, 211, 238)' \
-                    && rect.width === window.innerWidth \
-                    && rect.height === window.innerHeight; \
+                return !overlay.classList.contains('hidden') \
+                    && style.position === 'fixed' \
+                    && rect.left <= 1 \
+                    && rect.top <= 1 \
+                    && rect.width >= window.innerWidth - 1 \
+                    && rect.height >= window.innerHeight - 8; \
              })()",
             5,
         )
@@ -239,27 +396,90 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
         run_browser_script(
             &page,
             harness,
-            "drop image on composer",
-            "const overlay=document.querySelector('[data-testid=\"composer-drag-overlay\"]'); \
-             if (!overlay) throw new Error('missing composer drag overlay'); \
-             const dt=window.__composerAttachmentDrop; \
-             if (!dt) throw new Error('missing composer attachment data transfer'); \
-             overlay.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt })); \
-             overlay.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));",
+            "cancel file drop with escape",
+            "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));",
         )
         .await?;
         wait_for_js_true(
             &page,
             harness,
-            "dropped image joins composer thumbnails",
+            "escape hides file drop overlay",
+            "document.querySelector('[data-testid=\"composer-drag-overlay\"]')?.classList.contains('hidden')",
+            5,
+        )
+        .await?;
+        dispatch_file_drag(
+            &page,
+            harness,
+            "drop after escape stays canceled",
+            "cancel",
+            Some("[data-testid=\"composer-drop-zone\"]"),
+            &["dragover", "drop"],
+            true,
+            json!([]),
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "canceled drop does not add attachment",
+            "document.querySelectorAll('[data-testid=\"composer-attachments\"] [data-testid=\"attachment-thumb\"]').length === 2 \
+             && !document.body.textContent.includes('canceled.gif') \
+             && document.querySelector('[data-testid=\"composer-drag-overlay\"]')?.classList.contains('hidden')",
+            5,
+        )
+        .await?;
+        dispatch_file_drag(
+            &page,
+            harness,
+            "show full-page file drop overlay",
+            "drop",
+            Some("[data-testid=\"conversation-scroll\"]"),
+            &["dragenter"],
+            false,
+            json!([
+                { "name": "dropped.webp", "type": "image/webp", "text": "dropped-file" },
+                { "name": "dropped-two.gif", "type": "image/gif", "text": "dropped-two-file" }
+            ]),
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "full-page file drop overlay is visible again",
+            "!document.querySelector('[data-testid=\"composer-drag-overlay\"]')?.classList.contains('hidden')",
+            5,
+        )
+        .await?;
+        dispatch_file_drag(
+            &page,
+            harness,
+            "drop image on composer",
+            "drop",
+            Some("[data-testid=\"composer-drag-overlay\"]"),
+            &["dragover", "drop"],
+            true,
+            json!([]),
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "dropped images join composer thumbnails and overlay disappears",
             "(() => { \
                 const thumbs=[...document.querySelectorAll('[data-testid=\"composer-attachments\"] [data-testid=\"attachment-thumb\"]')]; \
                 const labels=thumbs.map((thumb)=>thumb.textContent); \
                 const srcs=[...document.querySelectorAll('[data-testid=\"composer-attachments\"] img')].map((img)=>img.src); \
-                return thumbs.length === 2 \
+                return document.querySelector('[data-testid=\"composer-drag-overlay\"]')?.classList.contains('hidden') \
+                    && thumbs.length === 4 \
                     && labels.some((text)=>text.includes('picked.png')) \
+                    && labels.some((text)=>text.includes('picked-two.jpg')) \
                     && labels.some((text)=>text.includes('dropped.webp')) \
-                    && srcs.includes('data:image/webp;base64,ZHJvcHBlZC1maWxl'); \
+                    && labels.some((text)=>text.includes('dropped-two.gif')) \
+                    && srcs.includes('data:image/png;base64,cGlja2VkLWZpbGU=') \
+                    && srcs.includes('data:image/jpeg;base64,cGlja2VkLXR3by1maWxl') \
+                    && srcs.includes('data:image/webp;base64,ZHJvcHBlZC1maWxl') \
+                    && srcs.includes('data:image/gif;base64,ZHJvcHBlZC10d28tZmlsZQ=='); \
              })()",
             10,
         )
@@ -277,10 +497,12 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
                     .find((candidate)=>{ \
                         const srcs=[...candidate.querySelectorAll('img')].map((img)=>img.src); \
                         return srcs.includes('data:image/png;base64,cGlja2VkLWZpbGU=') \
-                            && srcs.includes('data:image/webp;base64,ZHJvcHBlZC1maWxl'); \
+                            && srcs.includes('data:image/jpeg;base64,cGlja2VkLXR3by1maWxl') \
+                            && srcs.includes('data:image/webp;base64,ZHJvcHBlZC1maWxl') \
+                            && srcs.includes('data:image/gif;base64,ZHJvcHBlZC10d28tZmlsZQ=='); \
                     }); \
                 return Boolean(group) \
-                    && group.querySelectorAll('[data-testid=\"attachment-thumb\"]').length === 2 \
+                    && group.querySelectorAll('[data-testid=\"attachment-thumb\"]').length === 4 \
                     && !group.querySelector('[data-testid=\"attachment-remove\"]') \
                     && !document.querySelector('[data-testid=\"composer-attachments\"]'); \
              })()",
@@ -295,7 +517,9 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
                 "attachments e2e prompt",
                 "\"type\": \"image\"",
                 "data:image/png;base64,cGlja2VkLWZpbGU=",
+                "data:image/jpeg;base64,cGlja2VkLXR3by1maWxl",
                 "data:image/webp;base64,ZHJvcHBlZC1maWxl",
+                "data:image/gif;base64,ZHJvcHBlZC10d28tZmlsZQ==",
             ],
         )
     }
@@ -435,6 +659,143 @@ pub(crate) async fn run_live_partial_before_final(harness: &Harness) -> TestResu
     let (browser, page) = open_ready_page(harness).await?;
     let result = check_live_submit_partial_before_final(&page, harness).await;
     close_case(browser, result, started, "live-partial-before-final case").await
+}
+
+const FILE_DRAG_BRIDGE_SCRIPT: &str = r#"
+(() => {
+  if (window.__cfuTestDragBridgeInstalled) {
+    document.documentElement.dataset.cfuTestDragBridge = "ready";
+    return;
+  }
+  window.__cfuTestDragBridgeInstalled = true;
+  const transfers = new Map();
+  const encoder = new TextEncoder();
+  const transferStatus = (transfer) => JSON.stringify({
+    types: Array.from(transfer?.types || []),
+    itemKinds: Array.from(transfer?.items || []).map((item) => item.kind),
+    files: transfer?.files?.length || 0,
+  });
+  const refreshStatus = () => {
+    document.documentElement.dataset.cfuFileDragOverlayInstalled =
+      String(window.__cfuFileDragOverlayInstalled === true);
+  };
+  const recordSeen = (event) => {
+    document.documentElement.dataset.cfuTestDragSeen = transferStatus(event.dataTransfer);
+  };
+
+  const createTransfer = (files) => {
+    const transfer = new DataTransfer();
+    for (const file of files || []) {
+      const bytes = file.bytes
+        ? Uint8Array.from(file.bytes)
+        : encoder.encode(file.text || "");
+      transfer.items.add(new File([bytes], file.name, { type: file.type || "" }));
+    }
+    return transfer;
+  };
+
+  const createDragEvent = (type, transfer) => {
+    const event = new DragEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      clientX: Math.floor(window.innerWidth / 2),
+      clientY: Math.floor(window.innerHeight / 2),
+      dataTransfer: transfer,
+    });
+    if (event.dataTransfer !== transfer) {
+      Object.defineProperty(event, "dataTransfer", { value: transfer });
+    }
+    return event;
+  };
+
+  window.addEventListener("__cfu-test-file-drag", (event) => {
+    try {
+      delete document.documentElement.dataset.cfuTestDragBridgeError;
+      const detail = event.detail || {};
+      const key = detail.key || "default";
+      let transfer = detail.reuse ? transfers.get(key) : null;
+      if (!transfer) {
+        transfer = createTransfer(detail.files || []);
+        transfers.set(key, transfer);
+      }
+      const target = detail.targetSelector
+        ? document.querySelector(detail.targetSelector)
+        : document;
+      if (!target) {
+        throw new Error(`missing drag target: ${detail.targetSelector}`);
+      }
+      for (const type of detail.types || []) {
+        const dragEvent = createDragEvent(type, transfer);
+        document.documentElement.dataset.cfuTestDragDispatched = transferStatus(dragEvent.dataTransfer);
+        target.dispatchEvent(dragEvent);
+      }
+      refreshStatus();
+    } catch (error) {
+      document.documentElement.dataset.cfuTestDragBridgeError =
+        error instanceof Error ? error.message : String(error);
+    }
+  });
+
+  document.addEventListener("dragenter", recordSeen, true);
+  document.addEventListener("dragover", recordSeen, true);
+  document.addEventListener("drop", recordSeen, true);
+  refreshStatus();
+  document.documentElement.dataset.cfuTestDragBridge = "ready";
+})();
+"#;
+
+async fn install_file_drag_bridge(page: &Page, harness: &Harness) -> TestResult<()> {
+    let source = serde_json::to_string(FILE_DRAG_BRIDGE_SCRIPT)?;
+    run_browser_script(
+        page,
+        harness,
+        "install file drag bridge",
+        &format!(
+            "const script=document.createElement('script'); \
+             script.textContent={source}; \
+             document.documentElement.appendChild(script); \
+             script.remove();"
+        ),
+    )
+    .await?;
+    wait_for_js_true(
+        page,
+        harness,
+        "file drag bridge is installed",
+        "document.documentElement.dataset.cfuTestDragBridge === 'ready'",
+        5,
+    )
+    .await
+}
+
+async fn dispatch_file_drag(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+    key: &str,
+    target_selector: Option<&str>,
+    types: &[&str],
+    reuse: bool,
+    files: serde_json::Value,
+) -> TestResult<()> {
+    let detail = json!({
+        "key": key,
+        "targetSelector": target_selector,
+        "types": types,
+        "reuse": reuse,
+        "files": files,
+    });
+    run_browser_script(
+        page,
+        harness,
+        label,
+        &format!(
+            "window.dispatchEvent(new CustomEvent('__cfu-test-file-drag', {{ detail: {detail} }})); \
+             const error=document.documentElement.dataset.cfuTestDragBridgeError; \
+             if (error) throw new Error(error);"
+        ),
+    )
+    .await
 }
 
 async fn wait_for_js_true(

@@ -14,6 +14,27 @@ fn fenced_code_is_syntax_highlighted() {
 }
 
 #[test]
+fn fenced_code_renders_always_visible_copy_button() {
+    let html = render_markdown("```rust\nfn main() {}\n```");
+
+    assert!(html.contains(r#"class="cfu-code-wrap""#), "{html}");
+    assert!(html.contains(r#"class="cfu-code-copy""#), "{html}");
+    assert!(html.contains(r#"data-cfu-copy-kind="code""#), "{html}");
+    assert!(html.contains(r#"aria-label="Copy code""#), "{html}");
+    assert!(html.contains(r#"class="cfu-copy-check""#), "{html}");
+}
+
+#[test]
+fn tables_render_hover_copy_button() {
+    let html = render_markdown("| A | B |\n| - | - |\n| one | two |\n");
+
+    assert!(html.contains(r#"class="cfu-table-copy-wrap""#), "{html}");
+    assert!(html.contains(r#"class="cfu-table-copy""#), "{html}");
+    assert!(html.contains(r#"data-cfu-copy-kind="table""#), "{html}");
+    assert!(html.contains("Copy table"), "{html}");
+}
+
+#[test]
 fn task_list_items_render_as_checkboxes() {
     let html = render_markdown("- [x] done\n- [ ] todo");
 
@@ -72,6 +93,32 @@ fn user_message_bubble_uses_compact_vertical_padding() {
 
     assert!(html.contains("px-3 py-1.5"), "{html}");
     assert!(!html.contains("px-3 py-2"), "{html}");
+}
+
+#[test]
+fn user_message_renders_copy_button_below_bubble() {
+    let html = dioxus_ssr::render_element(dioxus::prelude::rsx! {
+        UserMessageView {
+            text: "hello".to_string(),
+            content: vec![UserInput::Text {
+                text: "hello".to_string(),
+                text_elements: Vec::new(),
+            }],
+        }
+    });
+
+    assert!(
+        html.contains(r#"data-testid="user-message-copy""#),
+        "{html}"
+    );
+    assert!(html.contains("cfu-user-message-actions"), "{html}");
+    let bubble_index = html
+        .find(r#"data-testid="user-message-bubble""#)
+        .expect("user bubble should render");
+    let copy_index = html
+        .find(r#"data-testid="user-message-copy""#)
+        .expect("copy button should render");
+    assert!(bubble_index < copy_index, "{html}");
 }
 
 #[test]
