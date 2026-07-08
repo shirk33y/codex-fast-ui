@@ -360,6 +360,32 @@ fn use_markdown_copy_handler() {
                         .map(cell => (cell.innerText || '').trim())
                         .join('\\t'))
                     .join('\\n');
+                const copyText = async text => {
+                    try {
+                        if (navigator.clipboard?.writeText) {
+                            await navigator.clipboard.writeText(text);
+                            return true;
+                        }
+                    } catch (error) {
+                        console.warn('clipboard api copy failed', error);
+                    }
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.left = '-9999px';
+                    textarea.style.top = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        return document.execCommand('copy');
+                    } catch (error) {
+                        console.warn('clipboard fallback copy failed', error);
+                        return false;
+                    } finally {
+                        textarea.remove();
+                    }
+                };
                 const setCopied = button => {
                     button.classList.add('is-copied');
                     button.setAttribute('aria-label', 'Copied');
@@ -387,12 +413,8 @@ fn use_markdown_copy_handler() {
                     if (!text.trim()) return;
                     event.preventDefault();
                     event.stopPropagation();
-                    try {
-                        await navigator.clipboard.writeText(text);
-                        setCopied(button);
-                    } catch (error) {
-                        console.warn('clipboard copy failed', error);
-                    }
+                    setCopied(button);
+                    void copyText(text);
                 }, true);
             }",
         );

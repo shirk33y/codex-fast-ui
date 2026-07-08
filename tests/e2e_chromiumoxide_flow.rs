@@ -119,6 +119,7 @@ async fn check_markdown_copy_controls(page: &Page, harness: &Harness) -> TestRes
         harness,
         "user message copy shows copied state",
         "document.querySelector('[data-testid=\"user-message-copy\"]')?.classList.contains('is-copied') \
+            && !!document.querySelector('[data-testid=\"user-message-copy\"] .cfu-copy-check') \
             && window.__cfuCopiedText.includes('Alpha history user line 00')",
         5,
     )
@@ -157,6 +158,8 @@ async fn check_markdown_copy_controls(page: &Page, harness: &Harness) -> TestRes
         harness,
         "code copy shows copied state",
         "document.querySelector('[data-cfu-copy-kind=\"code\"]')?.classList.contains('is-copied') \
+            && getComputedStyle(document.querySelector('[data-cfu-copy-kind=\"code\"] .cfu-copy-check')).display !== 'none' \
+            && getComputedStyle(document.querySelector('[data-cfu-copy-kind=\"code\"] .cfu-copy-icon')).display === 'none' \
             && window.__cfuCopiedText.includes('copy-code-e2e')",
         5,
     )
@@ -194,6 +197,8 @@ async fn check_markdown_copy_controls(page: &Page, harness: &Harness) -> TestRes
         harness,
         "table copy shows copied state",
         "document.querySelector('[data-cfu-copy-kind=\"table\"]')?.classList.contains('is-copied') \
+            && getComputedStyle(document.querySelector('[data-cfu-copy-kind=\"table\"] .cfu-copy-check')).display !== 'none' \
+            && getComputedStyle(document.querySelector('[data-cfu-copy-kind=\"table\"] .cfu-copy-icon')).display === 'none' \
             && window.__cfuCopiedText.includes('Key\\tValue') \
             && window.__cfuCopiedText.includes('copy\\ttable-e2e')",
         5,
