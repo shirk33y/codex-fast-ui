@@ -95,9 +95,23 @@ cargo test perf_report_many_metrics -- --nocapture
 `scripts/check.sh` runs the dev-launcher stability test, Rust formatting
 checks, clippy, unit tests, and the native smoke check. Browser layout
 regressions should be reproduced as Rust unit tests around renderer state and
-protocol mapping first; the older Playwright smoke scripts are kept only for
-manual investigation. The pre-commit hook installed by `scripts/install-hooks.sh`
-runs the same command.
+protocol mapping first; browser coverage now lives in the chromiumoxide Rust
+suite. The pre-commit hook installed by `scripts/install-hooks.sh` runs the
+same command.
+
+Run browser E2E through `xtask`:
+
+```sh
+cargo xtask e2e
+cargo xtask e2e e2e_live_partial_before_final -- --nocapture
+cargo xtask e2e --build-only
+cargo xtask e2e --no-build
+```
+
+`cargo xtask e2e` builds the Dioxus bundle once, then runs the Chromiumoxide
+Rust E2E suite. Logs stay under
+`target/dx-test/chromiumoxide-live-submit/logs/`, and the optional filter before
+`--` selects a single test case.
 
 Browser and conversation E2E tests must not use the interactive dev port
 `10000` by default. They start at `10110` for the UI and `10111` for the fake
@@ -147,4 +161,5 @@ cp /path/to/codex/session/rollout-*.jsonl .
 
 ## Name alternatives
 
+- ubercodex
 - codey

@@ -1,0 +1,947 @@
+use std::env;
+use std::error::Error;
+use std::fs::{self, File};
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use chromiumoxide::browser::{Browser, BrowserConfig};
+use chromiumoxide::fetcher::{BrowserFetcher, BrowserFetcherOptions};
+use chromiumoxide::Page;
+use futures_util::StreamExt;
+use tokio::time::{sleep, timeout};
+
+pub type TestResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
+
+pub(crate) const ALPHA_THREAD_ID: &str = "thread-alpha-e2e";
+const PROMPT: &str = "live submit e2e prompt";
+const PARTIAL: &str = "LIVE_SUBMIT";
+const FINAL: &str = "LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE";
+
+pub struct Harness {
+    pub(crate) artifact_dir: PathBuf,
+    fake_log: PathBuf,
+    ui_port: u16,
+    fake_server: Child,
+    ui_server: Child,
+}
+
+impl Harness {
+    pub fn start(case_name: &str) -> TestResult<Self> {
+        let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let artifact_dir = repo_root
+            .join(".agents")
+            .join("artifacts")
+            .join("0153-chromiumoxide-live-submit-rust-test")
+            .join(case_name);
+        let fake_log = artifact_dir.join("fake-app-server.log");
+        let ui_log = artifact_dir.join("dioxus-server.log");
+        let bundle_dir = resolve_bundle_dir(&repo_root)?;
+        let server_bin = bundle_dir.join("server");
+        let public_dir = bundle_dir.join("public");
+
+        remove_dir_if_exists(&artifact_dir)?;
+        fs::create_dir_all(&artifact_dir)?;
+        File::create(&fake_log)?;
+        File::create(&ui_log)?;
+
+        let ui_port = pick_free_port(10210, None)?;
+        let app_server_port = pick_free_port(10211, Some(ui_port))?;
+        log_line(
+            &artifact_dir,
+            &format!("ports ui={ui_port} app={app_server_port}"),
+        );
+
+        let fake_server = Command::new("scripts/e2e/fake-live-submit-app-server.py")
+            .current_dir(&repo_root)
+            .arg("127.0.0.1")
+            .arg(app_server_port.to_string())
+            .stdout(Stdio::from(File::create(&fake_log)?))
+            .stderr(Stdio::from(File::options().append(true).open(&fake_log)?))
+            .spawn()?;
+
+        let ui_server = Command::new("setsid")
+            .current_dir(&bundle_dir)
+            .arg(&server_bin)
+            .env(
+                "CODEX_APP_SERVER_WS",
+                format!("ws://127.0.0.1:{app_server_port}"),
+            )
+            .env("IP", "127.0.0.1")
+            .env("PORT", ui_port.to_string())
+            .env("DIOXUS_PUBLIC_PATH", &public_dir)
+            .env("CODEX_FAST_UI_E2E_LOG", "trace")
+            .env(
+                "RUST_LOG",
+                env::var("CODEX_FAST_UI_E2E_RUST_LOG").unwrap_or_else(|_| {
+                    "warn,codex_fast_ui=debug,tungstenite=debug,tokio_tungstenite=debug".to_string()
+                }),
+            )
+            .stdout(Stdio::from(File::create(&ui_log)?))
+            .stderr(Stdio::from(File::options().append(true).open(&ui_log)?))
+            .spawn()?;
+
+        let harness = Self {
+            artifact_dir,
+            fake_log,
+            ui_port,
+            fake_server,
+            ui_server,
+        };
+        harness.wait_for_ui()?;
+        log_line(&harness.artifact_dir, "ui ready");
+        Ok(harness)
+    }
+
+    pub fn wait_for_ui(&self) -> TestResult<()> {
+        let deadline = Instant::now() + Duration::from_secs(60);
+        let addr = format!("127.0.0.1:{}", self.ui_port);
+        while Instant::now() < deadline {
+            if self.fake_server_has_exited()? {
+                return Err(test_error("fake app-server exited before UI became ready"));
+            }
+            if self.ui_server_has_exited()? {
+                return Err(test_error("Dioxus server exited before UI became ready"));
+            }
+            if http_get_root(&addr).is_ok() {
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        Err(test_error("timed out waiting for Dioxus test UI"))
+    }
+
+    fn fake_server_has_exited(&self) -> TestResult<bool> {
+        process_exited(&self.fake_server)
+    }
+
+    fn ui_server_has_exited(&self) -> TestResult<bool> {
+        process_exited(&self.ui_server)
+    }
+}
+
+impl Drop for Harness {
+    fn drop(&mut self) {
+        kill_process_group(self.ui_server.id());
+        let _ = self.ui_server.wait();
+        let _ = self.fake_server.kill();
+        let _ = self.fake_server.wait();
+    }
+}
+
+// --- Browser launch and page open ---
+
+pub(crate) async fn open_browser(harness: &Harness) -> TestResult<(Browser, Page)> {
+    let chrome = chrome_executable(&harness.artifact_dir).await?;
+    log_line(&harness.artifact_dir, "launching browser");
+    let (browser, mut handler) = Browser::launch(
+        BrowserConfig::builder()
+            .chrome_executable(chrome)
+            .no_sandbox()
+            .window_size(1280, 800)
+            .request_timeout(Duration::from_secs(30))
+            .launch_timeout(Duration::from_secs(30))
+            .user_data_dir(harness.artifact_dir.join("chrome-profile"))
+            .build()
+            .map_err(test_error)?,
+    )
+    .await?;
+    log_line(&harness.artifact_dir, "browser launched");
+
+    // Drain CDP events unconditionally. Breaking on errors kills the
+    // message pump and hangs every subsequent page op.
+    let handler_task = tokio::spawn(async move {
+        while let Some(event) = handler.next().await {
+            let _ = event;
+        }
+    });
+
+    // new_page with a real URL can hang on WASM-heavy pages (chromiumoxide
+    // awaits a lifecycle event that may not fire). Open about:blank first.
+    log_line(&harness.artifact_dir, "opening page");
+    let page = browser.new_page("about:blank").await?;
+    log_line(&harness.artifact_dir, "blank page opened, navigating");
+    page.goto(format!("http://127.0.0.1:{}/", harness.ui_port))
+        .await?;
+    log_line(&harness.artifact_dir, "navigated, waiting for mount");
+    sleep(Duration::from_secs(3)).await;
+    std::mem::forget(handler_task);
+    Ok((browser, page))
+}
+
+pub(crate) async fn wait_for_initial_content(page: &Page, harness: &Harness) -> TestResult<()> {
+    wait_for_body_text(page, &harness.artifact_dir, "Alpha long scroll", 120).await?;
+    wait_for_body_text(page, &harness.artifact_dir, "Beta prompt target", 120).await?;
+    wait_for_body_text(
+        page,
+        &harness.artifact_dir,
+        "Alpha history assistant line 33",
+        120,
+    )
+    .await?;
+    log_line(&harness.artifact_dir, "initial content ready");
+    Ok(())
+}
+
+// --- Interaction helpers ---
+
+pub(crate) async fn click_thread_row(
+    page: &Page,
+    artifact_dir: &Path,
+    thread_id: &str,
+) -> TestResult<()> {
+    let selector = format!(
+        "[data-testid=\"sidebar-thread-row\"][data-thread-id=\"{thread_id}\"] [data-testid=\"sidebar-thread-select\"]"
+    );
+    let selector_json = serde_json::to_string(&selector)?;
+    let script = format!(
+        "() => {{ const el = document.querySelector({selector_json}); if (!el) throw new Error('thread row not found: {thread_id}'); el.click(); return true; }}"
+    );
+    match timeout(Duration::from_secs(5), page.evaluate_function(script)).await {
+        Ok(Ok(result)) => {
+            let ok: bool = result.into_value().unwrap_or(false);
+            if !ok {
+                fail_with_artifacts(
+                    page,
+                    artifact_dir,
+                    &format!("failed to click thread row {thread_id}"),
+                )
+                .await?;
+            }
+        }
+        Ok(Err(e)) => {
+            fail_with_artifacts(
+                page,
+                artifact_dir,
+                &format!("failed to click thread row {thread_id}: {e}"),
+            )
+            .await?;
+        }
+        Err(_) => {
+            fail_with_artifacts(
+                page,
+                artifact_dir,
+                &format!("timed out clicking thread row {thread_id}"),
+            )
+            .await?;
+        }
+    }
+    Ok(())
+}
+
+pub(crate) async fn submit_prompt_text(page: &Page, prompt: &str) -> TestResult<()> {
+    let prompt_json = serde_json::to_string(prompt)?;
+    let script = format!(
+        "() => {{ \
+           const el = document.querySelector('[data-testid=\"composer-prompt\"]'); \
+           if (!el) throw new Error('composer not found'); \
+           el.focus(); \
+           el.value = {prompt_json}; \
+           el.dispatchEvent(new Event('input', {{ bubbles: true }})); \
+           return true; \
+         }}"
+    );
+    let result = timeout(Duration::from_secs(10), page.evaluate_function(script))
+        .await
+        .map_err(|_| test_error("timed out submitting prompt"))??;
+    let ok: bool = result.into_value().unwrap_or(false);
+    if !ok {
+        return Err(test_error("submit_prompt_text returned false"));
+    }
+    sleep(Duration::from_millis(250)).await;
+    let click_script = "() => { const button = document.querySelector('[data-testid=\"composer-send-button\"]'); if (!button) throw new Error('missing send button'); button.click(); return true; }";
+    let _: bool = timeout(Duration::from_secs(5), page.evaluate_function(click_script))
+        .await
+        .map_err(|_| test_error("timed out clicking send button"))??
+        .into_value()
+        .unwrap_or(false);
+    Ok(())
+}
+
+pub(crate) async fn assert_js_true(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+    expression: &str,
+) -> TestResult<()> {
+    let script = format!("() => Boolean({expression})");
+    let result: bool = timeout(Duration::from_secs(5), page.evaluate_function(script))
+        .await
+        .map_err(|_| test_error("timed out in assertion"))?
+        .map_or(false, |r| r.into_value().unwrap_or(false));
+    if result {
+        Ok(())
+    } else {
+        fail_with_artifacts(
+            page,
+            &harness.artifact_dir,
+            &format!("assertion failed: {label}"),
+        )
+        .await
+    }
+}
+
+pub(crate) async fn eval_void(page: &Page, expression: &str) -> TestResult<()> {
+    let script = format!("() => {{ {expression}; }}");
+    let _ = timeout(Duration::from_secs(5), page.evaluate_function(script))
+        .await
+        .map_err(|_| test_error("timed out in eval_void"))??;
+    Ok(())
+}
+
+pub(crate) async fn run_browser_script(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+    script: &str,
+) -> TestResult<()> {
+    let wrapped = format!("() => {{ {script}; return true; }}");
+    match timeout(Duration::from_secs(5), page.evaluate_function(wrapped)).await {
+        Ok(Ok(result)) => {
+            let ok: bool = result.into_value().unwrap_or(false);
+            if !ok {
+                fail_with_artifacts(
+                    page,
+                    &harness.artifact_dir,
+                    &format!("browser script failed: {label}"),
+                )
+                .await?;
+            }
+        }
+        Ok(Err(e)) => {
+            fail_with_artifacts(
+                page,
+                &harness.artifact_dir,
+                &format!("browser script failed: {label}: {e}"),
+            )
+            .await?;
+        }
+        Err(_) => {
+            fail_with_artifacts(
+                page,
+                &harness.artifact_dir,
+                &format!("browser script timed out: {label}"),
+            )
+            .await?;
+        }
+    }
+    Ok(())
+}
+
+// --- Waiting helpers ---
+
+pub(crate) async fn wait_for_body_text(
+    page: &Page,
+    artifact_dir: &Path,
+    expected: &str,
+    timeout_secs: u64,
+) -> TestResult<()> {
+    let deadline = Instant::now() + Duration::from_secs(timeout_secs);
+    loop {
+        let text = body_text(page).await.unwrap_or_default();
+        if text.contains(expected) {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            fail_with_artifacts(
+                page,
+                artifact_dir,
+                &format!("timed out waiting for body text: {expected}"),
+            )
+            .await?;
+        }
+        sleep(Duration::from_millis(250)).await;
+    }
+}
+
+pub(crate) async fn wait_until_body_not_contains(
+    page: &Page,
+    artifact_dir: &Path,
+    unexpected: &str,
+    timeout_secs: u64,
+) -> TestResult<()> {
+    let deadline = Instant::now() + Duration::from_secs(timeout_secs);
+    loop {
+        let text = body_text(page).await.unwrap_or_default();
+        if !text.contains(unexpected) {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            fail_with_artifacts(
+                page,
+                artifact_dir,
+                &format!("timed out waiting for body text to disappear: {unexpected}"),
+            )
+            .await?;
+        }
+        sleep(Duration::from_millis(250)).await;
+    }
+}
+
+pub(crate) async fn wait_for_selected_thread(
+    page: &Page,
+    artifact_dir: &Path,
+    thread_id: &str,
+    timeout_secs: u64,
+) -> TestResult<()> {
+    let deadline = Instant::now() + Duration::from_secs(timeout_secs);
+    loop {
+        let selected: String = timeout(
+            Duration::from_secs(5),
+            page.evaluate_function(
+                "() => document.querySelector('[data-testid=\"conversation-scroll\"]')?.getAttribute('data-thread-id') || ''",
+            ),
+        )
+        .await
+        .ok()
+        .and_then(|r| r.ok())
+        .and_then(|r| r.into_value().ok())
+        .unwrap_or_default();
+        if selected == thread_id {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            fail_with_artifacts(
+                page,
+                artifact_dir,
+                &format!("timed out waiting for selected thread: {thread_id}"),
+            )
+            .await?;
+        }
+        sleep(Duration::from_millis(250)).await;
+    }
+}
+
+// --- Complex flow helpers ---
+
+pub(crate) async fn check_live_submit_partial_before_final(
+    page: &Page,
+    harness: &Harness,
+) -> TestResult<()> {
+    let reads_before = count_alpha_thread_reads(&harness.fake_log)?;
+    start_partial_before_final_watch(page).await?;
+    submit_prompt_text(page, PROMPT).await?;
+    capture_snapshot(page, &harness.artifact_dir, "03-after-submit").await;
+    if wait_for_partial_before_final_or_final(page, 30).await? {
+        capture_snapshot(page, &harness.artifact_dir, "04-partial-before-final").await;
+    }
+    wait_for_body_text(page, &harness.artifact_dir, FINAL, 30).await?;
+    capture_snapshot(page, &harness.artifact_dir, "05-final-visible").await;
+
+    let partial_seen: bool = timeout(
+        Duration::from_secs(5),
+        page.evaluate_function("() => window.__codexFastUiPartialBeforeFinalSeen === true"),
+    )
+    .await
+    .map_err(|_| test_error("timed out checking partial seen"))??
+    .into_value()
+    .unwrap_or(false);
+
+    if !partial_seen {
+        fail_with_artifacts(
+            page,
+            &harness.artifact_dir,
+            "live submit partial was not visible before final",
+        )
+        .await?;
+    }
+
+    sleep(Duration::from_millis(1500)).await;
+    let reads_after = count_alpha_thread_reads(&harness.fake_log)?;
+    let delta = reads_after.saturating_sub(reads_before);
+    if delta > 5 {
+        fail_with_artifacts(
+            page,
+            &harness.artifact_dir,
+            &format!("thread/read polling delta too high: got {delta}, expected <= 5"),
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+pub(crate) async fn check_searchable_select(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+) -> TestResult<()> {
+    open_select_with_keyboard(page, harness, label).await?;
+    wait_for_select_search_popup(page, harness, label).await?;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} search and option cursors"),
+        "(() => { const input = document.querySelector('[data-testid=\"composer-select-search\"]'); if (!input || getComputedStyle(input).cursor !== 'text') return false; const option = document.querySelector('[data-testid=\"composer-select-option\"]'); return Boolean(option && getComputedStyle(option).cursor === 'pointer'); })()",
+    )
+    .await?;
+    let script = "(() => { const input = document.querySelector('[data-testid=\"composer-select-search\"]'); if (!input) throw new Error('no search input'); input.focus(); input.value = 'definitely-no-match-value'; input.dispatchEvent(new Event('input', { bubbles: true })); return true; })()";
+    run_browser_script(page, harness, "search filter type", script).await?;
+    sleep(Duration::from_millis(250)).await;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} search filters"),
+        "document.querySelector('[data-testid=\"composer-select-no-results\"]')",
+    )
+    .await?;
+    close_select_with_escape(page, harness, label).await?;
+    run_browser_script(
+        page,
+        harness,
+        &format!("{label} open for outside click"),
+        &format!("const trigger = document.querySelector('button[aria-label=\"{label}\"]'); if (!trigger) throw new Error('missing {label} trigger'); trigger.click();"),
+    )
+    .await?;
+    sleep(Duration::from_millis(250)).await;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} reopened for outside click"),
+        "document.querySelector('[data-testid=\"composer-popup-select\"]')",
+    )
+    .await?;
+    run_browser_script(page, harness, "outside click close", "const target = document.querySelector('header'); if (!target) throw new Error('missing header'); target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));").await?;
+    sleep(Duration::from_millis(500)).await;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} outside click closed"),
+        "!document.querySelector('[data-testid=\"composer-popup-select\"]')",
+    )
+    .await
+}
+
+pub(crate) async fn check_plain_select(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+) -> TestResult<()> {
+    open_select_with_keyboard(page, harness, label).await?;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} option cursor"),
+        "(() => { const option = document.querySelector('[data-testid=\"composer-select-option\"]'); return Boolean(option && getComputedStyle(option).cursor === 'pointer'); })()",
+    )
+    .await?;
+    close_select_with_escape(page, harness, label).await?;
+    run_browser_script(
+        page,
+        harness,
+        &format!("{label} open for outside click"),
+        &format!("const trigger = document.querySelector('button[aria-label=\"{label}\"]'); if (!trigger) throw new Error('missing {label} trigger'); trigger.click();"),
+    )
+    .await?;
+    sleep(Duration::from_millis(250)).await;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} reopened for outside click"),
+        "document.querySelector('[data-testid=\"composer-popup-select\"]')",
+    )
+    .await?;
+    run_browser_script(page, harness, "outside click close", "const target = document.querySelector('header'); if (!target) throw new Error('missing header'); target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));").await?;
+    sleep(Duration::from_millis(500)).await;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} outside click closed"),
+        "!document.querySelector('[data-testid=\"composer-popup-select\"]')",
+    )
+    .await
+}
+
+pub(crate) async fn check_sidebar_thread_menu(page: &Page, harness: &Harness) -> TestResult<()> {
+    run_browser_script(
+        page,
+        harness,
+        "focus sidebar thread menu trigger",
+        "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"]'); if (!row) throw new Error('missing sidebar thread row'); const select = row.querySelector('[data-testid=\"sidebar-thread-select\"]'); const trigger = row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (!select || !trigger) throw new Error('missing sidebar thread menu trigger'); select.focus(); trigger.focus();",
+    )
+    .await?;
+    run_browser_script(page, harness, "enter opens menu", "const trigger = document.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (trigger) { trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true })); trigger.click(); }").await?;
+    sleep(Duration::from_millis(250)).await;
+    assert_js_true(
+        page,
+        harness,
+        "sidebar thread menu opens from keyboard",
+        "(() => { const menu = document.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display !== 'none'); })()",
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        "sidebar thread menu only shows working archive action",
+        "(() => { const menu = [...document.querySelectorAll('[data-testid=\"sidebar-thread-menu\"]')].find((candidate) => getComputedStyle(candidate).display !== 'none'); if (!menu) return false; const items = [...menu.querySelectorAll('[role=\"menuitem\"]')].map((item) => item.textContent.trim()); return items.length === 1 && items[0] === 'Archive chat'; })()",
+    )
+    .await?;
+    run_browser_script(page, harness, "outside click close", "const target = document.querySelector('header'); if (!target) throw new Error('missing header'); target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));").await?;
+    sleep(Duration::from_millis(250)).await;
+    assert_js_true(
+        page,
+        harness,
+        "sidebar thread menu closes on outside click",
+        "(() => { const menu = document.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display === 'none'); })()",
+    )
+    .await
+}
+
+// --- Fake log assertions (no browser dependency) ---
+
+pub(crate) fn assert_fake_log_contains_all(
+    harness: &Harness,
+    label: &str,
+    needles: &[&str],
+) -> TestResult<()> {
+    let contents = fs::read_to_string(&harness.fake_log)?;
+    if contents
+        .lines()
+        .any(|line| needles.iter().all(|needle| line.contains(needle)))
+    {
+        Ok(())
+    } else {
+        Err(test_error(format!(
+            "fake app-server log missing {label}: {}",
+            needles.join(" + ")
+        )))
+    }
+}
+
+pub(crate) fn assert_fake_log_count_exactly(
+    harness: &Harness,
+    label: &str,
+    needles: &[&str],
+    expected_count: usize,
+) -> TestResult<()> {
+    let contents = fs::read_to_string(&harness.fake_log)?;
+    let count = contents
+        .lines()
+        .filter(|line| needles.iter().all(|needle| line.contains(needle)))
+        .count();
+    if count == expected_count {
+        Ok(())
+    } else {
+        Err(test_error(format!(
+            "fake app-server log count mismatch for {label}: got {count} expected {expected_count}"
+        )))
+    }
+}
+
+// --- Private helpers ---
+
+async fn open_select_with_keyboard(page: &Page, harness: &Harness, label: &str) -> TestResult<()> {
+    let label_json = serde_json::to_string(label)?;
+    let script = format!(
+        "(() => {{ const trigger = document.querySelector('button[aria-label=' + {label_json} + ']'); if (!trigger) throw new Error('missing trigger'); trigger.focus(); trigger.click(); return true; }})()"
+    );
+    run_browser_script(page, harness, &format!("{label} open"), &script).await?;
+    sleep(Duration::from_millis(250)).await;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} popup opened"),
+        "document.querySelector('[data-testid=\"composer-popup-select\"]')",
+    )
+    .await
+}
+
+async fn close_select_with_escape(page: &Page, harness: &Harness, label: &str) -> TestResult<()> {
+    run_browser_script(page, harness, "escape key", "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true })); let el = document.activeElement; if (el) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true }));").await?;
+    sleep(Duration::from_millis(250)).await;
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} popup closed on Escape"),
+        "!document.querySelector('[data-testid=\"composer-popup-select\"]')",
+    )
+    .await
+}
+
+async fn wait_for_select_search_popup(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+) -> TestResult<()> {
+    assert_js_true(
+        page,
+        harness,
+        &format!("{label} search popup"),
+        "(() => { const popup = document.querySelector('[data-testid=\"composer-popup-select\"]'); const input = document.querySelector('[data-testid=\"composer-select-search\"]'); return Boolean(popup && input); })()",
+    )
+    .await
+}
+
+async fn start_partial_before_final_watch(page: &Page) -> TestResult<()> {
+    let partial = serde_json::to_string(PARTIAL)?;
+    let final_text = serde_json::to_string(FINAL)?;
+    let script = format!(
+        r#"() => {{
+          const partial = {partial};
+          const finalText = {final_text};
+          window.__codexFastUiPartialBeforeFinalSeen = false;
+          window.__codexFastUiLiveSubmitTimeline = [];
+          window.__codexFastUiPartialBeforeFinalObserver?.disconnect?.();
+          let lastState = '';
+          const check = () => {{
+            const text = document.body?.textContent || '';
+            const hasPartial = text.includes(partial);
+            const hasFinal = text.includes(finalText);
+            const state = `${{hasPartial}}:${{hasFinal}}:${{text.length}}`;
+            if (state !== lastState) {{
+              lastState = state;
+              window.__codexFastUiLiveSubmitTimeline.push({{
+                atMs: Math.round(performance.now()),
+                hasPartial,
+                hasFinal,
+                textLength: text.length,
+                tail: text.slice(-500),
+              }});
+            }}
+            if (hasPartial && !hasFinal) {{
+              window.__codexFastUiPartialBeforeFinalSeen = true;
+            }}
+          }};
+          const observer = new MutationObserver(check);
+          observer.observe(document.body, {{
+            childList: true,
+            subtree: true,
+            characterData: true,
+          }});
+          window.__codexFastUiPartialBeforeFinalObserver = observer;
+          check();
+          return true;
+        }}"#
+    );
+    let _: bool = timeout(Duration::from_secs(5), page.evaluate_function(script))
+        .await
+        .map_err(|_| test_error("timed out starting partial watch"))??
+        .into_value()
+        .unwrap_or(false);
+    Ok(())
+}
+
+async fn wait_for_partial_before_final_or_final(
+    page: &Page,
+    timeout_secs: u64,
+) -> TestResult<bool> {
+    let deadline = Instant::now() + Duration::from_secs(timeout_secs);
+    loop {
+        let state: String = timeout(
+            Duration::from_secs(5),
+            page.evaluate_function(
+                r#"() => JSON.stringify({
+                  partialSeen: window.__codexFastUiPartialBeforeFinalSeen === true,
+                  hasFinal: (document.body?.textContent || '').includes('LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE'),
+                })"#,
+            ),
+        )
+        .await
+        .ok()
+        .and_then(|r| r.ok())
+        .and_then(|r| r.into_value().ok())
+        .unwrap_or_default();
+        if state.contains(r#""partialSeen":true"#) {
+            return Ok(true);
+        }
+        if state.contains(r#""hasFinal":true"#) || Instant::now() >= deadline {
+            return Ok(false);
+        }
+        sleep(Duration::from_millis(100)).await;
+    }
+}
+
+pub(crate) async fn body_text(page: &Page) -> TestResult<String> {
+    let result = timeout(
+        Duration::from_secs(5),
+        page.evaluate_function("() => (document.body && document.body.textContent) || ''"),
+    )
+    .await
+    .map_err(|_| test_error("timed out evaluating body text"))??;
+    Ok(result.into_value()?)
+}
+
+pub(crate) async fn capture_snapshot(page: &Page, artifact_dir: &Path, label: &str) {
+    write_artifacts(page, artifact_dir, label).await;
+}
+
+pub(crate) async fn fail_with_artifacts(
+    page: &Page,
+    artifact_dir: &Path,
+    message: &str,
+) -> TestResult<()> {
+    let _ = fs::create_dir_all(artifact_dir);
+    let _ = fs::write(artifact_dir.join("failure-message.txt"), message);
+    write_artifacts(page, artifact_dir, "failure").await;
+    Err(test_error(format!(
+        "{message}; artifacts in {}",
+        artifact_dir.display()
+    )))
+}
+
+async fn write_artifacts(page: &Page, artifact_dir: &Path, label: &str) {
+    let _ = fs::create_dir_all(artifact_dir);
+    if let Ok(text) = body_text(page).await {
+        let _ = fs::write(artifact_dir.join(format!("{label}-body.txt")), text);
+    }
+    if let Ok(html) = page.content().await {
+        let _ = fs::write(artifact_dir.join(format!("{label}.html")), html);
+    }
+    if let Ok(png) = timeout(
+        Duration::from_secs(5),
+        page.screenshot(chromiumoxide::page::ScreenshotParams::builder().build()),
+    )
+    .await
+    {
+        if let Ok(bytes) = png {
+            let _ = fs::write(artifact_dir.join(format!("{label}.png")), bytes);
+        }
+    }
+}
+
+async fn chrome_executable(artifact_dir: &Path) -> TestResult<PathBuf> {
+    if let Ok(path) = env::var("CHROMIUMOXIDE_CHROME") {
+        return Ok(PathBuf::from(path));
+    }
+    if let Some(path) = find_local_chrome() {
+        fs::write(
+            artifact_dir.join("chrome-source.txt"),
+            path.display().to_string(),
+        )?;
+        return Ok(path);
+    }
+    let download_path = Path::new("target/chromiumoxide-browser");
+    tokio::fs::create_dir_all(download_path).await?;
+    let fetcher = BrowserFetcher::new(
+        BrowserFetcherOptions::builder()
+            .with_path(download_path)
+            .build()
+            .map_err(|error| test_error(error.to_string()))?,
+    );
+    let info = fetcher.fetch().await?;
+    Ok(info.executable_path)
+}
+
+fn find_local_chrome() -> Option<PathBuf> {
+    let home = env::var_os("HOME").map(PathBuf::from)?;
+    let candidates = [
+        home.join(".agent-browser/browsers/chrome-149.0.7827.115/chrome"),
+        home.join(".cache/puppeteer/chrome/linux-148.0.7778.167/chrome-linux64/chrome"),
+    ];
+    candidates.into_iter().find(|c| c.is_file())
+}
+
+fn resolve_bundle_dir(repo_root: &Path) -> TestResult<PathBuf> {
+    let path = env::var("CODEX_FAST_UI_E2E_BUNDLE_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| repo_root.join("target/dx-test/chromiumoxide-live-submit/bundle"));
+    if path.join("server").is_file() && path.join("public").is_dir() {
+        return Ok(path);
+    }
+    if env::var_os("CODEX_FAST_UI_E2E_BUNDLE_DIR").is_none() {
+        build_bundle(repo_root)?;
+        if path.join("server").is_file() && path.join("public").is_dir() {
+            return Ok(path);
+        }
+    }
+    let web_path = path.join("web");
+    if web_path.join("server").is_file() && web_path.join("public").is_dir() {
+        return Ok(web_path);
+    }
+    Err(test_error(format!(
+        "missing Dioxus server bundle: {}; run `cargo xtask e2e --build-only`",
+        path.display()
+    )))
+}
+
+fn build_bundle(repo_root: &Path) -> TestResult<()> {
+    let status = Command::new("cargo")
+        .current_dir(repo_root)
+        .arg("run")
+        .arg("--quiet")
+        .arg("--manifest-path")
+        .arg("xtask/Cargo.toml")
+        .arg("--")
+        .arg("e2e")
+        .arg("--build-only")
+        .status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(test_error("failed to build Dioxus bundle via xtask"))
+    }
+}
+
+fn pick_free_port(start: u16, excluded: Option<u16>) -> TestResult<u16> {
+    for port in start..=u16::MAX {
+        if Some(port) != excluded && TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return Ok(port);
+        }
+    }
+    Err(test_error(format!(
+        "no free port found starting at {start}"
+    )))
+}
+
+fn http_get_root(addr: &str) -> TestResult<()> {
+    let mut stream = TcpStream::connect(addr)?;
+    stream.set_read_timeout(Some(Duration::from_secs(2)))?;
+    stream.write_all(b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")?;
+    let mut response = String::new();
+    stream.read_to_string(&mut response)?;
+    if response.starts_with("HTTP/1.1 200") || response.starts_with("HTTP/1.0 200") {
+        Ok(())
+    } else {
+        Err(test_error("test UI returned non-200 response"))
+    }
+}
+
+fn count_alpha_thread_reads(fake_log: &Path) -> TestResult<usize> {
+    let contents = fs::read_to_string(fake_log)?;
+    Ok(contents
+        .lines()
+        .filter(|line| line.contains("thread/read") && line.contains(ALPHA_THREAD_ID))
+        .count())
+}
+
+fn remove_dir_if_exists(path: &Path) -> TestResult<()> {
+    match fs::remove_dir_all(path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error.into()),
+    }
+}
+
+fn process_exited(child: &Child) -> TestResult<bool> {
+    let pid = child.id().to_string();
+    let status = Command::new("kill").arg("-0").arg(pid).status()?;
+    Ok(!status.success())
+}
+
+fn kill_process_group(pid: u32) {
+    let _ = Command::new("kill")
+        .arg("-TERM")
+        .arg(format!("-{pid}"))
+        .status();
+}
+
+fn test_error(message: impl Into<String>) -> Box<dyn Error + Send + Sync> {
+    Box::new(std::io::Error::other(message.into()))
+}
+
+fn log_line(artifact_dir: &Path, message: &str) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let line = format!("{now} {message}\n");
+    let path = artifact_dir.join("test.log");
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+    {
+        let _ = file.write_all(line.as_bytes());
+    }
+}

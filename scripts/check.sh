@@ -12,7 +12,7 @@ cargo fmt -- --check
 cargo clippy --all-targets
 cargo test
 if [[ "${CODEX_FAST_UI_RUN_E2E:-}" == "1" ]]; then
-  scripts/e2e/live-submit-refresh.sh
+  cargo test --features chromiumoxide-e2e --test e2e_chromiumoxide_live_submit -- --ignored --nocapture --test-threads=1
 else
   printf 'skipping browser e2e; set CODEX_FAST_UI_RUN_E2E=1 to run it\n'
 fi

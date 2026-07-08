@@ -34,6 +34,8 @@ SWITCH_ASSISTANT_FINAL = "SWITCH_DURING_GENERATION_VISIBLE"
 state = {
     "turns": {},
     "read_counts": {},
+    "stream_text": {},
+    "completed_turns": set(),
     "new_thread_created": False,
     "loaded_threads": set(),
 }
@@ -74,12 +76,17 @@ def context_compaction_item(item_id: str):
     }
 
 
-def chunked_text(thread_id: str, final_text: str) -> str:
-    reads = state["read_counts"].get(thread_id, 0)
-    if reads <= 1:
-        return final_text[: max(8, len(final_text) // 3)]
-    if reads == 2:
-        return final_text[: max(12, (len(final_text) * 2) // 3)]
+def initial_partial_text(final_text: str) -> str:
+    return final_text[: max(8, len(final_text) // 3)]
+
+
+def visible_generated_text(turn, is_latest: bool) -> str:
+    turn_id = turn["turn_id"]
+    final_text = turn["final_text"]
+    if turn_id in state["completed_turns"]:
+        return final_text
+    if is_latest:
+        return state["stream_text"].get(turn_id) or initial_partial_text(final_text)
     return final_text
 
 
@@ -90,22 +97,18 @@ def generated_turns(thread_id: str):
         return turns
 
     for index, turn in enumerate(generated):
-        final_text = turn["final_text"]
-        visible_text = (
-            chunked_text(thread_id, final_text)
-            if index == len(generated) - 1
-            else final_text
-        )
+        visible_text = visible_generated_text(turn, index == len(generated) - 1)
         turns.append(
             {
                 "id": turn["turn_id"],
-                "durationMs": 100,
                 "items": [
                     user_item(f"user-{turn['turn_id']}", turn["prompt"]),
                     agent_item(f"agent-{turn['turn_id']}", visible_text),
                 ],
             }
         )
+        if turn["turn_id"] in state["completed_turns"]:
+            turns[-1]["durationMs"] = 100
     return turns
 
 
@@ -164,9 +167,13 @@ def new_turns():
 
 
 def thread_summary(thread_id: str, name: str, preview: str, offset: int = 0):
+    has_active_turn = any(
+        turn["turn_id"] not in state["completed_turns"]
+        for turn in state["turns"].get(thread_id, [])
+    )
     status = (
         "active"
-        if thread_id in state["turns"] and state["read_counts"].get(thread_id, 0) < 3
+        if has_active_turn
         else "idle"
     )
     return {
@@ -243,6 +250,7 @@ def start_turn(thread_id: str, prompt: str):
         "final_text": final_text,
     })
     state["read_counts"][thread_id] = 0
+    state["stream_text"][turns[-1]["turn_id"]] = ""
     return turns[-1]["turn_id"]
 
 
@@ -449,10 +457,12 @@ async def push_turn_notifications(writer, thread_id: str, turn_id: str):
             },
         },
     ]
+    sent_text = ""
     for delay, frame in zip((0.2, 1.2, 1.2, 0.2), frames):
-        if frame["method"] == "turn/completed":
-            state["read_counts"][thread_id] = 3
         await asyncio.sleep(delay)
+        if frame["method"] == "item/agentMessage/delta":
+            sent_text += frame["params"]["delta"]
+            state["stream_text"][turn_id] = sent_text
         print(
             f"push {frame['method']} thread={thread_id} turn={turn_id}",
             flush=True,
@@ -461,11 +471,17 @@ async def push_turn_notifications(writer, thread_id: str, turn_id: str):
             await write_text_frame(writer, json.dumps(frame))
         except (ConnectionError, OSError, RuntimeError):
             return
+        if frame["method"] == "turn/completed":
+            state["completed_turns"].add(turn_id)
 
 
 async def handle_connection(reader, writer):
+    peer = writer.get_extra_info("peername")
+    print(f"connection opened peer={peer}", flush=True)
     try:
         headers = await read_http_headers(reader)
+        request_line = headers.split("\r\n", 1)[0]
+        print(f"handshake {request_line}", flush=True)
         await write_handshake(writer, headers)
         while True:
             opcode, payload = await read_frame(reader)
@@ -488,6 +504,7 @@ async def handle_connection(reader, writer):
     except (asyncio.IncompleteReadError, ConnectionError, KeyError):
         pass
     finally:
+        print(f"connection closed peer={peer}", flush=True)
         writer.close()
         await writer.wait_closed()
 

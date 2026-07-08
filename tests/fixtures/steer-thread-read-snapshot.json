@@ -1,0 +1,63 @@
+{
+  "title": "Recorded steer replay",
+  "status": "idle",
+  "cwd": "/repo",
+  "error": null,
+  "turns": [
+    {
+      "id": "019f401c-6ec3-7271-b4ed-8d7153302f44",
+      "status": "completed",
+      "durationMs": 29991,
+      "items": [
+        {
+          "id": "item-56",
+          "type": "userMessage",
+          "clientId": null,
+          "content": [
+            {
+              "type": "text",
+              "text": "generate long poem",
+              "text_elements": []
+            }
+          ]
+        },
+        {
+          "id": "item-57",
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "The morning opens slowly,\nlike a hand unclenching after a long sleep.\nLight spills across the table."
+        },
+        {
+          "id": "item-58",
+          "type": "userMessage",
+          "clientId": "ui-1783487035849",
+          "content": [
+            {
+              "type": "text",
+              "text": "stop",
+              "text_elements": []
+            }
+          ]
+        },
+        {
+          "id": "item-59",
+          "type": "userMessage",
+          "clientId": "ui-1783487045602",
+          "content": [
+            {
+              "type": "text",
+              "text": "stop again",
+              "text_elements": []
+            }
+          ]
+        },
+        {
+          "id": "item-60",
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "Stopped."
+        }
+      ]
+    }
+  ]
+}

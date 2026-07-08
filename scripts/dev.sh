@@ -7,6 +7,7 @@ cd "$repo_root"
 log_file=".tmp/dev-native.log"
 app_pid=0
 app_server_watch_pid=0
+rrweb_record_pid=0
 app_server_started=0
 mode="web"
 mode_seen=0
@@ -27,16 +28,35 @@ owned_app_server_flag=".tmp/dev-owned-app-server"
 lock_file=".tmp/dev.lock"
 pid_file=".tmp/dev.pid"
 lock_fd=9
+event_trace_file=""
 
 usage() {
-  printf 'usage: %s [web|blitz|native|desktop] [--profile]\n' "$0" >&2
-  printf '       %s --profile\n' "$0" >&2
+  printf 'usage: %s [web|blitz|native|desktop] [--profile] [--record FILE]\n' "$0" >&2
+  printf '       %s --profile --record .agents/artifacts/dev-events.jsonl\n' "$0" >&2
 }
 
-for arg in "$@"; do
+while [[ "$#" -gt 0 ]]; do
+  arg="$1"
   case "$arg" in
     --profile)
       profile=1
+      shift
+      ;;
+    --record)
+      if [[ "$#" -lt 2 || -z "$2" ]]; then
+        usage
+        exit 2
+      fi
+      event_trace_file="$2"
+      shift 2
+      ;;
+    --record=*)
+      event_trace_file="${arg#--record=}"
+      if [[ -z "$event_trace_file" ]]; then
+        usage
+        exit 2
+      fi
+      shift
       ;;
     web | blitz | native | desktop)
       if [[ "$mode_seen" -eq 1 ]]; then
@@ -45,6 +65,7 @@ for arg in "$@"; do
       fi
       mode="$arg"
       mode_seen=1
+      shift
       ;;
     -h | --help)
       usage
@@ -67,6 +88,10 @@ run_without_dev_lock() {
 }
 
 cleanup() {
+  if [[ "$rrweb_record_pid" -ne 0 ]] && kill -0 "$rrweb_record_pid" 2>/dev/null; then
+    kill "$rrweb_record_pid" 2>/dev/null || true
+    wait "$rrweb_record_pid" 2>/dev/null || true
+  fi
   if [[ "$app_server_watch_pid" -ne 0 ]] && kill -0 "$app_server_watch_pid" 2>/dev/null; then
     kill "$app_server_watch_pid" 2>/dev/null || true
     wait "$app_server_watch_pid" 2>/dev/null || true
@@ -157,6 +182,21 @@ watch_ui() {
   done
 }
 
+setup_event_trace() {
+  mkdir -p "$(dirname "$event_trace_file")"
+  : >"$event_trace_file"
+  printf 'event trace: %s\n' "$event_trace_file"
+}
+
+start_rrweb_recording() {
+  if [[ -z "$event_trace_file" ]]; then
+    return
+  fi
+  .agents/scripts/0157-record-rrweb.mjs --url "$web_url" --out "$event_trace_file" >.tmp/rrweb-record.log 2>&1 &
+  rrweb_record_pid="$!"
+  printf 'rrweb trace: enabled pid=%s log=.tmp/rrweb-record.log\n' "$rrweb_record_pid"
+}
+
 mkdir -p .tmp
 eval "exec ${lock_fd}>\"$lock_file\""
 if ! flock -n "$lock_fd"; then
@@ -181,6 +221,10 @@ case "$mode" in
     : >"$log_file"
     run_without_dev_lock scripts/stop-stale-dioxus.sh
     printf 'codex-fast-ui web UI: %s\n' "$web_url"
+    if [[ -n "$event_trace_file" ]]; then
+      setup_event_trace
+      start_rrweb_recording
+    fi
     mkdir -p "$dx_session_cache"
     dx_args=(
       --web
@@ -207,6 +251,9 @@ case "$mode" in
     dx_env=(
       "CODEX_APP_SERVER_WS=${CODEX_APP_SERVER_WS:-$app_server_ws}"
     )
+    if [[ -n "$event_trace_file" ]]; then
+      dx_env+=("CODEX_FAST_UI_EVENT_TRACE=$event_trace_file")
+    fi
     if [[ -n "$dx_target_dir" ]]; then
       mkdir -p "$dx_target_dir"
       dx_env+=(
@@ -221,7 +268,12 @@ case "$mode" in
     ;;
   blitz | native | desktop)
     : >"$log_file"
-    watch_ui "native UI" env "RUST_BACKTRACE=${RUST_BACKTRACE:-1}" cargo run --no-default-features --features native
+    native_env=("RUST_BACKTRACE=${RUST_BACKTRACE:-1}")
+    if [[ -n "$event_trace_file" ]]; then
+      setup_event_trace
+      native_env+=("CODEX_FAST_UI_EVENT_TRACE=$event_trace_file")
+    fi
+    watch_ui "native UI" env "${native_env[@]}" cargo run --no-default-features --features native
     ;;
   *)
     usage
