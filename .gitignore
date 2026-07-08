@@ -1,4 +1,6 @@
 /target
+/xtask/target/
+/.agents/worktrees/
 /dist
 node_modules/
 .tmp/

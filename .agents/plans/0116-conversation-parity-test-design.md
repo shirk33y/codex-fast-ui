@@ -126,10 +126,11 @@ Useful existing inputs and helpers:
   small normalization or reporting helpers after review.
 - `.agents/scripts/0093-conversation-parity-coverage.mjs`: keep as a broad
   coverage gate, not as the per-fixture semantic scorer.
-- `.agents/artifacts/0144-tui-rendered-block-inventory.md`: source-backed TUI
-  block inventory.
-- `.agents/artifacts/0145-tui-semantic-dom-catalog.html`: standalone
-  Alpine/DOM atlas for reviewing the intended semantic block taxonomy.
+- Optional local research artifacts, if present:
+  `.agents/artifacts/0144-tui-rendered-block-inventory.md` and
+  `.agents/artifacts/0145-tui-semantic-dom-catalog.html`. They are gitignored,
+  so do not make future work depend on them. If their taxonomy becomes required,
+  promote the durable parts into this plan or a committed fixture/manifest.
 
 Phase 1 fixture sources:
 
@@ -148,18 +149,26 @@ Phase 1 in scope:
 - user and assistant message blocks
 - assistant markdown structure, including lists, tables, links, and file links
 - assistant fenced code blocks as normal message content
-- web/search/tool summary rows when represented as semantic non-terminal blocks
+- fixture-backed semantic summary rows only, such as `web_search_summary` and
+  `tool_call_summary`
 - warnings/errors as visible diagnostic items
 - review-mode and thread replay ordering when fixture-backed
+- real fixture streaming deltas, protocol chaos, snapshot recovery, and
+  reconnect/resubscribe semantics
+- bounded/full command output semantics, SGR span boundaries, and soft-wrap
+  policy
+- file-change summary stack plus preserved diff hunk text
+- MCP summary/result/progress plus app-resource/plugin metadata detail
+- collapsed reasoning status from real fixture deltas
 
 Phase 1 explicitly ignored, but counted as debt:
 
-- edit diffs and file-change diff cards
-- terminal command output blocks
-- reasoning rows and status/progress rows
-- terminal-width wrapping and vt100 color/span fidelity
-- MCP inventory, elicitation, and detailed multi-output rendering beyond the
-  summary rows included by fixture evidence
+- exact Desktop file-change diff spacing plus Undo/Review interaction
+- exact terminal color palette and browser scroll/cadence behavior
+- expanded reasoning content, redraw cadence, and final reasoning summary visual chrome
+- full MCP structured multi-output rendering and app-resource card chrome
+- long-prompt collapsed state, attachment thumbnails, copy affordances, and
+  other visual polish outside the current semantic rules
 
 ## Auditable rule manifest
 
@@ -173,8 +182,11 @@ Recommended rule shape:
 {
   "id": "assistant_markdown",
   "group": "content",
+  "status": "in_scope",
+  "phase": "phase_1",
   "include": ["assistant markdown block"],
   "ignore": [],
+  "ignore_reason": null,
   "normalize": ["collapse_whitespace", "strip_volatile_ids"],
   "weight": 3,
   "next_scope": "compare inline mention depth",
@@ -188,10 +200,20 @@ Required report sections:
 - scope: active phase and every ignored class with rationale
 - summary: matched, partial, missing, ignored, weighted coverage, ignored weight
 - rule matrix: one row per rule with status, weight, source, and short note
+- approval gates: any deferred rule that requires explicit approval before
+  collecting evidence or running a heavier workflow
 - ignored debt: all ignored rules sorted by weight and `next_scope`
 - normalization log: transform names and hit counts
 - mismatches: shortest useful evidence snippets for failed in-scope rules
 - next scopes: deferred classes sorted by total ignored weight
+
+Rules with `status = "ignored"` or `status = "next_scope"` must set both
+`ignore_reason` and `next_scope`; the scorer should fail fast when either field
+is missing. This keeps every exclusion auditable instead of relying on prose.
+Rules with `requires_approval = true` must also set `required_evidence` and
+`approval_reason`, and the scorer should support `--fail-on-approval-gates` for
+automation that must stop before browser, Desktop capture, dev server, or E2E
+work.
 
 Scoring:
 
@@ -199,9 +221,11 @@ Scoring:
   rule's declared normalizations.
 - `partial = 0.5` when structure matches but text or metadata still differs.
 - `ignored = 0` for phase-excluded rules, tracked only in `ignored_weight`.
-- `missing = -1` only for in-scope failures.
-- Publish both weighted and unweighted coverage. Do not allow a single global
-  score to hide missing high-weight rule groups.
+- `missing = 0` for in-scope failures, tracked separately in `missing_weight`.
+- Main coverage is `matched_weight / in_scope_weight`. Publish both weighted and
+  unweighted coverage, plus separate `partial_weight`, `missing_weight`, and
+  `ignored_weight`. Negative penalties may exist only as a separate risk score;
+  they must not make the coverage denominator ambiguous.
 
 Safe normalizations:
 
@@ -225,18 +249,21 @@ Render parity alone does not prove the UI survives bad transport or protocol
 ordering. Add a parallel Rust-first test track for event chaos. Browser E2E
 should only smoke one reconnect scenario at the end.
 
-Current coverage is strongest for happy-path pushed frames, duplicate-free
-completion, terminal turn status preservation, warning/error frames, metadata
-notifications, and retry classification for missing-thread resume. Known weak
-areas:
+Current coverage is strongest for:
 
-- WebSocket close/disconnect during an active turn
-- reconnect/resubscribe and snapshot recovery without repeated `thread/read`
-  polling as a streaming substitute
-- malformed JSON or unknown `method`
-- missing or mismatched `threadId` / `turnId`
-- `item/completed` before `turn/started`
-- `turn/completed` before final item completion
+- live streaming and completion reducer paths in `src/main_test.rs`
+- app-server JSON parsing and event mapping in `src/app_server_test.rs`
+- shell/live status behavior in `src/components/shell_test.rs`
+- tool/MCP rendering helpers in `src/render/tool_test.rs`
+- missing-thread resume retry classification in the app-server client tests
+
+Known weak areas:
+
+- duplicate or late frames after a transport reconnect
+- real app-server replay behavior for frames emitted while a client is
+  disconnected
+- unknown `method`
+- missing or mismatched `threadId`
 - deltas after item or turn completion
 - duplicate events
 - stale events for an old turn after switching threads
@@ -249,11 +276,11 @@ Recommended order:
 1. Reducer tests for out-of-order, duplicate, wrong-thread, and stale-turn
    frames. Expected behavior must be explicit: ignore, update, mark failed, or
    surface diagnostic.
-2. App-server fake transport tests for close/reconnect, malformed frame, delayed
-   frame, duplicate frame, and terminal server error.
-3. Snapshot recovery tests: after reconnect, replay or refresh should converge
-   to the same state as uninterrupted live frames, without using repeated
-   polling as the normal streaming mechanism.
+2. App-server fake transport tests for malformed frame, delayed frame,
+   duplicate frame, reconnect follow-up frames, and terminal server error.
+3. Snapshot recovery tests: replay or refresh should converge to the same state
+   as uninterrupted live frames, without using repeated polling as the normal
+   streaming mechanism.
 4. One final `agent-browser`/fake-server E2E smoke for reconnect and continued
    realtime assistant chunk visibility.
 
@@ -261,7 +288,8 @@ Recommended order:
 
 | Upstream event/item | UI behavior to preserve |
 | --- | --- |
-| `turn/started`, `task_started` | mark the selected turn active; composer status can show a running state |
+| `turn/started` | mark the selected turn active; composer status can show a running state |
+| `task_started` | lifecycle/control no-op for visible conversation content; do not create a synthetic turn by itself |
 | `agent_message_delta` / `AgentMessageContentDelta` | append text immediately to the assistant row; never wait for completion |
 | `agent_message` / completed assistant item | replace the provisional streamed row without duplicating it |
 | reasoning deltas | update the last status line as `Thinking` and preserve hidden/collapsed reasoning data |
@@ -291,6 +319,15 @@ Current reducer coverage added for this map:
 - Live app-server `turn/completed`: pushed WS frame is applied locally, clears
   the active elapsed timer, carries `durationMs`, maps completed turns back to
   idle thread status, and preserves failed/interrupted terminal turn statuses.
+- Live app-server `item/completed` before `turn/started`: pushed WS frame
+  creates the missing active turn locally, avoids forcing a full `thread/read`
+  refresh, and later `turn/completed` closes the same turn with duration.
+- Live app-server `turn/completed` before final `item/completed`: pushed WS
+  frame closes the active turn locally without refresh, and the late final item
+  still updates the same turn without reactivating it.
+- Live app-server wrong-turn abort: pushed `turn/aborted` for an old closed turn
+  is classified locally, avoids refresh, and does not interrupt the newer
+  active turn.
 - `mcp_tool_call_end`: local model keeps `call_id`, `invocation.server`,
   `invocation.tool`, dynamic arguments, `Ok` result body, `Err` error body,
   duration, app context, resource URI, and plugin ID.
@@ -435,6 +472,20 @@ Current reducer coverage added for this map:
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L1225-L1245`,
   and
   `https://github.com/openai/codex/blob/4808c162eeb767b389f13b7cb2730f32c8563dba/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L1306-L1354`.
+- App-server pushed-frame transport coverage now checks invalid JSON frames,
+  unknown JSON-RPC frames skipped before the next valid notification, and a
+  closed stream after a visible assistant delta. The reducer preserves the
+  partial delta locally, then the refresh plan schedules one snapshot recovery
+  and stops the stream. The snapshot recovery mapper now has pure Rust coverage
+  proving the server snapshot replaces that partial local state with final
+  text/status without introducing repeated polling. The missing-terminal path
+  where thread status becomes idle without `turn/completed` now refreshes
+  without stopping the stream and converges through the same mapper.
+- Fake app-server transport coverage now also forces a WebSocket close during
+  an active turn, reconnects on a fresh WebSocket, resubscribes with
+  `thread/resume`, receives post-reconnect live frames, and closes only on
+  `turn/completed`. This keeps normal streaming on WS notifications rather than
+  repeated `thread/read` polling.
 
 ## Real-model capture prompt
 
@@ -485,25 +536,39 @@ Latest CLI JSON capture:
 
 ## Deterministic tests to add first
 
-- `src/app_server_test.rs`: parse full upstream `collabAgentToolCall` and
-  `subAgentActivity` JSON shapes, including receiver IDs, prompt, model,
-  reasoning effort, and agent state.
-- `src/render/tool.rs`: label helpers for collab tools and subagent activity
-  copied from TUI behavior.
-- `src/main_test.rs`: existing incremental streaming tests should be extended
-  later with transformed `oss-story.jsonl` deltas so we prove many small chunks
-  update the snapshot before completion.
-- `src/main_test.rs`: file-change `item/started` and `item/completed` should
-  update the same local item without waiting for a final `thread/read` snapshot.
-- `src/components/shell_test.rs`: live status transitions should change
-  `Thinking for ...` to `Working for ...` on the same active turn without a
-  manual refresh.
-- `scripts/e2e/live-submit-refresh.sh`: later extend fake
-  app-server frames to include command execution, web search, context
-  compaction, collab wait, subagent activity, and final work summary.
+1. Add the manifest-backed semantic scorer and its fixture tests. The first
+   passing slice should compare user messages, assistant markdown, fenced code
+   as normal assistant content, warnings/errors, and fixture-backed summary rows.
+2. Add reducer chaos tests for remaining stale/duplicate post-reconnect frames.
+   Expected behavior must be explicit for each case: ignore, update, mark
+   failed, or surface diagnostic.
+3. Extend `src/main_test.rs` with transformed `oss-story.jsonl` deltas so many
+   small assistant chunks update the live snapshot before completion.
+4. Add real-app-server reconnect evidence: confirm whether app-server replays
+   frames emitted while the client is disconnected, then decide whether snapshot
+   recovery should remain the convergence fallback for that exact gap.
+5. Keep browser E2E until the end. Extend `scripts/e2e/live-submit-refresh.sh`
+   only after Rust coverage proves the protocol and render semantics.
 
 ## First implementation slice
 
-Preserve full app-server collab/subagent fields in local types and parsing, then
-render semantic labels instead of raw `Agent: <tool>` / raw `kind`. This closes a
-known parity gap without changing visual styling.
+Build the committed, manifest-backed semantic parity scorer and one small
+fixture-backed Rust/protocol chaos batch. Collab/subagent labels remain important
+follow-up scope, but they should not preempt the scorer/realtime regression
+boundary unless the selected fixture requires them.
+
+Status 2026-07-07: the manifest-backed scorer is now the active progress
+meter. It reports `100.0%` in-scope semantic coverage and `97.6%` mapped parity
+coverage after adding Rust-backed final reasoning summary evidence. The only
+remaining mapped Phase 1 debt is `file_change_diff`, which requires Desktop or
+browser capture approval to compare Undo/Review interaction and exact spacing.
+The scorer reports this as an explicit approval gate instead of a normal next
+Rust task.
+Post-review hardening: the scorer now compares nested metadata with stable key
+ordering, detects approval gates across all rule rows, and labels fixture
+evidence fields as evidence metadata rather than proof of generated render
+capture. Run `node .agents/scripts/0149-conversation-parity-semantic-score.mjs
+--self-test` after scorer changes to keep those review regressions pinned.
+Use `.agents/scripts/0150-file-change-diff-capture-compare.mjs --plan` before
+requesting/running capture; the script only compares existing DOM dumps and does
+not start browser, dev server, or E2E.

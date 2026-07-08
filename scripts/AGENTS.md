@@ -1,5 +1,6 @@
 # Scripts
 
-Repo-owned test and maintenance entrypoints live here. Browser E2E suites should
-live under `scripts/e2e/` and use `agent-browser`; keep `.agents/scripts/` for
-one-off diagnostics, capture helpers, and research scripts.
+Repo-owned test and maintenance entrypoints live here. Browser E2E now lives in
+Rust tests; keep `scripts/e2e/` for fake servers and fixtures, and keep
+`.agents/scripts/` for one-off diagnostics, capture helpers, and research
+scripts.

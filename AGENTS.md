@@ -34,6 +34,10 @@
 - Do not run clippy, pre-commit, browser E2E, or broad verification after every
   small change. Use focused compile/test checks while fixing, then run the full
   required verification once near the end.
+- For quick Rust unit-test verification, do not use narrow `cargo test` filters
+  just to save time. Run the full relevant suite instead, because it completes
+  in a few seconds anyway. Keep output quiet by default and print only failures
+  or other actionable errors so the transcript stays compact.
 - Prefer the fastest decisive diagnostic over slow exploration. Minimize tool
   calls by testing the narrow boundary that proves where the bug lives: capture
   raw app-server WS events before debugging UI rendering, inspect one focused log
@@ -47,6 +51,11 @@
   questions only when not actively pursuing a non-interruptible `@goal`.
 - Use `git commit --no-verify` when the staged change touches documentation
   only, including `.agents/` notes, todos, plans, and `AGENTS.md`.
+
+## Project .agents
+
+- Use `.agents/handoffs/` for compact next-thread startup notes tied to this
+  repo. Keep them committed when they are part of active project handoff.
 
 ## Dioxus dev server
 
@@ -103,17 +112,33 @@
   requests, and `turn/completed` should drive local state from app-server WS
   events. Repeated `thread/read` polling is a fallback/debug smell, not an
   acceptable substitute for streaming.
-- Treat `scripts/e2e/live-submit-refresh.sh` as the regression
-  boundary for "prompt submitted but response appears only after refresh". It
-  should cover New chat, switching chats and prompting, popup/menu behavior,
+- Dioxus `ServerEvents<T>` is real SSE: the server response is
+  `text/event-stream`, each `SseTx::send` becomes an SSE event, and the wasm
+  client reads the fetch `bytes_stream()` line-by-line before `recv()`
+  deserializes each event. Keep live-turn work on `stream_turn_events`; do not
+  replace it with repeated `stream_turn_updates` calls except as a narrow
+  diagnostic. If backend logs show spaced events but the DOM only changes after
+  completion, instrument the browser path from `events.recv()` to signal update
+  to render/yield/repaint before changing protocol shape.
+- Treat `tests/e2e_chromiumoxide_live_submit.rs` as the regression boundary
+  for "prompt submitted but response appears only after refresh". It should
+  cover New chat, switching chats and prompting, popup/menu behavior,
   autoscroll, and live response visibility.
-- Prefer running that E2E script over ad hoc `agent-browser` commands for
+- Do not run browser/E2E tests without asking first. They are allowed only after
+  the Rust/protocol coverage for the current slice is complete.
+- Keep chromiumoxide live conversation E2E sequential for now: one ignored Rust
+  test should own one `dx serve`, one fake app-server, and the full flow so
+  Dioxus compiles once. Revisit parallelization later if it can share one
+  compiled/server instance or otherwise avoid per-test Dioxus target dirs; port
+  isolation alone isolates HTTP/fake app-server state, not build/cache
+  contention.
+- Prefer running that Rust E2E over ad hoc `agent-browser` commands for
   repeatable conversation checks. Keep it quiet: full fake-server, UI, and
-  browser logs belong in `.agents/artifacts/0063-live-submit-refresh-e2e/`;
-  stdout should stay to pass/fail status and failure artifact paths.
-- Repo-owned browser E2E belongs under `scripts/e2e/` and should use
-  `agent-browser`. Playwright scripts are optional smoke/debug helpers only; do
-  not make Playwright a required local or pre-commit dependency in this repo.
+  browser logs belong in
+  `.agents/artifacts/0153-chromiumoxide-live-submit-rust-test/`; stdout should
+  stay to pass/fail status and failure artifact paths.
+- Repo-owned browser E2E now belongs in Rust tests plus the fake app-server
+  under `scripts/e2e/`; use `agent-browser` only for one-off diagnostics.
 - The fake app-server for live E2E must read prompt text from
   `params.input[0].text` on `turn/start`. `params.prompt` is not the app-server
   shape used by this UI.
@@ -211,6 +236,7 @@
   ```
 - Use `#[cfg(test)]` gating on the module declaration, not inside the test file itself.
 - Integration tests go in `tests/` at the crate root.
+- For the fast Rust unit suite in this repo, run the full suite instead of a narrow `cargo test <name>` slice; it finishes in seconds. Keep output quiet and print only failures.
 
 ## File size
 
