@@ -280,6 +280,10 @@
   content: none !important;
 }
 
+.markdown.prose.cfu-prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  color: #73d1fc;
+}
+
 .cfu-code-wrap pre {
   margin: 0;
   padding-top: 2.15rem;
