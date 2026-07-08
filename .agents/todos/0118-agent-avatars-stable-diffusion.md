@@ -5,6 +5,10 @@
   side panels.
 - Avatars should be larger than the current Desktop reference and readable in
   dense conversation/status layouts.
+- Bubble next to each avatar should show a short live status line for the
+  subagent role/state, such as `Testing`, `Coding`, `Researching`, or
+  `Planning`, and should also support user-prompt/choice states when the user
+  needs to enter a value or pick an option.
 - Reference screenshot: `.agents/artifacts/0117-agent-avatar-reference.png`.
 
 ## Requirements
@@ -24,7 +28,7 @@
 ## Test scope
 - Unit test deterministic avatar selection from agent id/name/path.
 - UI regression test that spawned subagents show avatar, label, and status
-  without layout overlap.
+  line without layout overlap.
 - Test missing/corrupt avatar fallback.
 - Test sidebar/subagent panel and transcript rendering separately.
 
