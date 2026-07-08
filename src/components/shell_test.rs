@@ -1,9 +1,9 @@
 use super::{
     composer_is_disabled, empty_thread_is_loading, empty_thread_message, notice_class,
-    pending_request_has_fallback_action, selected_project_label, status_dot_class,
-    stop_turn_action, thread_item_key, turn_active_elapsed_ms, turn_display_items,
-    turn_has_inline_user_message, turn_has_steering_message, turn_key, turn_navigation_key,
-    turn_status_line, visible_header_thread_status, AppNoticeTone,
+    pending_request_has_fallback_action, selected_project_label, show_centered_composer,
+    status_dot_class, stop_turn_action, thread_item_key, turn_active_elapsed_ms,
+    turn_display_items, turn_has_inline_user_message, turn_has_steering_message, turn_key,
+    turn_navigation_key, turn_status_line, visible_header_thread_status, AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
 use crate::types::{PendingAppRequest, PendingAppRequestKind, ThreadItem, Turn, UserInput};
@@ -363,16 +363,20 @@ fn steering_items_are_rendered_after_normal_turn_items() {
     ));
     assert!(matches!(
         &items[1],
-        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-2"
+        crate::types::ThreadItem::SteeringUserMessage { id, .. } if id == "steer-1"
     ));
     assert!(matches!(
         &items[2],
-        crate::types::ThreadItem::SteeringUserMessage { id, .. } if id == "steer-1"
+        crate::types::ThreadItem::Steered { id } if id == "inferred-steered:turn-1"
+    ));
+    assert!(matches!(
+        &items[3],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-2"
     ));
 }
 
 #[test]
-fn explicit_steering_message_hides_redundant_steered_marker() {
+fn explicit_steering_message_keeps_consumed_marker_when_present() {
     let turn = Turn {
         user_message: Some("hello".to_string()),
         user_inputs: Vec::new(),
@@ -401,7 +405,7 @@ fn explicit_steering_message_hides_redundant_steered_marker() {
     };
 
     let items = turn_display_items(&turn);
-    assert_eq!(items.len(), 2);
+    assert_eq!(items.len(), 3);
     assert!(matches!(
         &items[0],
         crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-1"
@@ -410,9 +414,42 @@ fn explicit_steering_message_hides_redundant_steered_marker() {
         &items[1],
         crate::types::ThreadItem::SteeringUserMessage { id, .. } if id == "steer-1"
     ));
-    assert!(items
-        .iter()
-        .all(|item| !matches!(item, crate::types::ThreadItem::Steered { .. })));
+    assert!(matches!(
+        &items[2],
+        crate::types::ThreadItem::Steered { id } if id == "steered-1"
+    ));
+}
+
+#[test]
+fn pending_explicit_steer_bubble_does_not_show_consumed_label() {
+    let turn = Turn {
+        user_message: Some("generate long poem".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "generated response before steer".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::SteeringUserMessage {
+                id: "server-steer-1".to_string(),
+                restore_message_id: "restore-1".to_string(),
+                content: vec![UserInput::Text {
+                    text: "stop".to_string(),
+                    text_elements: Vec::new(),
+                }],
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: Some("running".to_string()),
+        work_duration_ms: None,
+        active_started_at_ms: Some(0),
+    };
+
+    let html = render_turn_html(turn);
+
+    assert_eq!(count_html_occurrences(&html, ">stop<"), 1, "{html}");
+    assert!(!html.contains("Steered conversation"), "{html}");
 }
 
 #[test]
@@ -460,12 +497,15 @@ fn rendered_turn_dedupes_transient_plain_and_explicit_steer_bubbles() {
         "{html}"
     );
     assert_eq!(count_html_occurrences(&html, ">stop<"), 1, "{html}");
-    assert!(!html.contains("Steered conversation"), "{html}");
     let response_index = html
         .find("generated response before steer")
         .expect("rendered response should be visible");
     let steer_index = html.find(">stop<").expect("steer bubble should be visible");
+    let label_index = html
+        .find("Steered conversation")
+        .expect("steer label should be visible");
     assert!(response_index < steer_index, "{html}");
+    assert!(steer_index < label_index, "{html}");
 }
 
 #[test]
@@ -493,6 +533,10 @@ fn steered_items_are_treated_like_steering_notes() {
     let items = turn_display_items(&turn);
     assert!(matches!(
         &items[1],
+        crate::types::ThreadItem::UserMessage { id, .. } if id == "field-steer:turn-1"
+    ));
+    assert!(matches!(
+        &items[2],
         crate::types::ThreadItem::Steered { id } if id == "steered-1"
     ));
 }
@@ -532,15 +576,62 @@ fn rendered_turn_keeps_followup_bubble_under_growing_response() {
     let first_chunk_index = html
         .find("first generated chunk")
         .expect("first response chunk should be visible");
+    let steer_index = html.find(">stop<").expect("steer bubble should be visible");
+    let label_index = html
+        .find("Steered conversation")
+        .expect("steer label should be visible");
     let later_chunk_index = html
         .find("later generated chunk")
         .expect("later response chunk should be visible");
-    let steer_index = html.find(">stop<").expect("steer bubble should be visible");
 
-    assert!(first_chunk_index < later_chunk_index, "{html}");
-    assert!(later_chunk_index < steer_index, "{html}");
+    assert!(first_chunk_index < steer_index, "{html}");
+    assert!(steer_index < label_index, "{html}");
+    assert!(label_index < later_chunk_index, "{html}");
     assert_eq!(count_html_occurrences(&html, ">stop<"), 1, "{html}");
-    assert!(html.contains("Steered conversation"), "{html}");
+}
+
+#[test]
+fn rendered_turn_moves_field_steer_bubble_under_response() {
+    let turn = Turn {
+        user_message: Some("test".to_string()),
+        user_inputs: Vec::new(),
+        items: vec![
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-1".to_string(),
+                text: "partial response before steer".to_string(),
+                phase: None,
+            },
+            crate::types::ThreadItem::Steered {
+                id: "steered-1".to_string(),
+            },
+            crate::types::ThreadItem::AgentMessage {
+                id: "agent-2".to_string(),
+                text: "response after steer".to_string(),
+                phase: None,
+            },
+        ],
+        turn_id: Some("turn-1".to_string()),
+        status: Some("running".to_string()),
+        work_duration_ms: None,
+        active_started_at_ms: Some(0),
+    };
+
+    let html = render_turn_html(turn);
+    let before_response_index = html
+        .find("partial response before steer")
+        .expect("response before steer should be visible");
+    let steer_index = html.find(">test<").expect("steer bubble should be visible");
+    let label_index = html
+        .find("Steered conversation")
+        .expect("steer label should be visible");
+    let after_response_index = html
+        .find("response after steer")
+        .expect("response after steer should be visible");
+
+    assert!(before_response_index < steer_index, "{html}");
+    assert!(steer_index < label_index, "{html}");
+    assert!(label_index < after_response_index, "{html}");
+    assert_eq!(count_html_occurrences(&html, ">test<"), 1, "{html}");
 }
 
 #[test]
@@ -590,19 +681,19 @@ fn user_messages_after_agent_response_are_rendered_as_steering_followups() {
     ));
     assert!(matches!(
         &items[1],
-        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-2"
-    ));
-    assert!(matches!(
-        &items[2],
         crate::types::ThreadItem::UserMessage { id, .. } if id == "user-2"
     ));
     assert!(matches!(
-        &items[3],
+        &items[2],
         crate::types::ThreadItem::UserMessage { id, .. } if id == "user-3"
     ));
     assert!(matches!(
-        &items[4],
+        &items[3],
         crate::types::ThreadItem::Steered { id } if id == "inferred-steered:turn-1"
+    ));
+    assert!(matches!(
+        &items[4],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "agent-2"
     ));
 }
 
@@ -624,19 +715,19 @@ fn recorded_steer_replay_renders_followup_bubbles_under_generated_response() {
     ));
     assert!(matches!(
         &items[2],
-        crate::types::ThreadItem::AgentMessage { id, .. } if id == "item-60"
-    ));
-    assert!(matches!(
-        &items[3],
         crate::types::ThreadItem::UserMessage { id, .. } if id == "item-58"
     ));
     assert!(matches!(
-        &items[4],
+        &items[3],
         crate::types::ThreadItem::UserMessage { id, .. } if id == "item-59"
     ));
     assert!(matches!(
-        &items[5],
+        &items[4],
         crate::types::ThreadItem::Steered { id } if id == "inferred-steered:019f401c-6ec3-7271-b4ed-8d7153302f44"
+    ));
+    assert!(matches!(
+        &items[5],
+        crate::types::ThreadItem::AgentMessage { id, .. } if id == "item-60"
     ));
 }
 
@@ -833,6 +924,59 @@ fn composer_remains_available_after_thread_system_error() {
     assert!(!composer_is_disabled(None, None));
     assert!(composer_is_disabled(Some("thread read failed"), None));
     assert!(composer_is_disabled(None, Some("thread list failed")));
+}
+
+#[test]
+fn centered_composer_is_hidden_while_url_selected_thread_loads() {
+    assert!(!show_centered_composer(
+        true,
+        None,
+        None,
+        false,
+        Some("019f3f38-f625-76d1-bf4d-7757f4b6549a")
+    ));
+    assert_eq!(
+        empty_thread_message(
+            true,
+            Some("019f3f38-f625-76d1-bf4d-7757f4b6549a"),
+            None,
+            None,
+            true,
+        ),
+        "Thread is loading."
+    );
+    assert!(empty_thread_is_loading(
+        true,
+        Some("019f3f38-f625-76d1-bf4d-7757f4b6549a"),
+        None,
+        None,
+        true
+    ));
+}
+
+#[test]
+fn centered_composer_is_shown_for_new_chat() {
+    assert!(show_centered_composer(
+        true,
+        None,
+        None,
+        true,
+        Some("new-chat")
+    ));
+    assert!(show_centered_composer(
+        true,
+        None,
+        None,
+        false,
+        Some("new-chat")
+    ));
+    assert!(!show_centered_composer(
+        true,
+        Some("thread read failed"),
+        None,
+        true,
+        Some("new-chat")
+    ));
 }
 
 #[test]

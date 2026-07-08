@@ -5,6 +5,7 @@ use crate::components::composer::{
 use crate::types::{
     user_input_text, ConversationSummary, ModelSummary, PendingAppRequest, PendingAppRequestKind,
     PendingRequestAction, PendingRequestResponse, PendingUserInputAnswer, ThreadItem, Turn,
+    UserInput,
 };
 use dioxus::html::Key;
 use dioxus::prelude::*;
@@ -58,6 +59,19 @@ fn composer_prompt_key(
         .unwrap_or_else(|| "local-fixture".to_string())
 }
 
+fn show_centered_composer(
+    no_visible_turns: bool,
+    error: Option<&str>,
+    list_error: Option<&str>,
+    new_chat_active: bool,
+    selected_thread_id: Option<&str>,
+) -> bool {
+    no_visible_turns
+        && error.is_none()
+        && list_error.is_none()
+        && (new_chat_active || selected_thread_id == Some("new-chat"))
+}
+
 /// Main layout: sidebar + conversation thread + composer.
 #[component]
 pub fn AppShell(
@@ -103,10 +117,13 @@ pub fn AppShell(
         .collect();
     let conversations_empty = conversations.is_empty();
     let list_error_for_empty = list_error.clone();
-    let show_centered_composer = visible_turns.is_empty()
-        && error.is_none()
-        && list_error.is_none()
-        && (new_chat_active || conversations_empty);
+    let show_centered_composer = show_centered_composer(
+        visible_turns.is_empty(),
+        error.as_deref(),
+        list_error.as_deref(),
+        new_chat_active,
+        selected_thread_id.as_deref(),
+    );
     let project_selector_label =
         selected_project_label(selected_project_cwd.as_deref(), &project_choices);
     let composer_disabled = composer_is_disabled(error.as_deref(), list_error.as_deref());
@@ -690,11 +707,12 @@ fn empty_thread_message(
     if list_error.is_some() {
         return "Error loading conversations.";
     }
-    if conversations_empty {
-        return "No conversations yet.";
-    }
     if selected_thread_id.is_none() {
-        return "Open a conversation.";
+        return if conversations_empty {
+            "No conversations yet."
+        } else {
+            "Open a conversation."
+        };
     }
     match thread_status {
         Some("idle") => "Thread has no messages yet.",
@@ -708,12 +726,11 @@ fn empty_thread_is_loading(
     selected_thread_id: Option<&str>,
     thread_status: Option<&str>,
     list_error: Option<&str>,
-    conversations_empty: bool,
+    _conversations_empty: bool,
 ) -> bool {
     no_turns_loaded
         && selected_thread_id.is_some()
         && list_error.is_none()
-        && !conversations_empty
         && !matches!(thread_status, Some("idle" | "system error"))
 }
 
@@ -761,7 +778,7 @@ fn TurnView(
             "data-role": "turn",
             "data-user-turn": "{has_user_turn}",
             "data-content-search-unit-key": "{navigation_key}",
-            if (turn.user_message.is_some() || !turn.user_inputs.is_empty()) && !has_inline_user_message {
+            if (turn.user_message.is_some() || !turn.user_inputs.is_empty()) && !has_inline_user_message && !field_user_message_is_steering_followup(&turn) {
                 crate::render::UserMessageView {
                     text: turn.user_message.clone().unwrap_or_default(),
                     content: turn.user_inputs.clone(),
@@ -811,32 +828,58 @@ fn turn_has_inline_user_message(turn: &Turn) -> bool {
 }
 
 fn turn_display_items(turn: &Turn) -> Vec<ThreadItem> {
-    let mut normal_items = Vec::with_capacity(turn.items.len());
+    if field_user_message_is_steering_followup(turn) {
+        return field_user_message_steering_display_items(turn);
+    }
+
+    let mut before_steer_items = Vec::with_capacity(turn.items.len());
     let mut steering_items = Vec::new();
+    let mut after_steer_items = Vec::new();
     let mut seen_agent_message = false;
-    let mut inferred_plain_steering = false;
-    let mut has_explicit_steered_marker = false;
     let mut has_explicit_steering_message = false;
+    let mut consumed_by_agent_after_steer = false;
+    let mut steering_started = false;
     for item in &turn.items {
-        if matches!(item, ThreadItem::Steered { .. }) {
-            has_explicit_steered_marker = true;
-        }
         if matches!(item, ThreadItem::SteeringUserMessage { .. }) {
             has_explicit_steering_message = true;
         }
-        if is_steering_followup_item(item, seen_agent_message) {
-            if matches!(item, ThreadItem::UserMessage { .. }) {
-                inferred_plain_steering = true;
-            }
+
+        if !steering_started && is_steering_followup_item(item, seen_agent_message) {
+            steering_started = true;
             steering_items.push(item.clone());
-        } else {
-            if matches!(item, ThreadItem::AgentMessage { .. }) {
-                seen_agent_message = true;
-            }
-            normal_items.push(item.clone());
+            continue;
         }
+
+        if steering_started {
+            if matches!(
+                item,
+                ThreadItem::UserMessage { .. }
+                    | ThreadItem::SteeringUserMessage { .. }
+                    | ThreadItem::Steered { .. }
+            ) {
+                steering_items.push(item.clone());
+            } else {
+                if matches!(item, ThreadItem::AgentMessage { .. }) {
+                    consumed_by_agent_after_steer = true;
+                }
+                after_steer_items.push(item.clone());
+            }
+            continue;
+        }
+
+        if matches!(item, ThreadItem::AgentMessage { .. }) {
+            seen_agent_message = true;
+        }
+        before_steer_items.push(item.clone());
     }
-    if inferred_plain_steering && !has_explicit_steered_marker {
+    if has_explicit_steering_message {
+        remove_plain_steering_duplicates(&mut steering_items);
+    }
+    if consumed_by_agent_after_steer
+        && !steering_items
+            .iter()
+            .any(|item| matches!(item, ThreadItem::Steered { .. }))
+    {
         steering_items.push(ThreadItem::Steered {
             id: turn
                 .turn_id
@@ -845,12 +888,69 @@ fn turn_display_items(turn: &Turn) -> Vec<ThreadItem> {
                 .unwrap_or_else(|| "inferred-steered".to_string()),
         });
     }
-    if has_explicit_steering_message {
-        steering_items.retain(|item| !matches!(item, ThreadItem::Steered { .. }));
-        remove_plain_steering_duplicates(&mut steering_items);
+
+    before_steer_items.extend(steering_items);
+    before_steer_items.extend(after_steer_items);
+    before_steer_items
+}
+
+fn field_user_message_steering_display_items(turn: &Turn) -> Vec<ThreadItem> {
+    let mut items = Vec::with_capacity(turn.items.len() + 1);
+    let mut inserted = false;
+    for item in &turn.items {
+        if !inserted && matches!(item, ThreadItem::Steered { .. }) {
+            items.push(field_user_message_steering_item(turn));
+            inserted = true;
+        }
+        items.push(item.clone());
     }
-    normal_items.extend(steering_items);
-    normal_items
+    if !inserted {
+        items.push(field_user_message_steering_item(turn));
+    }
+    items
+}
+
+fn field_user_message_is_steering_followup(turn: &Turn) -> bool {
+    (turn.user_message.is_some() || !turn.user_inputs.is_empty())
+        && turn
+            .items
+            .iter()
+            .any(|item| matches!(item, ThreadItem::Steered { .. }))
+        && !turn.items.iter().any(|item| {
+            matches!(
+                item,
+                ThreadItem::UserMessage { .. } | ThreadItem::SteeringUserMessage { .. }
+            )
+        })
+        && turn
+            .items
+            .iter()
+            .any(|item| matches!(item, ThreadItem::AgentMessage { .. }))
+}
+
+fn field_user_message_steering_item(turn: &Turn) -> ThreadItem {
+    let mut content = turn.user_inputs.clone();
+    if content.is_empty() {
+        if let Some(text) = turn
+            .user_message
+            .as_ref()
+            .filter(|text| !text.trim().is_empty())
+        {
+            content.push(UserInput::Text {
+                text: text.clone(),
+                text_elements: Vec::new(),
+            });
+        }
+    }
+    ThreadItem::UserMessage {
+        id: turn
+            .turn_id
+            .as_deref()
+            .map(|turn_id| format!("field-steer:{turn_id}"))
+            .unwrap_or_else(|| "field-steer".to_string()),
+        client_id: None,
+        content,
+    }
 }
 
 fn remove_plain_steering_duplicates(items: &mut Vec<ThreadItem>) {
