@@ -336,9 +336,12 @@ fn effort_select_options_drop_auto_and_sort_values() {
         is_default: false,
         default_reasoning_effort: None,
         supported_reasoning_efforts: vec![
+            "custom".to_string(),
             "medium".to_string(),
             "low".to_string(),
+            "xhigh".to_string(),
             "high".to_string(),
+            "minimal".to_string(),
         ],
     };
 
@@ -349,7 +352,7 @@ fn effort_select_options_drop_auto_and_sort_values() {
             .iter()
             .map(|option| option.value.as_str())
             .collect::<Vec<_>>(),
-        ["high", "low", "medium"]
+        ["minimal", "low", "medium", "high", "xhigh", "custom"]
     );
     assert!(!options.iter().any(|option| option.value.is_empty()));
 }

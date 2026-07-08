@@ -1,5 +1,6 @@
 use super::{
     collapsed_user_prompt, render_markdown, should_collapse_user_prompt, user_message_attachments,
+    UserMessageView,
 };
 use crate::types::UserInput;
 
@@ -39,6 +40,22 @@ fn short_user_prompt_stays_expanded() {
 
     assert!(!should_collapse_user_prompt(prompt));
     assert_eq!(collapsed_user_prompt(prompt), prompt);
+}
+
+#[test]
+fn user_message_bubble_uses_compact_vertical_padding() {
+    let html = dioxus_ssr::render_element(dioxus::prelude::rsx! {
+        UserMessageView {
+            text: "hello".to_string(),
+            content: vec![UserInput::Text {
+                text: "hello".to_string(),
+                text_elements: Vec::new(),
+            }],
+        }
+    });
+
+    assert!(html.contains("px-3 py-1.5"), "{html}");
+    assert!(!html.contains("px-3 py-2"), "{html}");
 }
 
 #[test]

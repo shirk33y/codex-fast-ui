@@ -1,9 +1,13 @@
 use super::{
-    composer_is_disabled, empty_thread_is_loading, empty_thread_message, notice_class,
-    pending_request_has_fallback_action, selected_project_label, show_centered_composer,
-    status_dot_class, stop_turn_action, thread_item_key, turn_active_elapsed_ms,
-    turn_display_items, turn_has_inline_user_message, turn_has_steering_message, turn_key,
-    turn_navigation_key, turn_status_line, visible_header_thread_status, AppNoticeTone,
+    composer_is_disabled, empty_thread_is_loading, empty_thread_message,
+    composer_overlay_class, composer_shell_class, conversation_body_class,
+    conversation_content_class, conversation_scroll_class, header_actions_menu_position_class,
+    header_actions_trigger_class, header_bar_class, header_title_class, notice_class,
+    pending_request_has_fallback_action, scroll_to_bottom_button_class, selected_project_label,
+    show_centered_composer, status_dot_class, stop_turn_action, thread_item_key,
+    turn_active_elapsed_ms, turn_display_items, turn_has_inline_user_message,
+    turn_has_steering_message, turn_key, turn_navigation_key, turn_status_line,
+    visible_header_thread_status, AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
 use crate::types::{PendingAppRequest, PendingAppRequestKind, ThreadItem, Turn, UserInput};
@@ -794,6 +798,59 @@ fn visible_header_thread_status_hides_idle() {
         visible_header_thread_status(Some("system error")),
         Some("system error")
     );
+}
+
+#[test]
+fn header_title_layout_is_left_aligned_and_larger() {
+    let bar_class = header_bar_class();
+    assert!(bar_class.contains("justify-between"));
+    assert!(bar_class.contains("px-5"));
+    assert!(!bar_class.contains("mx-auto"));
+    assert!(!bar_class.contains("max-w-"));
+
+    assert!(header_title_class().contains("text-base"));
+    assert!(header_actions_trigger_class().contains("size-7"));
+}
+
+#[test]
+fn header_actions_menu_opens_to_the_right() {
+    let class = header_actions_menu_position_class();
+    assert!(class.contains("absolute left-0 top-8"));
+    assert!(!class.contains("right-0"));
+}
+
+#[test]
+fn scroll_to_bottom_button_is_composer_aligned() {
+    let class = scroll_to_bottom_button_class();
+    assert!(class.contains("mx-auto"));
+    assert!(class.contains("mb-2"));
+    assert!(!class.contains("absolute"));
+    assert!(!class.contains("bottom-"));
+}
+
+#[test]
+fn conversation_scroll_uses_full_body_with_bottom_buffer() {
+    let body_class = conversation_body_class();
+    assert!(body_class.contains("flex-1"));
+    assert!(body_class.contains("overflow-hidden"));
+
+    let scroll_class = conversation_scroll_class();
+    assert!(scroll_class.contains("absolute inset-0"));
+    assert!(scroll_class.contains("overflow-y-auto"));
+
+    let content_class = conversation_content_class();
+    assert!(content_class.contains("pb-56"));
+}
+
+#[test]
+fn composer_overlay_does_not_paint_over_conversation() {
+    let overlay_class = composer_overlay_class();
+    assert!(overlay_class.contains("absolute"));
+    assert!(overlay_class.contains("bottom-0"));
+    assert!(overlay_class.contains("bg-transparent"));
+    assert!(overlay_class.contains("pointer-events-none"));
+
+    assert!(composer_shell_class().contains("pointer-events-auto"));
 }
 
 #[test]

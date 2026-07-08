@@ -1,4 +1,4 @@
-use super::sidebar::Sidebar;
+use super::sidebar::{dom_id_suffix, ConversationActionsMenu, Sidebar};
 use crate::components::composer::{
     estimate_context_usage, Composer, ComposerPopupSelect, PromptSubmission, SelectChoice,
 };
@@ -160,21 +160,21 @@ pub fn AppShell(
                     }
                 }
             },
-            Sidebar {
-                conversations,
-                selected_thread_id: selected_thread_id.clone(),
-                list_error,
-                list_loading,
-                search_query: sidebar_search_query,
-                new_chat_active,
-                on_new_chat,
-                on_select_thread,
-                on_archive_thread,
-                on_search: on_sidebar_search,
-                on_retry_list: on_retry_thread_list,
-            }
+                Sidebar {
+                    conversations,
+                    selected_thread_id: selected_thread_id.clone(),
+                    list_error,
+                    list_loading,
+                    search_query: sidebar_search_query,
+                    new_chat_active,
+                    on_new_chat,
+                    on_select_thread,
+                    on_archive_thread,
+                    on_search: on_sidebar_search,
+                    on_retry_list: on_retry_thread_list,
+                }
 
-            div { class: "relative flex flex-1 flex-col min-w-0 bg-conversation-shell",
+            div { class: "relative flex flex-1 min-w-0 flex-col bg-conversation-shell",
                 if let Some(notice) = notice {
                     div {
                         class: "{notice_class(&notice.tone)}",
@@ -184,43 +184,120 @@ pub fn AppShell(
                     }
                 }
                 if let Some(title) = title {
-                    header { class: "border-b border-line-soft bg-conversation-shell/95 py-2",
-                        div { class: "mx-auto flex max-w-[52rem] items-center gap-3 px-4",
-                            div { class: "min-w-0 flex-1 truncate text-sm font-medium text-ink", "{title}" }
-                            if let Some(thread_status) = visible_header_thread_status(thread_status.as_deref()) {
-                                div { class: "hidden shrink-0 items-center gap-1 text-xs text-muted sm:flex",
-                                    span { class: status_dot_class(thread_status) }
-                                    span { "{thread_status}" }
+                    header { class: "border-b border-line-soft bg-conversation-shell/95 py-1.5",
+                        HeaderConversationTitle {
+                            title,
+                            selected_thread_id: selected_thread_id.clone(),
+                            thread_status: thread_status.clone(),
+                            on_archive_thread,
+                        }
+                    }
+                }
+                div { class: "{conversation_body_class()}",
+                    main {
+                        id: "thread-scroll",
+                        class: "{conversation_scroll_class()}",
+                        role: "main",
+                        aria_label: "Conversation",
+                        "data-testid": "conversation-scroll",
+                        "data-thread-id": selected_thread_id.as_deref().unwrap_or("new-chat"),
+                        if let Some(err) = error {
+                            div { class: "flex h-full items-center justify-center",
+                                div { class: "text-sm text-bad bg-panel rounded-lg p-4", "{err}" }
+                            }
+                        } else if show_centered_composer {
+                            div { class: "flex h-full items-center justify-center px-4 py-12",
+                                div { class: "w-full max-w-[38rem]",
+                                    Composer {
+                                        models: models.clone(),
+                                        selected_model: selected_model.clone(),
+                                        selected_effort: selected_effort.clone(),
+                                        draft_key: composer_key.clone(),
+                                        prompt_text: composer_prompt.clone(),
+                                        context_usage: estimate_context_usage(&turns, Some(200_000)),
+                                        sending,
+                                        disabled: composer_disabled,
+                                        status: composer_status.clone(),
+                                        error: composer_error.clone(),
+                                        stop_turn: stop_turn.clone(),
+                                        on_select_model,
+                                        on_select_effort,
+                                        on_prompt_change: on_composer_prompt_change,
+                                        on_submit_prompt,
+                                        on_stop_turn,
+                                    }
+                                    if new_chat_active && !project_choices.is_empty() {
+                                        ProjectSelector {
+                                            choices: project_choices.clone(),
+                                            selected_cwd: selected_project_cwd.clone(),
+                                            selected_label: project_selector_label.clone(),
+                                            on_select: on_select_project,
+                                        }
+                                    }
+                                }
+                            }
+                        } else if visible_turns.is_empty() {
+                            div { class: "flex h-full items-center justify-center px-4 pb-44",
+                                if empty_thread_is_loading(
+                                    turns.is_empty(),
+                                    selected_thread_id.as_deref(),
+                                    thread_status.as_deref(),
+                                    list_error_for_empty.as_deref(),
+                                    conversations_empty,
+                                ) {
+                                    div {
+                                        class: "size-4 rounded-full border-2 border-muted border-t-ink animate-spin",
+                                        aria_label: "Loading thread",
+                                        "data-testid": "thread-loading-spinner",
+                                    }
+                                } else {
+                                    div { class: "text-sm text-muted",
+                                        {empty_thread_message(
+                                        turns.is_empty(),
+                                        selected_thread_id.as_deref(),
+                                        thread_status.as_deref(),
+                                        list_error_for_empty.as_deref(),
+                                        conversations_empty,
+                                        )}
+                                    }
+                                }
+                            }
+                        } else {
+                            div { class: "{conversation_content_class()}",
+                                for (turn_index, turn) in visible_turns.iter().copied().enumerate() {
+                                    TurnView {
+                                        key: "{turn_key(turn, turn_index)}",
+                                        turn: turn.clone(),
+                                        turn_index,
+                                        is_last: turn_index + 1 == visible_turns.len(),
+                                        thread_status: thread_status.clone(),
+                                        current_time_ms,
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                main {
-                    id: "thread-scroll",
-                    class: "flex-1 overflow-y-auto bg-conversation-shell",
-                    role: "main",
-                    aria_label: "Conversation",
-                    "data-testid": "conversation-scroll",
-                    "data-thread-id": selected_thread_id.as_deref().unwrap_or("new-chat"),
-                    if let Some(err) = error {
-                        div { class: "flex items-center justify-center h-full",
-                            div { class: "text-sm text-bad bg-panel rounded-lg p-4", "{err}" }
-                        }
-                    } else if show_centered_composer {
-                        div { class: "flex h-full items-center justify-center px-4 py-12",
-                            div { class: "w-full max-w-[38rem]",
+                    if !show_centered_composer {
+                        div { class: "{composer_overlay_class()}",
+                            div { class: "{composer_shell_class()}",
+                                ScrollToBottomButton {}
+                                if !pending_requests.is_empty() {
+                                    PendingRequestsView {
+                                        requests: pending_requests,
+                                        on_respond: on_respond_pending_request,
+                                    }
+                                }
                                 Composer {
-                                    models: models.clone(),
-                                    selected_model: selected_model.clone(),
-                                    selected_effort: selected_effort.clone(),
-                                    draft_key: composer_key.clone(),
-                                    prompt_text: composer_prompt.clone(),
+                                    models,
+                                    selected_model,
+                                    selected_effort,
+                                    draft_key: composer_key,
+                                    prompt_text: composer_prompt,
                                     context_usage: estimate_context_usage(&turns, Some(200_000)),
                                     sending,
                                     disabled: composer_disabled,
-                                    status: composer_status.clone(),
-                                    error: composer_error.clone(),
+                                    status: composer_status,
+                                    error: composer_error,
                                     stop_turn: stop_turn.clone(),
                                     on_select_model,
                                     on_select_effort,
@@ -228,98 +305,6 @@ pub fn AppShell(
                                     on_submit_prompt,
                                     on_stop_turn,
                                 }
-                                if new_chat_active && !project_choices.is_empty() {
-                                    ProjectSelector {
-                                        choices: project_choices.clone(),
-                                        selected_cwd: selected_project_cwd.clone(),
-                                        selected_label: project_selector_label.clone(),
-                                        on_select: on_select_project,
-                                    }
-                                }
-                            }
-                        }
-                    } else if visible_turns.is_empty() {
-                        div { class: "flex items-center justify-center h-full",
-                            if empty_thread_is_loading(
-                                turns.is_empty(),
-                                selected_thread_id.as_deref(),
-                                thread_status.as_deref(),
-                                list_error_for_empty.as_deref(),
-                                conversations_empty,
-                            ) {
-                                div {
-                                    class: "size-4 rounded-full border-2 border-muted border-t-ink animate-spin",
-                                    aria_label: "Loading thread",
-                                    "data-testid": "thread-loading-spinner",
-                                }
-                            } else {
-                                div { class: "text-sm text-muted",
-                                    {empty_thread_message(
-                                    turns.is_empty(),
-                                    selected_thread_id.as_deref(),
-                                    thread_status.as_deref(),
-                                    list_error_for_empty.as_deref(),
-                                    conversations_empty,
-                                    )}
-                                }
-                            }
-                        }
-                    } else {
-                        div { class: "mx-auto max-w-[52rem] px-4 py-1.5",
-                            for (turn_index, turn) in visible_turns.iter().copied().enumerate() {
-                                TurnView {
-                                    key: "{turn_key(turn, turn_index)}",
-                                    turn: turn.clone(),
-                                    turn_index,
-                                    is_last: turn_index + 1 == visible_turns.len(),
-                                    thread_status: thread_status.clone(),
-                                    current_time_ms,
-                                }
-                            }
-                        }
-                    }
-                }
-                button {
-                    id: "scroll-to-bottom",
-                    class: "absolute bottom-24 left-1/2 hidden size-8 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-lg hover:text-ink",
-                    aria_label: "Scroll to bottom",
-                    "data-testid": "scroll-to-bottom",
-                    svg {
-                        class: "size-4",
-                        view_box: "0 0 20 20",
-                        fill: "currentColor",
-                        path { d: "M10 14.25a.75.75 0 0 1-.53-.22l-4-4a.75.75 0 1 1 1.06-1.06l2.72 2.72V4.5a.75.75 0 0 1 1.5 0v7.19l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-.53.22Z" }
-                    }
-                }
-
-                div { class: "bg-conversation-shell",
-                    div {
-                        class: "mx-auto max-w-[52rem] px-4",
-                        style: "padding-top: 2.25rem; padding-bottom: 0.75rem;",
-                        if !show_centered_composer {
-                            if !pending_requests.is_empty() {
-                                PendingRequestsView {
-                                    requests: pending_requests,
-                                    on_respond: on_respond_pending_request,
-                                }
-                            }
-                            Composer {
-                                models,
-                                selected_model,
-                                selected_effort,
-                                draft_key: composer_key,
-                                prompt_text: composer_prompt,
-                                context_usage: estimate_context_usage(&turns, Some(200_000)),
-                                sending,
-                                disabled: composer_disabled,
-                                status: composer_status,
-                                error: composer_error,
-                                stop_turn: stop_turn.clone(),
-                                on_select_model,
-                                on_select_effort,
-                                on_prompt_change: on_composer_prompt_change,
-                                on_submit_prompt,
-                                on_stop_turn,
                             }
                         }
                     }
@@ -327,6 +312,127 @@ pub fn AppShell(
             }
         }
     }
+}
+
+#[component]
+fn HeaderConversationTitle(
+    title: String,
+    selected_thread_id: Option<String>,
+    thread_status: Option<String>,
+    on_archive_thread: EventHandler<String>,
+) -> Element {
+    let archive_thread_id = selected_thread_id
+        .filter(|thread_id| !thread_id.trim().is_empty() && thread_id != "new-chat");
+
+    rsx! {
+        div {
+            class: "{header_bar_class()}",
+            "data-testid": "thread-header-bar",
+            div { class: "flex min-w-0 items-center gap-2",
+                HeaderThreadIcon {}
+                div {
+                    class: "{header_title_class()}",
+                    "data-testid": "thread-header-title",
+                    "{title}"
+                }
+                if let Some(thread_id) = archive_thread_id {
+                    ConversationActionsMenu {
+                        root_id: format!("header-thread-menu-{}", dom_id_suffix(&thread_id)),
+                        thread_id,
+                        trigger_class: header_actions_trigger_class().to_string(),
+                        trigger_test_id: "header-thread-menu-trigger".to_string(),
+                        menu_test_id: "header-thread-menu".to_string(),
+                        menu_position_class: header_actions_menu_position_class().to_string(),
+                        on_archive_thread,
+                    }
+                }
+            }
+            if let Some(thread_status) = visible_header_thread_status(thread_status.as_deref()) {
+                div { class: "hidden shrink-0 items-center gap-1 text-xs text-muted sm:flex",
+                    span { class: status_dot_class(thread_status) }
+                    span { "{thread_status}" }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn HeaderThreadIcon() -> Element {
+    rsx! {
+        svg {
+            class: "size-4 shrink-0 text-muted",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "1.8",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            rect { x: "5", y: "4", width: "14", height: "16", rx: "2" }
+            path { d: "M9 8h6" }
+            path { d: "M9 12h6" }
+            path { d: "M9 16h4" }
+        }
+    }
+}
+
+fn header_bar_class() -> &'static str {
+    "flex h-10 items-center justify-between gap-3 px-5"
+}
+
+fn header_title_class() -> &'static str {
+    "min-w-0 truncate text-base font-medium leading-6 text-ink"
+}
+
+fn header_actions_trigger_class() -> &'static str {
+    "flex size-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-sidebar-hover hover:text-ink"
+}
+
+fn header_actions_menu_position_class() -> &'static str {
+    "absolute left-0 top-8"
+}
+
+fn conversation_body_class() -> &'static str {
+    "relative min-h-0 flex-1 overflow-hidden"
+}
+
+fn conversation_scroll_class() -> &'static str {
+    "absolute inset-0 overflow-y-auto bg-conversation-shell"
+}
+
+fn conversation_content_class() -> &'static str {
+    "mx-auto max-w-[52rem] px-4 pb-56 pt-1.5"
+}
+
+fn composer_overlay_class() -> &'static str {
+    "pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-transparent"
+}
+
+fn composer_shell_class() -> &'static str {
+    "pointer-events-auto mx-auto max-w-[52rem] px-4 pb-3 pt-2"
+}
+
+#[component]
+fn ScrollToBottomButton() -> Element {
+    rsx! {
+        button {
+            id: "scroll-to-bottom",
+            class: "{scroll_to_bottom_button_class()}",
+            aria_label: "Scroll to bottom",
+            "data-testid": "scroll-to-bottom",
+            onclick: move |_| crate::platform::scroll_conversation_to_bottom(),
+            svg {
+                class: "size-4",
+                view_box: "0 0 20 20",
+                fill: "currentColor",
+                path { d: "M10 14.25a.75.75 0 0 1-.53-.22l-4-4a.75.75 0 1 1 1.06-1.06l2.72 2.72V4.5a.75.75 0 0 1 1.5 0v7.19l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-.53.22Z" }
+            }
+        }
+    }
+}
+
+fn scroll_to_bottom_button_class() -> &'static str {
+    "mx-auto mb-2 hidden size-8 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-lg hover:text-ink"
 }
 
 #[component]

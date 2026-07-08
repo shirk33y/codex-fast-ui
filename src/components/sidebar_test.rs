@@ -1,6 +1,7 @@
 use super::{
-    group_projects, project_label, relative_time_at, show_more_label, sidebar_thread_window,
-    thread_select_class, CODEY_LOGO_SRC, MAX_VISIBLE_THREADS_PER_PROJECT,
+    conversation_actions_menu_class, conversation_actions_menu_root_class, group_projects,
+    project_label, relative_time_at, show_more_label, sidebar_thread_window, thread_select_class,
+    CODEY_LOGO_SRC, MAX_VISIBLE_THREADS_PER_PROJECT,
 };
 use crate::types::ConversationSummary;
 
@@ -56,6 +57,16 @@ fn thread_select_reserves_hover_space_for_action_menu() {
     let class = thread_select_class();
     assert!(class.contains("group-hover:pr-8"));
     assert!(class.contains("group-focus-within:pr-8"));
+}
+
+#[test]
+fn conversation_actions_menu_is_positioned_from_trigger_root() {
+    let root_class = conversation_actions_menu_root_class();
+    assert!(root_class.contains("relative"));
+
+    let menu_class = conversation_actions_menu_class(true, "absolute right-0 top-8");
+    assert!(menu_class.contains("absolute right-0 top-8"));
+    assert!(menu_class.contains("block"));
 }
 
 #[test]

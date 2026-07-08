@@ -714,9 +714,25 @@ fn effort_options(models: &[ModelSummary], selected_model: &str) -> Vec<String> 
     if options.is_empty() {
         options = vec!["low".to_string(), "medium".to_string(), "high".to_string()];
     }
-    options.sort();
+    options.sort_by(|left, right| {
+        effort_sort_rank(left)
+            .cmp(&effort_sort_rank(right))
+            .then_with(|| left.cmp(right))
+    });
     options.dedup();
     options
+}
+
+fn effort_sort_rank(effort: &str) -> u8 {
+    match effort.trim().to_ascii_lowercase().as_str() {
+        "none" => 0,
+        "minimal" => 1,
+        "low" => 2,
+        "medium" => 3,
+        "high" => 4,
+        "xhigh" | "extra_high" | "extra-high" => 5,
+        _ => 6,
+    }
 }
 
 pub fn model_select_options(models: &[ModelSummary]) -> Vec<SelectChoice> {

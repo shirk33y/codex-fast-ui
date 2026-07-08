@@ -29,8 +29,9 @@ to `.agents/done/` as they ship.
 
 ## Layout / polish
 - [x] **Install `codey-logo.png`** (header/sidebar/empty state).
-- [ ] **Align thread title in header** with the status dot and status text; no
-  shift on title-length change.
+- [x] **Align thread title in header** with a document icon, larger left-aligned
+  title text, and the same anchored 3-dot archive menu content used by sidebar
+  conversation rows.
 - [ ] **Improve navigation chips (left rail).** Minimized rail should look like
   slim vertical turn markers beside the conversation column. On hover/focus,
   show a compact dark popup with the target turn title (first words of the user
@@ -39,10 +40,13 @@ to `.agents/done/` as they ship.
   hide the rail entirely when there is not enough horizontal room to display it.
 - [ ] **Add copy buttons everywhere (on hover)** for code blocks, command
   output, agent messages, reasoning.
-- [ ] **Decrease `py` in chat bubble** (user message); verify desktop parity.
-- [ ] **Move scroll-to-bottom button above the prompt window**, not inside the
-  composer. Hide when already at bottom.
-- [ ] **Sort effort levels by effort** in the composer select.
+- [x] **Decrease `py` in chat bubble** (user message); changed bubble padding
+  from `py-2` to `py-1.5`.
+- [x] **Move scroll-to-bottom button above the prompt window**, not inside the
+  composer. The whole conversation body scrolls behind the transparent composer
+  overlay, content has bottom padding so it is not trapped behind the prompt,
+  and the button remains hidden when already at bottom.
+- [x] **Sort effort levels by effort** in the composer select.
 - [x] **Darker colors (like in Codex).** Diff CSS vars against `extracted/`
   theme; rebuild `public/tailwind.generated.css`.
 

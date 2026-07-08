@@ -344,7 +344,6 @@ fn ThreadRow(
     on_select_thread: EventHandler<String>,
     on_archive_thread: EventHandler<String>,
 ) -> Element {
-    let mut menu_open = use_signal(|| false);
     let row_class = if selected {
         "group relative h-8 rounded-lg bg-sidebar-active text-sm text-sidebar-ink"
     } else {
@@ -354,16 +353,10 @@ fn ThreadRow(
     let age = relative_time_at(thread.updated_at, current_time);
     let active = selected && matches!(thread.status.as_str(), "active" | "running" | "in_progress");
     let thread_id_for_select = thread.id.clone();
-    let thread_id_for_archive = thread.id.clone();
     let root_id = format!("sidebar-thread-menu-{}", dom_id_suffix(&thread.id));
-    let menu_is_open = menu_open();
-    use_outside_dismiss(root_id.clone(), menu_open, move || {
-        menu_open.set(false);
-    });
 
     rsx! {
         div {
-            id: "{root_id}",
             class: "{row_class}",
             "data-testid": "sidebar-thread-row",
             "data-thread-id": "{thread.id}",
@@ -385,16 +378,90 @@ fn ThreadRow(
             }
             div {
                 class: "absolute right-1 top-1 hidden shrink-0 group-hover:block group-focus-within:block",
+                ConversationActionsMenu {
+                    root_id,
+                    thread_id: thread.id.clone(),
+                    trigger_class: "flex size-6 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink".to_string(),
+                    trigger_test_id: "sidebar-thread-menu-trigger".to_string(),
+                    menu_test_id: "sidebar-thread-menu".to_string(),
+                    menu_position_class: "absolute right-0 top-7".to_string(),
+                    on_archive_thread,
+                }
+            }
+        }
+    }
+}
+
+pub(crate) fn conversation_actions_menu_class(open: bool, position_class: &str) -> String {
+    let display = if open { "block" } else { "hidden" };
+    format!(
+        "{position_class} z-50 {display} w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40"
+    )
+}
+
+pub(crate) fn conversation_actions_menu_root_class() -> &'static str {
+    "relative shrink-0"
+}
+
+#[component]
+pub(crate) fn ConversationActionsMenu(
+    root_id: String,
+    thread_id: String,
+    trigger_class: String,
+    trigger_test_id: String,
+    menu_test_id: String,
+    menu_position_class: String,
+    on_archive_thread: EventHandler<String>,
+) -> Element {
+    let mut menu_open = use_signal(|| false);
+    let menu_is_open = menu_open();
+    let thread_id_for_archive = thread_id.clone();
+    use_outside_dismiss(root_id.clone(), menu_open, move || {
+        menu_open.set(false);
+    });
+
+    rsx! {
+        div {
+            id: "{root_id}",
+            class: "{conversation_actions_menu_root_class()}",
+            button {
+                class: "{trigger_class}",
+                type: "button",
+                aria_label: "Conversation actions",
+                aria_expanded: menu_is_open,
+                aria_haspopup: "menu",
+                "data-testid": "{trigger_test_id}",
+                onclick: move |event| {
+                    event.stop_propagation();
+                    menu_open.toggle();
+                },
+                onkeydown: move |event| {
+                    if event.key() == Key::Escape {
+                        event.stop_propagation();
+                        menu_open.set(false);
+                    }
+                },
+                svg {
+                    class: "size-4",
+                    view_box: "0 0 24 24",
+                    fill: "currentColor",
+                    circle { cx: "5", cy: "12", r: "1.7" }
+                    circle { cx: "12", cy: "12", r: "1.7" }
+                    circle { cx: "19", cy: "12", r: "1.7" }
+                }
+            }
+            div {
+                    class: "{conversation_actions_menu_class(menu_is_open, menu_position_class.as_str())}",
+                    role: "menu",
+                    "data-testid": "{menu_test_id}",
                 button {
-                    class: "flex size-6 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink",
+                    class: "flex h-9 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
                     type: "button",
-                    aria_label: "Conversation actions",
-                    aria_expanded: menu_is_open,
-                    aria_haspopup: "menu",
-                    "data-testid": "sidebar-thread-menu-trigger",
+                    role: "menuitem",
                     onclick: move |event| {
                         event.stop_propagation();
-                        menu_open.toggle();
+                        menu_open.set(false);
+                        on_archive_thread.call(thread_id_for_archive.clone());
                     },
                     onkeydown: move |event| {
                         if event.key() == Key::Escape {
@@ -402,51 +469,14 @@ fn ThreadRow(
                             menu_open.set(false);
                         }
                     },
-                    svg {
-                        class: "size-4",
-                        view_box: "0 0 24 24",
-                        fill: "currentColor",
-                        circle { cx: "5", cy: "12", r: "1.7" }
-                        circle { cx: "12", cy: "12", r: "1.7" }
-                        circle { cx: "19", cy: "12", r: "1.7" }
-                    }
-                }
-                div {
-                    class: "{sidebar_menu_class(menu_is_open)}",
-                    role: "menu",
-                    "data-testid": "sidebar-thread-menu",
-                    button {
-                        class: "flex h-9 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
-                        type: "button",
-                        role: "menuitem",
-                        onclick: move |event| {
-                            event.stop_propagation();
-                            menu_open.set(false);
-                            on_archive_thread.call(thread_id_for_archive.clone());
-                        },
-                        onkeydown: move |event| {
-                            if event.key() == Key::Escape {
-                                event.stop_propagation();
-                                menu_open.set(false);
-                            }
-                        },
-                        "Archive chat"
-                    }
+                    "Archive chat"
                 }
             }
         }
     }
 }
 
-fn sidebar_menu_class(open: bool) -> &'static str {
-    if open {
-        "absolute right-0 top-7 z-50 block w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40"
-    } else {
-        "absolute right-0 top-7 z-50 hidden w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40"
-    }
-}
-
-fn dom_id_suffix(value: &str) -> String {
+pub(crate) fn dom_id_suffix(value: &str) -> String {
     value
         .chars()
         .map(|ch| {

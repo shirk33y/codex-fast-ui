@@ -38,7 +38,7 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
                     }
                 }
                 if !text.trim().is_empty() {
-                    div { class: "rounded-2xl bg-user-bubble px-3 py-2 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
+                    div { class: "rounded-2xl bg-user-bubble px-3 py-1.5 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
                         div { class: "whitespace-pre-wrap break-words", "{display_text}" }
                         if collapsible {
                             button {
