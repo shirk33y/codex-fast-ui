@@ -14,6 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAX_VISIBLE_THREADS_PER_PROJECT: usize = 5;
 pub(crate) const CODEY_LOGO_SRC: &str = "/codey-logo.png";
+pub(crate) const SIDEBAR_BACKGROUND_SRC: &str = "/sidebar-smoked-glass-bg.jpg";
 #[cfg(target_arch = "wasm32")]
 const RELATIVE_TIME_REFRESH_MS: u32 = 15_000;
 
@@ -75,11 +76,22 @@ pub fn Sidebar(
 
     rsx! {
         aside {
-            class: "hidden h-screen w-[294px] shrink-0 flex-col overflow-y-auto border-r border-sidebar-line bg-sidebar text-sidebar-ink lg:flex",
+            class: "{sidebar_class()}",
             role: "navigation",
             aria_label: "Conversations",
             "data-testid": "sidebar",
-            div { class: "px-2.5 pt-3 pb-6",
+            div {
+                class: "{sidebar_background_class()}",
+                aria_hidden: "true",
+                img {
+                    class: "{sidebar_background_image_class()}",
+                    src: SIDEBAR_BACKGROUND_SRC,
+                    alt: "",
+                }
+                div { class: "absolute inset-0 bg-sidebar/78" }
+                div { class: "absolute inset-0 bg-panel/10 backdrop-blur-sm" }
+            }
+            div { class: "relative z-10 px-2.5 pt-3 pb-6",
                 div { class: "mb-3 flex items-center px-2 py-2",
                     img {
                         class: "h-auto max-h-12 w-full max-w-[170px] object-contain",
@@ -104,7 +116,7 @@ pub fn Sidebar(
             }
 
             div {
-                class: "mx-2.5 mb-3 flex h-9 min-h-9 shrink-0 items-center gap-2 rounded-lg border border-sidebar-line bg-sidebar-active px-2 text-sidebar-muted",
+                class: "relative z-10 mx-2.5 mb-3 flex h-9 min-h-9 shrink-0 items-center gap-2 rounded-lg border border-sidebar-line bg-sidebar-active px-2 text-sidebar-muted",
                 style: "height: 2.25rem; min-height: 2.25rem;",
                 SidebarIcon { kind: SidebarIconKind::Search }
                 input {
@@ -141,7 +153,7 @@ pub fn Sidebar(
                 }
             }
 
-            nav { class: "px-2.5 pb-4",
+            nav { class: "relative z-10 px-2.5 pb-4",
                 if project_rows.is_empty() {
                     SidebarEmptyState {
                         is_searching,
@@ -192,6 +204,18 @@ pub fn Sidebar(
             }
         }
     }
+}
+
+pub(crate) fn sidebar_class() -> &'static str {
+    "relative isolate hidden h-screen w-[294px] shrink-0 flex-col overflow-y-auto border-r border-sidebar-line bg-sidebar text-sidebar-ink lg:flex"
+}
+
+pub(crate) fn sidebar_background_class() -> &'static str {
+    "pointer-events-none sticky top-0 z-0 -mb-[100vh] h-screen w-full overflow-hidden"
+}
+
+pub(crate) fn sidebar_background_image_class() -> &'static str {
+    "absolute -inset-8 h-[calc(100%+4rem)] w-[calc(100%+4rem)] max-w-none scale-110 object-cover object-center opacity-35 blur-xl saturate-125"
 }
 
 #[component]

@@ -1,7 +1,8 @@
 use super::{
     conversation_actions_menu_class, conversation_actions_menu_root_class, group_projects,
-    project_label, relative_time_at, show_more_label, sidebar_thread_window, thread_select_class,
-    CODEY_LOGO_SRC, MAX_VISIBLE_THREADS_PER_PROJECT,
+    project_label, relative_time_at, show_more_label, sidebar_background_class,
+    sidebar_background_image_class, sidebar_class, sidebar_thread_window, thread_select_class,
+    CODEY_LOGO_SRC, MAX_VISIBLE_THREADS_PER_PROJECT, SIDEBAR_BACKGROUND_SRC,
 };
 use crate::types::ConversationSummary;
 
@@ -33,6 +34,18 @@ fn group_projects_sorts_projects_and_threads_by_recency() {
 #[test]
 fn sidebar_logo_uses_public_asset_path() {
     assert_eq!(CODEY_LOGO_SRC, "/codey-logo.png");
+}
+
+#[test]
+fn sidebar_background_uses_smoked_glass_asset_layer() {
+    assert_eq!(SIDEBAR_BACKGROUND_SRC, "/sidebar-smoked-glass-bg.jpg");
+    assert!(sidebar_class().contains("isolate"));
+    assert!(sidebar_class().contains("bg-sidebar"));
+    assert!(sidebar_background_class().contains("sticky top-0"));
+    assert!(sidebar_background_class().contains("-mb-[100vh]"));
+    assert!(sidebar_background_image_class().contains("opacity-35"));
+    assert!(sidebar_background_image_class().contains("blur-xl"));
+    assert!(sidebar_background_image_class().contains("saturate-125"));
 }
 
 #[test]
