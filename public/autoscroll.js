@@ -48,14 +48,40 @@
       if (pre.__cfuCodeBound) return;
       pre.__cfuCodeBound = true;
       requestAnimationFrame(() => {
-        const lineHeight = parseFloat(getComputedStyle(pre).lineHeight) || 20;
-        const maxHeight = lineHeight * 12;
-        if (pre.scrollHeight <= maxHeight + 4) return;
-
+        const language = pre.getAttribute('lang') || pre.querySelector('code')?.className?.match(/language-([^\s]+)/)?.[1] || '';
         const wrap = document.createElement('div');
         wrap.className = 'cfu-code-wrap';
         pre.parentNode.insertBefore(wrap, pre);
         wrap.appendChild(pre);
+
+        if (language) {
+          const label = document.createElement('div');
+          label.className = 'cfu-code-language';
+          label.textContent = language;
+          wrap.appendChild(label);
+        }
+
+        const copyButton = document.createElement('button');
+        copyButton.className = 'cfu-code-copy';
+        copyButton.type = 'button';
+        copyButton.setAttribute('aria-label', 'Copy code block');
+        copyButton.innerHTML =
+          '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7.25 7.25h7.5v7.5h-7.5z"/><path d="M5.25 12.75h-1a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1h7.5a1 1 0 0 1 1 1v1"/></svg>';
+        copyButton.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.textContent || '');
+            copyButton.classList.add('is-copied');
+            setTimeout(() => copyButton.classList.remove('is-copied'), 900);
+          } catch {
+            copyButton.classList.remove('is-copied');
+          }
+        });
+        wrap.appendChild(copyButton);
+
+        const lineHeight = parseFloat(getComputedStyle(pre).lineHeight) || 20;
+        const maxHeight = lineHeight * 12;
+        if (pre.scrollHeight <= maxHeight + 4) return;
+
         pre.classList.add('cfu-code-collapsed');
         pre.style.maxHeight = `${maxHeight}px`;
         pre.scrollTop = pre.scrollHeight;

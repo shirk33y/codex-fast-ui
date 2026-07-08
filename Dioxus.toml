@@ -3,6 +3,8 @@ name = "codex-fast-ui"
 default_platform = "desktop"
 out_dir = "dist"
 asset_dir = "public"
+tailwind_input = "public/tailwind.css"
+tailwind_output = "public/tailwind.generated.css"
 
 [web.app]
 title = "Codex Fast UI"

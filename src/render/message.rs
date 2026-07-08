@@ -38,7 +38,7 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
                     }
                 }
                 if !text.trim().is_empty() {
-                    div { class: "rounded-lg bg-panel-soft px-3 py-2 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
+                    div { class: "rounded-2xl bg-user-bubble px-3 py-2 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
                         div { class: "whitespace-pre-wrap break-words", "{display_text}" }
                         if collapsible {
                             button {
@@ -236,7 +236,7 @@ pub fn AgentMessageView(text: String, _phase: Option<String>) -> Element {
     rsx! {
         article { class: "py-1.5 px-4",
             div {
-                class: "markdown max-w-3xl text-[14px] leading-6 text-ink",
+                class: "markdown max-w-3xl text-[14px] leading-[22px]",
                 dangerous_inner_html: "{html}"
             }
         }
@@ -252,12 +252,14 @@ pub fn render_markdown(text: &str) -> String {
         tagfilter: true,
         table: true,
         autolink: true,
+        tasklist: true,
         ..Default::default()
     };
 
     let render = Render {
         hardbreaks: true,
         github_pre_lang: true,
+        tasklist_classes: true,
         ..Default::default()
     };
 

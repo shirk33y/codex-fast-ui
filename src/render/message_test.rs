@@ -12,6 +12,16 @@ fn fenced_code_is_syntax_highlighted() {
 }
 
 #[test]
+fn task_list_items_render_as_checkboxes() {
+    let html = render_markdown("- [x] done\n- [ ] todo");
+
+    assert!(html.contains("class=\"contains-task-list\""));
+    assert!(html.contains("class=\"task-list-item\""));
+    assert!(html.contains("class=\"task-list-item-checkbox\" checked=\"\" disabled=\"\""));
+    assert!(html.contains("class=\"task-list-item-checkbox\" disabled=\"\""));
+}
+
+#[test]
 fn long_user_prompt_is_collapsed_before_rendering() {
     let prompt = (0..20)
         .map(|idx| format!("line {idx}"))
