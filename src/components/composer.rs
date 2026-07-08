@@ -26,6 +26,7 @@ const COMPOSER_FILE_INPUT_ID: &str = "composer-file-input";
 pub fn Composer(
     models: Vec<ModelSummary>,
     selected_model: String,
+    recent_models: Vec<String>,
     selected_effort: String,
     draft_key: String,
     prompt_text: String,
@@ -74,6 +75,7 @@ pub fn Composer(
     let chart_style = context_chart_style(&context_usage);
     let context_title = context_title(&context_usage);
     let model_options = model_select_options(&models);
+    let recent_model_options = recent_select_options(&model_options, &recent_models, 4);
     let effort_options = effort_select_options(&models, &selected_model);
     let status_message = composer_status_message(status.as_deref());
     let prompt_for_enter = current_text.clone();
@@ -138,6 +140,7 @@ pub fn Composer(
                     "data-testid": "composer-file-input",
                     onchange: move |event| {
                         append_selected_attachment_files(event.files(), attachment_drafts);
+                        attach_menu_open.set(false);
                     },
                 }
                 if !current_attachments.is_empty() {
@@ -229,15 +232,14 @@ pub fn Composer(
                             role: "menu",
                             "data-testid": "composer-attach-menu",
                             div { class: "px-2.5 pb-1 pt-1 text-xs text-muted", "Add" }
-                            button {
+                            label {
                                 class: "{composer_attach_menu_item_class()}",
-                                type: "button",
                                 role: "menuitem",
+                                tabindex: "0",
+                                "for": "{COMPOSER_FILE_INPUT_ID}",
                                 "data-testid": "composer-attach-files",
                                 onclick: move |event| {
                                     event.stop_propagation();
-                                    attach_menu_open.set(false);
-                                    crate::platform::click_element_by_id(COMPOSER_FILE_INPUT_ID);
                                 },
                                 onkeydown: move |event| {
                                     if event.key() == Key::Escape {
@@ -265,6 +267,7 @@ pub fn Composer(
                             selected_value: selected_model.clone(),
                             selected_label: selected_model_placeholder(&models, &selected_model),
                             options: model_options,
+                            recent_options: recent_model_options,
                             searchable: true,
                             width_style: "width: max-content; max-width: 12rem;",
                             on_select: on_select_model,
@@ -274,6 +277,7 @@ pub fn Composer(
                             selected_value: selected_effort.clone(),
                             selected_label: selected_effort_label(&selected_effort),
                             options: effort_options,
+                            recent_options: Vec::new(),
                             searchable: false,
                             width_style: "width: max-content; max-width: 7rem;",
                             on_select: on_select_effort,
@@ -374,12 +378,12 @@ fn composer_attach_icon_class() -> &'static str {
 fn composer_attach_menu_class(open: bool) -> String {
     let display = if open { "block" } else { "hidden" };
     format!(
-        "absolute bottom-10 left-0 z-50 {display} w-44 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40"
+        "absolute bottom-9 left-0 z-50 {display} w-36 rounded-lg border border-sidebar-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40"
     )
 }
 
 fn composer_attach_menu_item_class() -> &'static str {
-    "flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]"
+    "flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-left text-xs text-sidebar-ink hover:bg-[#242424]"
 }
 
 fn drag_overlay_class(visible: bool) -> String {
@@ -424,22 +428,35 @@ fn append_attachment_files(
     });
 }
 
+#[cfg(target_arch = "wasm32")]
 fn append_selected_attachment_files(
     files: Vec<FileData>,
     mut attachment_drafts: Signal<Vec<AttachmentDraft>>,
 ) {
-    if !files.is_empty() {
-        append_attachment_files(files, attachment_drafts, true);
-        return;
-    }
     spawn(async move {
-        for (name, bytes) in platform::read_file_input_files_by_id(COMPOSER_FILE_INPUT_ID).await {
-            attachment_drafts
-                .write()
-                .push(attachment_draft_from_file(&name, &bytes));
+        let raw_files = platform::read_file_input_files_by_id(COMPOSER_FILE_INPUT_ID).await;
+        if !raw_files.is_empty() {
+            append_raw_attachment_files(raw_files, attachment_drafts);
+        } else {
+            for file in files {
+                let name = file.name();
+                if let Ok(bytes) = file.read_bytes().await {
+                    attachment_drafts
+                        .write()
+                        .push(attachment_draft_from_file(&name, &bytes));
+                }
+            }
         }
         platform::clear_input_value_by_id(COMPOSER_FILE_INPUT_ID);
     });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn append_selected_attachment_files(
+    files: Vec<FileData>,
+    attachment_drafts: Signal<Vec<AttachmentDraft>>,
+) {
+    append_attachment_files(files, attachment_drafts, true);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -540,6 +557,7 @@ pub fn ComposerPopupSelect(
     selected_value: String,
     selected_label: String,
     options: Vec<SelectChoice>,
+    recent_options: Vec<SelectChoice>,
     searchable: bool,
     width_style: &'static str,
     on_select: EventHandler<String>,
@@ -548,8 +566,19 @@ pub fn ComposerPopupSelect(
     let mut query = use_signal(String::new);
     let is_open = open();
     let query_value = query.read().clone();
-    let visible_options = filter_select_options(&options, &query_value, 12);
-    let empty_state_label = select_empty_state_label(&query_value, visible_options.len());
+    let recent_options = if query_value.trim().is_empty() {
+        recent_options
+    } else {
+        Vec::new()
+    };
+    let recent_values = recent_options
+        .iter()
+        .map(|choice| choice.value.clone())
+        .collect::<Vec<_>>();
+    let visible_options =
+        filter_select_options_excluding(&options, &query_value, 12, &recent_values);
+    let empty_state_label =
+        select_empty_state_label(&query_value, visible_options.len() + recent_options.len());
     let button_label = if selected_label.trim().is_empty() {
         label.to_string()
     } else {
@@ -591,7 +620,7 @@ pub fn ComposerPopupSelect(
                 }
             },
             button {
-                class: "relative z-30 inline-flex h-7 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-transparent px-1.5 text-left text-xs text-muted outline-none hover:bg-panel-soft hover:text-ink",
+                class: "relative z-30 inline-flex h-6 w-full items-center justify-between gap-1.5 rounded-md bg-transparent px-1.5 text-left text-[0.6875rem] text-muted outline-none hover:bg-panel-soft hover:text-ink",
                 type: "button",
                 aria_label: "{label}",
                 aria_expanded: is_open,
@@ -603,18 +632,18 @@ pub fn ComposerPopupSelect(
             }
             if is_open {
                 div {
-                    class: "absolute bottom-8 right-0 z-50 w-72 select-none rounded-xl border border-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40",
+                    class: "{select_popup_class(searchable)}",
                     role: "listbox",
                     "data-testid": "composer-popup-select",
                     if searchable {
                         div {
-                            class: "mb-1.5 flex h-9 cursor-text items-center gap-2 rounded-lg bg-[#202020] px-2.5 text-ink",
+                            class: "mb-1 flex h-7 cursor-text items-center gap-1.5 rounded-md bg-[#202020] px-2 text-ink",
                             onclick: {
                                 let search_id = search_id.clone();
                                 move |_| platform::focus_element_by_id_deferred(search_id.clone())
                             },
                             svg {
-                                class: "size-4 shrink-0 text-muted",
+                                class: "size-3 shrink-0 text-muted",
                                 view_box: "0 0 24 24",
                                 fill: "none",
                                 stroke: "currentColor",
@@ -626,7 +655,7 @@ pub fn ComposerPopupSelect(
                             }
                             input {
                                 id: "{search_id}",
-                                class: "min-w-0 flex-1 cursor-text bg-transparent text-sm text-ink outline-none placeholder:text-muted",
+                                class: "min-w-0 flex-1 cursor-text bg-transparent text-xs text-ink outline-none placeholder:text-muted",
                                 value: "{query_value}",
                                 placeholder: "Search {label}",
                                 autofocus: true,
@@ -643,14 +672,49 @@ pub fn ComposerPopupSelect(
                             }
                         }
                     }
-                    div { class: "max-h-72 overflow-y-auto py-0.5",
+                    div { class: "max-h-56 overflow-y-auto py-0.5",
                         if let Some(label) = empty_state_label {
                             div {
-                                class: "px-2 py-2 text-sm text-muted",
+                                class: "px-2 py-1.5 text-xs text-muted",
                                 "data-testid": "composer-select-no-results",
                                 "{label}"
                             }
                         } else {
+                            for choice in recent_options.into_iter() {
+                                button {
+                                    key: "recent-{choice.value}",
+                                    class: "{select_option_class(choice.value == selected_value)}",
+                                    type: "button",
+                                    role: "option",
+                                    aria_selected: choice.value == selected_value,
+                                    "data-testid": "composer-select-recent-option",
+                                    onclick: move |_| {
+                                        on_select.call(choice.value.clone());
+                                        query.set(String::new());
+                                        open.set(false);
+                                    },
+                                    onkeydown: move |event| {
+                                        if event.key() == Key::Escape {
+                                            event.stop_propagation();
+                                            query.set(String::new());
+                                            open.set(false);
+                                        }
+                                    },
+                                    span { class: "min-w-0 flex-1 truncate", "{choice.label}" }
+                                    span { class: "flex size-3 shrink-0 items-center justify-center text-ink",
+                                        if choice.value == selected_value {
+                                            CheckIcon {}
+                                        }
+                                    }
+                                }
+                            }
+                            if !recent_values.is_empty() && !visible_options.is_empty() {
+                                div {
+                                    class: "my-1 border-t border-line-soft",
+                                    role: "separator",
+                                    "data-testid": "composer-select-recent-separator",
+                                }
+                            }
                             for choice in visible_options.into_iter() {
                                 button {
                                     key: "{choice.value}",
@@ -672,7 +736,7 @@ pub fn ComposerPopupSelect(
                                         }
                                     },
                                     span { class: "min-w-0 flex-1 truncate", "{choice.label}" }
-                                    span { class: "flex size-4 shrink-0 items-center justify-center text-ink",
+                                    span { class: "flex size-3 shrink-0 items-center justify-center text-ink",
                                         if choice.value == selected_value {
                                             CheckIcon {}
                                         }
@@ -687,11 +751,19 @@ pub fn ComposerPopupSelect(
     }
 }
 
+fn select_popup_class(searchable: bool) -> &'static str {
+    if searchable {
+        "absolute bottom-7 right-0 z-50 w-56 select-none rounded-lg border border-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40"
+    } else {
+        "absolute bottom-7 right-0 z-50 min-w-full w-max select-none rounded-lg border border-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40"
+    }
+}
+
 fn select_option_class(selected: bool) -> &'static str {
     if selected {
-        "flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg bg-[#2a2a2a] px-2.5 text-left text-sm text-ink"
+        "flex h-7 w-full items-center gap-1.5 rounded-md bg-[#2a2a2a] px-2 text-left text-xs text-ink"
     } else {
-        "flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm text-muted hover:bg-[#242424] hover:text-ink"
+        "flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-left text-xs text-muted hover:bg-[#242424] hover:text-ink"
     }
 }
 
@@ -908,14 +980,25 @@ pub fn effort_select_options(models: &[ModelSummary], selected_model: &str) -> V
         .collect()
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn filter_select_options(
     options: &[SelectChoice],
     query: &str,
     limit: usize,
 ) -> Vec<SelectChoice> {
+    filter_select_options_excluding(options, query, limit, &[])
+}
+
+pub fn filter_select_options_excluding(
+    options: &[SelectChoice],
+    query: &str,
+    limit: usize,
+    excluded_values: &[String],
+) -> Vec<SelectChoice> {
     let query = query.trim().to_ascii_lowercase();
     options
         .iter()
+        .filter(|choice| !excluded_values.iter().any(|value| value == &choice.value))
         .filter(|choice| {
             query.is_empty()
                 || choice.value.to_ascii_lowercase().contains(&query)
@@ -924,6 +1007,31 @@ pub fn filter_select_options(
         .take(limit)
         .cloned()
         .collect()
+}
+
+pub fn recent_select_options(
+    options: &[SelectChoice],
+    recent_values: &[String],
+    limit: usize,
+) -> Vec<SelectChoice> {
+    let mut selected = Vec::new();
+    for recent_value in recent_values {
+        let recent_value = recent_value.trim();
+        if recent_value.is_empty()
+            || selected
+                .iter()
+                .any(|choice: &SelectChoice| choice.value == recent_value)
+        {
+            continue;
+        }
+        if let Some(choice) = options.iter().find(|choice| choice.value == recent_value) {
+            selected.push(choice.clone());
+        }
+        if selected.len() >= limit {
+            break;
+        }
+    }
+    selected
 }
 
 fn select_empty_state_label(query: &str, visible_options: usize) -> Option<&'static str> {

@@ -3,16 +3,25 @@ use std::time::{Duration, Instant};
 
 use chromiumoxide::browser::Browser;
 use chromiumoxide::cdp::browser_protocol::dom::SetFileInputFilesParams;
+use chromiumoxide::cdp::browser_protocol::input::{
+    DispatchDragEventParams, DispatchDragEventType, DragData, DragDataItem,
+};
+use chromiumoxide::cdp::browser_protocol::page::{
+    EnableParams, EventFileChooserOpened, FileChooserOpenedMode,
+    SetInterceptFileChooserDialogParams,
+};
 use chromiumoxide::Page;
+use futures_util::StreamExt;
 use serde_json::json;
 use tokio::time::{sleep, timeout};
 
 use crate::e2e_chromiumoxide_support::{
     assert_fake_log_contains_all, assert_fake_log_count_exactly, assert_js_true,
     check_live_submit_partial_before_final, check_plain_select, check_searchable_select,
-    check_sidebar_thread_menu, click_thread_row, eval_void, open_browser, run_browser_script,
-    submit_prompt_text, wait_for_body_text, wait_for_initial_content, wait_for_selected_thread,
-    wait_until_body_not_contains, Harness, TestResult, ALPHA_THREAD_ID,
+    check_sidebar_thread_menu, click_thread_row, eval_void, open_browser,
+    remember_models_for_recent_select, run_browser_script, submit_prompt_text, wait_for_body_text,
+    wait_for_initial_content, wait_for_selected_thread, wait_until_body_not_contains, Harness,
+    TestResult, ALPHA_THREAD_ID,
 };
 
 async fn open_ready_page(harness: &Harness) -> TestResult<(Browser, Page)> {
@@ -49,6 +58,7 @@ pub(crate) async fn run_composer_and_sidebar_controls(harness: &Harness) -> Test
             "document.querySelector('[data-testid=\"composer-prompt\"]')").await?;
         assert_js_true(&page, harness, "composer send has stable test id",
             "document.querySelector('[data-testid=\"composer-send-button\"]')").await?;
+        remember_models_for_recent_select(&page, harness).await?;
         check_searchable_select(&page, harness, "Model").await?;
         check_plain_select(&page, harness, "Effort").await?;
         check_sidebar_thread_menu(&page, harness).await?;
@@ -164,6 +174,16 @@ async fn check_markdown_copy_controls(page: &Page, harness: &Harness) -> TestRes
         5,
     )
     .await?;
+    assert_js_true(
+        page,
+        harness,
+        "code copy copied state keeps transparent background",
+        "(() => { \
+            const button=document.querySelector('[data-cfu-copy-kind=\"code\"]'); \
+            return button && getComputedStyle(button).backgroundColor === 'rgba(0, 0, 0, 0)'; \
+        })()",
+    )
+    .await?;
     sleep(Duration::from_millis(2100)).await;
     assert_js_true(
         page,
@@ -221,17 +241,16 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
     let result = async {
         let picked_file = harness.artifact_dir.join("picked.png");
         let picked_two_file = harness.artifact_dir.join("picked-two.jpg");
+        let cdp_dropped_file = harness.artifact_dir.join("cdp-dropped.png");
+        let cdp_dropped_two_file = harness.artifact_dir.join("cdp-dropped-two.webp");
         fs::write(&picked_file, b"picked-file")?;
         fs::write(&picked_two_file, b"picked-two-file")?;
-        run_browser_script(
-            &page,
-            harness,
-            "open composer attach dropup",
-            "const button=document.querySelector('[data-testid=\"composer-attach-button\"]'); \
-             if (!button) throw new Error('missing composer attach button'); \
-             button.click();",
-        )
-        .await?;
+        fs::write(&cdp_dropped_file, b"cdp-dropped-file")?;
+        fs::write(&cdp_dropped_two_file, b"cdp-dropped-two-file")?;
+        page.find_element(r#"[data-testid="composer-attach-button"]"#)
+            .await?
+            .click()
+            .await?;
         wait_for_js_true(
             &page,
             harness,
@@ -251,15 +270,10 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
             5,
         )
         .await?;
-        run_browser_script(
-            &page,
-            harness,
-            "choose composer file attach action",
-            "const item=document.querySelector('[data-testid=\"composer-attach-files\"]'); \
-             if (!item) throw new Error('missing composer attach files item'); \
-             item.click();",
-        )
-        .await?;
+        let chooser = click_composer_file_attach_and_wait_for_chooser(&page).await?;
+        if chooser.mode != FileChooserOpenedMode::SelectMultiple {
+            return Err(format!("expected multi-file chooser, got {:?}", chooser.mode).into());
+        }
         set_file_input_files(&page, vec![picked_file, picked_two_file]).await?;
         wait_for_js_true(
             &page,
@@ -489,6 +503,31 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
             10,
         )
         .await?;
+        dispatch_cdp_file_drag(
+            &page,
+            vec![cdp_dropped_file, cdp_dropped_two_file],
+            "[data-testid=\"conversation-scroll\"]",
+            "[data-testid=\"composer-drag-overlay\"]",
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "cdp dropped images join composer thumbnails and overlay disappears",
+            "(() => { \
+                const thumbs=[...document.querySelectorAll('[data-testid=\"composer-attachments\"] [data-testid=\"attachment-thumb\"]')]; \
+                const labels=thumbs.map((thumb)=>thumb.textContent); \
+                const srcs=[...document.querySelectorAll('[data-testid=\"composer-attachments\"] img')].map((img)=>img.src); \
+                return document.querySelector('[data-testid=\"composer-drag-overlay\"]')?.classList.contains('hidden') \
+                    && thumbs.length === 6 \
+                    && labels.some((text)=>text.includes('cdp-dropped.png')) \
+                    && labels.some((text)=>text.includes('cdp-dropped-two.webp')) \
+                    && srcs.includes('data:image/png;base64,Y2RwLWRyb3BwZWQtZmlsZQ==') \
+                    && srcs.includes('data:image/webp;base64,Y2RwLWRyb3BwZWQtdHdvLWZpbGU='); \
+             })()",
+            10,
+        )
+        .await?;
 
         submit_prompt_text(&page, "attachments e2e prompt").await?;
         wait_for_body_text(&page, &harness.artifact_dir, "LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE", 30)
@@ -504,10 +543,12 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
                         return srcs.includes('data:image/png;base64,cGlja2VkLWZpbGU=') \
                             && srcs.includes('data:image/jpeg;base64,cGlja2VkLXR3by1maWxl') \
                             && srcs.includes('data:image/webp;base64,ZHJvcHBlZC1maWxl') \
-                            && srcs.includes('data:image/gif;base64,ZHJvcHBlZC10d28tZmlsZQ=='); \
+                            && srcs.includes('data:image/gif;base64,ZHJvcHBlZC10d28tZmlsZQ==') \
+                            && srcs.includes('data:image/png;base64,Y2RwLWRyb3BwZWQtZmlsZQ==') \
+                            && srcs.includes('data:image/webp;base64,Y2RwLWRyb3BwZWQtdHdvLWZpbGU='); \
                     }); \
                 return Boolean(group) \
-                    && group.querySelectorAll('[data-testid=\"attachment-thumb\"]').length === 4 \
+                    && group.querySelectorAll('[data-testid=\"attachment-thumb\"]').length === 6 \
                     && !group.querySelector('[data-testid=\"attachment-remove\"]') \
                     && !document.querySelector('[data-testid=\"composer-attachments\"]'); \
              })()",
@@ -525,12 +566,53 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
                 "data:image/jpeg;base64,cGlja2VkLXR3by1maWxl",
                 "data:image/webp;base64,ZHJvcHBlZC1maWxl",
                 "data:image/gif;base64,ZHJvcHBlZC10d28tZmlsZQ==",
+                "data:image/png;base64,Y2RwLWRyb3BwZWQtZmlsZQ==",
+                "data:image/webp;base64,Y2RwLWRyb3BwZWQtdHdvLWZpbGU=",
             ],
         )
     }
     .await;
 
     close_case(browser, result, started, "composer-attachments case").await
+}
+
+async fn click_composer_file_attach_and_wait_for_chooser(
+    page: &Page,
+) -> TestResult<EventFileChooserOpened> {
+    let input = page
+        .find_element(r#"[data-testid="composer-file-input"]"#)
+        .await?;
+    page.execute(
+        EnableParams::builder()
+            .enable_file_chooser_opened_event(true)
+            .build(),
+    )
+    .await?;
+    page.execute(SetInterceptFileChooserDialogParams::new(true))
+        .await?;
+    let mut chooser_events = page.event_listener::<EventFileChooserOpened>().await?;
+
+    page.find_element(r#"[data-testid="composer-attach-files"]"#)
+        .await?
+        .click()
+        .await?;
+
+    let chooser = timeout(Duration::from_secs(5), chooser_events.next())
+        .await
+        .map_err(|_| "timed out waiting for Page.fileChooserOpened after composer attach click")?
+        .ok_or("file chooser event stream ended before Page.fileChooserOpened")?;
+    page.execute(SetInterceptFileChooserDialogParams::new(false))
+        .await?;
+
+    if chooser.backend_node_id != Some(input.backend_node_id) {
+        return Err(format!(
+            "file chooser opened for unexpected node: expected {:?}, got {:?}",
+            input.backend_node_id, chooser.backend_node_id
+        )
+        .into());
+    }
+
+    Ok((*chooser).clone())
 }
 
 async fn set_file_input_files(page: &Page, files: Vec<std::path::PathBuf>) -> TestResult<()> {
@@ -551,6 +633,76 @@ async fn set_file_input_files(page: &Page, files: Vec<std::path::PathBuf>) -> Te
     )
     .await?;
     Ok(())
+}
+
+async fn dispatch_cdp_file_drag(
+    page: &Page,
+    files: Vec<std::path::PathBuf>,
+    enter_selector: &str,
+    drop_selector: &str,
+) -> TestResult<()> {
+    let (enter_x, enter_y) = element_center(page, enter_selector).await?;
+    let data = DragData::builder()
+        .items(vec![DragDataItem::new("text/plain", "")])
+        .files(
+            files
+                .iter()
+                .map(|path| path.display().to_string())
+                .collect::<Vec<_>>(),
+        )
+        .drag_operations_mask(1)
+        .build()
+        .map_err(|error| format!("failed to build drag data: {error}"))?;
+
+    page.execute(DispatchDragEventParams::new(
+        DispatchDragEventType::DragEnter,
+        enter_x,
+        enter_y,
+        data.clone(),
+    ))
+    .await?;
+    let (drop_x, drop_y) = element_center(page, drop_selector).await?;
+    page.execute(DispatchDragEventParams::new(
+        DispatchDragEventType::DragOver,
+        drop_x,
+        drop_y,
+        data.clone(),
+    ))
+    .await?;
+    page.execute(DispatchDragEventParams::new(
+        DispatchDragEventType::Drop,
+        drop_x,
+        drop_y,
+        data,
+    ))
+    .await?;
+    Ok(())
+}
+
+async fn element_center(page: &Page, selector: &str) -> TestResult<(f64, f64)> {
+    let selector = serde_json::to_string(selector)?;
+    let script = format!(
+        "() => {{ \
+            const el=document.querySelector({selector}); \
+            if (!el) throw new Error('missing element for CDP drag: ' + {selector}); \
+            const rect=el.getBoundingClientRect(); \
+            return JSON.stringify({{ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }}); \
+        }}"
+    );
+    let raw: String = timeout(Duration::from_secs(5), page.evaluate_function(script))
+        .await
+        .map_err(|_| "timed out resolving element center for CDP drag")??
+        .into_value()?;
+    let value: serde_json::Value = serde_json::from_str(&raw)?;
+    let x = value
+        .get("x")
+        .and_then(|value| value.as_f64())
+        .ok_or("missing x in element center")?;
+    let y = value
+        .get("y")
+        .and_then(|value| value.as_f64())
+        .ok_or("missing y in element center")?;
+    Ok((x, y))
 }
 
 pub(crate) async fn run_existing_thread_submit(harness: &Harness) -> TestResult<()> {

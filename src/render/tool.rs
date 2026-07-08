@@ -67,7 +67,7 @@ pub fn CommandExecView(
     rsx! {
         article { class: "cfu-live-chunk px-2 py-1",
             details { class: "group rounded-md border border-line-soft bg-panel/55", open: default_open,
-                summary { class: "flex cursor-pointer items-center gap-2 border-b border-line-soft px-2 py-1.5 text-xs text-muted transition-colors list-none hover:text-ink [-webkit-details-marker]:hidden",
+                summary { class: "flex items-center gap-2 border-b border-line-soft px-2 py-1.5 text-xs text-muted transition-colors list-none hover:text-ink [-webkit-details-marker]:hidden",
                     span { class: "{dot_class}" }
                     span { class: "min-w-0 flex-1 truncate", "{label}" }
                     if let Some(d) = dur {
@@ -219,7 +219,7 @@ pub fn McpToolCallView(
         article { class: "cfu-live-chunk px-2 py-0.5",
             if has_body {
                 details { class: "group rounded-md border border-line-soft bg-panel/45",
-                    summary { class: "flex cursor-pointer items-center gap-2 px-2 py-1.5 text-xs text-muted hover:text-ink transition-colors list-none [-webkit-details-marker]:hidden",
+                    summary { class: "flex items-center gap-2 px-2 py-1.5 text-xs text-muted hover:text-ink transition-colors list-none [-webkit-details-marker]:hidden",
                         span { class: "{tool_dot_class(&status, None)}" }
                         span { class: "min-w-0 flex-1 truncate", "{label}" }
                         if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
@@ -801,7 +801,7 @@ pub fn ImageGenerationView(
     rsx! {
         article { class: "px-2",
             details { class: "group rounded transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
+                summary { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
                     svg { class: "size-4 shrink-0 transition-transform group-open:rotate-90", view_box: "0 0 20 20", fill: "currentColor",
                         path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
                     }
@@ -827,7 +827,7 @@ pub fn RawFallbackView(label: String, data: serde_json::Value) -> Element {
     rsx! {
         article { class: "px-2",
             details { class: "group rounded transition-colors",
-                summary { class: "flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
+                summary { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted hover:text-ink hover:bg-panel transition-colors list-none [-webkit-details-marker]:hidden",
                     span { "{label}" }
                 }
                 pre { class: "mt-1.5 max-h-60 overflow-auto rounded bg-code px-2 py-1 font-mono text-[11px] leading-5 text-faint", "{text}" }

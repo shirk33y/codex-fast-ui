@@ -4,10 +4,10 @@ use super::{
     composer_attach_menu_item_class, composer_prompt_min_height_style, composer_prompt_rows,
     composer_status_message, composer_stop_button_visible, composer_surface_class,
     context_chart_style, context_percent, drag_overlay_class, effort_label, effort_select_options,
-    estimate_context_usage, file_data_url, filter_select_options, image_mime_for_name,
-    model_request_value, model_select_options, normalize_prompt_text, select_empty_state_label,
-    select_option_class, selected_effort_label, selected_model_placeholder, AttachmentDraft,
-    ContextUsage, SelectChoice,
+    estimate_context_usage, file_data_url, filter_select_options, filter_select_options_excluding,
+    image_mime_for_name, model_request_value, model_select_options, normalize_prompt_text,
+    recent_select_options, select_empty_state_label, select_option_class, selected_effort_label,
+    selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
 };
 use crate::components::shell::StopTurnAction;
 use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
@@ -113,9 +113,12 @@ fn composer_attach_menu_opens_above_and_to_the_right() {
     let open_class = composer_attach_menu_class(true);
     let closed_class = composer_attach_menu_class(false);
 
-    assert!(open_class.contains("absolute bottom-10 left-0"));
+    assert!(open_class.contains("absolute bottom-9 left-0"));
+    assert!(open_class.contains("w-36"));
+    assert!(open_class.contains("text-xs"));
     assert!(open_class.contains("block"));
     assert!(closed_class.contains("hidden"));
+    assert!(composer_attach_menu_item_class().contains("h-7"));
     assert!(composer_attach_menu_item_class().contains("hover:bg-[#242424]"));
 }
 
@@ -334,6 +337,62 @@ fn filter_select_options_matches_label_or_value() {
 }
 
 #[test]
+fn filter_select_options_excluding_skips_recent_values() {
+    let options = vec![
+        SelectChoice {
+            value: "model-a".to_string(),
+            label: "Model A".to_string(),
+        },
+        SelectChoice {
+            value: "model-b".to_string(),
+            label: "Model B".to_string(),
+        },
+    ];
+
+    assert_eq!(
+        filter_select_options_excluding(&options, "", 12, &["model-a".to_string()]),
+        [options[1].clone()]
+    );
+    assert_eq!(
+        filter_select_options_excluding(&options, "model", 12, &[]),
+        options
+    );
+}
+
+#[test]
+fn recent_select_options_keeps_recent_catalog_matches_only() {
+    let options = vec![
+        SelectChoice {
+            value: "model-a".to_string(),
+            label: "Model A".to_string(),
+        },
+        SelectChoice {
+            value: "model-b".to_string(),
+            label: "Model B".to_string(),
+        },
+        SelectChoice {
+            value: "model-c".to_string(),
+            label: "Model C".to_string(),
+        },
+    ];
+
+    assert_eq!(
+        recent_select_options(
+            &options,
+            &[
+                "model-b".to_string(),
+                "missing".to_string(),
+                "model-a".to_string(),
+                "model-b".to_string(),
+                "model-c".to_string(),
+            ],
+            2,
+        ),
+        [options[1].clone(), options[0].clone()]
+    );
+}
+
+#[test]
 fn filter_select_options_returns_empty_for_no_match() {
     let options = vec![SelectChoice {
         value: "gpt-5.4-mini".to_string(),
@@ -355,9 +414,10 @@ fn select_empty_state_only_appears_for_non_empty_queries_without_matches() {
 }
 
 #[test]
-fn select_options_use_pointer_cursor() {
+fn select_options_do_not_force_pointer_cursor() {
+    let pointer_cursor_class = ["cursor", "pointer"].join("-");
     for class in [select_option_class(false), select_option_class(true)] {
-        assert!(class.contains("cursor-pointer"));
+        assert!(!class.contains(&pointer_cursor_class));
         assert!(!class.contains("cursor-text"));
     }
 }

@@ -33,6 +33,8 @@ const NEW_CHAT_THREAD_ID: &str = "new-chat";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const SELECTED_MODEL_STORAGE_KEY: &str = "codex-fast-ui.selected-model";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const RECENT_MODELS_STORAGE_KEY: &str = "codex-fast-ui.recent-models";
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const SELECTED_EFFORT_STORAGE_KEY: &str = "codex-fast-ui.selected-effort";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const THREAD_CACHE_STORAGE_KEY: &str = "codex-fast-ui.conversations.v2";
@@ -52,6 +54,8 @@ const MAX_THREAD_CACHE_CWD_CHARS: usize = 512;
 const MAX_THREAD_CACHE_STATUS_CHARS: usize = 64;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const MAX_THREAD_CACHE_STORAGE_BYTES: usize = 32 * 1024;
+const MAX_RECENT_MODELS: usize = 4;
+const MAX_RECENT_MODEL_CHARS: usize = 128;
 const DEFAULT_EFFORT: &str = "medium";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -179,6 +183,7 @@ fn AppContent() -> Element {
     let mut new_chat_active = use_signal(|| false);
     let mut selected_new_chat_cwd = use_signal(|| None::<String>);
     let mut selected_model = use_signal(|| DEFAULT_MODEL.to_string());
+    let mut recent_models = use_signal(Vec::<String>::new);
     let mut selected_effort = use_signal(|| DEFAULT_EFFORT.to_string());
     let mut browser_preferences_loaded = use_signal(|| false);
     let mut composer_status = use_signal(|| None::<String>);
@@ -273,6 +278,7 @@ fn AppContent() -> Element {
             return;
         }
         selected_model.set(load_selected_model());
+        recent_models.set(load_recent_models());
         selected_effort.set(load_selected_effort());
         browser_preferences_loaded.set(true);
     });
@@ -369,6 +375,16 @@ fn AppContent() -> Element {
                 return;
             }
             save_selected_model(&selected_model.read());
+        }
+    });
+
+    use_effect({
+        let recent_models = recent_models;
+        move || {
+            if !browser_preferences_loaded() {
+                return;
+            }
+            save_recent_models(recent_models.read().as_slice());
         }
     });
 
@@ -503,6 +519,7 @@ fn AppContent() -> Element {
             sidebar_search_query: sidebar_search_query.read().clone(),
             models: model_list,
             selected_model: selected_model.read().clone(),
+            recent_models: recent_models.read().clone(),
             selected_effort: selected_effort.read().clone(),
             composer_prompt: composer_prompt_value,
             thread_status,
@@ -578,6 +595,11 @@ fn AppContent() -> Element {
             on_select_model: move |model: String| {
                 let previous_model = selected_model.read().clone();
                 selected_model.set(model.clone());
+                let next_recent_models = {
+                    let current_recent_models = recent_models.read();
+                    remember_recent_model(current_recent_models.as_slice(), &model)
+                };
+                recent_models.set(next_recent_models);
                 if !model.trim().is_empty() && model != previous_model {
                     append_local_lifecycle_notice(
                         local_lifecycle_notices,
@@ -4223,6 +4245,42 @@ fn encode_thread_cache_payload(
     }
 }
 
+fn remember_recent_model(recent_models: &[String], model: &str) -> Vec<String> {
+    let mut next = Vec::with_capacity(recent_models.len() + 1);
+    next.push(model.to_string());
+    next.extend(recent_models.iter().cloned());
+    sanitize_recent_models(&next)
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn decode_recent_models_payload(raw: &str) -> Vec<String> {
+    let Ok(models) = serde_json::from_str::<Vec<String>>(raw) else {
+        return Vec::new();
+    };
+    sanitize_recent_models(&models)
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn encode_recent_models_payload(models: &[String]) -> String {
+    serde_json::to_string(&sanitize_recent_models(models)).unwrap_or_else(|_| "[]".to_string())
+}
+
+fn sanitize_recent_models(models: &[String]) -> Vec<String> {
+    let mut seen_models = BTreeSet::new();
+    models
+        .iter()
+        .filter_map(|model| {
+            let model =
+                sanitize_cache_text(model, MAX_RECENT_MODEL_CHARS, CacheTextMode::SingleLine);
+            if model.is_empty() || !seen_models.insert(model.clone()) {
+                return None;
+            }
+            Some(model)
+        })
+        .take(MAX_RECENT_MODELS)
+        .collect()
+}
+
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum CacheTextMode {
@@ -4337,6 +4395,38 @@ fn save_selected_model(model: &str) {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn save_selected_model(_model: &str) {}
+
+#[cfg(target_arch = "wasm32")]
+fn load_recent_models() -> Vec<String> {
+    let Some(window) = web_sys::window() else {
+        return Vec::new();
+    };
+    let Ok(Some(storage)) = window.local_storage() else {
+        return Vec::new();
+    };
+    let Ok(Some(raw)) = storage.get_item(RECENT_MODELS_STORAGE_KEY) else {
+        return Vec::new();
+    };
+    decode_recent_models_payload(&raw)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load_recent_models() -> Vec<String> {
+    Vec::new()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn save_recent_models(models: &[String]) {
+    if let Some(window) = web_sys::window() {
+        if let Ok(Some(storage)) = window.local_storage() {
+            let payload = encode_recent_models_payload(models);
+            let _ = storage.set_item(RECENT_MODELS_STORAGE_KEY, &payload);
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn save_recent_models(_models: &[String]) {}
 
 #[cfg(target_arch = "wasm32")]
 fn load_selected_effort() -> String {

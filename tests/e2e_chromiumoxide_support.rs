@@ -9,6 +9,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use chromiumoxide::browser::{Browser, BrowserConfig};
 use chromiumoxide::fetcher::{BrowserFetcher, BrowserFetcherOptions};
+use chromiumoxide::handler::viewport::Viewport;
 use chromiumoxide::Page;
 use futures_util::StreamExt;
 use tokio::time::{sleep, timeout};
@@ -141,6 +142,14 @@ pub(crate) async fn open_browser(harness: &Harness) -> TestResult<(Browser, Page
             .chrome_executable(chrome)
             .no_sandbox()
             .window_size(1280, 800)
+            .viewport(Viewport {
+                width: 1280,
+                height: 800,
+                device_scale_factor: Some(1.0),
+                emulating_mobile: false,
+                is_landscape: true,
+                has_touch: false,
+            })
             .request_timeout(Duration::from_secs(30))
             .launch_timeout(Duration::from_secs(30))
             .user_data_dir(harness.artifact_dir.join("chrome-profile"))
@@ -469,11 +478,32 @@ pub(crate) async fn check_searchable_select(
 ) -> TestResult<()> {
     open_select_with_keyboard(page, harness, label).await?;
     wait_for_select_search_popup(page, harness, label).await?;
+    if label == "Model" {
+        assert_js_true(
+            page,
+            harness,
+            "Model recent options render above separator",
+            "(() => { \
+                const recent = [...document.querySelectorAll('[data-testid=\"composer-select-recent-option\"]')]; \
+                const separator = document.querySelector('[data-testid=\"composer-select-recent-separator\"]'); \
+                const normal = document.querySelector('[data-testid=\"composer-select-option\"]'); \
+                if (recent.length !== 4 || !separator || !normal) return false; \
+                const labels = recent.map((button) => button.textContent.trim()); \
+                const expected = ['E2E Long', 'E2E Coder', 'E2E Reasoner', 'E2E Mini']; \
+                if (labels.some((label, index) => label !== expected[index])) return false; \
+                const recentTop = recent[0].getBoundingClientRect().top; \
+                const separatorTop = separator.getBoundingClientRect().top; \
+                const normalTop = normal.getBoundingClientRect().top; \
+                return recentTop < separatorTop && separatorTop < normalTop; \
+            })()",
+        )
+        .await?;
+    }
     assert_js_true(
         page,
         harness,
-        &format!("{label} search and option cursors"),
-        "(() => { const input = document.querySelector('[data-testid=\"composer-select-search\"]'); if (!input || getComputedStyle(input).cursor !== 'text') return false; const option = document.querySelector('[data-testid=\"composer-select-option\"]'); return Boolean(option && getComputedStyle(option).cursor === 'pointer'); })()",
+        &format!("{label} search keeps text cursor and options use normal cursor"),
+        "(() => { const input = document.querySelector('[data-testid=\"composer-select-search\"]'); if (!input || getComputedStyle(input).cursor !== 'text') return false; const option = document.querySelector('[data-testid=\"composer-select-option\"]'); return Boolean(option && getComputedStyle(option).cursor !== 'pointer'); })()",
     )
     .await?;
     let script = "(() => { const input = document.querySelector('[data-testid=\"composer-select-search\"]'); if (!input) throw new Error('no search input'); input.focus(); input.value = 'definitely-no-match-value'; input.dispatchEvent(new Event('input', { bubbles: true })); return true; })()";
@@ -486,6 +516,16 @@ pub(crate) async fn check_searchable_select(
         "document.querySelector('[data-testid=\"composer-select-no-results\"]')",
     )
     .await?;
+    if label == "Model" {
+        assert_js_true(
+            page,
+            harness,
+            "Model search hides recent options",
+            "!document.querySelector('[data-testid=\"composer-select-recent-option\"]') \
+                && !document.querySelector('[data-testid=\"composer-select-recent-separator\"]')",
+        )
+        .await?;
+    }
     close_select_with_escape(page, harness, label).await?;
     run_browser_script(
         page,
@@ -513,6 +553,26 @@ pub(crate) async fn check_searchable_select(
     .await
 }
 
+pub(crate) async fn remember_models_for_recent_select(
+    page: &Page,
+    harness: &Harness,
+) -> TestResult<()> {
+    for label in ["E2E Mini", "E2E Reasoner", "E2E Coder", "E2E Long"] {
+        open_select_with_keyboard(page, harness, "Model").await?;
+        let label_json = serde_json::to_string(label)?;
+        let script = format!(
+            "const label = {label_json}; \
+            const options = [...document.querySelectorAll('[data-testid=\"composer-select-option\"]')]; \
+            const option = options.find((button) => button.textContent.trim() === label); \
+            if (!option) throw new Error('missing model option: ' + label); \
+            option.click();"
+        );
+        run_browser_script(page, harness, &format!("select {label} model"), &script).await?;
+        sleep(Duration::from_millis(150)).await;
+    }
+    Ok(())
+}
+
 pub(crate) async fn check_plain_select(
     page: &Page,
     harness: &Harness,
@@ -522,8 +582,8 @@ pub(crate) async fn check_plain_select(
     assert_js_true(
         page,
         harness,
-        &format!("{label} option cursor"),
-        "(() => { const option = document.querySelector('[data-testid=\"composer-select-option\"]'); return Boolean(option && getComputedStyle(option).cursor === 'pointer'); })()",
+        &format!("{label} option uses normal cursor"),
+        "(() => { const option = document.querySelector('[data-testid=\"composer-select-option\"]'); return Boolean(option && getComputedStyle(option).cursor !== 'pointer'); })()",
     )
     .await?;
     close_select_with_escape(page, harness, label).await?;
@@ -557,17 +617,47 @@ pub(crate) async fn check_sidebar_thread_menu(page: &Page, harness: &Harness) ->
     run_browser_script(
         page,
         harness,
-        "focus sidebar thread menu trigger",
-        "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"]'); if (!row) throw new Error('missing sidebar thread row'); const select = row.querySelector('[data-testid=\"sidebar-thread-select\"]'); const trigger = row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (!select || !trigger) throw new Error('missing sidebar thread menu trigger'); select.focus(); trigger.focus();",
+        "focus beta sidebar thread row",
+        "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); if (!row) throw new Error('missing beta sidebar thread row'); const select = row.querySelector('[data-testid=\"sidebar-thread-select\"]'); if (!select) throw new Error('missing beta sidebar thread select'); select.focus();",
     )
     .await?;
-    run_browser_script(page, harness, "enter opens menu", "const trigger = document.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (trigger) { trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true })); trigger.click(); }").await?;
+    sleep(Duration::from_millis(100)).await;
+    run_browser_script(
+        page,
+        harness,
+        "focus beta sidebar thread menu trigger",
+        "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); const trigger = row && row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (!trigger) throw new Error('missing beta sidebar menu trigger'); trigger.focus();",
+    )
+    .await?;
+    sleep(Duration::from_millis(100)).await;
+    run_browser_script(page, harness, "enter opens beta sidebar menu", "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); const trigger = row && row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (!trigger) throw new Error('missing beta sidebar menu trigger'); trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));").await?;
     sleep(Duration::from_millis(250)).await;
     assert_js_true(
         page,
         harness,
         "sidebar thread menu opens from keyboard",
-        "(() => { const menu = document.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display !== 'none'); })()",
+        "(() => { const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); const menu = row && row.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display !== 'none'); })()",
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        "sidebar thread menu opens to the right without clipping",
+        "(() => { \
+            const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); \
+            const trigger = row && row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); \
+            const menu = row && row.querySelector('[data-testid=\"sidebar-thread-menu\"]'); \
+            if (!trigger || !menu || getComputedStyle(menu).display === 'none') return false; \
+            const triggerRect = trigger.getBoundingClientRect(); \
+            const menuRect = menu.getBoundingClientRect(); \
+            const x = Math.min(menuRect.left + 8, menuRect.right - 1); \
+            const y = Math.min(menuRect.top + menuRect.height / 2, menuRect.bottom - 1); \
+            const topElement = document.elementFromPoint(x, y); \
+            return menuRect.left >= triggerRect.right - 1 \
+                && menuRect.right <= window.innerWidth - 1 \
+                && menuRect.width <= 140 \
+                && Boolean(topElement && menu.contains(topElement)); \
+        })()",
     )
     .await?;
     assert_js_true(
@@ -583,7 +673,14 @@ pub(crate) async fn check_sidebar_thread_menu(page: &Page, harness: &Harness) ->
         page,
         harness,
         "sidebar thread menu closes on outside click",
-        "(() => { const menu = document.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display === 'none'); })()",
+        "(() => { const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); const menu = row && row.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display === 'none'); })()",
+    )
+    .await?;
+    run_browser_script(page, harness, "click beta sidebar archive action", "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); if (!row) throw new Error('missing beta sidebar thread row'); const trigger = row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (!trigger) throw new Error('missing beta sidebar menu trigger'); trigger.focus(); trigger.click(); const menu = row.querySelector('[data-testid=\"sidebar-thread-menu\"]'); const item = menu && menu.querySelector('[role=\"menuitem\"]'); if (!item) throw new Error('missing beta sidebar archive action'); item.click();").await?;
+    wait_fake_log_contains_all(
+        harness,
+        "beta sidebar archive request",
+        &["thread/archive", "thread-beta-e2e"],
     )
     .await
 }
@@ -606,6 +703,23 @@ pub(crate) fn assert_fake_log_contains_all(
             "fake app-server log missing {label}: {}",
             needles.join(" + ")
         )))
+    }
+}
+
+async fn wait_fake_log_contains_all(
+    harness: &Harness,
+    label: &str,
+    needles: &[&str],
+) -> TestResult<()> {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        if assert_fake_log_contains_all(harness, label, needles).is_ok() {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            return assert_fake_log_contains_all(harness, label, needles);
+        }
+        sleep(Duration::from_millis(100)).await;
     }
 }
 

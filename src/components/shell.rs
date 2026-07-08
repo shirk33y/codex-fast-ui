@@ -86,6 +86,7 @@ pub fn AppShell(
     sidebar_search_query: String,
     models: Vec<ModelSummary>,
     selected_model: String,
+    recent_models: Vec<String>,
     selected_effort: String,
     composer_prompt: String,
     thread_status: Option<String>,
@@ -261,6 +262,7 @@ pub fn AppShell(
                                     Composer {
                                         models: models.clone(),
                                         selected_model: selected_model.clone(),
+                                        recent_models: recent_models.clone(),
                                         selected_effort: selected_effort.clone(),
                                         draft_key: composer_key.clone(),
                                         prompt_text: composer_prompt.clone(),
@@ -347,6 +349,7 @@ pub fn AppShell(
                                 Composer {
                                     models,
                                     selected_model,
+                                    recent_models,
                                     selected_effort,
                                     draft_key: composer_key,
                                     prompt_text: composer_prompt,
@@ -763,6 +766,7 @@ fn ProjectSelector(
                 selected_value: selected_cwd.unwrap_or_default(),
                 selected_label,
                 options: choices,
+                recent_options: Vec::new(),
                 searchable: true,
                 width_style: "width: max-content; max-width: 18rem;",
                 on_select,

@@ -312,7 +312,35 @@ def response_for(message):
                     "displayName": "E2E Model",
                     "isDefault": True,
                     "supportedReasoningEfforts": ["low", "medium", "high"],
-                }
+                },
+                {
+                    "id": "e2e-mini",
+                    "model": "opencode-zen/mini-pickle",
+                    "displayName": "E2E Mini",
+                    "isDefault": False,
+                    "supportedReasoningEfforts": ["low", "medium"],
+                },
+                {
+                    "id": "e2e-reasoner",
+                    "model": "opencode-zen/reasoner-pickle",
+                    "displayName": "E2E Reasoner",
+                    "isDefault": False,
+                    "supportedReasoningEfforts": ["medium", "high"],
+                },
+                {
+                    "id": "e2e-coder",
+                    "model": "opencode-zen/coder-pickle",
+                    "displayName": "E2E Coder",
+                    "isDefault": False,
+                    "supportedReasoningEfforts": ["low", "medium", "high"],
+                },
+                {
+                    "id": "e2e-long",
+                    "model": "opencode-zen/long-pickle",
+                    "displayName": "E2E Long",
+                    "isDefault": False,
+                    "supportedReasoningEfforts": ["medium", "high"],
+                },
             ],
             "nextCursor": None,
         }

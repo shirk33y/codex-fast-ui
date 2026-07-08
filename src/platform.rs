@@ -110,28 +110,6 @@ pub async fn yield_to_browser_render() {
 pub async fn yield_to_browser_render() {}
 
 #[cfg(target_arch = "wasm32")]
-pub fn click_element_by_id(id: &str) {
-    use wasm_bindgen::JsCast;
-
-    let Some(window) = web_sys::window() else {
-        return;
-    };
-    let Some(document) = window.document() else {
-        return;
-    };
-    let Some(element) = document.get_element_by_id(id) else {
-        return;
-    };
-    let Ok(element) = element.dyn_into::<web_sys::HtmlElement>() else {
-        return;
-    };
-    element.click();
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub fn click_element_by_id(_id: &str) {}
-
-#[cfg(target_arch = "wasm32")]
 pub fn clear_input_value_by_id(id: &str) {
     use wasm_bindgen::JsCast;
 
@@ -270,6 +248,7 @@ pub async fn read_file_input_files_by_id(id: &str) -> Vec<(String, Vec<u8>)> {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+#[allow(dead_code)]
 pub async fn read_file_input_files_by_id(_id: &str) -> Vec<(String, Vec<u8>)> {
     Vec::new()
 }

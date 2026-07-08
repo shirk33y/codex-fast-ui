@@ -13,6 +13,8 @@ use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAX_VISIBLE_THREADS_PER_PROJECT: usize = 5;
+#[cfg(target_arch = "wasm32")]
+const CONVERSATION_ACTIONS_MENU_WIDTH_PX: f64 = 128.0;
 pub(crate) const CODEY_LOGO_SRC: &str = "/codey-logo.png";
 pub(crate) const SIDEBAR_BACKGROUND_SRC: &str = "/sidebar-smoked-glass-bg.jpg";
 #[cfg(target_arch = "wasm32")]
@@ -132,7 +134,7 @@ pub fn Sidebar(
                     class: if search_query.trim().is_empty() {
                         "flex size-6 shrink-0 pointer-events-none items-center justify-center rounded-md text-sidebar-ink opacity-0"
                     } else {
-                        "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-ink opacity-80 hover:bg-sidebar-hover hover:opacity-100"
+                        "flex size-6 shrink-0 items-center justify-center rounded-md text-sidebar-ink opacity-80 hover:bg-sidebar-hover hover:opacity-100"
                     },
                     type: "button",
                     aria_label: "Clear search",
@@ -165,7 +167,7 @@ pub fn Sidebar(
                     div { class: "mb-2 flex items-center gap-1 px-2 text-xs text-sidebar-muted",
                         span { "Error loading chats" }
                         button {
-                            class: "cursor-pointer text-sidebar-ink hover:text-ink",
+                            class: "text-sidebar-ink hover:text-ink",
                             type: "button",
                             "data-testid": "sidebar-retry-list",
                             onclick: move |_| on_retry_list.call(()),
@@ -233,7 +235,7 @@ fn SidebarEmptyState(
                 div { class: "flex items-center gap-1",
                     span { "Error loading chats" }
                     button {
-                        class: "cursor-pointer text-sidebar-ink hover:text-ink",
+                        class: "text-sidebar-ink hover:text-ink",
                         type: "button",
                         "data-testid": "sidebar-retry-list",
                         onclick: move |_| on_retry.call(()),
@@ -401,14 +403,15 @@ fn ThreadRow(
                 }
             }
             div {
-                class: "absolute right-1 top-1 hidden shrink-0 group-hover:block group-focus-within:block",
+                class: "pointer-events-none absolute right-1 top-1 flex shrink-0 opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100",
                 ConversationActionsMenu {
                     root_id,
                     thread_id: thread.id.clone(),
                     trigger_class: "flex size-6 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink".to_string(),
                     trigger_test_id: "sidebar-thread-menu-trigger".to_string(),
                     menu_test_id: "sidebar-thread-menu".to_string(),
-                    menu_position_class: "absolute right-0 top-7".to_string(),
+                    menu_position_class: "fixed".to_string(),
+                    menu_fixed_to_right: true,
                     on_archive_thread,
                 }
             }
@@ -419,12 +422,66 @@ fn ThreadRow(
 pub(crate) fn conversation_actions_menu_class(open: bool, position_class: &str) -> String {
     let display = if open { "block" } else { "hidden" };
     format!(
-        "{position_class} z-50 {display} w-40 rounded-xl border border-sidebar-line bg-[#171717] p-1.5 text-sm shadow-2xl shadow-black/40"
+        "{position_class} z-50 {display} w-32 rounded-lg border border-sidebar-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40"
     )
 }
 
 pub(crate) fn conversation_actions_menu_root_class() -> &'static str {
     "relative shrink-0"
+}
+
+#[cfg(target_arch = "wasm32")]
+fn conversation_actions_menu_style(root_id: &str, fixed_to_right: bool) -> String {
+    if !fixed_to_right {
+        return String::new();
+    }
+    let Some(window) = web_sys::window() else {
+        return String::new();
+    };
+    let Some(document) = window.document() else {
+        return String::new();
+    };
+    let Some(root) = document.get_element_by_id(root_id) else {
+        return String::new();
+    };
+    let (rect_left, rect_right, rect_top) = root
+        .query_selector("[data-testid=\"sidebar-thread-menu-trigger\"]")
+        .ok()
+        .flatten()
+        .map(|trigger| {
+            let rect = trigger.get_bounding_client_rect();
+            (rect.left(), rect.right(), rect.top())
+        })
+        .filter(|(left, right, _)| right > left)
+        .unwrap_or_else(|| {
+            let rect = root.get_bounding_client_rect();
+            (rect.left(), rect.right(), rect.top())
+        });
+    let viewport_width = window
+        .inner_width()
+        .ok()
+        .and_then(|value| value.as_f64())
+        .unwrap_or(0.0);
+    let gap = 4.0;
+    let viewport_margin = 8.0;
+    let preferred_left = rect_right + gap;
+    let max_left = viewport_width - CONVERSATION_ACTIONS_MENU_WIDTH_PX - viewport_margin;
+    let left = if viewport_width > 0.0 && preferred_left > max_left {
+        (rect_left - CONVERSATION_ACTIONS_MENU_WIDTH_PX - gap).max(viewport_margin)
+    } else {
+        preferred_left
+    };
+    let top = rect_top.max(viewport_margin);
+    format!("left: {left:.1}px; top: {top:.1}px;")
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn conversation_actions_menu_style(_root_id: &str, fixed_to_right: bool) -> String {
+    if fixed_to_right {
+        "left: 0px; top: 0px;".to_string()
+    } else {
+        String::new()
+    }
 }
 
 #[component]
@@ -435,13 +492,28 @@ pub(crate) fn ConversationActionsMenu(
     trigger_test_id: String,
     menu_test_id: String,
     menu_position_class: String,
+    #[props(default = false)] menu_fixed_to_right: bool,
     on_archive_thread: EventHandler<String>,
 ) -> Element {
     let mut menu_open = use_signal(|| false);
+    let mut menu_style = use_signal(String::new);
     let menu_is_open = menu_open();
+    let menu_style_value = menu_style.read().clone();
     let thread_id_for_archive = thread_id.clone();
+    let root_id_for_click = root_id.clone();
+    let root_id_for_key = root_id.clone();
+    let root_id_for_position_effect = root_id.clone();
     use_outside_dismiss(root_id.clone(), menu_open, move || {
         menu_open.set(false);
+    });
+    use_effect(move || {
+        if !menu_open() || !menu_fixed_to_right {
+            return;
+        }
+        let next_style = conversation_actions_menu_style(&root_id_for_position_effect, true);
+        if menu_style.peek().as_str() != next_style.as_str() {
+            menu_style.set(next_style);
+        }
     });
 
     rsx! {
@@ -457,12 +529,32 @@ pub(crate) fn ConversationActionsMenu(
                 "data-testid": "{trigger_test_id}",
                 onclick: move |event| {
                     event.stop_propagation();
-                    menu_open.toggle();
+                    if menu_open() {
+                        menu_open.set(false);
+                    } else {
+                        menu_style.set(conversation_actions_menu_style(
+                            &root_id_for_click,
+                            menu_fixed_to_right,
+                        ));
+                        menu_open.set(true);
+                    }
                 },
                 onkeydown: move |event| {
                     if event.key() == Key::Escape {
                         event.stop_propagation();
                         menu_open.set(false);
+                    } else if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
+                        event.prevent_default();
+                        event.stop_propagation();
+                        if menu_open() {
+                            menu_open.set(false);
+                        } else {
+                            menu_style.set(conversation_actions_menu_style(
+                                &root_id_for_key,
+                                menu_fixed_to_right,
+                            ));
+                            menu_open.set(true);
+                        }
                     }
                 },
                 svg {
@@ -476,10 +568,11 @@ pub(crate) fn ConversationActionsMenu(
             }
             div {
                     class: "{conversation_actions_menu_class(menu_is_open, menu_position_class.as_str())}",
+                    style: "{menu_style_value}",
                     role: "menu",
                     "data-testid": "{menu_test_id}",
                 button {
-                    class: "flex h-9 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-sm text-sidebar-ink hover:bg-[#242424]",
+                    class: "flex h-7 w-full items-center rounded-md px-2 text-left text-xs text-sidebar-ink hover:bg-[#242424]",
                     type: "button",
                     role: "menuitem",
                     onclick: move |event| {

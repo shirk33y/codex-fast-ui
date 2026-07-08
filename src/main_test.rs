@@ -3,18 +3,20 @@ use super::{
     apply_live_stream_frames_to_snapshot, apply_live_thread_list_frames,
     apply_steer_response_to_live_snapshot, choose_default_model, choose_selected_thread_id,
     composer_draft_key, conversations_for_sidebar, cwd_for_prompt_submit,
-    decode_thread_cache_payload, default_effort_if_empty, default_new_chat_cwd,
-    encode_thread_cache_payload, filter_conversations_for_search, live_refresh_should_continue,
-    live_snapshot_for_selected, live_stream_frame_applies_locally, live_stream_refresh_plan,
+    decode_recent_models_payload, decode_thread_cache_payload, default_effort_if_empty,
+    default_new_chat_cwd, encode_recent_models_payload, encode_thread_cache_payload,
+    filter_conversations_for_search, live_refresh_should_continue, live_snapshot_for_selected,
+    live_stream_frame_applies_locally, live_stream_refresh_plan,
     live_stream_response_needs_render_yield, live_thread_snapshot_from_response, optional_string,
-    project_choices_from_conversations, protected_thread_is_listed, remove_conversation_from_list,
-    restart_thread_resource, sanitize_thread_cache, should_apply_initial_url_thread_id,
-    should_auto_select_thread, steer_request_for_submission, stream_frames_end_turn,
-    thread_id_for_submit, thread_id_from_search, thread_resource_matches, top_app_notice,
-    ActiveTurnSteerRace, LiveThreadSnapshot, LocalLifecycleNotice, ThreadCacheStorageAction,
-    ThreadResourcePayload, ThreadResourceRefresh, MAX_THREAD_CACHE_CWD_CHARS,
-    MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_PREVIEW_CHARS, MAX_THREAD_CACHE_STATUS_CHARS,
-    MAX_THREAD_CACHE_STORAGE_BYTES, MAX_THREAD_CACHE_TITLE_CHARS, NEW_CHAT_THREAD_ID,
+    project_choices_from_conversations, protected_thread_is_listed, remember_recent_model,
+    remove_conversation_from_list, restart_thread_resource, sanitize_recent_models,
+    sanitize_thread_cache, should_apply_initial_url_thread_id, should_auto_select_thread,
+    steer_request_for_submission, stream_frames_end_turn, thread_id_for_submit,
+    thread_id_from_search, thread_resource_matches, top_app_notice, ActiveTurnSteerRace,
+    LiveThreadSnapshot, LocalLifecycleNotice, ThreadCacheStorageAction, ThreadResourcePayload,
+    ThreadResourceRefresh, MAX_RECENT_MODELS, MAX_THREAD_CACHE_CWD_CHARS, MAX_THREAD_CACHE_ENTRIES,
+    MAX_THREAD_CACHE_PREVIEW_CHARS, MAX_THREAD_CACHE_STATUS_CHARS, MAX_THREAD_CACHE_STORAGE_BYTES,
+    MAX_THREAD_CACHE_TITLE_CHARS, NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{
     AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse, AppServerThreadResponse,
@@ -423,6 +425,51 @@ fn thread_cache_encode_caps_storage_payload_size() {
     assert!(payload.len() <= MAX_THREAD_CACHE_STORAGE_BYTES);
     assert!(sanitized.len() < MAX_THREAD_CACHE_ENTRIES);
     assert!(!sanitized.is_empty());
+}
+
+#[test]
+fn remember_recent_model_promotes_and_limits_models() {
+    let recent = vec![
+        "model-a".to_string(),
+        "model-b".to_string(),
+        "model-c".to_string(),
+        "model-d".to_string(),
+    ];
+
+    assert_eq!(
+        remember_recent_model(&recent, "model-c"),
+        ["model-c", "model-a", "model-b", "model-d"]
+    );
+    assert_eq!(
+        remember_recent_model(&recent, "model-e"),
+        ["model-e", "model-a", "model-b", "model-c"]
+    );
+    assert_eq!(remember_recent_model(&recent, "").len(), MAX_RECENT_MODELS);
+}
+
+#[test]
+fn recent_model_payload_round_trips_sanitized_models() {
+    let models = vec![
+        " model-a ".to_string(),
+        "model-b\nbeta".to_string(),
+        "model-a".to_string(),
+        String::new(),
+        "model-c".to_string(),
+        "model-d".to_string(),
+        "model-e".to_string(),
+    ];
+
+    assert_eq!(
+        sanitize_recent_models(&models),
+        ["model-a", "model-b beta", "model-c", "model-d"]
+    );
+
+    let payload = encode_recent_models_payload(&models);
+    assert_eq!(
+        decode_recent_models_payload(&payload),
+        ["model-a", "model-b beta", "model-c", "model-d"]
+    );
+    assert!(decode_recent_models_payload("{not-json").is_empty());
 }
 
 #[test]

@@ -65,15 +65,27 @@
         copyButton.className = 'cfu-code-copy';
         copyButton.type = 'button';
         copyButton.setAttribute('aria-label', 'Copy code block');
+        copyButton.setAttribute('title', 'Copy');
         copyButton.innerHTML =
-          '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7.25 7.25h7.5v7.5h-7.5z"/><path d="M5.25 12.75h-1a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1h7.5a1 1 0 0 1 1 1v1"/></svg>';
+          '<svg class="cfu-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="cfu-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>';
+        let copiedTimer = null;
         copyButton.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(pre.textContent || '');
             copyButton.classList.add('is-copied');
-            setTimeout(() => copyButton.classList.remove('is-copied'), 900);
+            copyButton.setAttribute('aria-label', 'Copied');
+            copyButton.setAttribute('title', 'Copied');
+            if (copiedTimer) clearTimeout(copiedTimer);
+            copiedTimer = setTimeout(() => {
+              copyButton.classList.remove('is-copied');
+              copyButton.setAttribute('aria-label', 'Copy code block');
+              copyButton.setAttribute('title', 'Copy');
+              copiedTimer = null;
+            }, 2000);
           } catch {
             copyButton.classList.remove('is-copied');
+            copyButton.setAttribute('aria-label', 'Copy code block');
+            copyButton.setAttribute('title', 'Copy');
           }
         });
         wrap.appendChild(copyButton);

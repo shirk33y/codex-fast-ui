@@ -25,6 +25,28 @@ fn fenced_code_renders_always_visible_copy_button() {
 }
 
 #[test]
+fn fallback_markdown_code_copy_shows_checkmark_for_two_seconds() {
+    let script = include_str!("../../public/autoscroll.js");
+
+    assert!(script.contains("class=\"cfu-copy-check\""), "{script}");
+    assert!(script.contains("classList.add('is-copied')"), "{script}");
+    assert!(script.contains("}, 2000);"), "{script}");
+    assert!(!script.contains("}, 900);"), "{script}");
+}
+
+#[test]
+fn code_copy_checkmark_hover_keeps_transparent_background() {
+    let css = include_str!("../../public/tailwind.css");
+
+    assert!(css.contains("--color-code: #2f2f2f;"), "{css}");
+    assert!(
+        css.contains(".cfu-code-copy:hover:not(.is-copied)"),
+        "{css}"
+    );
+    assert!(css.contains(".cfu-code-copy.is-copied:hover"), "{css}");
+}
+
+#[test]
 fn tables_render_hover_copy_button() {
     let html = render_markdown("| A | B |\n| - | - |\n| one | two |\n");
 
