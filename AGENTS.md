@@ -51,6 +51,8 @@
   questions only when not actively pursuing a non-interruptible `@goal`.
 - Use `git commit --no-verify` when the staged change touches documentation
   only, including `.agents/` notes, todos, plans, and `AGENTS.md`.
+- For docs-only work, commit owned documentation changes immediately after a
+  coherent batch. Stage only the files changed for the current task.
 
 ## Project .agents
 
