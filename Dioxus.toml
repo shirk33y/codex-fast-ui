@@ -14,8 +14,8 @@ reload_html = true
 watch_path = ["src", "public"]
 
 [web.resource]
-style = ["tailwind.generated.css"]
-script = ["js-errors.js", "autoscroll.js", "file-drag-overlay.js"]
+style = ["/tailwind.generated.css"]
+script = ["/js-errors.js", "/autoscroll.js", "/file-drag-overlay.js"]
 
 [web.resource.dev]
-script = ["js-errors.js", "autoscroll.js", "file-drag-overlay.js"]
+script = []

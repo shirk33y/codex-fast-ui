@@ -224,6 +224,8 @@ pub(crate) async fn wait_for_initial_content(page: &Page, harness: &Harness) -> 
         120,
     )
     .await?;
+    assert_browser_bootstrap(page, harness).await?;
+    assert_no_browser_errors(page, harness, "initial content").await?;
     log_line(&harness.artifact_dir, "initial content ready");
     Ok(())
 }
@@ -351,6 +353,110 @@ pub(crate) async fn assert_no_browser_errors(
         &format!("browser errors before {label}: {errors:?}"),
     )
     .await
+}
+
+async fn assert_browser_bootstrap(page: &Page, harness: &Harness) -> TestResult<()> {
+    let raw: String = timeout(
+        Duration::from_secs(5),
+        page.evaluate_function(
+            r#"async () => {
+                const expected = {
+                    'tailwind.generated.css': '/tailwind.generated.css',
+                    'js-errors.js': '/js-errors.js',
+                    'autoscroll.js': '/autoscroll.js',
+                    'file-drag-overlay.js': '/file-drag-overlay.js',
+                };
+                const nodes = [...document.querySelectorAll('link[rel="stylesheet"][href], script[src]')];
+                const assets = await Promise.all(nodes.map(async (node) => {
+                    const attr = node.tagName === 'LINK' ? 'href' : 'src';
+                    const raw = node.getAttribute(attr) || '';
+                    const name = raw.split('/').pop();
+                    if (!(name in expected)) return null;
+                    const response = await fetch(node[attr], { cache: 'no-store' });
+                    const body = await response.text();
+                    return {
+                        name,
+                        raw,
+                        status: response.status,
+                        contentType: response.headers.get('content-type') || '',
+                        isHtml: body.trimStart().startsWith('<'),
+                    };
+                }));
+                return JSON.stringify({
+                    path: location.pathname,
+                    assets: assets.filter(Boolean),
+                    helpers: {
+                        errors: Array.isArray(window.__cfuJsErrors),
+                        autoscroll: typeof window.cfuScrollToBottom === 'function' && window.__cfuAutoScrollBound === true,
+                        fileDrag: window.__cfuFileDragOverlayInstalled === true,
+                    },
+                });
+            }"#,
+        ),
+    )
+    .await
+    .map_err(|_| test_error("timed out validating browser bootstrap assets"))??
+    .into_value()?;
+    let snapshot: serde_json::Value = serde_json::from_str(&raw)?;
+    let assets = snapshot["assets"]
+        .as_array()
+        .ok_or_else(|| test_error("browser bootstrap validation did not return an asset list"))?;
+    let mut problems = Vec::new();
+    if !snapshot["path"]
+        .as_str()
+        .is_some_and(|path| path.starts_with("/c/"))
+    {
+        problems.push(format!(
+            "expected nested conversation route: {}",
+            snapshot["path"]
+        ));
+    }
+    for (name, path, is_script) in [
+        ("tailwind.generated.css", "/tailwind.generated.css", false),
+        ("js-errors.js", "/js-errors.js", true),
+        ("autoscroll.js", "/autoscroll.js", true),
+        ("file-drag-overlay.js", "/file-drag-overlay.js", true),
+    ] {
+        let matches: Vec<_> = assets
+            .iter()
+            .filter(|asset| asset["name"].as_str() == Some(name))
+            .collect();
+        if matches.len() != 1 {
+            problems.push(format!("{name}: expected one tag, got {}", matches.len()));
+            continue;
+        }
+        let asset = matches[0];
+        let content_type = asset["contentType"].as_str().unwrap_or_default();
+        let correct_type = if is_script {
+            content_type.contains("javascript")
+        } else {
+            content_type.starts_with("text/css")
+        };
+        if asset["raw"].as_str() != Some(path)
+            || asset["status"].as_u64() != Some(200)
+            || !correct_type
+            || asset["isHtml"].as_bool() != Some(false)
+        {
+            problems.push(format!("{name}: {asset}"));
+        }
+    }
+    let helpers = &snapshot["helpers"];
+    if helpers["errors"].as_bool() != Some(true)
+        || helpers["autoscroll"].as_bool() != Some(true)
+        || helpers["fileDrag"].as_bool() != Some(true)
+    {
+        problems.push(format!("helpers: {helpers}"));
+    }
+    if problems.is_empty() {
+        Ok(())
+    } else {
+        fail_with_artifacts(
+            page,
+            &harness.artifact_dir,
+            &format!("browser bootstrap invalid: {}", problems.join("; ")),
+        )
+        .await
+    }
 }
 
 pub(crate) async fn eval_void(page: &Page, expression: &str) -> TestResult<()> {
