@@ -109,6 +109,10 @@ impl Harness {
         Ok(harness)
     }
 
+    pub(crate) fn ui_url(&self) -> String {
+        format!("http://127.0.0.1:{}", self.ui_port)
+    }
+
     pub fn wait_for_ui(&self) -> TestResult<()> {
         let deadline = Instant::now() + Duration::from_secs(60);
         let addr = format!("127.0.0.1:{}", self.ui_port);

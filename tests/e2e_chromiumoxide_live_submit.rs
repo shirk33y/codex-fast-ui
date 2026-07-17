@@ -3,7 +3,7 @@ mod e2e_chromiumoxide_flow;
 #[path = "e2e_chromiumoxide_support.rs"]
 mod e2e_chromiumoxide_support;
 
-use std::time::Instant;
+use std::{process::Command, time::Instant};
 
 use e2e_chromiumoxide_support::{Harness, TestResult};
 
@@ -30,6 +30,26 @@ async fn e2e_composer_and_sidebar_controls() -> TestResult<()> {
 async fn e2e_composer_attachments_upload_and_drop() -> TestResult<()> {
     let harness = start_harness("chromiumoxide-composer-attachments-upload-and-drop")?;
     e2e_chromiumoxide_flow::run_composer_attachments_upload_and_drop(&harness).await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "browser e2e; run explicitly"]
+async fn e2e_firefox_composer_attachments() -> TestResult<()> {
+    let harness = start_harness("firefox-composer-attachments")?;
+    let output = Command::new("node")
+        .arg("scripts/e2e/firefox-composer-attachments.mjs")
+        .arg(harness.ui_url())
+        .output()?;
+    if output.status.success() {
+        return Ok(());
+    }
+
+    Err(format!(
+        "Firefox attachment E2E failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr),
+    )
+    .into())
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

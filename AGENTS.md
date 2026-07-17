@@ -205,6 +205,14 @@
   visible after user scroll plus an unrelated Dioxus rerender.
 - Repo-owned browser E2E now belongs in Rust tests plus the fake app-server
   under `scripts/e2e/`; use `agent-browser` only for one-off diagnostics.
+- Firefox attachment repro: run `npm ci`, `npx playwright install firefox`, then
+  `cargo xtask e2e e2e_firefox_composer_attachments`. It covers the + menu
+  chooser, image paste, drag/drop, and all browser errors. The named test
+  automatically uses a release bundle: Dioxus alpha's debug bundle does not
+  hydrate Firefox reliably. The fast unfiltered suite skips it explicitly.
+  Firefox headless cannot grant image-clipboard permission, so the test injects
+  `clipboardData` into a real `ClipboardEvent` and asserts browser-to-WASM
+  ingestion and preview creation.
 - The fake app-server for live E2E must read prompt text from
   `params.input[0].text` on `turn/start`. `params.prompt` is not the app-server
   shape used by this UI.

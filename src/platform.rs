@@ -97,6 +97,28 @@ pub async fn yield_to_browser_render() {
 pub async fn yield_to_browser_render() {}
 
 #[cfg(target_arch = "wasm32")]
+pub fn click_element_by_id(id: &str) {
+    use wasm_bindgen::JsCast;
+
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Some(document) = window.document() else {
+        return;
+    };
+    let Some(element) = document.get_element_by_id(id) else {
+        return;
+    };
+    let Ok(element) = element.dyn_into::<web_sys::HtmlElement>() else {
+        return;
+    };
+    element.click();
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn click_element_by_id(_id: &str) {}
+
+#[cfg(target_arch = "wasm32")]
 pub fn clear_input_value_by_id(id: &str) {
     use wasm_bindgen::JsCast;
 
@@ -246,7 +268,44 @@ pub async fn read_drag_event_files(event: web_sys::DragEvent) -> Vec<(String, Ve
         return Vec::new();
     };
 
-    let mut result = read_data_transfer_item_files(&data_transfer).await;
+    read_data_transfer_files(&data_transfer).await
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn web_clipboard_event(
+    event: &dioxus::html::ClipboardEvent,
+) -> Option<web_sys::ClipboardEvent> {
+    use wasm_bindgen::JsCast;
+
+    event
+        .data
+        .downcast::<web_sys::Event>()
+        .cloned()
+        .and_then(|event| event.dyn_into::<web_sys::ClipboardEvent>().ok())
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn clipboard_event_has_files(event: &dioxus::html::ClipboardEvent) -> bool {
+    let Some(native_event) = web_clipboard_event(event) else {
+        return false;
+    };
+    native_event
+        .clipboard_data()
+        .is_some_and(|data_transfer| data_transfer_has_files(&data_transfer))
+}
+
+#[cfg(target_arch = "wasm32")]
+pub async fn read_clipboard_event_files(event: web_sys::ClipboardEvent) -> Vec<(String, Vec<u8>)> {
+    let Some(data_transfer) = event.clipboard_data() else {
+        return Vec::new();
+    };
+
+    read_data_transfer_files(&data_transfer).await
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn read_data_transfer_files(data_transfer: &web_sys::DataTransfer) -> Vec<(String, Vec<u8>)> {
+    let mut result = read_data_transfer_item_files(data_transfer).await;
     if result.is_empty() {
         if let Some(files) = data_transfer.files() {
             result = read_file_list(files).await;

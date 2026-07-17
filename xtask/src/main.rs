@@ -27,6 +27,8 @@ fn run() -> Result<()> {
 }
 
 fn run_e2e(args: Vec<String>) -> Result<()> {
+    const FIREFOX_ATTACHMENTS: &str = "e2e_firefox_composer_attachments";
+
     let repo_root = repo_root()?;
     let mut filter = None;
     let mut libtest_args = Vec::new();
@@ -61,6 +63,19 @@ fn run_e2e(args: Vec<String>) -> Result<()> {
                 }
             }
         }
+    }
+
+    let firefox_requested = filter
+        .as_deref()
+        .is_some_and(|filter| filter.contains("firefox"));
+    if firefox_requested {
+        release = true;
+    } else {
+        if filter.is_none() {
+            println!("xtask: skipping Firefox attachments; run the named test for its release bundle");
+        }
+        libtest_args.push("--skip".to_string());
+        libtest_args.push(FIREFOX_ATTACHMENTS.to_string());
     }
 
     let target_name = if release {

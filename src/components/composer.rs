@@ -171,6 +171,20 @@ pub fn Composer(
                         placeholder: "Ask Codex",
                         disabled,
                         autofocus: true,
+                        onpaste: move |event| {
+                            #[cfg(not(target_arch = "wasm32"))]
+                            {
+                                let _ = event;
+                            }
+                            #[cfg(target_arch = "wasm32")]
+                            {
+                                if !platform::clipboard_event_has_files(&event) {
+                                    return;
+                                }
+                                event.prevent_default();
+                                append_pasted_attachment_files(event, attachment_drafts);
+                            }
+                        },
                         oninput: move |event| on_prompt_change.call(normalize_prompt_text(&event.value())),
                         onkeydown: move |event| {
                             if disabled {
@@ -232,14 +246,15 @@ pub fn Composer(
                             role: "menu",
                             "data-testid": "composer-attach-menu",
                             div { class: "px-2.5 pb-1 pt-1 text-xs text-muted", "Add" }
-                            label {
+                            button {
                                 class: "{composer_attach_menu_item_class()}",
+                                type: "button",
                                 role: "menuitem",
-                                tabindex: "0",
-                                "for": "{COMPOSER_FILE_INPUT_ID}",
                                 "data-testid": "composer-attach-files",
                                 onclick: move |event| {
                                     event.stop_propagation();
+                                    platform::click_element_by_id(COMPOSER_FILE_INPUT_ID);
+                                    attach_menu_open.set(false);
                                 },
                                 onkeydown: move |event| {
                                     if event.key() == Key::Escape {
@@ -383,7 +398,7 @@ fn composer_attach_menu_class(open: bool) -> String {
 }
 
 fn composer_attach_menu_item_class() -> &'static str {
-    "flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-left text-xs text-sidebar-ink hover:bg-[#242424]"
+    "flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-left text-xs text-sidebar-ink hover:bg-[#242424]"
 }
 
 fn drag_overlay_class(visible: bool) -> String {
@@ -503,6 +518,22 @@ fn append_dropped_attachment_files(
     attachment_drafts: Signal<Vec<AttachmentDraft>>,
 ) {
     append_attachment_files(event.files(), attachment_drafts, false);
+}
+
+#[cfg(target_arch = "wasm32")]
+fn append_pasted_attachment_files(
+    event: dioxus::html::ClipboardEvent,
+    attachment_drafts: Signal<Vec<AttachmentDraft>>,
+) {
+    let Some(native_event) = platform::web_clipboard_event(&event) else {
+        return;
+    };
+    spawn(async move {
+        append_raw_attachment_files(
+            platform::read_clipboard_event_files(native_event).await,
+            attachment_drafts,
+        );
+    });
 }
 
 fn attachment_inputs(attachments: Vec<AttachmentDraft>) -> Vec<UserInput> {
