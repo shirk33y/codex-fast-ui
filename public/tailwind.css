@@ -232,6 +232,10 @@
   transition: opacity 120ms ease;
 }
 
+.cfu-user-message-text {
+  overflow-wrap: anywhere;
+}
+
 .cfu-user-message-shell:hover .cfu-user-message-actions,
 .cfu-user-message-shell:focus-within .cfu-user-message-actions,
 .cfu-user-message-actions:has(.is-copied) {
@@ -334,6 +338,7 @@
   position: relative;
   margin: 0 0 0.6875rem;
   border-radius: 0.5rem;
+  overflow: hidden;
   background: var(--color-code) !important;
   background-color: var(--color-code) !important;
 }
@@ -352,6 +357,23 @@
   padding-top: 2.15rem;
   background: transparent !important;
   background-color: transparent !important;
+}
+
+.cfu-code-wrap pre.cfu-code-collapsed,
+.cfu-code-wrap pre.cfu-code-full {
+  overflow-y: auto !important;
+}
+
+.cfu-code-wrap:has(pre.cfu-code-collapsed)::after,
+.cfu-code-wrap:has(pre.cfu-code-full)::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2rem;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-code), color-mix(in oklab, var(--color-code) 85%, transparent), transparent);
 }
 
 .cfu-code-language {
@@ -460,18 +482,25 @@
 
 .cfu-code-expand {
   position: absolute;
-  left: 50%;
-  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
   display: flex;
-  width: 3rem;
-  height: 1.5rem;
-  transform: translateX(-50%);
+  width: 100%;
+  height: 2rem;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 0 0 0.25rem 0.25rem;
-  background: color-mix(in oklab, var(--color-code) 92%, transparent);
+  background: transparent;
   color: var(--color-muted);
+  opacity: 0;
+  transition: color 120ms ease, opacity 120ms ease;
+}
+
+.cfu-code-wrap:hover .cfu-code-expand,
+.cfu-code-wrap:focus-within .cfu-code-expand {
+  opacity: 1;
 }
 
 .cfu-code-expand:hover {

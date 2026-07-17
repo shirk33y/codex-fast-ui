@@ -1,6 +1,6 @@
 use super::{
     active_turn_steer_race, append_local_lifecycle_notices, apply_live_stream_frame_to_snapshot,
-    apply_live_stream_frames_to_snapshot, apply_live_thread_list_frames,
+    apply_live_stream_frames_to_snapshot, apply_live_thread_list_frames, apply_project_assignments,
     apply_steer_response_to_live_snapshot, choose_default_model, choose_selected_thread_id,
     composer_draft_key, conversations_for_sidebar, cwd_for_prompt_submit,
     decode_recent_models_payload, decode_thread_cache_payload, default_effort_if_empty,
@@ -9,14 +9,16 @@ use super::{
     live_stream_frame_applies_locally, live_stream_refresh_plan,
     live_stream_response_needs_render_yield, live_thread_snapshot_from_response, optional_string,
     project_choices_from_conversations, protected_thread_is_listed, remember_recent_model,
-    remove_conversation_from_list, restart_thread_resource, sanitize_recent_models,
-    sanitize_thread_cache, should_apply_initial_url_thread_id, should_auto_select_thread,
-    steer_request_for_submission, stream_frames_end_turn, thread_id_for_submit,
-    thread_id_from_search, thread_resource_matches, top_app_notice, ActiveTurnSteerRace,
-    LiveThreadSnapshot, LocalLifecycleNotice, ThreadCacheStorageAction, ThreadResourcePayload,
-    ThreadResourceRefresh, MAX_RECENT_MODELS, MAX_THREAD_CACHE_CWD_CHARS, MAX_THREAD_CACHE_ENTRIES,
-    MAX_THREAD_CACHE_PREVIEW_CHARS, MAX_THREAD_CACHE_STATUS_CHARS, MAX_THREAD_CACHE_STORAGE_BYTES,
-    MAX_THREAD_CACHE_TITLE_CHARS, NEW_CHAT_THREAD_ID,
+    remove_conversation_from_list, rename_conversation_in_list, replay_thread_id,
+    restart_thread_resource, route_from_path_and_search, sanitize_recent_models,
+    sanitize_thread_cache, sanitize_thread_project_assignments, should_apply_initial_url_thread_id,
+    should_auto_select_thread, steer_request_for_submission, stream_frames_end_turn,
+    thread_id_for_submit, thread_id_from_search, thread_resource_matches, thread_url_for_selection,
+    top_app_notice, ActiveTurnSteerRace, LiveThreadSnapshot, LocalLifecycleNotice, ReplayRoute,
+    ThreadCacheStorageAction, ThreadResourcePayload, ThreadResourceRefresh, MAX_RECENT_MODELS,
+    MAX_THREAD_CACHE_CWD_CHARS, MAX_THREAD_CACHE_ENTRIES, MAX_THREAD_CACHE_PREVIEW_CHARS,
+    MAX_THREAD_CACHE_STATUS_CHARS, MAX_THREAD_CACHE_STORAGE_BYTES, MAX_THREAD_CACHE_TITLE_CHARS,
+    NEW_CHAT_THREAD_ID,
 };
 use crate::app_server::{
     AppServerListResponse, AppServerPushedFrame, AppServerStreamResponse, AppServerThreadResponse,
@@ -25,6 +27,7 @@ use crate::app_server::{
 use crate::components::shell::StopTurnAction;
 use crate::types::{ConversationSummary, ModelSummary, ThreadItem, Turn, UserInput};
 use serde_json::json;
+use std::collections::BTreeMap;
 
 fn summary(id: &str) -> ConversationSummary {
     ConversationSummary {
@@ -1008,6 +1011,54 @@ fn remove_conversation_from_list_removes_only_matching_thread() {
 }
 
 #[test]
+fn rename_conversation_updates_only_the_target_title() {
+    let mut conversations = vec![summary("alpha"), summary("beta")];
+
+    assert!(rename_conversation_in_list(
+        "beta",
+        "Mobile renamed thread",
+        &mut conversations
+    ));
+    assert_eq!(conversations[0].title, "thread alpha");
+    assert_eq!(conversations[1].title, "Mobile renamed thread");
+    assert!(!rename_conversation_in_list(
+        "beta",
+        "Mobile renamed thread",
+        &mut conversations
+    ));
+}
+
+#[test]
+fn project_assignment_rehomes_only_the_selected_thread() {
+    let conversations = vec![summary("alpha"), summary("beta")];
+    let assignments = [("beta".to_string(), "/workspace/jisp".to_string())]
+        .into_iter()
+        .collect();
+
+    let moved = apply_project_assignments(conversations, &assignments);
+
+    assert_eq!(moved[0].cwd, "/workspace");
+    assert_eq!(moved[1].cwd, "/workspace/jisp");
+}
+
+#[test]
+fn project_assignments_trim_blank_entries_and_stay_bounded() {
+    let mut assignments = BTreeMap::new();
+    assignments.insert(" alpha ".to_string(), " /workspace/jisp ".to_string());
+    assignments.insert(" ".to_string(), "/workspace/ignored".to_string());
+    assignments.insert("beta".to_string(), " ".to_string());
+
+    let sanitized = sanitize_thread_project_assignments(&assignments);
+
+    assert_eq!(
+        sanitized,
+        [("alpha".to_string(), "/workspace/jisp".to_string())]
+            .into_iter()
+            .collect()
+    );
+}
+
+#[test]
 fn selected_thread_survives_sidebar_page_miss() {
     let first_page = vec![summary("thread-a")];
 
@@ -1070,6 +1121,118 @@ fn initial_url_thread_parses_location_search_with_question_mark() {
     assert_eq!(
         thread_id_from_search("thread=019f2fac-a0b6-7193-bfc8-0b24225cdfa8").as_deref(),
         Some("019f2fac-a0b6-7193-bfc8-0b24225cdfa8")
+    );
+}
+
+#[test]
+fn route_parses_thread_path_before_legacy_query() {
+    let route =
+        route_from_path_and_search("/c/019f4266-50c9-73d0-a93d-4d885e1970e7", "?thread=legacy");
+
+    assert_eq!(
+        route.thread_id.as_deref(),
+        Some("019f4266-50c9-73d0-a93d-4d885e1970e7")
+    );
+    assert_eq!(route.replay, None);
+}
+
+#[test]
+fn route_keeps_legacy_thread_query_fallback() {
+    let route = route_from_path_and_search("/", "?thread=legacy-thread");
+
+    assert_eq!(route.thread_id.as_deref(), Some("legacy-thread"));
+    assert_eq!(route.replay, None);
+}
+
+#[test]
+fn route_parses_replay_name_and_speed() {
+    let route = route_from_path_and_search("/replay/thread-demo", "?speed=1.5");
+
+    assert_eq!(route.thread_id.as_deref(), Some("thread-demo"));
+    assert_eq!(route.thread_id, Some(replay_thread_id("thread-demo")));
+    assert_eq!(
+        route.replay,
+        Some(ReplayRoute {
+            name: "thread-demo".to_string(),
+            speed: 1.5,
+            error: None,
+        })
+    );
+}
+
+#[test]
+fn route_defaults_invalid_replay_speed_to_one() {
+    let route = route_from_path_and_search("/replay/thread-demo", "?speed=0");
+
+    assert_eq!(
+        route.replay,
+        Some(ReplayRoute {
+            name: "thread-demo".to_string(),
+            speed: 1.0,
+            error: None,
+        })
+    );
+}
+
+#[test]
+fn route_keeps_missing_replay_name_on_replay_screen() {
+    let route = route_from_path_and_search("/replay", "");
+
+    assert_eq!(route.thread_id.as_deref(), Some("missing-replay"));
+    assert_eq!(
+        route.replay,
+        Some(ReplayRoute {
+            name: "missing-replay".to_string(),
+            speed: 1.0,
+            error: Some("Replay URL is missing a replay name.".to_string()),
+        })
+    );
+}
+
+#[test]
+fn route_keeps_malformed_replay_path_on_replay_screen() {
+    let route = route_from_path_and_search("/replay/thread-demo/extra", "?speed=2");
+
+    assert_eq!(route.thread_id.as_deref(), Some("thread-demo"));
+    assert_eq!(
+        route.replay,
+        Some(ReplayRoute {
+            name: "thread-demo".to_string(),
+            speed: 2.0,
+            error: Some("Invalid replay route: /replay/thread-demo/extra".to_string()),
+        })
+    );
+}
+
+#[test]
+fn thread_url_sync_keeps_replay_route() {
+    assert_eq!(
+        thread_url_for_selection("/replay/thread-demo", "?speed=1", Some("thread-demo")),
+        None
+    );
+    assert_eq!(
+        thread_url_for_selection("/replay", "", Some("thread-demo")),
+        None
+    );
+    assert_eq!(
+        thread_url_for_selection("/replay/thread-demo/extra", "", Some("thread-demo")),
+        None
+    );
+}
+
+#[test]
+fn thread_url_sync_pushes_conversation_route() {
+    assert_eq!(
+        thread_url_for_selection("/", "", Some("thread-1")).as_deref(),
+        Some("/c/thread-1")
+    );
+    assert_eq!(
+        thread_url_for_selection("/c/thread-1", "", Some("thread-1")),
+        None
+    );
+    assert_eq!(
+        thread_url_for_selection("/c/thread-1", "", Some(NEW_CHAT_THREAD_ID)).as_deref(),
+        Some("/")
     );
 }
 
@@ -4054,6 +4217,33 @@ fn live_stream_warning_adds_raw_item_without_starting_turn() {
 }
 
 #[test]
+fn live_stream_hides_malformed_agent_role_warning() {
+    let mut snapshot = LiveThreadSnapshot {
+        thread_id: "thread-1".to_string(),
+        title: Some("Thread".to_string()),
+        turns: Vec::new(),
+        error: None,
+        status: Some("idle".to_string()),
+        cwd: Some("/repo".to_string()),
+    };
+    let warning = AppServerPushedFrame {
+        id: None,
+        method: "warning".to_string(),
+        params: json!({
+            "message": "Ignoring malformed agent role definition: agents.explorer.config_file must point to an existing file at /repo/codex-home/agents/explorer.toml: No such file or directory (os error 2)"
+        }),
+    };
+
+    assert!(!apply_live_stream_frame_to_snapshot(
+        &mut snapshot,
+        &warning
+    ));
+
+    assert_eq!(snapshot.status.as_deref(), Some("idle"));
+    assert!(snapshot.turns.is_empty());
+}
+
+#[test]
 fn live_stream_model_verification_adds_tui_warning_item() {
     let mut snapshot = LiveThreadSnapshot {
         thread_id: "thread-1".to_string(),
@@ -4274,7 +4464,7 @@ fn live_stream_command_output_delta_appends_before_completion() {
         title: Some("Thread".to_string()),
         turns: Vec::new(),
         error: None,
-        status: Some("active".to_string()),
+        status: Some("idle".to_string()),
         cwd: Some("/repo".to_string()),
     };
     let frames = vec![
@@ -4317,6 +4507,8 @@ fn live_stream_command_output_delta_appends_before_completion() {
     assert!(apply_live_stream_frames_to_snapshot(&mut snapshot, &frames));
 
     assert_eq!(snapshot.turns.len(), 1);
+    assert_eq!(snapshot.status.as_deref(), Some("active"));
+    assert!(snapshot.turns[0].active_started_at_ms.is_some());
     assert!(matches!(
         &snapshot.turns[0].items[0],
         ThreadItem::CommandExecution { id, command, status, output, .. }

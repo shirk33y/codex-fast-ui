@@ -1,8 +1,8 @@
 use super::{
     collapsed_user_prompt, render_markdown, should_collapse_user_prompt, user_message_attachments,
-    AgentMessageView, UserMessageView,
+    AgentMessageView, HookPromptView, UserMessageView,
 };
-use crate::types::UserInput;
+use crate::types::{HookPromptFragment, UserInput};
 use dioxus::prelude::*;
 
 #[test]
@@ -11,6 +11,18 @@ fn fenced_code_is_syntax_highlighted() {
 
     assert!(html.contains("lang=\"rust\""));
     assert!(html.contains("<span style=\"color:"));
+}
+
+#[test]
+fn long_fenced_code_skips_expensive_syntax_highlighting() {
+    let code = (0..17)
+        .map(|line| format!("let value_{line} = {line};"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let html = render_markdown(&format!("```rust\n{code}\n```"));
+
+    assert!(html.contains("lang=\"rust\""));
+    assert!(!html.contains("<span style=\"color:"));
 }
 
 #[test]
@@ -35,6 +47,55 @@ fn fallback_markdown_code_copy_shows_checkmark_for_two_seconds() {
 }
 
 #[test]
+fn live_code_blocks_use_six_lines_and_rebind_after_hydration() {
+    let script = include_str!("../../public/autoscroll.js");
+
+    assert!(
+        script.contains("const maxHeight = headerHeight + lineHeight * 6;"),
+        "{script}"
+    );
+    assert!(
+        script.contains("const expandedHeight = headerHeight + lineHeight * 16;"),
+        "{script}"
+    );
+    assert!(script.contains("pre.__cfuCodeExpandedHeight"), "{script}");
+    assert!(
+        script.contains("new ResizeObserver(stick).observe(el);"),
+        "{script}"
+    );
+    assert!(script.contains("function bindScrollButton(el)"), "{script}");
+    assert!(script.contains("el !== boundScrollEl"), "{script}");
+    assert!(
+        script.contains("slice(-MAX_SCROLLABLE_OUTPUTS)"),
+        "{script}"
+    );
+    assert!(!script.contains("let tries = 0;"), "{script}");
+}
+
+#[test]
+fn thread_switch_autoscrolls_before_deferred_mutation_work() {
+    let script = include_str!("../../public/autoscroll.js");
+
+    assert!(
+        script.contains("const threadChanged = mutations.some("),
+        "{script}"
+    );
+    assert!(script.contains("if (threadChanged) update();"), "{script}");
+    assert!(script.contains("if (threadId !== lastThreadId) {\n      scrollRequest += 1;"));
+}
+
+#[test]
+fn scroll_bottom_visibility_is_owned_by_the_browser_helper() {
+    let script = include_str!("../../public/autoscroll.js");
+
+    assert!(
+        script.contains("button.style.display = visible ? \"flex\" : \"none\";"),
+        "{script}"
+    );
+    assert!(!script.contains("button.hidden = !visible"), "{script}");
+}
+
+#[test]
 fn code_copy_checkmark_hover_keeps_transparent_background() {
     let css = include_str!("../../public/tailwind.css");
 
@@ -44,6 +105,11 @@ fn code_copy_checkmark_hover_keeps_transparent_background() {
         "{css}"
     );
     assert!(css.contains(".cfu-code-copy.is-copied:hover"), "{css}");
+    assert!(
+        css.contains(".cfu-code-wrap:has(pre.cfu-code-collapsed)::after"),
+        "{css}"
+    );
+    assert!(css.contains("height: 2rem;"), "{css}");
 }
 
 #[test]
@@ -118,6 +184,45 @@ fn user_message_bubble_uses_compact_vertical_padding() {
 }
 
 #[test]
+fn user_message_bubble_keeps_long_unbroken_text_within_its_container() {
+    let text = format!("https://example.test/{}", "a".repeat(800));
+    let html = dioxus_ssr::render_element(dioxus::prelude::rsx! {
+        UserMessageView {
+            text: text.clone(),
+            content: vec![UserInput::Text {
+                text,
+                text_elements: Vec::new(),
+            }],
+        }
+    });
+    let css = include_str!("../../public/tailwind.css");
+
+    assert!(
+        html.contains("cfu-user-message-shell flex min-w-0"),
+        "{html}"
+    );
+    assert!(html.contains("cfu-user-message-text"), "{html}");
+    assert!(css.contains(".cfu-user-message-text"), "{css}");
+    assert!(css.contains("overflow-wrap: anywhere"), "{css}");
+}
+
+#[test]
+fn hook_prompt_renders_its_markdown_instead_of_a_literal_preformatted_block() {
+    let html = dioxus_ssr::render_element(dioxus::prelude::rsx! {
+        HookPromptView {
+            fragments: vec![HookPromptFragment {
+                text: "## .agents/\n\n- Scripts\n- Plans".to_string(),
+                hook_run_id: "hook-1".to_string(),
+            }],
+        }
+    });
+
+    assert!(html.contains("<h2>.agents/</h2>"), "{html}");
+    assert!(html.contains("<ul>"), "{html}");
+    assert!(!html.contains("<pre"), "{html}");
+}
+
+#[test]
 fn user_message_renders_copy_button_below_bubble() {
     let html = dioxus_ssr::render_element(dioxus::prelude::rsx! {
         UserMessageView {
@@ -165,18 +270,22 @@ fn user_message_attachments_extract_browser_renderable_images() {
     ]);
 
     assert_eq!(attachments.len(), 3);
-    assert_eq!(attachments[0].label, "a.png");
+    assert_eq!(attachments[0].preview.label, "a.png");
     assert_eq!(
-        attachments[0].source.as_deref(),
+        attachments[0].preview.source.as_deref(),
         Some("https://example.com/a.png")
     );
-    assert_eq!(attachments[1].label, "image");
+    assert_eq!(attachments[1].preview.label, "image");
     assert_eq!(
-        attachments[1].source.as_deref(),
+        attachments[1].preview.source.as_deref(),
         Some("data:image/png;base64,abc")
     );
-    assert_eq!(attachments[2].label, "b.png");
-    assert_eq!(attachments[2].source, None);
+    assert_eq!(attachments[2].preview.label, "b.png");
+    assert_eq!(attachments[2].preview.source, None);
+    assert_eq!(
+        attachments[2].local_path.as_deref(),
+        Some("/workspace/b.png")
+    );
 }
 
 #[test]
@@ -218,7 +327,7 @@ fn user_message_attachments_match_tui_image_only_inputs() {
     assert_eq!(
         attachments
             .iter()
-            .map(|attachment| attachment.label.as_str())
+            .map(|attachment| attachment.preview.label.as_str())
             .collect::<Vec<_>>(),
         vec!["remote.png", "local.png"]
     );

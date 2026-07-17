@@ -1,8 +1,9 @@
 use super::{
     app_server_frames_end_turn, app_server_params_summary, app_server_rpc_error_text,
     auto_response_actions_from_frames, classify_app_server_frame, error_message_from_frames,
-    expected_rpc_error_text, is_thread_not_found, item_from_value, model_from_value,
-    pending_request_response_payload, pending_requests_from_frames,
+    expected_rpc_error_text, is_thread_not_found, item_from_value, local_image_data_url,
+    local_image_mime, model_from_value, pending_request_response_payload,
+    pending_requests_from_frames, replay_delay_for_speed, replay_events_from_jsonl,
     should_resume_before_retrying_turn, should_retry_missing_thread_with_fresh_thread,
     summary_from_thread, thread_archive_params, thread_compact_start_params, thread_error_message,
     thread_goal_clear_params, thread_goal_get_params, thread_goal_set_params,
@@ -14,6 +15,7 @@ use super::{
     turn_steer_params, unavailable_list_response, unavailable_thread_response,
     user_facing_error_message, visible_thread_status, AppServerFrame, AppServerPushedFrame,
     AppServerThread, PromptSubmitRequest, TurnSteerRequest, JSONRPC_INVALID_REQUEST,
+    MAX_LOCAL_IMAGE_BYTES,
 };
 use crate::types::{
     user_input_text, CollabAgentState, ConversationSummary, HookPromptFragment,
@@ -2379,6 +2381,25 @@ fn app_server_user_message_preserves_structured_content() {
 }
 
 #[test]
+fn local_image_data_urls_accept_supported_images_and_enforce_the_size_limit() {
+    assert_eq!(local_image_mime("photo.JPEG"), Some("image/jpeg"));
+    assert_eq!(local_image_mime("photo.txt"), None);
+    assert_eq!(
+        local_image_data_url("photo.png", b"png-data").as_deref(),
+        Some("data:image/png;base64,cG5nLWRhdGE=")
+    );
+    assert_eq!(
+        local_image_data_url("photo.txt", b"text"),
+        None,
+        "non-images must not be exposed through the image endpoint"
+    );
+    assert_eq!(
+        local_image_data_url("photo.png", &vec![0; MAX_LOCAL_IMAGE_BYTES as usize + 1]),
+        None
+    );
+}
+
+#[test]
 fn app_server_reasoning_summary_without_content_stays_visible() {
     let item = item_from_value(&json!({
         "type": "reasoning",
@@ -2395,6 +2416,74 @@ fn app_server_reasoning_summary_without_content_stays_visible() {
             content: Vec::new(),
         })
     );
+}
+
+#[test]
+fn replay_jsonl_accepts_frame_batch_and_delay_events() {
+    let events = replay_events_from_jsonl(
+        r#"
+{"delayMs":100,"method":"turn/started","params":{"threadId":"thread-demo","turn":{"id":"turn-1"}}}
+{"delayMs":50,"frames":[{"method":"item/agentMessage/delta","params":{"threadId":"thread-demo","turnId":"turn-1","itemId":"agent-1","delta":"hi"}},{"method":"turn/completed","params":{"threadId":"thread-demo","turn":{"id":"turn-1"}}}]}
+{"event":"delay","delayMs":25}
+"#,
+    )
+    .expect("replay jsonl");
+
+    assert_eq!(events.len(), 3);
+    assert_eq!(events[0].delay_ms, 100);
+    assert_eq!(events[0].frames[0].method, "turn/started");
+    assert_eq!(events[1].frames.len(), 2);
+    assert!(events[2].frames.is_empty());
+}
+
+#[test]
+fn replay_delay_scales_with_speed() {
+    assert_eq!(replay_delay_for_speed(100, 2.0), 50);
+    assert_eq!(replay_delay_for_speed(100, 0.0), 100);
+}
+
+#[test]
+fn thread_demo_replay_fixture_parses_and_covers_core_blocks() {
+    let events = replay_events_from_jsonl(include_str!("../replays/thread-demo.jsonl"))
+        .expect("thread-demo replay fixture");
+    let methods = events
+        .iter()
+        .flat_map(|event| event.frames.iter().map(|frame| frame.method.as_str()))
+        .collect::<Vec<_>>();
+
+    for method in [
+        "thread/started",
+        "turn/started",
+        "item/started",
+        "item/completed",
+        "item/agentMessage/delta",
+        "item/reasoning/summaryTextDelta",
+        "item/commandExecution/outputDelta",
+        "item/fileChange/patchUpdated",
+        "item/mcpToolCall/progress",
+        "turn/completed",
+    ] {
+        assert!(
+            methods.contains(&method),
+            "thread-demo replay fixture should contain {method}"
+        );
+    }
+}
+
+#[test]
+fn captured_useless_python_article_replay_fixture_parses() {
+    let events = replay_events_from_jsonl(include_str!("../replays/useless-python-article.jsonl"))
+        .expect("captured replay fixture");
+    let methods = events
+        .iter()
+        .flat_map(|event| event.frames.iter().map(|frame| frame.method.as_str()))
+        .collect::<Vec<_>>();
+
+    assert!(events.len() > 500);
+    assert!(methods.contains(&"thread/started"));
+    assert!(methods.contains(&"turn/started"));
+    assert!(methods.contains(&"item/agentMessage/delta"));
+    assert!(methods.contains(&"turn/completed"));
 }
 
 #[test]
@@ -2596,6 +2685,29 @@ fn app_server_file_change_accepts_v2_array_changes() {
                 && entries[1].additions == 1
                 && entries[1].deletions == 0
                 && entries[1].diff.as_deref() == Some("+++ b/src/new.rs\n+created\n")
+    ));
+}
+
+#[test]
+fn app_server_file_change_marks_plain_created_content_as_additions() {
+    let item = item_from_value(&json!({
+        "type": "fileChange",
+        "id": "patch-created",
+        "changes": [{
+            "path": "/repo/src/infer_test.rs",
+            "kind": "add",
+            "diff": "use super::*;\n\nfn smoke() {}\n"
+        }]
+    }));
+
+    assert!(matches!(
+        item,
+        Some(ThreadItem::FileChange { entries, .. })
+            if entries.len() == 1
+                && entries[0].additions == 3
+                && entries[0].deletions == 0
+                && entries[0].diff.as_deref()
+                    == Some("+use super::*;\n+\n+fn smoke() {}\n")
     ));
 }
 

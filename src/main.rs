@@ -41,6 +41,8 @@ const THREAD_CACHE_STORAGE_KEY: &str = "codex-fast-ui.conversations.v2";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const LEGACY_THREAD_CACHE_STORAGE_KEY: &str = "codex-fast-ui.conversations";
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+const THREAD_PROJECT_ASSIGNMENTS_STORAGE_KEY: &str = "codex-fast-ui.thread-project-assignments.v1";
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const MAX_THREAD_CACHE_ENTRIES: usize = 120;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const MAX_THREAD_CACHE_ID_CHARS: usize = 128;
@@ -54,6 +56,7 @@ const MAX_THREAD_CACHE_CWD_CHARS: usize = 512;
 const MAX_THREAD_CACHE_STATUS_CHARS: usize = 64;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const MAX_THREAD_CACHE_STORAGE_BYTES: usize = 32 * 1024;
+const MAX_THREAD_PROJECT_ASSIGNMENTS: usize = 500;
 const MAX_RECENT_MODELS: usize = 4;
 const MAX_RECENT_MODEL_CHARS: usize = 128;
 const DEFAULT_EFFORT: &str = "medium";
@@ -66,6 +69,19 @@ struct LiveThreadSnapshot {
     error: Option<String>,
     status: Option<String>,
     cwd: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct InitialRoute {
+    thread_id: Option<String>,
+    replay: Option<ReplayRoute>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct ReplayRoute {
+    name: String,
+    speed: f64,
+    error: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -167,9 +183,59 @@ fn app() -> Element {
                     div { class: "text-sm text-muted", "Loading session..." }
                 }
             },
-            AppContent { }
+            Router::<Route> { }
         }
     }
+}
+
+#[derive(Clone, Debug, PartialEq, Routable)]
+enum Route {
+    #[route("/")]
+    Home {},
+    #[route("/c/:thread_id")]
+    Thread { thread_id: String },
+    #[route("/replay")]
+    ReplayRoot {},
+    #[route("/replay/:name")]
+    Replay { name: String },
+    #[route("/replay/:name/:..extra")]
+    ReplayMalformed { name: String, extra: Vec<String> },
+    #[route("/:..segments")]
+    NotFound { segments: Vec<String> },
+}
+
+#[component]
+fn Home() -> Element {
+    rsx! { AppContent { } }
+}
+
+#[component]
+fn Thread(thread_id: String) -> Element {
+    let _ = thread_id;
+    rsx! { AppContent { } }
+}
+
+#[component]
+fn ReplayRoot() -> Element {
+    rsx! { AppContent { } }
+}
+
+#[component]
+fn Replay(name: String) -> Element {
+    let _ = name;
+    rsx! { AppContent { } }
+}
+
+#[component]
+fn ReplayMalformed(name: String, extra: Vec<String>) -> Element {
+    let _ = (name, extra);
+    rsx! { AppContent { } }
+}
+
+#[component]
+fn NotFound(segments: Vec<String>) -> Element {
+    let _ = segments;
+    rsx! { AppContent { } }
 }
 
 #[component]
@@ -177,9 +243,17 @@ fn AppContent() -> Element {
     let models = use_resource(app_server::list_models);
     let cached_threads = use_signal(Vec::<ConversationSummary>::new);
     let mut thread_cache_loaded = use_signal(|| false);
-    let initial_thread_id = initial_thread_id_from_url();
+    let initial_route = initial_route_from_url();
+    let replay_route = initial_route.replay.clone();
+    let initial_thread_id = replay_route
+        .as_ref()
+        .map(|replay| replay_thread_id(&replay.name))
+        .or(initial_route.thread_id.clone());
     let mut selected_thread_id = use_signal(|| initial_thread_id.clone());
     let mut sidebar_search_query = use_signal(String::new);
+    let mut mobile_sidebar_open = use_signal(|| false);
+    let mut thread_project_assignments = use_signal(BTreeMap::<String, String>::new);
+    let mut project_assignments_loaded = use_signal(|| false);
     let mut new_chat_active = use_signal(|| false);
     let mut selected_new_chat_cwd = use_signal(|| None::<String>);
     let mut selected_model = use_signal(|| DEFAULT_MODEL.to_string());
@@ -201,55 +275,83 @@ fn AppContent() -> Element {
     });
     let selected_id_for_resource = selected_thread_id;
     let new_chat_for_resource = new_chat_active;
-    let thread = use_resource(move || async move {
-        let _refresh = refresh_nonce();
-        let selected_id = selected_id_for_resource();
-        match selected_id {
-            Some(id) if id == NEW_CHAT_THREAD_ID || new_chat_for_resource() => Ok((
-                Some(NEW_CHAT_THREAD_ID.to_string()),
-                Some("New chat".to_string()),
-                Vec::new(),
-                None,
-                Some("idle".to_string()),
-                None,
-            )),
-            Some(id) => app_server::read_thread(id.clone()).await.map(|thread| {
-                (
-                    Some(id),
-                    thread.title,
-                    thread.turns,
-                    thread.error,
-                    thread.status,
-                    thread.cwd,
-                )
-            }),
-            None if new_chat_for_resource() => Ok((
-                None,
-                Some("New chat".to_string()),
-                Vec::new(),
-                None,
-                Some("idle".to_string()),
-                None,
-            )),
-            None => state::load_session_file()
-                .await
-                .map(|turns| {
+    let replay_for_resource = replay_route.clone();
+    let thread = use_resource(move || {
+        let replay_for_resource = replay_for_resource.clone();
+        async move {
+            let _refresh = refresh_nonce();
+            let selected_id = selected_id_for_resource();
+            match selected_id {
+                Some(id)
+                    if replay_for_resource
+                        .as_ref()
+                        .is_some_and(|replay| id == replay_thread_id(&replay.name)) =>
+                {
+                    Ok((
+                        Some(id),
+                        replay_for_resource
+                            .as_ref()
+                            .map(|replay| replay_title(&replay.name)),
+                        Vec::new(),
+                        None,
+                        Some("idle".to_string()),
+                        None,
+                    ))
+                }
+                Some(id) if id == NEW_CHAT_THREAD_ID || new_chat_for_resource() => Ok((
+                    Some(NEW_CHAT_THREAD_ID.to_string()),
+                    Some("New chat".to_string()),
+                    Vec::new(),
+                    None,
+                    Some("idle".to_string()),
+                    None,
+                )),
+                Some(id) => app_server::read_thread(id.clone()).await.map(|thread| {
                     (
-                        None,
-                        Some("Local fixture".to_string()),
-                        turns,
-                        None,
-                        None,
-                        None,
+                        Some(id),
+                        thread.title,
+                        thread.turns,
+                        thread.error,
+                        thread.status,
+                        thread.cwd,
                     )
-                })
-                .map_err(ServerFnError::new),
+                }),
+                None if new_chat_for_resource() => Ok((
+                    None,
+                    Some("New chat".to_string()),
+                    Vec::new(),
+                    None,
+                    Some("idle".to_string()),
+                    None,
+                )),
+                None => state::load_session_file()
+                    .await
+                    .map(|turns| {
+                        (
+                            None,
+                            Some("Local fixture".to_string()),
+                            turns,
+                            None,
+                            None,
+                            None,
+                        )
+                    })
+                    .map_err(ServerFnError::new),
+            }
         }
     });
 
     let thread_list = threads.read().clone();
     let thread_result = thread.read().clone();
     let model_result = models.read().clone();
+
+    use_effect(move || {
+        if project_assignments_loaded() {
+            return;
+        }
+        thread_project_assignments.set(load_thread_project_assignments());
+        project_assignments_loaded.set(true);
+    });
 
     use_effect({
         let mut cached_threads = cached_threads;
@@ -287,7 +389,11 @@ fn AppContent() -> Element {
     use_effect({
         let selected_thread_id = selected_thread_id;
         let new_chat_active = new_chat_active;
+        let replay_route = replay_route.clone();
         move || {
+            if replay_route.is_some() {
+                return;
+            }
             sync_current_url_thread_id_once(
                 url_thread_id_synced,
                 selected_thread_id,
@@ -348,8 +454,68 @@ fn AppContent() -> Element {
 
     use_effect({
         let selected_thread_id = selected_thread_id;
+        let replay_route = replay_route.clone();
         move || {
+            if replay_route.is_some() {
+                return;
+            }
             push_thread_id_to_url(selected_thread_id.read().as_deref());
+        }
+    });
+
+    let mut replay_started = use_signal(|| false);
+    use_effect({
+        let replay_route = replay_route.clone();
+        let mut selected_thread_id = selected_thread_id;
+        let mut new_chat_active = new_chat_active;
+        let mut live_thread_snapshot = live_thread_snapshot;
+        let mut composer_status = composer_status;
+        let mut composer_error = composer_error;
+        move || {
+            if replay_started() {
+                return;
+            }
+            let Some(replay) = replay_route.clone() else {
+                return;
+            };
+            replay_started.set(true);
+            let thread_id = replay_thread_id(&replay.name);
+            selected_thread_id.set(Some(thread_id.clone()));
+            new_chat_active.set(false);
+            seed_live_thread_snapshot(
+                &thread_id,
+                &mut live_thread_snapshot,
+                Some(replay_title(&replay.name)),
+                Vec::new(),
+                None,
+                Some("idle".to_string()),
+                None,
+            );
+            spawn(async move {
+                composer_error.set(None);
+                if let Some(error) = replay.error.clone() {
+                    set_live_thread_snapshot_error(
+                        &thread_id,
+                        &mut live_thread_snapshot,
+                        error.clone(),
+                    );
+                    composer_error.set(Some(error));
+                    return;
+                }
+                composer_status.set(Some(format!("Playing replay: {}", replay.name)));
+                match play_replay_route(&replay, &thread_id, &mut live_thread_snapshot).await {
+                    Ok(()) => composer_status.set(None),
+                    Err(error) => {
+                        set_live_thread_snapshot_error(
+                            &thread_id,
+                            &mut live_thread_snapshot,
+                            error.clone(),
+                        );
+                        composer_error.set(Some(error));
+                        composer_status.set(None);
+                    }
+                }
+            });
         }
     });
 
@@ -403,7 +569,7 @@ fn AppContent() -> Element {
     });
 
     let cached_threads_snapshot = cached_threads.read().clone();
-    let conversations: Vec<ConversationSummary> = match &thread_list {
+    let source_conversations: Vec<ConversationSummary> = match &thread_list {
         Some(Ok(list)) => conversations_for_sidebar(
             Some(list),
             &cached_threads_snapshot,
@@ -414,6 +580,9 @@ fn AppContent() -> Element {
             sidebar_search_query.read().as_str(),
         ),
     };
+    let project_assignments_snapshot = thread_project_assignments.read().clone();
+    let conversations =
+        apply_project_assignments(source_conversations, &project_assignments_snapshot);
     let selected_id = selected_thread_id.read().clone();
     let loaded_thread = if new_chat_active()
         && (selected_id.is_none() || selected_id.as_deref() == Some(NEW_CHAT_THREAD_ID))
@@ -474,14 +643,16 @@ fn AppContent() -> Element {
         .or_else(|| error.clone())
         .or_else(|| list_error.clone());
     let notice = top_app_notice();
-    let current_cwd = thread_cwd.clone().or_else(|| {
-        selected_thread_id.read().as_ref().and_then(|selected_id| {
+    let current_cwd = selected_thread_id
+        .read()
+        .as_ref()
+        .and_then(|selected_id| {
             conversations
                 .iter()
                 .find(|conversation| &conversation.id == selected_id)
                 .map(|conversation| conversation.cwd.clone())
         })
-    });
+        .or(thread_cwd.clone());
     let stop_turn = components::shell::stop_turn_action(
         selected_id.as_deref(),
         &turns,
@@ -581,6 +752,46 @@ fn AppContent() -> Element {
                         }
                     }
                 });
+            },
+            on_rename_thread: move |(thread_id, name): (String, String)| {
+                let mut cached_threads = cached_threads;
+                let mut threads_resource = threads;
+                let refresh_nonce = refresh_nonce;
+                let mut composer_status = composer_status;
+                let mut composer_error = composer_error;
+                spawn(async move {
+                    composer_error.set(None);
+                    composer_status.set(Some("Renaming chat...".to_string()));
+                    match app_server::rename_thread(thread_id.clone(), name.clone()).await {
+                        Ok(response) if response.error.is_none() => {
+                            rename_conversation_in_cache(&thread_id, &name, &mut cached_threads);
+                            threads_resource.restart();
+                            bump_refresh(refresh_nonce);
+                            composer_status.set(Some("Renamed chat.".to_string()));
+                        }
+                        Ok(response) => {
+                            composer_error.set(response.error);
+                            composer_status.set(None);
+                        }
+                        Err(err) => {
+                            composer_error.set(Some(app_server::user_facing_error_message(err)));
+                            composer_status.set(None);
+                        }
+                    }
+                });
+            },
+            on_move_thread: move |(thread_id, project_cwd): (String, String)| {
+                if project_cwd.trim().is_empty() {
+                    return;
+                }
+                let mut assignments = thread_project_assignments;
+                let mut composer_status = composer_status;
+                let mut next = assignments.read().clone();
+                next.insert(thread_id, project_cwd);
+                next = sanitize_thread_project_assignments(&next);
+                save_thread_project_assignments(&next);
+                assignments.set(next);
+                composer_status.set(Some("Moved chat to project.".to_string()));
             },
             on_sidebar_search: move |search_query: String| {
                 sidebar_search_query.set(search_query);
@@ -1042,6 +1253,8 @@ fn AppContent() -> Element {
                     }
                 });
             },
+            mobile_sidebar_open: mobile_sidebar_open(),
+            on_mobile_sidebar_open_change: move |open| mobile_sidebar_open.set(open),
         }
     }
 }
@@ -1149,10 +1362,56 @@ fn remove_conversation_from_cache(
     let mut conversations = cached_threads.peek().clone();
     let changed = remove_conversation_from_list(thread_id, &mut conversations);
     if changed {
-        cached_threads.set(conversations.clone());
-        save_thread_cache(&conversations);
+        cached_threads.set(conversations);
     }
     changed
+}
+
+fn rename_conversation_in_list(
+    thread_id: &str,
+    name: &str,
+    conversations: &mut [ConversationSummary],
+) -> bool {
+    let Some(conversation) = conversations
+        .iter_mut()
+        .find(|conversation| conversation.id == thread_id)
+    else {
+        return false;
+    };
+    if conversation.title == name {
+        return false;
+    }
+    conversation.title = name.to_string();
+    true
+}
+
+fn rename_conversation_in_cache(
+    thread_id: &str,
+    name: &str,
+    cached_threads: &mut Signal<Vec<ConversationSummary>>,
+) -> bool {
+    let mut conversations = cached_threads.peek().clone();
+    let changed = rename_conversation_in_list(thread_id, name, &mut conversations);
+    if changed {
+        cached_threads.set(conversations);
+    }
+    changed
+}
+
+fn apply_project_assignments(
+    mut conversations: Vec<ConversationSummary>,
+    assignments: &BTreeMap<String, String>,
+) -> Vec<ConversationSummary> {
+    for conversation in &mut conversations {
+        if let Some(project_cwd) = assignments
+            .get(&conversation.id)
+            .map(String::as_str)
+            .filter(|project_cwd| !project_cwd.trim().is_empty())
+        {
+            conversation.cwd = project_cwd.to_string();
+        }
+    }
+    conversations
 }
 
 fn default_effort_if_empty(effort: String) -> String {
@@ -1445,6 +1704,27 @@ fn seed_live_thread_snapshot(
         status,
         cwd,
     }));
+}
+
+fn set_live_thread_snapshot_error(
+    thread_id: &str,
+    snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+    error: String,
+) {
+    let existing = {
+        snapshot
+            .peek()
+            .as_ref()
+            .filter(|existing| existing.thread_id == thread_id)
+            .cloned()
+    };
+    if let Some(existing) = existing {
+        snapshot.set(Some(LiveThreadSnapshot {
+            error: Some(error),
+            status: Some("idle".to_string()),
+            ..existing
+        }));
+    }
 }
 
 fn apply_optimistic_user_turn_to_signal(
@@ -1859,15 +2139,16 @@ async fn refresh_for_live_turn(
             }
         };
         let refresh_plan = live_stream_refresh_plan(&stream_response);
+        let frame_methods = stream_response
+            .frames
+            .iter()
+            .map(|frame| frame.method.as_str())
+            .collect::<Vec<_>>();
         tracing::debug!(
             thread_id = %thread_id,
             closed = stream_response.closed,
             frame_count = stream_response.frames.len(),
-            frame_methods = ?stream_response
-                .frames
-                .iter()
-                .map(|frame| frame.method.as_str())
-                .collect::<Vec<_>>(),
+            frame_methods = ?frame_methods,
             refresh_snapshot = refresh_plan.refresh_snapshot,
             stop_stream = refresh_plan.stop_stream,
             "ui live stream event received"
@@ -1915,6 +2196,36 @@ async fn refresh_for_live_turn(
         }
     }
     None
+}
+
+async fn play_replay_route(
+    replay: &ReplayRoute,
+    thread_id: &str,
+    live_thread_snapshot: &mut Signal<Option<LiveThreadSnapshot>>,
+) -> Result<(), String> {
+    let mut events = app_server::stream_replay_events(replay.name.clone(), replay.speed)
+        .await
+        .map_err(app_server::user_facing_error_message)?;
+    while let Some(event) = events.recv().await {
+        let stream_response = event.map_err(app_server::user_facing_error_message)?;
+        if !stream_response.frames.is_empty() {
+            let snapshot_changed = apply_live_stream_frames_to_signal(
+                thread_id,
+                live_thread_snapshot,
+                &stream_response.frames,
+            );
+            if snapshot_changed && live_stream_response_needs_render_yield(&stream_response) {
+                platform::yield_to_browser_render().await;
+            }
+        }
+        if let Some(error) = stream_response.error {
+            return Err(error);
+        }
+        if stream_response.closed {
+            break;
+        }
+    }
+    Ok(())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2069,8 +2380,7 @@ fn apply_live_thread_list_frames_to_signal(
     let mut conversations = cached_threads.peek().clone();
     let changed = apply_live_thread_list_frames(&mut conversations, frames);
     if changed {
-        cached_threads.set(conversations.clone());
-        save_thread_cache(&conversations);
+        cached_threads.set(conversations);
     }
     changed
 }
@@ -2532,6 +2842,9 @@ fn apply_live_warning(
     let Some(message) = live_stream_warning_message(method, params) else {
         return false;
     };
+    if is_hidden_live_warning(&message) {
+        return false;
+    }
     let warning_id = format!("live-warning:{method}:{message}");
     let turn = live_diagnostic_turn_mut(snapshot);
     upsert_turn_item(
@@ -2619,6 +2932,10 @@ fn live_stream_warning_message(method: &str, params: &serde_json::Value) -> Opti
         .map(str::trim)
         .filter(|message| !message.is_empty())
         .map(String::from)
+}
+
+fn is_hidden_live_warning(message: &str) -> bool {
+    message.starts_with("Ignoring malformed agent role definition:")
 }
 
 fn live_model_verification_warning_message(params: &serde_json::Value) -> Option<String> {
@@ -3741,11 +4058,18 @@ fn apply_live_item_snapshot(
     };
     apply_live_item_status(&mut item, method);
     let turn_id = params.get("turnId").and_then(serde_json::Value::as_str);
+    let keeps_turn_active = matches!(method, "item/started" | "item/updated");
+    if keeps_turn_active {
+        snapshot.status = Some("active".to_string());
+    }
     match item {
         ThreadItem::UserMessage { content, .. } => {
             let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
                 return false;
             };
+            if keeps_turn_active {
+                mark_turn_active(turn);
+            }
             if should_promote_user_message_to_turn(turn) {
                 turn.user_message = Some(types::user_input_text(&content));
                 turn.user_inputs = content;
@@ -3783,6 +4107,9 @@ fn apply_live_item_snapshot(
             let Some(turn) = ensure_live_turn(snapshot, turn_id) else {
                 return false;
             };
+            if keeps_turn_active {
+                mark_turn_active(turn);
+            }
             upsert_turn_item(turn, item);
             true
         }
@@ -4359,6 +4686,63 @@ fn save_thread_cache(conversations: &[ConversationSummary]) {
 #[cfg(not(target_arch = "wasm32"))]
 fn save_thread_cache(_conversations: &[ConversationSummary]) {}
 
+fn sanitize_thread_project_assignments(
+    assignments: &BTreeMap<String, String>,
+) -> BTreeMap<String, String> {
+    assignments
+        .iter()
+        .filter_map(|(thread_id, cwd)| {
+            let thread_id = thread_id.trim();
+            let cwd = cwd.trim();
+            if thread_id.is_empty() || cwd.is_empty() {
+                return None;
+            }
+            Some((thread_id.to_string(), cwd.to_string()))
+        })
+        .take(MAX_THREAD_PROJECT_ASSIGNMENTS)
+        .collect()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn load_thread_project_assignments() -> BTreeMap<String, String> {
+    let Some(window) = web_sys::window() else {
+        return BTreeMap::new();
+    };
+    let Ok(Some(storage)) = window.local_storage() else {
+        return BTreeMap::new();
+    };
+    let Ok(Some(raw)) = storage.get_item(THREAD_PROJECT_ASSIGNMENTS_STORAGE_KEY) else {
+        return BTreeMap::new();
+    };
+    let Ok(assignments) = serde_json::from_str(&raw) else {
+        let _ = storage.remove_item(THREAD_PROJECT_ASSIGNMENTS_STORAGE_KEY);
+        return BTreeMap::new();
+    };
+    sanitize_thread_project_assignments(&assignments)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load_thread_project_assignments() -> BTreeMap<String, String> {
+    BTreeMap::new()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn save_thread_project_assignments(assignments: &BTreeMap<String, String>) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Ok(Some(storage)) = window.local_storage() else {
+        return;
+    };
+    let sanitized = sanitize_thread_project_assignments(assignments);
+    if let Ok(payload) = serde_json::to_string(&sanitized) {
+        let _ = storage.set_item(THREAD_PROJECT_ASSIGNMENTS_STORAGE_KEY, &payload);
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn save_thread_project_assignments(_assignments: &BTreeMap<String, String>) {}
+
 #[cfg(target_arch = "wasm32")]
 fn load_selected_model() -> String {
     let Some(window) = web_sys::window() else {
@@ -4466,33 +4850,113 @@ fn save_selected_effort(effort: &str) {
 fn save_selected_effort(_effort: &str) {}
 
 #[cfg(target_arch = "wasm32")]
-fn initial_thread_id_from_url() -> Option<String> {
-    let window = web_sys::window()?;
-    let search = window.location().search().ok()?;
-    thread_id_from_search(&search)
+fn initial_route_from_url() -> InitialRoute {
+    let Some(window) = web_sys::window() else {
+        return route_from_path_and_search("/", "");
+    };
+    let location = window.location();
+    let path = location.pathname().unwrap_or_else(|_| "/".to_string());
+    let search = location.search().unwrap_or_default();
+    route_from_path_and_search(&path, &search)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn initial_thread_id_from_url() -> Option<String> {
-    let context = dioxus::fullstack::FullstackContext::current()?;
+fn initial_route_from_url() -> InitialRoute {
+    let Some(context) = dioxus::fullstack::FullstackContext::current() else {
+        return route_from_path_and_search("/", "");
+    };
     let parts = context.parts_mut();
-    parts.uri.query().and_then(thread_id_from_search)
+    route_from_path_and_search(parts.uri.path(), parts.uri.query().unwrap_or_default())
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn initial_thread_id_from_url() -> Option<String> {
+    initial_route_from_url().thread_id
+}
+
+fn route_from_path_and_search(path: &str, search: &str) -> InitialRoute {
+    if let Some(replay) = replay_route_from_path_and_search(path, search) {
+        return InitialRoute {
+            thread_id: Some(replay_thread_id(&replay.name)),
+            replay: Some(replay),
+        };
+    }
+    InitialRoute {
+        thread_id: thread_id_from_path(path).or_else(|| thread_id_from_search(search)),
+        replay: None,
+    }
+}
+
+fn thread_id_from_path(path: &str) -> Option<String> {
+    let parts = path.trim().trim_matches('/').split('/').collect::<Vec<_>>();
+    match parts.as_slice() {
+        ["c", thread_id] if !thread_id.trim().is_empty() => Some((*thread_id).to_string()),
+        _ => None,
+    }
+}
+
+fn replay_route_from_path_and_search(path: &str, search: &str) -> Option<ReplayRoute> {
+    let parts = path.trim().trim_matches('/').split('/').collect::<Vec<_>>();
+    let ["replay", rest @ ..] = parts.as_slice() else {
+        return None;
+    };
+    let speed = replay_speed_from_search(search);
+    match rest {
+        [name] if !name.trim().is_empty() => Some(ReplayRoute {
+            name: (*name).to_string(),
+            speed,
+            error: None,
+        }),
+        [] | [""] => Some(ReplayRoute {
+            name: "missing-replay".to_string(),
+            speed,
+            error: Some("Replay URL is missing a replay name.".to_string()),
+        }),
+        [name, ..] if !name.trim().is_empty() => Some(ReplayRoute {
+            name: (*name).to_string(),
+            speed,
+            error: Some(format!("Invalid replay route: {path}")),
+        }),
+        _ => Some(ReplayRoute {
+            name: "invalid-replay".to_string(),
+            speed,
+            error: Some(format!("Invalid replay route: {path}")),
+        }),
+    }
+}
+
+fn replay_speed_from_search(search: &str) -> f64 {
+    query_param(search, "speed")
+        .and_then(|speed| speed.parse::<f64>().ok())
+        .filter(|speed| speed.is_finite() && *speed > 0.0)
+        .unwrap_or(1.0)
+}
+
+fn replay_thread_id(name: &str) -> String {
+    name.to_string()
+}
+
+fn replay_title(name: &str) -> String {
+    format!("Replay: {name}")
 }
 
 #[cfg(target_arch = "wasm32")]
 fn thread_id_from_search(search: &str) -> Option<String> {
-    let params = web_sys::UrlSearchParams::new_with_str(search.trim_start_matches('?')).ok()?;
-    params.get("thread")
+    query_param(search, "thread")
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn thread_id_from_search(search: &str) -> Option<String> {
+    query_param(search, "thread")
+}
+
+fn query_param(search: &str, expected_key: &str) -> Option<String> {
     search
         .trim_start_matches('?')
         .split('&')
         .filter_map(|pair| pair.split_once('='))
         .find_map(|(key, value)| {
-            (key == "thread" && !value.trim().is_empty()).then(|| value.to_string())
+            (key == expected_key && !value.trim().is_empty()).then(|| value.to_string())
         })
 }
 
@@ -4552,11 +5016,11 @@ fn push_thread_id_to_url(thread_id: Option<&str>) {
     let Ok(history) = window.history() else {
         return;
     };
-    let mut url = window.location().pathname().unwrap_or_default();
-    if let Some(thread_id) = thread_id.filter(|thread_id| *thread_id != NEW_CHAT_THREAD_ID) {
-        url.push_str("?thread=");
-        url.push_str(thread_id);
-    }
+    let current_path = window.location().pathname().unwrap_or_default();
+    let current_search = window.location().search().unwrap_or_default();
+    let Some(url) = thread_url_for_selection(&current_path, &current_search, thread_id) else {
+        return;
+    };
     let _ = history.push_state_with_url(&JsValue::NULL, "", Some(&url));
     crate::platform::scroll_conversation_to_bottom();
     crate::platform::focus_prompt();
@@ -4564,6 +5028,26 @@ fn push_thread_id_to_url(thread_id: Option<&str>) {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn push_thread_id_to_url(_thread_id: Option<&str>) {}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn thread_url_for_selection(
+    current_path: &str,
+    current_search: &str,
+    thread_id: Option<&str>,
+) -> Option<String> {
+    if replay_route_from_path_and_search(current_path, current_search).is_some() {
+        return None;
+    }
+    let url = thread_id
+        .filter(|thread_id| *thread_id != NEW_CHAT_THREAD_ID)
+        .map(|thread_id| format!("/c/{thread_id}"))
+        .unwrap_or_else(|| "/".to_string());
+    if current_search.is_empty() && current_path == url {
+        None
+    } else {
+        Some(url)
+    }
+}
 
 fn choose_selected_thread_id(
     initial_thread_id: Option<String>,

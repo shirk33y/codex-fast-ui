@@ -33,6 +33,7 @@ fn run_e2e(args: Vec<String>) -> Result<()> {
     let mut build = true;
     let mut build_only = false;
     let mut clean = false;
+    let mut release = false;
     let mut passthrough = false;
 
     for arg in args {
@@ -46,6 +47,7 @@ fn run_e2e(args: Vec<String>) -> Result<()> {
             "--no-build" => build = false,
             "--build-only" => build_only = true,
             "--clean" => clean = true,
+            "--release" => release = true,
             "-h" | "--help" => {
                 print_e2e_help();
                 return Ok(());
@@ -61,7 +63,12 @@ fn run_e2e(args: Vec<String>) -> Result<()> {
         }
     }
 
-    let target_root = repo_root.join("target/dx-test/chromiumoxide-live-submit");
+    let target_name = if release {
+        "chromiumoxide-live-submit-release"
+    } else {
+        "chromiumoxide-live-submit"
+    };
+    let target_root = repo_root.join("target/dx-test").join(target_name);
     let dx_target_dir = target_root.join("cargo");
     let bundle_root = target_root.join("bundle");
     let bundle_web_dir = bundle_root.clone();
@@ -70,9 +77,11 @@ fn run_e2e(args: Vec<String>) -> Result<()> {
     if clean {
         remove_dir_if_exists(&bundle_root)?;
     }
-    if build {
-        build_e2e_bundle(&repo_root, &dx_target_dir, &bundle_root, &log_dir)?;
-        write_bundle_stamp(&bundle_web_dir)?;
+    if build && (clean || bundle_is_stale(&repo_root, &bundle_web_dir)?) {
+        build_e2e_bundle(&repo_root, &dx_target_dir, &bundle_root, &log_dir, release)?;
+        write_bundle_stamp(&repo_root, &bundle_web_dir)?;
+    } else if build {
+        println!("xtask: reusing fresh e2e bundle: {}", bundle_web_dir.display());
     }
     ensure_server_bundle(&bundle_web_dir)?;
 
@@ -95,6 +104,7 @@ fn build_e2e_bundle(
     dx_target_dir: &Path,
     bundle_root: &Path,
     log_dir: &Path,
+    release: bool,
 ) -> Result<()> {
     let mut tailwind = Command::new("scripts/build-tailwind.sh");
     run_command(
@@ -108,7 +118,6 @@ fn build_e2e_bundle(
     command
         .arg("bundle")
         .arg("--web")
-        .arg("--release")
         .arg("--fullstack")
         .arg("true")
         .arg("--force-sequential")
@@ -120,6 +129,9 @@ fn build_e2e_bundle(
         .arg("--no-default-features")
         .env("CARGO_TARGET_DIR", dx_target_dir)
         .env("CARGO_BUILD_TARGET_DIR", dx_target_dir);
+    if release {
+        command.arg("--release");
+    }
     run_command(repo_root, &mut command, "dx bundle", &log_dir.join("dx-bundle.log"))
 }
 
@@ -130,8 +142,9 @@ fn run_e2e_tests(
     filter: Option<&str>,
     mut libtest_args: Vec<String>,
 ) -> Result<()> {
-    let mut command = Command::new("cargo");
+    let mut command = Command::new("scripts/run-e2e-locked.sh");
     command
+        .arg(bundle_web_dir)
         .arg("test")
         .arg("--features")
         .arg("chromiumoxide-e2e")
@@ -145,8 +158,7 @@ fn run_e2e_tests(
         .arg("--ignored")
         .arg("--nocapture")
         .arg("--test-threads=1")
-        .args(libtest_args.drain(..))
-        .env("CODEX_FAST_UI_E2E_BUNDLE_DIR", bundle_web_dir);
+        .args(libtest_args.drain(..));
     run_command(
         repo_root,
         &mut command,
@@ -185,9 +197,100 @@ fn ensure_server_bundle(bundle_web_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-fn write_bundle_stamp(bundle_web_dir: &Path) -> Result<()> {
-    fs::write(bundle_web_dir.join(".bundle-stamp"), b"ok\n")?;
+fn write_bundle_stamp(repo_root: &Path, bundle_web_dir: &Path) -> Result<()> {
+    fs::write(
+        bundle_web_dir.join(".bundle-stamp"),
+        bundle_fingerprint(repo_root)?,
+    )?;
     Ok(())
+}
+
+fn bundle_is_stale(repo_root: &Path, bundle_web_dir: &Path) -> Result<bool> {
+    let stamp = bundle_web_dir.join(".bundle-stamp");
+    let saved_fingerprint = match fs::read_to_string(stamp) {
+        Ok(value) => value,
+        Err(_) => return Ok(true),
+    };
+    Ok(saved_fingerprint != bundle_fingerprint(repo_root)?)
+}
+
+fn bundle_fingerprint(repo_root: &Path) -> Result<String> {
+    let mut files = Vec::new();
+    for input in [
+        "Cargo.lock",
+        "Cargo.toml",
+        "Dioxus.toml",
+        "public",
+        "scripts/build-tailwind.sh",
+        "scripts/e2e",
+        "src",
+    ] {
+        let path = repo_root.join(input);
+        if path.exists() {
+            collect_bundle_inputs(&path, &mut files)?;
+        }
+    }
+    files.sort();
+
+    let mut state = 0xcbf2_9ce4_8422_2325_u64;
+    for path in files {
+        hash_bundle_bytes(
+            &mut state,
+            path.strip_prefix(repo_root)
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .as_bytes(),
+        );
+        hash_bundle_bytes(&mut state, &[0]);
+        hash_bundle_bytes(&mut state, &fs::read(path)?);
+        hash_bundle_bytes(&mut state, &[0xff]);
+    }
+    Ok(format!("{state:016x}\n"))
+}
+
+fn collect_bundle_inputs(path: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
+    if !path.is_dir() {
+        files.push(path.to_path_buf());
+        return Ok(());
+    }
+    let mut children = fs::read_dir(path)?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<std::io::Result<Vec<_>>>()?;
+    children.sort();
+    for child in children {
+        collect_bundle_inputs(&child, files)?;
+    }
+    Ok(())
+}
+
+fn hash_bundle_bytes(state: &mut u64, bytes: &[u8]) {
+    for byte in bytes {
+        *state ^= u64::from(*byte);
+        *state = state.wrapping_mul(0x1000_0000_01b3);
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn bundle_staleness_tracks_source_changes() -> Result<()> {
+        let root = env::current_dir()?.join(format!("target/xtask-test-stale-{}", std::process::id()));
+        let source = root.join("src/main.rs");
+        let bundle = root.join("bundle");
+        fs::create_dir_all(source.parent().expect("source parent"))?;
+        fs::create_dir_all(&bundle)?;
+        fs::write(&source, "first")?;
+        write_bundle_stamp(&root, &bundle)?;
+
+        assert!(!bundle_is_stale(&root, &bundle)?);
+        fs::write(&source, "changed")?;
+        assert!(bundle_is_stale(&root, &bundle)?);
+
+        fs::remove_dir_all(root)?;
+        Ok(())
+    }
 }
 
 fn contains_file_matching(
@@ -275,6 +378,6 @@ fn print_help() {
 
 fn print_e2e_help() {
     println!(
-        "Usage:\n  cargo xtask e2e [TEST_FILTER] [OPTIONS] [-- --LIBTEST_ARG ...]\n\nOptions:\n  --no-build    Reuse the existing Dioxus bundle\n  --build-only  Build the Dioxus bundle without running tests\n  --clean       Remove the previous bundle before building"
+        "Usage:\n  cargo xtask e2e [TEST_FILTER] [OPTIONS] [-- --LIBTEST_ARG ...]\n\nOptions:\n  --no-build    Reuse the existing Dioxus bundle\n  --build-only  Build the Dioxus bundle without running tests\n  --clean       Remove the previous bundle before building\n  --release     Build a production-like bundle; default uses fast incremental dev output"
     );
 }

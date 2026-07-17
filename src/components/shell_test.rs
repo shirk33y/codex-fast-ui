@@ -4,9 +4,11 @@ use super::{
     empty_thread_message, header_actions_menu_position_class, header_actions_trigger_class,
     header_bar_class, header_title_class, notice_class, pending_request_has_fallback_action,
     scroll_to_bottom_button_class, selected_project_label, show_centered_composer,
-    status_dot_class, stop_turn_action, thread_item_key, turn_active_elapsed_ms,
+    split_turn_work_items, status_dot_class, stop_turn_action, suppress_duplicate_work_status,
+    thread_header_title, thread_item_key, turn_active_elapsed_ms, turn_container_class,
     turn_display_items, turn_has_inline_user_message, turn_has_steering_message, turn_key,
-    turn_navigation_key, turn_status_line, visible_header_thread_status, AppNoticeTone,
+    turn_navigation_key, turn_status_line, turn_work_summary_label, visible_header_thread_status,
+    AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
 use crate::types::{PendingAppRequest, PendingAppRequestKind, ThreadItem, Turn, UserInput};
@@ -14,12 +16,16 @@ use dioxus::prelude::*;
 use serde_json::{json, Value};
 
 fn render_turn_html(turn: Turn) -> String {
+    render_turn_html_with_thread_status(turn, "running")
+}
+
+fn render_turn_html_with_thread_status(turn: Turn, thread_status: &str) -> String {
     dioxus_ssr::render_element(rsx! {
         super::TurnView {
             turn,
             turn_index: 0,
             is_last: true,
-            thread_status: Some("running".to_string()),
+            thread_status: Some(thread_status.to_string()),
             current_time_ms: 1_000,
         }
     })
@@ -823,6 +829,8 @@ fn scroll_to_bottom_button_is_composer_aligned() {
     let class = scroll_to_bottom_button_class();
     assert!(class.contains("mx-auto"));
     assert!(class.contains("mb-2"));
+    assert!(class.contains("flex"));
+    assert!(!class.contains("hidden"));
     assert!(!class.contains("absolute"));
     assert!(!class.contains("bottom-"));
 }
@@ -838,8 +846,116 @@ fn conversation_scroll_uses_full_body_with_bottom_buffer() {
     assert!(scroll_class.contains("overflow-y-auto"));
 
     let content_class = conversation_content_class();
+    assert!(content_class.contains("w-full"));
+    assert!(content_class.contains("min-w-0"));
     assert!(content_class.contains("max-w-[49.5rem]"));
     assert!(content_class.contains("pb-56"));
+}
+
+#[test]
+fn historical_turns_do_not_use_estimated_containment_height() {
+    let class = turn_container_class();
+
+    assert_eq!(class, "py-0.5");
+    assert!(!class.contains("content-visibility"));
+    assert!(!class.contains("contain-intrinsic-size"));
+}
+
+#[test]
+fn work_items_are_grouped_before_the_final_response() {
+    let (work, response) = split_turn_work_items(vec![
+        ThreadItem::CommandExecution {
+            id: "command-1".to_string(),
+            command: "pwd".to_string(),
+            cwd: None,
+            status: "completed".to_string(),
+            output: None,
+            exit_code: Some(0),
+            duration_ms: Some(10),
+        },
+        ThreadItem::AgentMessage {
+            id: "agent-1".to_string(),
+            text: "Done.".to_string(),
+            phase: None,
+        },
+    ]);
+
+    assert_eq!(work.len(), 1);
+    assert_eq!(response.len(), 1);
+    assert!(matches!(work[0], ThreadItem::CommandExecution { .. }));
+    assert!(matches!(response[0], ThreadItem::AgentMessage { .. }));
+}
+
+#[test]
+fn work_summary_uses_live_elapsed_then_exact_completed_duration() {
+    assert_eq!(
+        turn_work_summary_label(true, true, Some(5_000), Some(9_000)).as_deref(),
+        Some("Working for 5s")
+    );
+    assert_eq!(
+        turn_work_summary_label(true, false, None, Some(9_000)).as_deref(),
+        Some("Worked for 9s")
+    );
+    assert_eq!(
+        turn_work_summary_label(false, true, Some(5_000), None),
+        None
+    );
+}
+
+#[test]
+fn work_summary_replaces_only_duplicate_progress_statuses() {
+    assert_eq!(
+        suppress_duplicate_work_status(Some("Working for 5s".to_string()), true),
+        None
+    );
+    assert_eq!(
+        suppress_duplicate_work_status(Some("Failed for 5s".to_string()), true).as_deref(),
+        Some("Failed for 5s")
+    );
+}
+
+#[test]
+fn rendered_work_summary_precedes_the_final_message_and_collapses_when_done() {
+    let html = render_turn_html_with_thread_status(
+        Turn {
+            user_message: Some("check".to_string()),
+            user_inputs: Vec::new(),
+            items: vec![
+                ThreadItem::CommandExecution {
+                    id: "command-1".to_string(),
+                    command: "pwd".to_string(),
+                    cwd: None,
+                    status: "completed".to_string(),
+                    output: None,
+                    exit_code: Some(0),
+                    duration_ms: Some(10),
+                },
+                ThreadItem::AgentMessage {
+                    id: "agent-1".to_string(),
+                    text: "Done.".to_string(),
+                    phase: None,
+                },
+            ],
+            turn_id: Some("turn-1".to_string()),
+            status: Some("completed".to_string()),
+            work_duration_ms: Some(9_000),
+            active_started_at_ms: None,
+        },
+        "idle",
+    );
+
+    let summary = html.find("Worked for 9s").expect("work summary");
+    let final_message = html.find("Done.").expect("final message");
+    assert!(summary < final_message, "{html}");
+    assert!(
+        html.contains("data-testid=\"turn-work-activity\""),
+        "{html}"
+    );
+    assert!(html.contains("cursor-pointer"), "{html}");
+    assert!(html.contains("Ran command"), "{html}");
+    assert!(!html.contains("Ran: pwd"), "{html}");
+    assert!(!html.contains("content-visibility"), "{html}");
+    assert!(!html.contains("contain-intrinsic-size"), "{html}");
 }
 
 #[test]
@@ -1063,6 +1179,18 @@ fn empty_idle_thread_is_distinct_from_loading() {
         None,
         false
     ));
+}
+
+#[test]
+fn loading_thread_keeps_a_header_title() {
+    assert_eq!(
+        thread_header_title(None, true).as_deref(),
+        Some("Loading thread")
+    );
+    assert_eq!(
+        thread_header_title(Some("Known thread".to_string()), true).as_deref(),
+        Some("Known thread")
+    );
 }
 
 #[test]

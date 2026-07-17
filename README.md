@@ -113,6 +113,36 @@ Rust E2E suite. Logs stay under
 `target/dx-test/chromiumoxide-live-submit/logs/`, and the optional filter before
 `--` selects a single test case.
 
+### Visual baselines
+
+Visual E2E writes a flat 11 × 3 matrix to `screenshots/`: desktop (1440×900),
+tablet (834×1112), and mobile (390×844). Regenerate candidates with:
+
+```sh
+cargo xtask e2e e2e_visual_baselines --no-build
+scripts/check-visual-snapshots.sh
+```
+
+For a changed candidate, run `scripts/visual-diff.py BASELINE CANDIDATE --out
+screenshots/<case>` first. Its deterministic report distinguishes identical,
+likely color-only, and geometry/content changes; inspect the image only when
+the report requires it. Delete temporary `-diff` and `-mask` files before
+staging them unless they are intentional documentation.
+
+| Scenario | Desktop | Tablet | Mobile |
+|---|---|---|---|
+| Composer + sidebar | <img src="screenshots/composer-sidebar-desktop.png" width="240" alt="Composer and sidebar desktop"> | <img src="screenshots/composer-sidebar-tablet.png" width="180" alt="Composer and sidebar tablet"> | <img src="screenshots/composer-sidebar-mobile.png" width="120" alt="Composer and sidebar mobile"> |
+| Attachments | <img src="screenshots/attachments-desktop.png" width="240" alt="Attachments desktop"> | <img src="screenshots/attachments-tablet.png" width="180" alt="Attachments tablet"> | <img src="screenshots/attachments-mobile.png" width="120" alt="Attachments mobile"> |
+| Existing thread | <img src="screenshots/existing-thread-desktop.png" width="240" alt="Existing thread desktop"> | <img src="screenshots/existing-thread-tablet.png" width="180" alt="Existing thread tablet"> | <img src="screenshots/existing-thread-mobile.png" width="120" alt="Existing thread mobile"> |
+| New chat | <img src="screenshots/new-chat-desktop.png" width="240" alt="New chat desktop"> | <img src="screenshots/new-chat-tablet.png" width="180" alt="New chat tablet"> | <img src="screenshots/new-chat-mobile.png" width="120" alt="New chat mobile"> |
+| Thread autoscroll | <img src="screenshots/thread-autoscroll-desktop.png" width="240" alt="Thread autoscroll desktop"> | <img src="screenshots/thread-autoscroll-tablet.png" width="180" alt="Thread autoscroll tablet"> | <img src="screenshots/thread-autoscroll-mobile.png" width="120" alt="Thread autoscroll mobile"> |
+| Switch while generating | <img src="screenshots/switch-during-generation-desktop.png" width="240" alt="Switch while generating desktop"> | <img src="screenshots/switch-during-generation-tablet.png" width="180" alt="Switch while generating tablet"> | <img src="screenshots/switch-during-generation-mobile.png" width="120" alt="Switch while generating mobile"> |
+| Partial live output | <img src="screenshots/live-partial-desktop.png" width="240" alt="Partial live output desktop"> | <img src="screenshots/live-partial-tablet.png" width="180" alt="Partial live output tablet"> | <img src="screenshots/live-partial-mobile.png" width="120" alt="Partial live output mobile"> |
+| Terminal autoscroll | <img src="screenshots/terminal-autoscroll-desktop.png" width="240" alt="Terminal autoscroll desktop"> | <img src="screenshots/terminal-autoscroll-tablet.png" width="180" alt="Terminal autoscroll tablet"> | <img src="screenshots/terminal-autoscroll-mobile.png" width="120" alt="Terminal autoscroll mobile"> |
+| File-change preview | <img src="screenshots/file-change-preview-desktop.png" width="240" alt="File change preview desktop"> | <img src="screenshots/file-change-preview-tablet.png" width="180" alt="File change preview tablet"> | <img src="screenshots/file-change-preview-mobile.png" width="120" alt="File change preview mobile"> |
+| Mobile navigation | <img src="screenshots/mobile-navigation-desktop.png" width="240" alt="Mobile navigation desktop"> | <img src="screenshots/mobile-navigation-tablet.png" width="180" alt="Mobile navigation tablet"> | <img src="screenshots/mobile-navigation-mobile.png" width="120" alt="Mobile navigation mobile"> |
+| Project drag targets | <img src="screenshots/project-drag-targets-desktop.png" width="240" alt="Project drag targets desktop"> | <img src="screenshots/project-drag-targets-tablet.png" width="180" alt="Project drag targets tablet"> | <img src="screenshots/project-drag-targets-mobile.png" width="120" alt="Project drag targets mobile"> |
+
 Browser and conversation E2E tests must not use the interactive dev port
 `10000` by default. They start at `10110` for the UI and `10111` for the fake
 app-server unless `CODEX_FAST_UI_TEST_PORT`, `CODEX_FAST_UI_E2E_UI_PORT`,
@@ -142,13 +172,9 @@ cp /path/to/codex/session/rollout-*.jsonl .
   `thread/list`, `thread/read`, and `model/list`.
 - The bottom composer sends prompts with `turn/start`; if no thread is selected
   it creates one with `thread/start` first.
-- After submission the UI runs a bounded live refresh loop against
-  `thread/read`, so new turns, status changes, and command output become visible
-  while a response is active.
-- Direct browser-side push notifications (`item/agentMessage/delta`,
-  `item/commandExecution/outputDelta`, `turn/completed`, etc.) are still the next
-  protocol step. They should replace the refresh loop once the WebSocket owner
-  and cleanup path are implemented safely.
+- Live turn updates arrive through app-server WebSocket notifications and the
+  `stream_turn_events` server-event bridge. Agent and terminal deltas render
+  before `turn/completed`; `thread/read` is a fallback/error recovery path.
 
 ## Design
 

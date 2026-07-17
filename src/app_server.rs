@@ -9,6 +9,7 @@ use crate::types::{
     PendingRequestAction, PendingRequestOption, PendingRequestQuestion, PendingRequestResponse,
     ThreadItem, Turn, UserInput,
 };
+use base64::Engine;
 use dioxus::fullstack::ServerEvents;
 use dioxus::prelude::*;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -17,6 +18,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use std::collections::HashMap;
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+use std::path::Path;
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 use std::sync::{Mutex, OnceLock};
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -31,6 +34,8 @@ const LIVE_STREAM_EVENT_FRAME_TIMEOUT_MS: u64 = 120;
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
 const EVENT_TRACE_ENV: &str = "CODEX_FAST_UI_EVENT_TRACE";
+
+const MAX_LOCAL_IMAGE_BYTES: u64 = 20 * 1024 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppServerThread {
@@ -138,6 +143,13 @@ pub struct AppServerPushedFrame {
     pub params: Value,
 }
 
+#[cfg_attr(not(feature = "server"), allow(dead_code))]
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct ReplayStreamEvent {
+    pub delay_ms: u64,
+    pub frames: Vec<AppServerPushedFrame>,
+}
+
 #[server]
 pub async fn list_threads(search_term: Option<String>) -> ServerFnResult<AppServerListResponse> {
     tracing::debug!(search_term = ?search_term.as_deref(), "list threads");
@@ -165,6 +177,54 @@ pub async fn read_thread(thread_id: String) -> ServerFnResult<AppServerThreadRes
         }
         Err(err) => Err(ServerFnError::new(err)),
     }
+}
+
+#[server]
+pub async fn load_local_image(path: String) -> ServerFnResult<Option<String>> {
+    #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+    {
+        return tokio::task::spawn_blocking(move || read_local_image_data_url(Path::new(&path)))
+            .await
+            .map_err(|error| ServerFnError::new(format!("local image task failed: {error}")));
+    }
+
+    #[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+    {
+        let _ = path;
+        Ok(None)
+    }
+}
+
+fn local_image_mime(path: &str) -> Option<&'static str> {
+    match path.rsplit('.').next()?.to_ascii_lowercase().as_str() {
+        "png" => Some("image/png"),
+        "jpg" | "jpeg" => Some("image/jpeg"),
+        "gif" => Some("image/gif"),
+        "webp" => Some("image/webp"),
+        "avif" => Some("image/avif"),
+        _ => None,
+    }
+}
+
+fn local_image_data_url(path: &str, bytes: &[u8]) -> Option<String> {
+    let mime = local_image_mime(path)?;
+    if bytes.len() as u64 > MAX_LOCAL_IMAGE_BYTES {
+        return None;
+    }
+    Some(format!(
+        "data:{mime};base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    ))
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn read_local_image_data_url(path: &Path) -> Option<String> {
+    let path_string = path.to_str()?;
+    let metadata = std::fs::metadata(path).ok()?;
+    if !metadata.is_file() || metadata.len() > MAX_LOCAL_IMAGE_BYTES {
+        return None;
+    }
+    local_image_data_url(path_string, &std::fs::read(path).ok()?)
 }
 
 #[server]
@@ -318,12 +378,196 @@ pub async fn stream_turn_events(
 }
 
 #[server]
+pub async fn stream_replay_events(
+    name: String,
+    speed: f64,
+) -> ServerFnResult<ServerEvents<AppServerStreamResponse>> {
+    tracing::debug!(name = %name, speed, "stream replay events");
+    Ok(ServerEvents::new(move |mut tx| async move {
+        let events = match load_replay_events(&name) {
+            Ok(events) => events,
+            Err(error) => {
+                let _ = tx
+                    .send(AppServerStreamResponse {
+                        frames: Vec::new(),
+                        closed: true,
+                        error: Some(error),
+                    })
+                    .await;
+                return;
+            }
+        };
+        let speed = normalized_replay_speed(speed);
+        for event in events {
+            let delay_ms = replay_delay_for_speed(event.delay_ms, speed);
+            if delay_ms > 0 {
+                replay_sleep_ms(delay_ms).await;
+            }
+            if !event.frames.is_empty()
+                && tx
+                    .send(AppServerStreamResponse {
+                        frames: event.frames,
+                        closed: false,
+                        error: None,
+                    })
+                    .await
+                    .is_err()
+            {
+                return;
+            }
+        }
+        let _ = tx
+            .send(AppServerStreamResponse {
+                frames: Vec::new(),
+                closed: true,
+                error: None,
+            })
+            .await;
+    }))
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn load_replay_events(name: &str) -> Result<Vec<ReplayStreamEvent>, String> {
+    let path = replay_file_path(name)?;
+    let data = std::fs::read_to_string(&path)
+        .map_err(|err| format!("Could not read replay '{}': {err}", path.display()))?;
+    replay_events_from_jsonl(&data)
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+fn load_replay_events(_name: &str) -> Result<Vec<ReplayStreamEvent>, String> {
+    Ok(Vec::new())
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+fn replay_file_path(name: &str) -> Result<std::path::PathBuf, String> {
+    let name = name.trim();
+    if name.is_empty()
+        || !name
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_')
+    {
+        return Err("Invalid replay name.".to_string());
+    }
+    Ok(std::path::Path::new("replays").join(format!("{name}.jsonl")))
+}
+
+pub(crate) fn replay_events_from_jsonl(data: &str) -> Result<Vec<ReplayStreamEvent>, String> {
+    let mut events = Vec::new();
+    for (index, line) in data.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let value: Value = serde_json::from_str(line)
+            .map_err(|err| format!("Invalid replay JSONL line {}: {err}", index + 1))?;
+        let event = replay_event_from_value(value)
+            .map_err(|err| format!("Invalid replay JSONL line {}: {err}", index + 1))?;
+        if event.delay_ms > 0 || !event.frames.is_empty() {
+            events.push(event);
+        }
+    }
+    Ok(events)
+}
+
+fn replay_event_from_value(value: Value) -> Result<ReplayStreamEvent, String> {
+    let delay_ms = value
+        .get("delayMs")
+        .or_else(|| value.get("delay_ms"))
+        .and_then(Value::as_u64)
+        .unwrap_or_default();
+    let frames = replay_frames_from_value(&value)?;
+    Ok(ReplayStreamEvent { delay_ms, frames })
+}
+
+fn replay_frames_from_value(value: &Value) -> Result<Vec<AppServerPushedFrame>, String> {
+    if let Some(frames) = value.get("frames").and_then(Value::as_array) {
+        return frames.iter().map(replay_frame_from_value).collect();
+    }
+    if let Some(frame) = value.get("frame") {
+        return replay_frame_from_value(frame).map(|frame| vec![frame]);
+    }
+    if value.get("method").and_then(Value::as_str).is_some() {
+        return replay_frame_from_value(value).map(|frame| vec![frame]);
+    }
+    match value.get("event").and_then(Value::as_str) {
+        Some("delay") | Some("comment") => Ok(Vec::new()),
+        Some(other) => Err(format!("unsupported replay event '{other}'")),
+        None => Err("expected method, frame, frames, or event".to_string()),
+    }
+}
+
+fn replay_frame_from_value(value: &Value) -> Result<AppServerPushedFrame, String> {
+    let method = value
+        .get("method")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|method| !method.is_empty())
+        .ok_or_else(|| "frame is missing method".to_string())?;
+    Ok(AppServerPushedFrame {
+        id: value.get("id").and_then(Value::as_i64),
+        method: method.to_string(),
+        params: value.get("params").cloned().unwrap_or(Value::Null),
+    })
+}
+
+pub(crate) fn replay_delay_for_speed(delay_ms: u64, speed: f64) -> u64 {
+    let speed = normalized_replay_speed(speed);
+    ((delay_ms as f64) / speed).round() as u64
+}
+
+fn normalized_replay_speed(speed: f64) -> f64 {
+    if speed.is_finite() && speed > 0.0 {
+        speed
+    } else {
+        1.0
+    }
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn replay_sleep_ms(delay_ms: u64) {
+    tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+async fn replay_sleep_ms(_delay_ms: u64) {}
+
+#[server]
 pub async fn archive_thread(thread_id: String) -> ServerFnResult<AppServerActionResponse> {
     tracing::debug!(thread_id = %thread_id, "archive thread");
     match archive_thread_via_app_server(&thread_id).await {
         Ok(()) => Ok(AppServerActionResponse { error: None }),
         Err(err) => {
             tracing::warn!(thread_id = %thread_id, error = %err, "archive thread failed");
+            Ok(AppServerActionResponse {
+                error: Some(user_facing_error_message(err)),
+            })
+        }
+    }
+}
+
+#[server]
+pub async fn rename_thread(
+    thread_id: String,
+    name: String,
+) -> ServerFnResult<AppServerActionResponse> {
+    let name = name.trim().to_string();
+    if name.is_empty() {
+        return Ok(AppServerActionResponse {
+            error: Some("Conversation title cannot be empty.".to_string()),
+        });
+    }
+    if name.chars().count() > 200 {
+        return Ok(AppServerActionResponse {
+            error: Some("Conversation title is too long.".to_string()),
+        });
+    }
+
+    tracing::debug!(thread_id = %thread_id, name_len = name.len(), "rename thread");
+    match rename_thread_via_app_server(&thread_id, &name).await {
+        Ok(()) => Ok(AppServerActionResponse { error: None }),
+        Err(err) => {
+            tracing::warn!(thread_id = %thread_id, error = %err, "rename thread failed");
             Ok(AppServerActionResponse {
                 error: Some(user_facing_error_message(err)),
             })
@@ -463,6 +707,23 @@ async fn archive_thread_via_app_server(thread_id: &str) -> Result<(), String> {
 async fn archive_thread_via_app_server(_thread_id: &str) -> Result<(), String> {
     tracing::warn!("thread/archive requires the server runtime");
     Err("thread/archive requires the server runtime".to_string())
+}
+
+#[cfg(all(feature = "server", not(target_arch = "wasm32")))]
+async fn rename_thread_via_app_server(thread_id: &str, name: &str) -> Result<(), String> {
+    tracing::debug!(thread_id = %thread_id, name_len = name.len(), "thread/name/set via app-server");
+    let mut client = AppServerClient::connect(&app_server_url()).await?;
+    client
+        .request("thread/name/set", thread_name_set_params(thread_id, name))
+        .await
+        .map(|_| ())
+}
+
+#[cfg(not(all(feature = "server", not(target_arch = "wasm32"))))]
+#[allow(dead_code)]
+async fn rename_thread_via_app_server(_thread_id: &str, _name: &str) -> Result<(), String> {
+    tracing::warn!("thread/name/set requires the server runtime");
+    Err("thread/name/set requires the server runtime".to_string())
 }
 
 #[cfg(all(feature = "server", not(target_arch = "wasm32")))]
@@ -2265,43 +2526,56 @@ fn file_change_entries(changes: &Value) -> Vec<FileChangeEntry> {
     match changes {
         Value::Array(items) => items
             .iter()
-            .map(|change| {
-                let (additions, deletions) = change["diff"]
-                    .as_str()
-                    .map(diff_line_counts)
-                    .unwrap_or_default();
-                FileChangeEntry {
-                    path: text(change, "path"),
-                    change_type: patch_change_type(change),
-                    additions,
-                    deletions,
-                    diff: change["diff"].as_str().map(String::from),
-                }
-            })
+            .map(|change| file_change_entry(text(change, "path"), change))
             .collect(),
         Value::Object(map) => map
             .iter()
-            .map(|(path, change)| {
-                let fallback_additions = change["content"]
-                    .as_str()
-                    .map(str::lines)
-                    .map(Iterator::count)
-                    .unwrap_or(0);
-                let (additions, deletions) = change["diff"]
-                    .as_str()
-                    .map(diff_line_counts)
-                    .unwrap_or((fallback_additions, 0));
-                FileChangeEntry {
-                    path: path.clone(),
-                    change_type: patch_change_type(change),
-                    additions,
-                    deletions,
-                    diff: change["diff"].as_str().map(String::from),
-                }
-            })
+            .map(|(path, change)| file_change_entry(path.clone(), change))
             .collect(),
         _ => Vec::new(),
     }
+}
+
+fn file_change_entry(path: String, change: &Value) -> FileChangeEntry {
+    let change_type = patch_change_type(change);
+    let diff = change["diff"]
+        .as_str()
+        .or_else(|| change["content"].as_str())
+        .map(|value| normalize_file_change_diff(value, &change_type));
+    let (additions, deletions) = diff.as_deref().map(diff_line_counts).unwrap_or_default();
+
+    FileChangeEntry {
+        path,
+        change_type,
+        additions,
+        deletions,
+        diff,
+    }
+}
+
+fn normalize_file_change_diff(value: &str, change_type: &str) -> String {
+    if has_diff_markers(value) || !matches!(change_type, "add" | "delete") {
+        return value.to_string();
+    }
+
+    let prefix = if change_type == "add" { '+' } else { '-' };
+    let mut normalized = value
+        .lines()
+        .map(|line| format!("{prefix}{line}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    if value.ends_with('\n') {
+        normalized.push('\n');
+    }
+    normalized
+}
+
+fn has_diff_markers(value: &str) -> bool {
+    value.lines().any(|line| {
+        line.starts_with("@@")
+            || (line.starts_with('+') && !line.starts_with("+++"))
+            || (line.starts_with('-') && !line.starts_with("---"))
+    })
 }
 
 fn file_change_count(changes: &Value) -> usize {

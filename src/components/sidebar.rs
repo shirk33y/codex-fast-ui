@@ -1,4 +1,5 @@
 use crate::components::popup::use_outside_dismiss;
+use crate::platform;
 use crate::types::{ConversationProject, ConversationSummary};
 use dioxus::html::Key;
 use dioxus::prelude::*;
@@ -31,8 +32,12 @@ pub fn Sidebar(
     on_new_chat: EventHandler<Option<String>>,
     on_select_thread: EventHandler<String>,
     on_archive_thread: EventHandler<String>,
+    on_rename_thread: EventHandler<(String, String)>,
+    on_move_thread: EventHandler<(String, String)>,
     on_search: EventHandler<String>,
     on_retry_list: EventHandler<()>,
+    mobile_open: bool,
+    on_mobile_close: EventHandler<()>,
 ) -> Element {
     #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
     let mut relative_time_now = use_signal(now_seconds);
@@ -62,6 +67,9 @@ pub fn Sidebar(
     let is_searching = !search_query.trim().is_empty();
     let mut collapsed_projects = use_signal(BTreeMap::<String, bool>::new);
     let mut project_pages = use_signal(BTreeMap::<String, usize>::new);
+    let mut dragged_thread_id = use_signal(|| None::<String>);
+    let mut drag_target_project = use_signal(|| None::<String>);
+    let mut drag_target_thread = use_signal(|| None::<String>);
     let collapsed_snapshot = collapsed_projects.read().clone();
     let page_snapshot = project_pages.read().clone();
     let project_rows: Vec<(ConversationProject, bool, usize)> = projects
@@ -78,7 +86,7 @@ pub fn Sidebar(
 
     rsx! {
         aside {
-            class: "{sidebar_class()}",
+            class: "{sidebar_class(mobile_open)}",
             role: "navigation",
             aria_label: "Conversations",
             "data-testid": "sidebar",
@@ -95,11 +103,18 @@ pub fn Sidebar(
             }
             div { class: "relative z-10 px-2.5 pt-3 pb-6",
                 div { class: "mb-3 flex items-center px-2 py-2",
-                    img {
-                        class: "h-auto max-h-12 w-full max-w-[170px] object-contain",
-                        src: CODEY_LOGO_SRC,
-                        alt: "Codey",
-                        "data-testid": "sidebar-logo",
+                    button {
+                        class: "h-auto max-h-12 w-full max-w-[170px] cursor-pointer",
+                        type: "button",
+                        aria_label: "Reload application",
+                        "data-testid": "sidebar-logo-reload",
+                        onclick: move |_| platform::confirm_and_reload("Reload Codex Fast UI?"),
+                        img {
+                            class: "h-auto w-full object-contain",
+                            src: CODEY_LOGO_SRC,
+                            alt: "Codey",
+                            "data-testid": "sidebar-logo",
+                        }
                     }
                 }
                 button {
@@ -111,7 +126,10 @@ pub fn Sidebar(
                     type: "button",
                     aria_label: "New chat",
                     "data-testid": "new-chat-button",
-                    onclick: move |_| on_new_chat.call(None),
+                    onclick: move |_| {
+                        on_new_chat.call(None);
+                        on_mobile_close.call(());
+                    },
                     SidebarIcon { kind: SidebarIconKind::NewChat }
                     span { "New chat" }
                 }
@@ -201,6 +219,35 @@ pub fn Sidebar(
                         on_select_thread,
                         on_new_chat,
                         on_archive_thread,
+                        on_rename_thread,
+                        on_move_thread: move |(thread_id, project_cwd): (String, String)| {
+                            on_move_thread.call((thread_id, project_cwd));
+                            dragged_thread_id.set(None);
+                            drag_target_project.set(None);
+                            drag_target_thread.set(None);
+                        },
+                        dragged_thread_id: dragged_thread_id(),
+                        drag_target_project: drag_target_project(),
+                        drag_target_thread: drag_target_thread(),
+                        on_drag_start: move |thread_id: String| {
+                            dragged_thread_id.set(Some(thread_id));
+                            drag_target_project.set(None);
+                            drag_target_thread.set(None);
+                        },
+                        on_drag_end: move |_| {
+                            dragged_thread_id.set(None);
+                            drag_target_project.set(None);
+                            drag_target_thread.set(None);
+                        },
+                        on_drag_over_project: move |project_cwd: String| {
+                            drag_target_project.set(Some(project_cwd));
+                            drag_target_thread.set(None);
+                        },
+                        on_drag_over_thread: move |thread_id: String| {
+                            drag_target_thread.set(Some(thread_id));
+                            drag_target_project.set(None);
+                        },
+                        on_mobile_close,
                     }
                 }
             }
@@ -208,12 +255,16 @@ pub fn Sidebar(
     }
 }
 
-pub(crate) fn sidebar_class() -> &'static str {
-    "cfu-sidebar-scroll relative isolate hidden h-screen w-[294px] shrink-0 flex-col overflow-y-auto border-r border-sidebar-line bg-sidebar text-sidebar-ink lg:flex"
+pub(crate) fn sidebar_class(mobile_open: bool) -> &'static str {
+    if mobile_open {
+        "cfu-sidebar-scroll fixed inset-y-0 left-0 z-40 flex h-screen w-[294px] shrink-0 flex-col overflow-y-auto border-r border-sidebar-line bg-sidebar text-sidebar-ink lg:relative lg:z-auto"
+    } else {
+        "cfu-sidebar-scroll relative hidden h-screen w-[294px] shrink-0 flex-col overflow-y-auto border-r border-sidebar-line bg-sidebar text-sidebar-ink lg:flex"
+    }
 }
 
 pub(crate) fn sidebar_background_class() -> &'static str {
-    "pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    "pointer-events-none absolute inset-0 z-0 isolate overflow-hidden"
 }
 
 pub(crate) fn sidebar_background_image_class() -> &'static str {
@@ -268,6 +319,16 @@ fn ProjectGroup(
     on_select_thread: EventHandler<String>,
     on_new_chat: EventHandler<Option<String>>,
     on_archive_thread: EventHandler<String>,
+    on_rename_thread: EventHandler<(String, String)>,
+    on_move_thread: EventHandler<(String, String)>,
+    dragged_thread_id: Option<String>,
+    drag_target_project: Option<String>,
+    drag_target_thread: Option<String>,
+    on_drag_start: EventHandler<String>,
+    on_drag_end: EventHandler<()>,
+    on_drag_over_project: EventHandler<String>,
+    on_drag_over_thread: EventHandler<String>,
+    on_mobile_close: EventHandler<()>,
 ) -> Element {
     let thread_window = sidebar_thread_window(
         &project.threads,
@@ -285,9 +346,30 @@ fn ProjectGroup(
     let project_cwd_for_less = project.cwd.clone();
     let project_cwd_attr = project.cwd.clone();
     let project_cwd_attr_less = project.cwd.clone();
+    let project_cwd_for_drag = project.cwd.clone();
+    let project_cwd_for_drop = project.cwd.clone();
+    let dragged_thread_id_for_project_over = dragged_thread_id.clone();
+    let dragged_thread_id_for_project_drop = dragged_thread_id.clone();
+    let is_project_drop_target =
+        dragged_thread_id.is_some() && drag_target_project.as_deref() == Some(project.cwd.as_str());
 
     rsx! {
-        section { class: "mb-5",
+        section {
+            class: "{project_group_class(is_project_drop_target)}",
+            "data-project-cwd": "{project.cwd}",
+            ondragover: move |event| {
+                if dragged_thread_id_for_project_over.is_none() {
+                    return;
+                }
+                event.prevent_default();
+                on_drag_over_project.call(project_cwd_for_drag.clone());
+            },
+            ondrop: move |event| {
+                event.prevent_default();
+                if let Some(thread_id) = dragged_thread_id_for_project_drop.clone() {
+                    on_move_thread.call((thread_id, project_cwd_for_drop.clone()));
+                }
+            },
             div { class: "group/project mb-1 flex h-7 w-full items-center gap-1 text-sm text-sidebar-ink",
                 button {
                     class: "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left hover:text-ink",
@@ -307,12 +389,14 @@ fn ProjectGroup(
                     onclick: move |event| {
                         event.stop_propagation();
                         on_new_chat.call(Some(project_cwd_for_new_chat.clone()));
+                        on_mobile_close.call(());
                     },
                     onkeydown: move |event| {
                         if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
                             event.prevent_default();
                             event.stop_propagation();
                             on_new_chat.call(Some(project_cwd_for_new_chat_key.clone()));
+                            on_mobile_close.call(());
                         }
                     },
                     SidebarIcon { kind: SidebarIconKind::NewChat }
@@ -324,10 +408,18 @@ fn ProjectGroup(
                         ThreadRow {
                             key: "{thread.id}",
                             selected: selected_thread_id.as_ref() == Some(&thread.id),
-                            thread,
+                            is_drop_target: drag_target_thread.as_deref() == Some(thread.id.as_str()),
+                            thread: thread.clone(),
                             current_time,
                             on_select_thread,
                             on_archive_thread,
+                            on_rename_thread,
+                            on_move_thread,
+                            dragged_thread_id: dragged_thread_id.clone(),
+                            on_drag_start,
+                            on_drag_end,
+                            on_drag_over_thread,
+                            on_mobile_close,
                         }
                     }
                 }
@@ -369,6 +461,14 @@ fn ThreadRow(
     current_time: i64,
     on_select_thread: EventHandler<String>,
     on_archive_thread: EventHandler<String>,
+    on_rename_thread: EventHandler<(String, String)>,
+    on_move_thread: EventHandler<(String, String)>,
+    dragged_thread_id: Option<String>,
+    is_drop_target: bool,
+    on_drag_start: EventHandler<String>,
+    on_drag_end: EventHandler<()>,
+    on_drag_over_thread: EventHandler<String>,
+    on_mobile_close: EventHandler<()>,
 ) -> Element {
     let row_class = if selected {
         "group relative h-8 rounded-lg bg-sidebar-active text-sm text-sidebar-ink [container-type:inline-size]"
@@ -379,18 +479,51 @@ fn ThreadRow(
     let age = relative_time_at(thread.updated_at, current_time);
     let active = selected && matches!(thread.status.as_str(), "active" | "running" | "in_progress");
     let thread_id_for_select = thread.id.clone();
+    let thread_id_for_drag = thread.id.clone();
+    let thread_id_for_drag_over = thread.id.clone();
+    let thread_id_for_drop_over = thread.id.clone();
+    let thread_id_for_drop = thread.id.clone();
+    let project_cwd_for_drop = thread.cwd.clone();
+    let dragged_thread_id_for_over = dragged_thread_id.clone();
+    let dragged_thread_id_for_drop = dragged_thread_id.clone();
     let root_id = format!("sidebar-thread-menu-{}", dom_id_suffix(&thread.id));
 
     rsx! {
         div {
-            class: "{row_class}",
+            class: "{thread_row_class(row_class, is_drop_target)}",
+            draggable: true,
+            ondragstart: move |_| on_drag_start.call(thread_id_for_drag.clone()),
+            ondragend: move |_| on_drag_end.call(()),
+            ondragover: move |event| {
+                if dragged_thread_id_for_over.is_none()
+                    || dragged_thread_id_for_over.as_deref()
+                        == Some(thread_id_for_drag_over.as_str())
+                {
+                    return;
+                }
+                event.prevent_default();
+                event.stop_propagation();
+                on_drag_over_thread.call(thread_id_for_drop_over.clone());
+            },
+            ondrop: move |event| {
+                event.prevent_default();
+                event.stop_propagation();
+                if let Some(thread_id) = dragged_thread_id_for_drop.clone() {
+                    if thread_id != thread_id_for_drop {
+                        on_move_thread.call((thread_id, project_cwd_for_drop.clone()));
+                    }
+                }
+            },
             "data-testid": "sidebar-thread-row",
             "data-thread-id": "{thread.id}",
             button {
                 class: "{thread_select_class()}",
                 type: "button",
                 "data-testid": "sidebar-thread-select",
-                onclick: move |_| on_select_thread.call(thread_id_for_select.clone()),
+                onclick: move |_| {
+                    on_select_thread.call(thread_id_for_select.clone());
+                    on_mobile_close.call(());
+                },
                 div { class: "min-w-0 flex-1 truncate pr-1", "{thread.title}" }
                 if active {
                     span { class: "cfu-delayed-spinner size-3 shrink-0 rounded-full border-2 border-sidebar-muted border-t-sidebar-ink animate-spin" }
@@ -403,26 +536,44 @@ fn ThreadRow(
                 }
             }
             div {
-                class: "pointer-events-none absolute right-1 top-1 flex shrink-0 opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100",
+                class: "pointer-events-none absolute right-1 top-1 flex shrink-0 opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 max-lg:pointer-events-auto max-lg:opacity-100",
                 ConversationActionsMenu {
                     root_id,
                     thread_id: thread.id.clone(),
+                    thread_title: thread.title.clone(),
                     trigger_class: "flex size-6 items-center justify-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink".to_string(),
                     trigger_test_id: "sidebar-thread-menu-trigger".to_string(),
                     menu_test_id: "sidebar-thread-menu".to_string(),
                     menu_position_class: "fixed".to_string(),
                     menu_fixed_to_right: true,
                     on_archive_thread,
+                    on_rename_thread,
                 }
             }
         }
     }
 }
 
+pub(crate) fn project_group_class(is_drop_target: bool) -> &'static str {
+    if is_drop_target {
+        "mb-5 rounded-lg outline outline-2 outline-accent/80 outline-offset-2"
+    } else {
+        "mb-5"
+    }
+}
+
+pub(crate) fn thread_row_class(row_class: &'static str, is_drop_target: bool) -> String {
+    if is_drop_target {
+        format!("{row_class} before:absolute before:inset-x-0 before:-top-1 before:h-0.5 before:bg-accent")
+    } else {
+        row_class.to_string()
+    }
+}
+
 pub(crate) fn conversation_actions_menu_class(open: bool, position_class: &str) -> String {
     let display = if open { "block" } else { "hidden" };
     format!(
-        "{position_class} z-50 {display} w-32 rounded-lg border border-sidebar-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40"
+        "{position_class} isolate z-50 {display} w-32 rounded-lg border border-sidebar-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40"
     )
 }
 
@@ -488,23 +639,30 @@ fn conversation_actions_menu_style(_root_id: &str, fixed_to_right: bool) -> Stri
 pub(crate) fn ConversationActionsMenu(
     root_id: String,
     thread_id: String,
+    thread_title: String,
     trigger_class: String,
     trigger_test_id: String,
     menu_test_id: String,
     menu_position_class: String,
     #[props(default = false)] menu_fixed_to_right: bool,
     on_archive_thread: EventHandler<String>,
+    on_rename_thread: EventHandler<(String, String)>,
 ) -> Element {
     let mut menu_open = use_signal(|| false);
     let mut menu_style = use_signal(String::new);
+    let mut rename_open = use_signal(|| false);
+    let mut rename_value = use_signal(|| thread_title.clone());
     let menu_is_open = menu_open();
     let menu_style_value = menu_style.read().clone();
     let thread_id_for_archive = thread_id.clone();
+    let thread_id_for_rename = thread_id.clone();
+    let thread_title_for_rename = thread_title.clone();
     let root_id_for_click = root_id.clone();
     let root_id_for_key = root_id.clone();
     let root_id_for_position_effect = root_id.clone();
     use_outside_dismiss(root_id.clone(), menu_open, move || {
         menu_open.set(false);
+        rename_open.set(false);
     });
     use_effect(move || {
         if !menu_open() || !menu_fixed_to_right {
@@ -531,6 +689,7 @@ pub(crate) fn ConversationActionsMenu(
                     event.stop_propagation();
                     if menu_open() {
                         menu_open.set(false);
+                        rename_open.set(false);
                     } else {
                         menu_style.set(conversation_actions_menu_style(
                             &root_id_for_click,
@@ -543,6 +702,7 @@ pub(crate) fn ConversationActionsMenu(
                     if event.key() == Key::Escape {
                         event.stop_propagation();
                         menu_open.set(false);
+                        rename_open.set(false);
                     } else if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
                         event.prevent_default();
                         event.stop_propagation();
@@ -568,25 +728,85 @@ pub(crate) fn ConversationActionsMenu(
             }
             div {
                     class: "{conversation_actions_menu_class(menu_is_open, menu_position_class.as_str())}",
-                    style: "{menu_style_value}",
+                    style: "background-color: #171717; opacity: 1; {menu_style_value}",
                     role: "menu",
                     "data-testid": "{menu_test_id}",
-                button {
-                    class: "flex h-7 w-full items-center rounded-md px-2 text-left text-xs text-sidebar-ink hover:bg-[#242424]",
-                    type: "button",
-                    role: "menuitem",
-                    onclick: move |event| {
-                        event.stop_propagation();
-                        menu_open.set(false);
-                        on_archive_thread.call(thread_id_for_archive.clone());
-                    },
-                    onkeydown: move |event| {
-                        if event.key() == Key::Escape {
+                if rename_open() {
+                    div { class: "space-y-1 p-1",
+                        input {
+                            class: "h-7 w-full rounded-md border border-sidebar-line bg-panel px-2 text-xs text-sidebar-ink outline-none focus:border-muted",
+                            r#type: "text",
+                            value: "{rename_value}",
+                            aria_label: "Conversation name",
+                            "data-testid": "conversation-rename-input",
+                            oninput: move |event| rename_value.set(event.value()),
+                            onkeydown: move |event| {
+                                if event.key() == Key::Escape {
+                                    event.stop_propagation();
+                                    rename_open.set(false);
+                                    menu_open.set(false);
+                                }
+                            },
+                        }
+                        div { class: "flex justify-end gap-1",
+                            button {
+                                class: "h-6 rounded px-2 text-xs text-muted hover:bg-[#242424] hover:text-sidebar-ink",
+                                type: "button",
+                                onclick: move |_| {
+                                    rename_open.set(false);
+                                    menu_open.set(false);
+                                },
+                                "Cancel"
+                            }
+                            button {
+                                class: "h-6 rounded bg-sidebar-active px-2 text-xs text-sidebar-ink hover:bg-sidebar-hover",
+                                type: "button",
+                                "data-testid": "conversation-rename-save",
+                                onclick: move |event| {
+                                    event.stop_propagation();
+                                    let name = rename_value().trim().to_string();
+                                    if name.is_empty() {
+                                        return;
+                                    }
+                                    rename_open.set(false);
+                                    menu_open.set(false);
+                                    on_rename_thread.call((thread_id_for_rename.clone(), name));
+                                },
+                                "Save"
+                            }
+                        }
+                    }
+                } else {
+                    button {
+                        class: "flex h-7 w-full items-center rounded-md px-2 text-left text-xs text-sidebar-ink hover:bg-[#242424]",
+                        type: "button",
+                        role: "menuitem",
+                        "data-testid": "conversation-rename",
+                        onclick: move |event| {
+                            event.stop_propagation();
+                            rename_value.set(thread_title_for_rename.clone());
+                            rename_open.set(true);
+                        },
+                        "Rename chat"
+                    }
+                    button {
+                        class: "flex h-7 w-full items-center rounded-md px-2 text-left text-xs text-sidebar-ink hover:bg-[#242424]",
+                        type: "button",
+                        role: "menuitem",
+                        "data-testid": "conversation-archive",
+                        onclick: move |event| {
                             event.stop_propagation();
                             menu_open.set(false);
-                        }
-                    },
-                    "Archive chat"
+                            on_archive_thread.call(thread_id_for_archive.clone());
+                        },
+                        onkeydown: move |event| {
+                            if event.key() == Key::Escape {
+                                event.stop_propagation();
+                                menu_open.set(false);
+                            }
+                        },
+                        "Archive chat"
+                    }
                 }
             }
         }

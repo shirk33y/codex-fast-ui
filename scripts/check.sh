@@ -16,3 +16,8 @@ if [[ "${CODEX_FAST_UI_RUN_E2E:-}" == "1" ]]; then
 else
   printf 'skipping browser e2e; set CODEX_FAST_UI_RUN_E2E=1 to run it\n'
 fi
+if [[ "${CODEX_FAST_UI_RUN_VISUAL:-}" == "1" ]]; then
+  scripts/check-visual-snapshots.sh
+else
+  printf 'skipping visual snapshots; set CODEX_FAST_UI_RUN_VISUAL=1 to run them\n'
+fi

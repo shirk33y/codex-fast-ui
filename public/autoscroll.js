@@ -13,6 +13,11 @@
   let lastUserSignature = '';
   let lastThreadId = '';
   let pendingMutationFrame = 0;
+  let scrollRequest = 0;
+  let boundScrollEl = null;
+  let boundScrollButton = null;
+  let boundContentEl = null;
+  let contentResizeObserver = null;
   const scrollPositions = new Map();
 
   const getEl = () => document.getElementById('thread-scroll');
@@ -22,6 +27,10 @@
     el ? [...el.querySelectorAll('[data-user-turn="true"][data-content-search-unit-key]')] : [];
   const getRail = () => document.getElementById('thread-user-navigation-rail');
 
+  function setScrollButtonVisible(button, visible) {
+    if (button) button.style.display = visible ? "flex" : "none";
+  }
+
   function userSignature(messages) {
     const last = messages[messages.length - 1];
     if (!last) return '';
@@ -30,7 +39,7 @@
 
   function bindScrollableOutputs(root = document) {
     const outputs = root.querySelectorAll('[data-autoscroll-output]');
-    [...outputs].slice(0, MAX_SCROLLABLE_OUTPUTS).forEach((el) => {
+    [...outputs].slice(-MAX_SCROLLABLE_OUTPUTS).forEach((el) => {
       if (el.__cfuOutputBound) return;
       el.__cfuOutputBound = true;
       const stick = () => {
@@ -38,14 +47,18 @@
         el.scrollTop = el.scrollHeight;
       };
       new MutationObserver(stick).observe(el, { childList: true, subtree: true, characterData: true });
+      new ResizeObserver(stick).observe(el);
       stick();
     });
   }
 
   function bindMarkdownCode(root = document) {
     const blocks = root.querySelectorAll('.markdown pre');
-    [...blocks].slice(0, MAX_COLLAPSIBLE_CODE_BLOCKS).forEach((pre) => {
-      if (pre.__cfuCodeBound) return;
+    [...blocks].slice(-MAX_COLLAPSIBLE_CODE_BLOCKS).forEach((pre) => {
+      if (pre.__cfuCodeBound) {
+        updateMarkdownCodeSize(pre);
+        return;
+      }
       pre.__cfuCodeBound = true;
       requestAnimationFrame(() => {
         const language = pre.getAttribute('lang') || pre.querySelector('code')?.className?.match(/language-([^\s]+)/)?.[1] || '';
@@ -89,32 +102,49 @@
           }
         });
         wrap.appendChild(copyButton);
-
-        const lineHeight = parseFloat(getComputedStyle(pre).lineHeight) || 20;
-        const maxHeight = lineHeight * 12;
-        if (pre.scrollHeight <= maxHeight + 4) return;
-
-        pre.classList.add('cfu-code-collapsed');
-        pre.style.maxHeight = `${maxHeight}px`;
-        pre.scrollTop = pre.scrollHeight;
-
-        const button = document.createElement('button');
-        button.className = 'cfu-code-expand';
-        button.type = 'button';
-        button.setAttribute('aria-label', 'Expand code block');
-        button.innerHTML =
-          '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z"/></svg>';
-        button.addEventListener('click', () => {
-          const expanded = pre.classList.toggle('cfu-code-full');
-          pre.classList.toggle('cfu-code-collapsed', !expanded);
-          pre.style.maxHeight = expanded ? 'none' : `${maxHeight}px`;
-          button.classList.toggle('is-open', expanded);
-          button.setAttribute('aria-label', expanded ? 'Collapse code block' : 'Expand code block');
-          pre.scrollTop = expanded ? 0 : pre.scrollHeight;
-        });
-        wrap.appendChild(button);
+        updateMarkdownCodeSize(pre);
       });
     });
+  }
+
+  function updateMarkdownCodeSize(pre) {
+    const lineHeight = parseFloat(getComputedStyle(pre).lineHeight) || 20;
+    const headerHeight = parseFloat(getComputedStyle(pre).paddingTop) || 0;
+    const maxHeight = headerHeight + lineHeight * 6;
+    const expandedHeight = headerHeight + lineHeight * 16;
+    const isActive = pre.closest('[data-live-turn="true"]') !== null;
+    if (!isActive && pre.__cfuCodeWasActive) {
+      pre.classList.remove('cfu-code-full');
+      pre.classList.add('cfu-code-collapsed');
+    }
+    pre.__cfuCodeWasActive = isActive;
+    pre.__cfuCodeMaxHeight = maxHeight;
+    pre.__cfuCodeExpandedHeight = expandedHeight;
+    if (pre.scrollHeight <= maxHeight + 4) return;
+
+    pre.classList.add('cfu-code-collapsed');
+    if (!pre.classList.contains('cfu-code-full')) {
+      pre.style.maxHeight = `${maxHeight}px`;
+    }
+    if (isActive) pre.scrollTop = pre.scrollHeight;
+    if (pre.__cfuCodeExpandButton) return;
+
+    const button = document.createElement('button');
+    button.className = 'cfu-code-expand';
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Expand code block');
+    button.innerHTML =
+      '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z"/></svg>';
+    button.addEventListener('click', () => {
+      const expanded = pre.classList.toggle('cfu-code-full');
+      pre.classList.toggle('cfu-code-collapsed', !expanded);
+      pre.style.maxHeight = expanded ? `${pre.__cfuCodeExpandedHeight}px` : `${pre.__cfuCodeMaxHeight}px`;
+      button.classList.toggle('is-open', expanded);
+      button.setAttribute('aria-label', expanded ? 'Collapse code block' : 'Expand code block');
+      pre.scrollTop = pre.scrollHeight;
+    });
+    pre.parentElement.appendChild(button);
+    pre.__cfuCodeExpandButton = button;
   }
 
   function bindDynamicBlocks(root = document) {
@@ -122,13 +152,23 @@
     bindMarkdownCode(root);
   }
 
+  function bindContentResizeObserver(el) {
+    const content = el.querySelector('[data-testid="conversation-content"]');
+    if (!content || content === boundContentEl) return;
+    contentResizeObserver?.disconnect();
+    boundContentEl = content;
+    contentResizeObserver = new ResizeObserver(() => scheduleMutationWork(el));
+    contentResizeObserver.observe(content);
+  }
+
   function scheduleMutationWork(el) {
+    if (el !== getEl()) return;
     if (pendingMutationFrame) return;
     pendingMutationFrame = requestAnimationFrame(() => {
       pendingMutationFrame = 0;
+      bindDynamicBlocks(el);
       anchorSubmittedUser();
       if (!window.__cfuUserScrolled) hardScrollBottom(el);
-      bindDynamicBlocks(el);
       updateUserNavigationRail();
     });
   }
@@ -225,11 +265,12 @@
 
   function hardScrollBottom(el = getEl()) {
     if (!el) return;
+    const request = ++scrollRequest;
     const apply = () => {
+      if (request !== scrollRequest || el !== getEl()) return;
       el.scrollTop = el.scrollHeight;
       window.__cfuUserScrolled = false;
-      const btn = getBtn();
-      if (btn) btn.style.display = 'none';
+      setScrollButtonVisible(getBtn(), false);
     };
     apply();
     requestAnimationFrame(() => {
@@ -252,8 +293,7 @@
       requestAnimationFrame(() => {
         last.scrollIntoView({ block: 'start', behavior: 'auto' });
         window.__cfuUserScrolled = false;
-        const btn = getBtn();
-        if (btn) btn.style.display = 'none';
+        setScrollButtonVisible(getBtn(), false);
       });
       pendingUserAnchor = false;
     }
@@ -266,6 +306,7 @@
     if (!el) return;
     const threadId = el.dataset.threadId || '';
     if (threadId !== lastThreadId) {
+      scrollRequest += 1;
       if (lastThreadId) scrollPositions.set(lastThreadId, el.scrollTop);
       lastThreadId = threadId;
       pendingUserAnchor = false;
@@ -274,30 +315,52 @@
     }
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < THRESHOLD;
     window.__cfuUserScrolled = !atBottom;
+    if (!atBottom) scrollRequest += 1;
     if (threadId) scrollPositions.set(threadId, el.scrollTop);
-    if (btn) btn.style.display = atBottom ? 'none' : 'flex';
+    setScrollButtonVisible(btn, !atBottom);
     updateUserNavigationRail();
+  }
+
+  function bindScrollButton(el) {
+    const btn = getBtn();
+    if (!btn) return;
+    if (btn.__cfuBound) {
+      boundScrollButton = btn;
+      return;
+    }
+    btn.__cfuBound = true;
+    boundScrollButton = btn;
+    btn.addEventListener('click', () => hardScrollBottom(el));
   }
 
   function bind() {
     const el = getEl();
-    if (!el || el.__cfuBound) return;
-    el.__cfuBound = true;
-    el.addEventListener('scroll', update, { passive: true });
+    if (!el) return;
+    const firstBind = !el.__cfuBound;
+    if (firstBind) {
+      el.__cfuBound = true;
+      boundScrollEl = el;
+      el.addEventListener('scroll', update, { passive: true });
 
-    // Stick to bottom on content changes unless user scrolled up.
-    const mo = new MutationObserver(() => {
-      scheduleMutationWork(el);
-    });
-    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-thread-id'] });
-
-    const btn = getBtn();
-    if (btn) {
-      btn.addEventListener('click', () => {
-        hardScrollBottom(el);
+      // Stick to bottom on content changes unless user scrolled up.
+      const mo = new MutationObserver((mutations) => {
+        const threadChanged = mutations.some(
+          (mutation) => mutation.type === 'attributes' && mutation.attributeName === 'data-thread-id'
+        );
+        if (threadChanged) update();
+        bindContentResizeObserver(el);
+        scheduleMutationWork(el);
+      });
+      mo.observe(el, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-thread-id', 'data-live-turn', 'data-full-output'],
       });
     }
-    if (!window.__cfuUserScrolled) hardScrollBottom(el);
+    bindScrollButton(el);
+    bindContentResizeObserver(el);
+    if (firstBind && !window.__cfuUserScrolled) hardScrollBottom(el);
     update();
     anchorSubmittedUser();
     bindDynamicBlocks(el);
@@ -307,41 +370,20 @@
   // Initial bind + re-check after Dioxus hydration.
   bind();
   document.addEventListener('DOMContentLoaded', bind);
-  // Dioxus re-renders the tree; retry binding a few times early on.
-  let tries = 0;
-  const iv = setInterval(() => {
-    bind();
-    bindDynamicBlocks();
-    anchorSubmittedUser();
-    updateUserNavigationRail();
-    if (++tries > 10) clearInterval(iv);
-  }, 300);
-})();
+  // Dioxus can replace either the scroll container or the composer after hydration.
+  // Keep the bindings attached to the current nodes instead of relying on a short retry window.
+  new MutationObserver(() => {
+    const el = getEl();
+    const btn = getBtn();
+    if (el !== boundScrollEl || (btn && btn !== boundScrollButton)) bind();
+  }).observe(document.documentElement, { childList: true, subtree: true });
 
-// Public API callable from anywhere (e.g. after prompt send).
-window.cfuScrollToBottom = () => {
-  const el = document.getElementById('thread-scroll');
-  if (!el) {
-    window.__cfuUserScrolled = false;
-    return;
-  }
-  const apply = () => {
-    el.scrollTop = el.scrollHeight;
-    window.__cfuUserScrolled = false;
-    const btn = document.getElementById('scroll-to-bottom');
-    if (btn) btn.style.display = 'none';
+  // Public API called from Rust/WASM. Keep it inside this closure so it cannot
+  // lose access to the scrolling helpers during a later render.
+  window.cfuScrollToBottom = () => hardScrollBottom();
+  window.cfuScrollUserToTop = () => {
+    const messages = getUserMessages();
+    const last = messages[messages.length - 1];
+    if (last) last.scrollIntoView({ block: 'start', behavior: 'auto' });
   };
-  apply();
-  requestAnimationFrame(() => {
-    apply();
-    requestAnimationFrame(apply);
-  });
-  setTimeout(apply, 80);
-  setTimeout(apply, 220);
-};
-
-window.cfuScrollUserToTop = () => {
-  const msgs = document.querySelectorAll('[data-role="user"]');
-  const last = msgs[msgs.length - 1];
-  if (last) last.scrollIntoView({ block: 'start', behavior: 'auto' });
-};
+})();

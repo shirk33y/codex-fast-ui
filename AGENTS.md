@@ -94,6 +94,14 @@
   `dx serve --profile wasm-profiling --debug-symbols true --keep-names`, which
   keeps Rust/WASM function names in traces without changing the normal
   `scripts/dev.sh` flow.
+- `.agents/scripts/0138-thread-switch-perf-repro.py` is the repeatable
+  long-thread profiler. It uses an isolated `dx bundle` plus server (not `dx
+  serve`) with `--debug-symbols true --keep-names`; the dev server can report
+  ready before the browser has mounted WASM and gives a false timeout.
+- `cargo xtask e2e` fingerprints bundle inputs and rebuilds only when stale;
+  normal unchanged runs reuse the bundle. `--no-build` deliberately skips that
+  safeguard, so use it only after an explicit build or when debugging a known
+  bundle. `--clean` forces a full fresh bundle.
 - `scripts/dev.sh` uses `target/dx-dev` for the interactive Dioxus target dir.
   Dioxus appends its own `dx/` segment under `CARGO_TARGET_DIR`, so do not set
   the default to `target/dx`; that creates confusing `target/dx/dx/...` paths.
@@ -125,6 +133,13 @@
   diagnostic. If backend logs show spaced events but the DOM only changes after
   completion, instrument the browser path from `events.recv()` to signal update
   to render/yield/repaint before changing protocol shape.
+- If spaced server frames reach the browser but DOM changes only at completion,
+  record frame methods and whether they changed the local snapshot before
+  changing transport or render scheduling. `item/started` and `item/updated`
+  must mark the enclosing turn active before incremental deltas reach
+  `ensure_incremental_live_turn`; otherwise deltas are discarded as closed.
+  `e2e_live_terminal_autoscroll` requires the latest terminal line before the
+  final assistant message, compact output follow, and final conversation bottom.
 - Treat `tests/e2e_chromiumoxide_live_submit.rs` as the regression boundary
   for "prompt submitted but response appears only after refresh". It should
   cover New chat, switching chats and prompting, popup/menu behavior,
@@ -137,11 +152,50 @@
   compiled/server instance or otherwise avoid per-test Dioxus target dirs; port
   isolation alone isolates HTTP/fake app-server state, not build/cache
   contention.
+- `cargo xtask e2e` holds `target/dx-test/chromiumoxide-e2e.lock`. It then calls
+  `scripts/stop-stale-e2e.sh`, which stops only orphaned E2E bundle servers and
+  browser caches. A second E2E run fails fast; wait for the active run.
+- Chromium profiles are disposable cache, not evidence: harnesses place them in
+  `target/dx-test/chromiumoxide-profiles/` and remove them at shutdown. For
+  legacy profiles accidentally saved under E2E artifacts, run
+  `scripts/clean-e2e-profiles.sh`; it preserves logs, DOM dumps, and failure
+  screenshots.
+- `cargo xtask e2e` builds a fast incremental dev bundle for functional and
+  visual checks. Use `cargo xtask e2e --release` for production-like bundle,
+  size, or performance verification; it intentionally costs substantially more
+  due to release optimisation and LTO.
 - Prefer running that Rust E2E over ad hoc `agent-browser` commands for
   repeatable conversation checks. Keep it quiet: full fake-server, UI, and
   browser logs belong in
   `.agents/artifacts/0153-chromiumoxide-live-submit-rust-test/`; stdout should
   stay to pass/fail status and failure artifact paths.
+- Geometry E2E must assert both viewport bounds and browser hit-testing with
+  `elementFromPoint()` at the target centre or menu edges. A valid bounding box
+  alone does not catch an overlay/stacking-context clip. Cover mobile controls,
+  select options, long unbroken bubbles, and sidebar popup edges this way.
+- The mobile E2E must cover hamburger open, backdrop close, then hamburger
+  reopen. Block E2E must cover code, diff, and terminal compact 6-line state,
+  16-line expansion, and bottom scrolling. Thread-switch autoscroll needs an
+  actually overflowing history and must assert bottom immediately after switch.
+- Visual E2E baselines are committed as flat `screenshots/<scenario>-desktop.png`,
+  `-tablet.png`, and `-mobile.png`. `e2e_visual_baselines` overwrites those
+  deterministic candidates. A committed screenshot is accepted baseline: do
+  not re-analyse it unless regeneration changes it. Before opening any changed
+  image, run `scripts/visual-diff.py BASELINE CANDIDATE --out screenshots/<case>`
+  and read its JSON report: no change needs no review, `likely-color-only` gets
+  metrics/mask review first, and only `layout-or-content-risk` needs candidate
+  plus pixel-diff inspection. Delete temporary `-diff`/`-mask` files before
+  staging unless they are intentional documentation. Visual capture must inject
+  a no-motion stylesheet before interaction and screenshotting, normalize the
+  known near-neutral Chromium subpixel-text fringe through `visual-diff.py`, and reserve
+  the dynamic sidebar status slot so spinner frames cannot create timing-only
+  baseline changes;
+  `scripts/check-visual-snapshots.sh` rejects unstaged changes, and
+  `scripts/install-hooks.sh` enables it in pre-commit.
+- `public/js-errors.js` must load before browser helpers. E2E assertions check
+  its uncaught-error/unhandled-rejection registry, and tests must invoke every
+  public browser helper that WASM calls so a `ReferenceError` cannot be hidden
+  at the JS/WASM boundary.
 - Repo-owned browser E2E now belongs in Rust tests plus the fake app-server
   under `scripts/e2e/`; use `agent-browser` only for one-off diagnostics.
 - The fake app-server for live E2E must read prompt text from

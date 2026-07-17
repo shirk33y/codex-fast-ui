@@ -6,8 +6,8 @@ use super::{
     context_chart_style, context_percent, drag_overlay_class, effort_label, effort_select_options,
     estimate_context_usage, file_data_url, filter_select_options, filter_select_options_excluding,
     image_mime_for_name, model_request_value, model_select_options, normalize_prompt_text,
-    recent_select_options, select_empty_state_label, select_option_class, selected_effort_label,
-    selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
+    recent_select_options, select_empty_state_label, select_option_class, select_popup_class,
+    selected_effort_label, selected_model_placeholder, AttachmentDraft, ContextUsage, SelectChoice,
 };
 use crate::components::shell::StopTurnAction;
 use crate::types::{ModelSummary, ThreadItem, Turn, UserInput};
@@ -47,6 +47,15 @@ fn context_chart_does_not_force_low_usage_sliver() {
     assert!(style.contains("--color-context-used) 0.00deg"));
     assert!(style.contains("--color-context-track) 0.00deg 360deg"));
     assert!(!style.contains("28"));
+}
+
+#[test]
+fn select_popup_centers_on_mobile_without_changing_desktop_alignment() {
+    let popup = select_popup_class(true);
+
+    assert!(popup.contains("right-0"));
+    assert!(popup.contains("max-sm:left-1/2"));
+    assert!(popup.contains("max-sm:-translate-x-1/2"));
 }
 
 #[test]

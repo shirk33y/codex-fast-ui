@@ -1,9 +1,9 @@
 use super::{
     conversation_actions_menu_class, conversation_actions_menu_root_class,
-    conversation_actions_menu_style, group_projects, project_label, relative_time_at,
-    show_more_label, sidebar_background_class, sidebar_background_image_class, sidebar_class,
-    sidebar_thread_window, thread_select_class, CODEY_LOGO_SRC, MAX_VISIBLE_THREADS_PER_PROJECT,
-    SIDEBAR_BACKGROUND_SRC,
+    conversation_actions_menu_style, group_projects, project_group_class, project_label,
+    relative_time_at, show_more_label, sidebar_background_class, sidebar_background_image_class,
+    sidebar_class, sidebar_thread_window, thread_row_class, thread_select_class, CODEY_LOGO_SRC,
+    MAX_VISIBLE_THREADS_PER_PROJECT, SIDEBAR_BACKGROUND_SRC,
 };
 use crate::types::ConversationSummary;
 
@@ -40,13 +40,32 @@ fn sidebar_logo_uses_public_asset_path() {
 #[test]
 fn sidebar_background_uses_smoked_glass_asset_layer() {
     assert_eq!(SIDEBAR_BACKGROUND_SRC, "/sidebar-smoked-glass-bg.jpg");
-    assert!(sidebar_class().contains("isolate"));
-    assert!(sidebar_class().contains("bg-sidebar"));
+    assert!(!sidebar_class(false).contains("isolate"));
+    assert!(sidebar_class(false).contains("bg-sidebar"));
     assert!(sidebar_background_class().contains("absolute inset-0"));
+    assert!(sidebar_background_class().contains("isolate"));
     assert!(!sidebar_background_class().contains("sticky"));
     assert!(sidebar_background_image_class().contains("opacity-35"));
     assert!(sidebar_background_image_class().contains("blur-xl"));
     assert!(sidebar_background_image_class().contains("saturate-125"));
+}
+
+#[test]
+fn mobile_sidebar_uses_a_fixed_visible_drawer() {
+    let class = sidebar_class(true);
+
+    assert!(class.contains("fixed"));
+    assert!(class.contains("z-40"));
+    assert!(class.contains("flex"));
+    assert!(!class.contains("hidden"));
+}
+
+#[test]
+fn project_drag_targets_have_a_distinct_project_or_insertion_indicator() {
+    assert!(project_group_class(true).contains("outline-accent"));
+    assert!(!project_group_class(false).contains("outline-accent"));
+    assert!(thread_row_class("relative", true).contains("before:bg-accent"));
+    assert!(!thread_row_class("relative", false).contains("before:bg-accent"));
 }
 
 #[test]
@@ -83,6 +102,7 @@ fn conversation_actions_menu_is_positioned_from_trigger_root() {
     assert!(menu_class.contains("w-32"));
     assert!(menu_class.contains("text-xs"));
     assert!(menu_class.contains("block"));
+    assert!(menu_class.contains("isolate"));
     assert_eq!(
         conversation_actions_menu_style("missing-root", false),
         String::new()

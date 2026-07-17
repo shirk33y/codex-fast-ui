@@ -66,3 +66,38 @@ async fn e2e_live_partial_before_final() -> TestResult<()> {
     let harness = start_harness("chromiumoxide-live-partial-before-final")?;
     e2e_chromiumoxide_flow::run_live_partial_before_final(&harness).await
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "browser e2e; run explicitly"]
+async fn e2e_live_terminal_autoscroll() -> TestResult<()> {
+    let harness = start_harness("chromiumoxide-live-terminal-autoscroll")?;
+    e2e_chromiumoxide_flow::run_live_terminal_autoscroll(&harness).await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "browser e2e; run explicitly"]
+async fn e2e_file_change_diff_preview() -> TestResult<()> {
+    let harness = start_harness("chromiumoxide-file-change-diff-preview")?;
+    e2e_chromiumoxide_flow::run_file_change_diff_preview(&harness).await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "browser e2e; run explicitly"]
+async fn e2e_visual_baselines() -> TestResult<()> {
+    let harness = start_harness("chromiumoxide-visual-baselines")?;
+    e2e_chromiumoxide_flow::run_visual_baselines(&harness).await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "browser e2e; run explicitly"]
+async fn e2e_mobile_navigation_and_thread_actions() -> TestResult<()> {
+    let harness = start_harness("chromiumoxide-mobile-navigation-and-thread-actions")?;
+    e2e_chromiumoxide_flow::run_mobile_navigation_and_thread_actions(&harness).await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "browser e2e; run explicitly"]
+async fn e2e_thread_project_drag_targets() -> TestResult<()> {
+    let harness = start_harness("chromiumoxide-thread-project-drag-targets")?;
+    e2e_chromiumoxide_flow::run_thread_project_drag_targets(&harness).await
+}

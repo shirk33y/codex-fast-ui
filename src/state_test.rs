@@ -199,6 +199,30 @@ fn patch_apply_end_becomes_human_file_change_label() {
 }
 
 #[test]
+fn patch_apply_end_counts_diff_additions_and_deletions() {
+    let item = map_event_to_item(
+        "patch_apply_end",
+        &json!({
+            "turn_id": "turn-1",
+            "changes": {
+                "/repo/src/lib.rs": {
+                    "type": "update",
+                    "diff": "--- a/src/lib.rs\n+++ b/src/lib.rs\n-old\n+new\n+extra"
+                }
+            }
+        }),
+    );
+
+    assert!(matches!(
+        item,
+        Some(ThreadItem::FileChange { entries, .. })
+            if entries.len() == 1
+                && entries[0].additions == 2
+                && entries[0].deletions == 1
+    ));
+}
+
+#[test]
 fn apply_patch_custom_tool_call_is_hidden() {
     let item = map_payload_to_item(&json!({
         "type": "custom_tool_call",

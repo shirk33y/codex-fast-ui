@@ -14,6 +14,19 @@ pub fn copy_text(text: String) {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+pub fn confirm_and_reload(message: &str) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    if window.confirm_with_message(message).unwrap_or(false) {
+        let _ = window.location().reload();
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn confirm_and_reload(_message: &str) {}
+
 #[cfg(not(target_arch = "wasm32"))]
 fn copy_text_impl(text: String) -> Result<(), String> {
     let mut clipboard = Clipboard::new().map_err(|err| err.to_string())?;
@@ -77,32 +90,6 @@ pub fn focus_element_by_id_deferred(id: String) {
 
 #[cfg(target_arch = "wasm32")]
 pub async fn yield_to_browser_render() {
-    use wasm_bindgen::{closure::Closure, JsCast, JsValue};
-
-    let Some(window) = web_sys::window() else {
-        gloo_timers::future::TimeoutFuture::new(0).await;
-        return;
-    };
-
-    let window_for_request = window.clone();
-    let promise = js_sys::Promise::new(&mut |resolve, _reject| {
-        let resolve_on_frame = resolve.clone();
-        let callback = Closure::once_into_js(move |_timestamp: f64| {
-            let _ = resolve_on_frame.call0(&JsValue::NULL);
-        });
-        let function = callback.unchecked_ref::<js_sys::Function>();
-        if window_for_request
-            .request_animation_frame(function)
-            .is_err()
-        {
-            let _ = resolve.call0(&JsValue::NULL);
-        }
-    });
-
-    if wasm_bindgen_futures::JsFuture::from(promise).await.is_ok() {
-        return;
-    }
-
     gloo_timers::future::TimeoutFuture::new(0).await;
 }
 

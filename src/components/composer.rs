@@ -753,9 +753,9 @@ pub fn ComposerPopupSelect(
 
 fn select_popup_class(searchable: bool) -> &'static str {
     if searchable {
-        "absolute bottom-7 right-0 z-50 w-56 select-none rounded-lg border border-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40"
+        "absolute bottom-7 right-0 z-50 w-56 select-none rounded-lg border border-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40 max-sm:left-1/2 max-sm:right-auto max-sm:-translate-x-1/2"
     } else {
-        "absolute bottom-7 right-0 z-50 min-w-full w-max select-none rounded-lg border border-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40"
+        "absolute bottom-7 right-0 z-50 min-w-full w-max select-none rounded-lg border border-line bg-[#171717] p-1 text-xs shadow-2xl shadow-black/40 max-sm:left-1/2 max-sm:right-auto max-sm:-translate-x-1/2"
     }
 }
 

@@ -1,5 +1,5 @@
-use std::fs;
 use std::time::{Duration, Instant};
+use std::{fs, path::PathBuf};
 
 use chromiumoxide::browser::Browser;
 use chromiumoxide::cdp::browser_protocol::dom::SetFileInputFilesParams;
@@ -16,16 +16,24 @@ use serde_json::json;
 use tokio::time::{sleep, timeout};
 
 use crate::e2e_chromiumoxide_support::{
-    assert_fake_log_contains_all, assert_fake_log_count_exactly, assert_js_true,
-    check_live_submit_partial_before_final, check_plain_select, check_searchable_select,
-    check_sidebar_thread_menu, click_thread_row, eval_void, open_browser,
-    remember_models_for_recent_select, run_browser_script, submit_prompt_text, wait_for_body_text,
-    wait_for_initial_content, wait_for_selected_thread, wait_until_body_not_contains, Harness,
+    assert_clickable_elements_in_viewport, assert_fake_log_contains_all,
+    assert_fake_log_count_exactly, assert_js_true, check_live_submit_partial_before_final,
+    check_plain_select, check_searchable_select, check_sidebar_thread_menu, click_thread_row,
+    eval_void, normalize_visual_snapshots, open_browser, open_browser_with_viewport,
+    open_mobile_browser, remember_models_for_recent_select, run_browser_script, submit_prompt_text,
+    wait_fake_log_contains_all, wait_for_body_text, wait_for_initial_content,
+    wait_for_selected_thread, wait_until_body_not_contains, write_visual_snapshot, Harness,
     TestResult, ALPHA_THREAD_ID,
 };
 
 async fn open_ready_page(harness: &Harness) -> TestResult<(Browser, Page)> {
     let (browser, page) = open_browser(harness).await?;
+    wait_for_initial_content(&page, harness).await?;
+    Ok((browser, page))
+}
+
+async fn open_ready_mobile_page(harness: &Harness) -> TestResult<(Browser, Page)> {
+    let (browser, page) = open_mobile_browser(harness).await?;
     wait_for_initial_content(&page, harness).await?;
     Ok((browser, page))
 }
@@ -37,6 +45,7 @@ async fn close_case(
     label: &str,
 ) -> TestResult<()> {
     let _ = browser.close().await;
+    let _ = browser.wait().await;
     result?;
     eprintln!(
         "[chromiumoxide] {label} {:.2}s",
@@ -62,8 +71,8 @@ pub(crate) async fn run_composer_and_sidebar_controls(harness: &Harness) -> Test
         check_searchable_select(&page, harness, "Model").await?;
         check_plain_select(&page, harness, "Effort").await?;
         check_sidebar_thread_menu(&page, harness).await?;
-        assert_js_true(&page, harness, "sidebar initially limits long project rows",
-            "document.querySelectorAll('[data-testid=\"sidebar-thread-row\"]').length === 5").await?;
+        assert_js_true(&page, harness, "sidebar initially limits rows within the long project",
+            "(() => { const alpha=document.querySelector('[data-thread-id=\"thread-alpha-e2e\"]'); const project=alpha?.closest('[data-project-cwd]'); return Boolean(project && project.querySelectorAll('[data-testid=\"sidebar-thread-row\"]').length === 5 && document.querySelector('[data-testid=\"sidebar-show-more\"]')); })()").await?;
         assert_js_true(&page, harness, "hidden sidebar thread is not rendered before show more",
             "!document.querySelector('[data-thread-id=\"thread-extra-e2e-6\"]')").await?;
         run_browser_script(&page, harness, "show more sidebar rows",
@@ -78,6 +87,394 @@ pub(crate) async fn run_composer_and_sidebar_controls(harness: &Harness) -> Test
     }.await;
 
     close_case(browser, result, started, "composer/sidebar case").await
+}
+
+pub(crate) async fn run_mobile_navigation_and_thread_actions(harness: &Harness) -> TestResult<()> {
+    let started = Instant::now();
+    let (browser, page) = open_ready_mobile_page(harness).await?;
+
+    let result = async {
+        assert_js_true(
+            &page,
+            harness,
+            "mobile viewport and drawer trigger render",
+            "window.innerWidth <= 390 && document.querySelector('[data-testid=\"mobile-sidebar-toggle\"]') && getComputedStyle(document.querySelector('[data-testid=\"sidebar\"]')).display === 'none'",
+        )
+        .await?;
+        assert_clickable_elements_in_viewport(
+            &page,
+            harness,
+            "mobile header and composer controls stay clickable in the viewport",
+            "[data-testid=\"mobile-sidebar-toggle\"], [data-testid=\"header-thread-menu-trigger\"], [data-testid=\"composer-prompt\"], [data-testid=\"composer-send-button\"]",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "mobile document has no horizontal overflow",
+            "document.documentElement.scrollWidth <= window.innerWidth",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "open mobile sidebar",
+            "document.querySelector('[data-testid=\"mobile-sidebar-toggle\"]')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "mobile sidebar opens as a drawer",
+            "(() => { const sidebar=document.querySelector('[data-testid=\"sidebar\"]'); const backdrop=document.querySelector('[data-testid=\"mobile-sidebar-backdrop\"]'); if (!sidebar || !backdrop || getComputedStyle(sidebar).display === 'none') return false; const sidebarRect=sidebar.getBoundingClientRect(); const backdropRect=backdrop.getBoundingClientRect(); return sidebarRect.left === 0 && sidebarRect.right <= window.innerWidth && sidebarRect.height === window.innerHeight && backdropRect.width === window.innerWidth && backdropRect.height === window.innerHeight; })()",
+        )
+        .await?;
+        assert_clickable_elements_in_viewport(
+            &page,
+            harness,
+            "opened hamburger stays above the drawer backdrop",
+            "[data-testid=\"mobile-sidebar-toggle\"]",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "close mobile sidebar through backdrop before reopen",
+            "document.querySelector('[data-testid=\"mobile-sidebar-backdrop\"]')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "hamburger drawer closes through backdrop",
+            "getComputedStyle(document.querySelector('[data-testid=\"sidebar\"]')).display === 'none'",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "reopen mobile sidebar through hamburger",
+            "document.querySelector('[data-testid=\"mobile-sidebar-toggle\"]')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "hamburger reopens drawer after close",
+            "getComputedStyle(document.querySelector('[data-testid=\"sidebar\"]')).display !== 'none'",
+        )
+        .await?;
+        click_thread_row(&page, &harness.artifact_dir, "thread-loading-e2e").await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "loading mobile thread keeps header controls",
+            "(() => { const spinner=document.querySelector('[data-testid=\"thread-loading-spinner\"]'); const header=document.querySelector('[data-testid=\"thread-header-bar\"]'); return Boolean(spinner && header?.textContent.includes('Loading thread') && document.querySelector('[data-testid=\"mobile-sidebar-toggle\"]') && document.querySelector('[data-testid=\"header-thread-menu-trigger\"]')); })()",
+            1,
+        )
+        .await?;
+        assert_clickable_elements_in_viewport(
+            &page,
+            harness,
+            "loading mobile thread header controls stay clickable",
+            "[data-testid=\"mobile-sidebar-toggle\"], [data-testid=\"header-thread-menu-trigger\"]",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "open loading thread actions menu",
+            "document.querySelector('[data-testid=\"header-thread-menu-trigger\"]')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "loading thread exposes rename action",
+            "!!document.querySelector('[data-testid=\"header-thread-menu\"] [data-testid=\"conversation-rename\"]')",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "reopen mobile sidebar after loading thread",
+            "document.querySelector('[data-testid=\"mobile-sidebar-toggle\"]')?.click();",
+        )
+        .await?;
+        click_thread_row(&page, &harness.artifact_dir, "thread-beta-e2e").await?;
+        wait_for_selected_thread(&page, &harness.artifact_dir, "thread-beta-e2e", 10).await?;
+        assert_js_true(
+            &page,
+            harness,
+            "mobile sidebar closes after thread navigation",
+            "getComputedStyle(document.querySelector('[data-testid=\"sidebar\"]')).display === 'none'",
+        )
+        .await?;
+        let long_mobile_prompt = format!("https://example.test/{}", "a".repeat(800));
+        submit_prompt_text(&page, &long_mobile_prompt).await?;
+        wait_for_body_text(
+            &page,
+            &harness.artifact_dir,
+            &long_mobile_prompt,
+            10,
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "long mobile user bubble stays inside the conversation viewport",
+            "(() => { const scroll=document.querySelector('[data-testid=\"conversation-scroll\"]'); const bubble=[...document.querySelectorAll('[data-testid=\"user-message-bubble\"]')].at(-1); if (!scroll || !bubble) return false; const scrollBox=scroll.getBoundingClientRect(); const bubbleBox=bubble.getBoundingClientRect(); return bubble.scrollWidth <= bubble.clientWidth && bubbleBox.left >= scrollBox.left && bubbleBox.right <= scrollBox.right; })()",
+        )
+        .await?;
+
+        select_mobile_option(&page, harness, "Model", "E2E Coder").await?;
+        assert_js_true(
+            &page,
+            harness,
+            "mobile model selection is reflected",
+            "document.querySelector('button[aria-label=\"Model\"]')?.textContent.includes('E2E Coder')",
+        )
+        .await?;
+        select_mobile_option(&page, harness, "Effort", "High").await?;
+        assert_js_true(
+            &page,
+            harness,
+            "mobile effort selection is reflected",
+            "document.querySelector('button[aria-label=\"Effort\"]')?.textContent.includes('High')",
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "header actions belong to the selected mobile thread",
+            "!!document.getElementById('header-thread-menu-thread-beta-e2e')",
+            5,
+        )
+        .await?;
+
+        run_browser_script(
+            &page,
+            harness,
+            "open header rename menu",
+            "document.querySelector('[data-testid=\"header-thread-menu-trigger\"]')?.click();",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "open mobile rename input",
+            "document.querySelector('[data-testid=\"header-thread-menu\"] [data-testid=\"conversation-rename\"]')?.click();",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "rename mobile thread",
+            "const input=document.querySelector('[data-testid=\"conversation-rename-input\"]'); if (!input) throw new Error('missing rename input'); input.value='Mobile renamed thread'; input.dispatchEvent(new Event('input', { bubbles:true })); document.querySelector('[data-testid=\"conversation-rename-save\"]')?.click();",
+        )
+        .await?;
+        wait_fake_log_contains_all(
+            harness,
+            "mobile rename request",
+            &["thread/name/set", "thread-beta-e2e", "Mobile renamed thread"],
+        )
+        .await?;
+        wait_for_body_text(
+            &page,
+            &harness.artifact_dir,
+            "Mobile renamed thread",
+            10,
+        )
+        .await?;
+
+        run_browser_script(
+            &page,
+            harness,
+            "reopen mobile sidebar for renamed row",
+            "document.querySelector('[data-testid=\"mobile-sidebar-toggle\"]')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "renamed title appears in mobile sidebar",
+            "[...document.querySelectorAll('[data-testid=\"sidebar-thread-row\"]')].some((row) => row.textContent.includes('Mobile renamed thread'))",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "decline logo reload confirmation",
+            "window.__cfuConfirmCalls=0; window.confirm=() => { window.__cfuConfirmCalls += 1; return false; }; document.querySelector('[data-testid=\"sidebar-logo-reload\"]')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "logo uses native confirmation before reload",
+            "window.__cfuConfirmCalls === 1",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "close mobile sidebar through backdrop",
+            "document.querySelector('[data-testid=\"mobile-sidebar-backdrop\"]')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "mobile sidebar backdrop closes drawer",
+            "getComputedStyle(document.querySelector('[data-testid=\"sidebar\"]')).display === 'none'",
+        )
+        .await?;
+        Ok(())
+    }
+    .await;
+
+    close_case(browser, result, started, "mobile navigation/actions case").await
+}
+
+pub(crate) async fn run_thread_project_drag_targets(harness: &Harness) -> TestResult<()> {
+    let started = Instant::now();
+    let (browser, page) = open_ready_page(harness).await?;
+
+    let result = async {
+        drag_thread_start(&page, harness, "thread-alpha-e2e").await?;
+        run_browser_script(
+            &page,
+            harness,
+            "hover project header drag target",
+            "const target=document.querySelector('[data-project-cwd=\"/workspace/jisp\"]'); if (!target) throw new Error('missing jisp target'); target.dispatchEvent(new DragEvent('dragover', { bubbles:true, cancelable:true, dataTransfer:new DataTransfer() }));",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "project header highlights as a drop target",
+            "document.querySelector('[data-project-cwd=\"/workspace/jisp\"]')?.className.includes('outline-accent')",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "drop thread on project header",
+            "const target=document.querySelector('[data-project-cwd=\"/workspace/jisp\"]'); target.dispatchEvent(new DragEvent('drop', { bubbles:true, cancelable:true, dataTransfer:new DataTransfer() }));",
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "thread moves to project header target",
+            "document.querySelector('[data-thread-id=\"thread-alpha-e2e\"]')?.closest('[data-project-cwd]')?.getAttribute('data-project-cwd') === '/workspace/jisp'",
+            5,
+        )
+        .await?;
+
+        drag_thread_start(&page, harness, "thread-beta-e2e").await?;
+        run_browser_script(
+            &page,
+            harness,
+            "hover thread insertion drag target",
+            "const target=document.querySelector('[data-thread-id=\"thread-extra-e2e-0\"]'); if (!target) throw new Error('missing thread insertion target'); target.dispatchEvent(new DragEvent('dragover', { bubbles:true, cancelable:true, dataTransfer:new DataTransfer() }));",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "thread row shows insertion indicator",
+            "document.querySelector('[data-thread-id=\"thread-extra-e2e-0\"]')?.className.includes('before:bg-accent')",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "drop thread on insertion target",
+            "const target=document.querySelector('[data-thread-id=\"thread-extra-e2e-0\"]'); target.dispatchEvent(new DragEvent('drop', { bubbles:true, cancelable:true, dataTransfer:new DataTransfer() }));",
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "thread moves to insertion target project",
+            "document.querySelector('[data-thread-id=\"thread-beta-e2e\"]')?.closest('[data-project-cwd]')?.getAttribute('data-project-cwd') !== '/workspace/jisp'",
+            5,
+        )
+        .await?;
+
+        eval_void(&page, "location.reload()") .await?;
+        wait_for_initial_content(&page, harness).await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "project moves persist after reload",
+            "document.querySelector('[data-thread-id=\"thread-alpha-e2e\"]')?.closest('[data-project-cwd]')?.getAttribute('data-project-cwd') === '/workspace/jisp' && document.querySelector('[data-thread-id=\"thread-beta-e2e\"]')?.closest('[data-project-cwd]')?.getAttribute('data-project-cwd') !== '/workspace/jisp'",
+            5,
+        )
+        .await?;
+        Ok(())
+    }
+    .await;
+
+    close_case(browser, result, started, "thread project drag targets case").await
+}
+
+async fn drag_thread_start(page: &Page, harness: &Harness, thread_id: &str) -> TestResult<()> {
+    let thread_id_json = serde_json::to_string(thread_id)?;
+    let script = format!(
+        "const id={thread_id_json}; const source=document.querySelector(`[data-thread-id=\"${{id}}\"]`); if (!source) throw new Error('missing drag source: '+id); source.dispatchEvent(new DragEvent('dragstart', {{ bubbles:true, cancelable:true, dataTransfer:new DataTransfer() }}));"
+    );
+    run_browser_script(
+        page,
+        harness,
+        &format!("start drag for {thread_id}"),
+        &script,
+    )
+    .await?;
+    sleep(Duration::from_millis(150)).await;
+    Ok(())
+}
+
+async fn select_mobile_option(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+    option_label: &str,
+) -> TestResult<()> {
+    let label_json = serde_json::to_string(label)?;
+    let option_json = serde_json::to_string(option_label)?;
+    let script = format!(
+        "const label={label_json}; const trigger=document.querySelector(`button[aria-label=\"${{label}}\"]`); if (!trigger) throw new Error('missing select trigger: '+label); trigger.click();"
+    );
+    run_browser_script(
+        page,
+        harness,
+        &format!("open mobile {label} select"),
+        &script,
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        &format!("mobile {label} popup and target option stay clickable in viewport"),
+        &format!(
+            "(() => {{ const popup=document.querySelector('[data-testid=\"composer-popup-select\"]'); const option=[...document.querySelectorAll('[data-testid=\"composer-select-option\"]')].find((item) => item.textContent.trim() === {option_json}); if (!popup || !option) return false; const popupRect=popup.getBoundingClientRect(); const optionRect=option.getBoundingClientRect(); const topElement=document.elementFromPoint(optionRect.left + optionRect.width / 2, optionRect.top + optionRect.height / 2); return popupRect.left >= 0 && popupRect.right <= window.innerWidth && popupRect.top >= 0 && popupRect.bottom <= window.innerHeight && optionRect.left >= 0 && optionRect.right <= window.innerWidth && optionRect.top >= 0 && optionRect.bottom <= window.innerHeight && Boolean(topElement && (topElement === option || option.contains(topElement))); }})"
+        ),
+    )
+    .await?;
+    let select_script = format!(
+        "const label={option_json}; const option=[...document.querySelectorAll('[data-testid=\"composer-select-option\"]')].find((item) => item.textContent.trim() === label); if (!option) throw new Error('missing option: '+label); option.click();"
+    );
+    run_browser_script(
+        page,
+        harness,
+        &format!("select mobile {option_label}"),
+        &select_script,
+    )
+    .await?;
+    sleep(Duration::from_millis(150)).await;
+    Ok(())
 }
 
 async fn check_markdown_copy_controls(page: &Page, harness: &Harness) -> TestResult<()> {
@@ -184,6 +581,54 @@ async fn check_markdown_copy_controls(page: &Page, harness: &Harness) -> TestRes
         })()",
     )
     .await?;
+    wait_for_js_true(
+        page,
+        harness,
+        "long markdown code block has a six-line fade toggle",
+        "(() => { \
+            const pre=document.querySelector('.cfu-code-wrap pre'); \
+            const button=document.querySelector('.cfu-code-expand'); \
+            if (!pre || !button) return false; \
+            const maxHeight=parseFloat(pre.style.maxHeight || '0'); \
+            return pre.scrollHeight > pre.clientHeight && maxHeight > 0 \
+              && button.offsetWidth === pre.parentElement.clientWidth && button.offsetHeight >= 32; \
+        })()",
+        5,
+    )
+    .await?;
+    run_browser_script(
+        page,
+        harness,
+        "expand markdown code block to sixteen lines",
+        "const pre=document.querySelector('.cfu-code-wrap pre'); const button=document.querySelector('.cfu-code-expand'); if (!pre || !button) throw new Error('missing code expand control'); window.__cfuCodeCompactHeight=parseFloat(pre.style.maxHeight); button.click();",
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        "markdown code block expands to sixteen lines",
+        "(() => { \
+            const pre=document.querySelector('.cfu-code-wrap pre'); \
+            const lineHeight=parseFloat(getComputedStyle(pre).lineHeight); \
+            return pre?.classList.contains('cfu-code-full') \
+              && parseFloat(pre.style.maxHeight) >= window.__cfuCodeCompactHeight + lineHeight * 9; \
+        })()",
+    )
+    .await?;
+    run_browser_script(
+        page,
+        harness,
+        "scroll expanded markdown code block to its bottom",
+        "const pre=document.querySelector('.cfu-code-wrap pre'); if (!pre) throw new Error('missing code block'); pre.scrollTop=pre.scrollHeight; pre.dispatchEvent(new Event('scroll'));",
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        "expanded markdown code block accepts bottom scroll",
+        "(() => { const pre=document.querySelector('.cfu-code-wrap pre'); return Boolean(pre && pre.scrollHeight > pre.clientHeight && pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 2); })()",
+    )
+    .await?;
     sleep(Duration::from_millis(2100)).await;
     assert_js_true(
         page,
@@ -275,6 +720,13 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
             return Err(format!("expected multi-file chooser, got {:?}", chooser.mode).into());
         }
         set_file_input_files(&page, vec![picked_file, picked_two_file]).await?;
+        assert_js_true(
+            &page,
+            harness,
+            "native file chooser keeps both selected browser files",
+            "(() => { const input=document.querySelector('[data-testid=\"composer-file-input\"]'); const names=[...(input?.files || [])].map((file) => file.name); return names.length === 2 && names.includes('picked.png') && names.includes('picked-two.jpg'); })()",
+        )
+        .await?;
         wait_for_js_true(
             &page,
             harness,
@@ -769,9 +1221,131 @@ pub(crate) async fn run_thread_switching_and_autoscroll(harness: &Harness) -> Te
         click_thread_row(&page, &harness.artifact_dir, ALPHA_THREAD_ID).await?;
         wait_for_selected_thread(&page, &harness.artifact_dir, ALPHA_THREAD_ID, 10).await?;
         wait_for_body_text(&page, &harness.artifact_dir, "Alpha history assistant line 33", 30).await?;
-        sleep(Duration::from_millis(1000)).await;
-        assert_js_true(&page, harness, "switching to a long chat scrolls to bottom",
-            "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()").await
+        assert_js_true(
+            &page,
+            harness,
+            "long thread switches directly to its bottom",
+            "(() => { const el=document.getElementById('thread-scroll'); return Boolean(el && el.scrollHeight > el.clientHeight + 300 && el.scrollHeight - el.scrollTop - el.clientHeight < 16); })()",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "cache alpha user scroll before switching away",
+            "const el=document.getElementById('thread-scroll'); if (!el) throw new Error('missing conversation scroll'); el.scrollTop=0; el.dispatchEvent(new Event('scroll'));",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "scroll-to-bottom appears after a user scroll",
+            "(() => { const button=document.querySelector('[data-testid=\"scroll-to-bottom\"]'); return Boolean(button && getComputedStyle(button).display !== 'none'); })()",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "rerender while scroll-to-bottom is visible",
+            "document.querySelector('button[aria-label=\"Model\"]')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "scroll-to-bottom survives an unrelated Dioxus rerender",
+            "(() => { const button=document.querySelector('[data-testid=\"scroll-to-bottom\"]'); return Boolean(button && getComputedStyle(button).display !== 'none'); })()",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "close rerender probe model menu",
+            "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));",
+        )
+        .await?;
+        click_thread_row(&page, &harness.artifact_dir, "thread-beta-e2e").await?;
+        wait_for_selected_thread(&page, &harness.artifact_dir, "thread-beta-e2e", 10).await?;
+        run_browser_script(
+            &page,
+            harness,
+            "queue beta bottom scroll before restoring alpha",
+            "window.cfuScrollToBottom();",
+        )
+        .await?;
+        click_thread_row(&page, &harness.artifact_dir, ALPHA_THREAD_ID).await?;
+        wait_for_selected_thread(&page, &harness.artifact_dir, ALPHA_THREAD_ID, 10).await?;
+        sleep(Duration::from_millis(300)).await;
+        assert_js_true(
+            &page,
+            harness,
+            "thread restore ignores a stale delayed bottom scroll",
+            "(() => { const el=document.getElementById('thread-scroll'); return Boolean(el && el.scrollTop < 16); })()",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "completed work uses a compact activity label",
+            "(() => { const summary=document.querySelector('[data-testid=\"turn-work-activity\"] article > details > summary span.min-w-0.flex-1'); return summary?.textContent.trim() === 'Ran command'; })()",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "open compact completed terminal block",
+            "const output=document.querySelector('[data-testid=\"command-output\"]'); const details=output?.closest('details'); if (!output || !details) throw new Error('missing terminal output'); details.querySelector('summary')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "completed terminal stays compact at six lines",
+            "(() => { const output=document.querySelector('[data-testid=\"command-output\"]'); const lineHeight=parseFloat(getComputedStyle(output).lineHeight) || 20; return Boolean(output && output.dataset.fullOutput === 'false' && output.scrollHeight > output.clientHeight && output.clientHeight <= lineHeight * 6 + 16); })()",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "expand completed terminal block",
+            "const button=document.querySelector('[data-testid=\"command-output-expand\"]'); if (!button) throw new Error('missing terminal expander'); button.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "expanded terminal exposes sixteen scrollable lines",
+            "(() => { const output=document.querySelector('[data-testid=\"command-output\"]'); const lineHeight=parseFloat(getComputedStyle(output).lineHeight) || 20; return Boolean(output && output.dataset.fullOutput === 'true' && output.scrollHeight > output.clientHeight && output.clientHeight > lineHeight * 6 && output.clientHeight <= lineHeight * 16 + 16); })()",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "scroll expanded terminal block to its bottom",
+            "const output=document.querySelector('[data-testid=\"command-output\"]'); if (!output) throw new Error('missing terminal output'); output.scrollTop=output.scrollHeight; output.dispatchEvent(new Event('scroll'));",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "expanded terminal accepts bottom scroll",
+            "(() => { const output=document.querySelector('[data-testid=\"command-output\"]'); return Boolean(output && output.scrollTop + output.clientHeight >= output.scrollHeight - 2); })()",
+        )
+        .await?;
+        run_browser_script(&page, harness, "manual scroll cancels queued bottom scroll",
+            "const el=document.getElementById('thread-scroll'); if (!el) throw new Error('missing conversation scroll'); window.cfuScrollToBottom(); el.scrollTop=0; el.dispatchEvent(new Event('scroll')); ").await?;
+        sleep(Duration::from_millis(300)).await;
+        assert_js_true(&page, harness, "scroll-down button persists after a manual scroll",
+            "(() => { const button=document.querySelector('[data-testid=\"scroll-to-bottom\"]'); return button && !button.hidden && getComputedStyle(button).display !== 'none' && button.getBoundingClientRect().height > 0; })()").await?;
+        run_browser_script(&page, harness, "public scroll helpers stay callable after hydration",
+            "if (typeof window.cfuScrollUserToTop !== 'function' || typeof window.cfuScrollToBottom !== 'function') throw new Error('missing public scroll helper'); window.cfuScrollUserToTop(); window.cfuScrollToBottom();").await?;
+        wait_for_js_true(&page, harness, "public scroll helper reaches bottom and hides its control",
+            "(() => { const el=document.getElementById('thread-scroll'); const button=document.querySelector('[data-testid=\"scroll-to-bottom\"]'); return Boolean(el && button && getComputedStyle(button).display === 'none' && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16); })()", 5).await?;
+        run_browser_script(&page, harness, "scroll history away again for button click",
+            "const el=document.getElementById('thread-scroll'); if (!el) throw new Error('missing conversation scroll'); el.scrollTop=0; el.dispatchEvent(new Event('scroll'));").await?;
+        run_browser_script(&page, harness, "click scroll-down button",
+            "const button=document.querySelector('[data-testid=\"scroll-to-bottom\"]'); if (!button || getComputedStyle(button).display === 'none') throw new Error('missing visible scroll-down button'); button.click();").await?;
+        wait_for_js_true(&page, harness, "scroll-down button reaches bottom and hides",
+            "(() => { const el=document.getElementById('thread-scroll'); const button=document.querySelector('[data-testid=\"scroll-to-bottom\"]'); return Boolean(el && button && getComputedStyle(button).display === 'none' && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16); })()", 5).await
     }.await;
 
     close_case(browser, result, started, "thread-switching case").await
@@ -814,8 +1388,455 @@ pub(crate) async fn run_switch_during_generation(harness: &Harness) -> TestResul
 pub(crate) async fn run_live_partial_before_final(harness: &Harness) -> TestResult<()> {
     let started = Instant::now();
     let (browser, page) = open_ready_page(harness).await?;
-    let result = check_live_submit_partial_before_final(&page, harness).await;
+    let result = async {
+        check_live_submit_partial_before_final(&page, harness).await?;
+        assert_js_true(&page, harness, "completed live turn remains at bottom",
+            "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()").await
+    }.await;
     close_case(browser, result, started, "live-partial-before-final case").await
+}
+
+pub(crate) async fn run_live_terminal_autoscroll(harness: &Harness) -> TestResult<()> {
+    let started = Instant::now();
+    let (browser, page) = open_ready_page(harness).await?;
+    let result = async {
+        run_browser_script(
+            &page,
+            harness,
+            "record live terminal DOM mutations",
+            "window.__cfuTerminalTrace=[]; const record=() => { const body=document.body.textContent || ''; const outputs=[...document.querySelectorAll('[data-testid=\"command-output\"]')].map((node) => { const style=getComputedStyle(node); return { text:node.textContent.slice(-160), lines:node.textContent.split('\\n').length, top:node.scrollTop, height:node.scrollHeight, client:node.clientHeight, rect:node.getBoundingClientRect().height, lineHeight:style.lineHeight, maxHeight:style.maxHeight, whiteSpace:style.whiteSpace, bound:Boolean(node.__cfuOutputBound) }; }); window.__cfuTerminalTrace.push({ time:Math.round(performance.now()), outputs, hasLatest:outputs.some((output) => output.text.includes('TERMINAL_AUTOSCROLL_LINE_19')), hasFinal:body.includes('TERMINAL_AUTOSCROLL_E2E_ASSISTANT_VISIBLE') }); if (window.__cfuTerminalTrace.length > 80) window.__cfuTerminalTrace.shift(); }; new MutationObserver(record).observe(document.documentElement, { childList:true, subtree:true, characterData:true, attributes:true }); record();",
+        )
+        .await?;
+        submit_prompt_text(&page, "terminal autoscroll e2e prompt").await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "active terminal reaches the latest streamed line before completion",
+            "(() => { const output=[...document.querySelectorAll('[data-testid=\"command-output\"]')].find((node) => node.textContent.includes('TERMINAL_AUTOSCROLL_LINE_19')); return Boolean(output && !document.body.textContent.includes('TERMINAL_AUTOSCROLL_E2E_ASSISTANT_VISIBLE')); })()",
+            30,
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "active terminal is compact and follows streamed output to bottom",
+            "(() => { const output=[...document.querySelectorAll('[data-testid=\"command-output\"]')].find((node) => node.textContent.includes('TERMINAL_AUTOSCROLL_LINE_19')); if (!output) return false; const lineHeight=parseFloat(getComputedStyle(output).lineHeight) || 20; return output.closest('details')?.open && output.dataset.fullOutput === 'false' && output.scrollHeight > output.clientHeight && output.clientHeight <= lineHeight * 6 + 16 && output.scrollTop + output.clientHeight >= output.scrollHeight - 2; })()",
+            5,
+        )
+        .await?;
+        wait_for_body_text(
+            &page,
+            &harness.artifact_dir,
+            "TERMINAL_AUTOSCROLL_E2E_ASSISTANT_VISIBLE",
+            30,
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "terminal turn completion keeps conversation at bottom",
+            "(() => { const el=document.getElementById('thread-scroll'); return Boolean(el && el.scrollHeight - el.scrollTop - el.clientHeight < 16); })()",
+        )
+        .await
+    }
+    .await;
+    close_case(browser, result, started, "live-terminal-autoscroll case").await
+}
+
+pub(crate) async fn run_file_change_diff_preview(harness: &Harness) -> TestResult<()> {
+    let started = Instant::now();
+    let (browser, page) = open_ready_page(harness).await?;
+    let result = async {
+        submit_prompt_text(&page, "file change diff e2e prompt").await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "live file change diff appears",
+            "document.querySelector('[data-testid=\"file-change-diff-body\"]')",
+            30,
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "active plain created diff is colored, counted, and compact",
+            "(() => { \
+                const body=document.querySelector('[data-testid=\"file-change-diff-body\"]'); \
+                const block=body?.parentElement?.parentElement; \
+                const additions=[...(block?.firstElementChild?.querySelectorAll('span') || [])] \
+                    .map((node) => node.textContent.trim()) \
+                    .find((text) => /^\\+\\d+$/.test(text)); \
+                const line=[...(body ? body.children : [])].find((row) => row.classList.contains('border-[#42d98b]')); \
+                if (!body || !additions || !line) return false; \
+                const lineHeight=parseFloat(getComputedStyle(body).lineHeight) || 20; \
+                return body.dataset.fullOutput === 'false' \
+                    && body.scrollHeight > body.clientHeight \
+                    && body.scrollTop + body.clientHeight >= body.scrollHeight - 2 \
+                    && body.clientHeight <= lineHeight * 6 + 16 \
+                    && Number(additions.slice(1)) > 0 \
+                    && line.lastElementChild?.textContent.trim().startsWith('+'); \
+            })()",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "file diff cards keep a visual gap",
+            "(() => { \
+                const bodies=[...document.querySelectorAll('[data-testid=\"file-change-diff-body\"]')]; \
+                const cards=bodies.map((body) => body.parentElement?.parentElement); \
+                if (cards.length !== 2 || cards.some((card) => !card)) return false; \
+                const [first, second]=cards.map((card) => card.getBoundingClientRect()); \
+                return second.top - first.bottom >= 7; \
+            })()",
+        )
+        .await?;
+        wait_for_body_text(
+            &page,
+            &harness.artifact_dir,
+            "FILE_CHANGE_DIFF_E2E_ASSISTANT_VISIBLE",
+            30,
+        )
+        .await?;
+        wait_for_js_true(
+            &page,
+            harness,
+            "completed file change collapses",
+            "(() => { const details=document.querySelector('[data-testid=\"file-change-diff-body\"]')?.closest('details'); return Boolean(details && !details.open); })()",
+            30,
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "open completed file change",
+            "const details=document.querySelector('[data-testid=\"file-change-diff-body\"]')?.closest('details'); if (!details) throw new Error('missing completed file change'); details.querySelector('summary')?.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "completed diff stays at six lines until expanded",
+            "(() => { const body=document.querySelector('[data-testid=\"file-change-diff-body\"]'); return Boolean(body && body.scrollHeight > body.clientHeight && getComputedStyle(body).overflowY === 'auto'); })()",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "expand completed file change",
+            "const button=document.querySelector('[data-testid=\"file-change-diff-expand\"]'); if (!button) throw new Error('missing file diff expander'); button.click();",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "expanded diff exposes sixteen scrollable lines",
+            "(() => { \
+                const body=document.querySelector('[data-testid=\"file-change-diff-body\"]'); \
+                if (!body) return false; \
+                const lineHeight=parseFloat(getComputedStyle(body).lineHeight) || 20; \
+                return body.scrollHeight > body.clientHeight \
+                    && body.clientHeight > lineHeight * 6 \
+                    && body.clientHeight <= lineHeight * 16 + 16 \
+                    && getComputedStyle(body).overflowY === 'auto'; \
+            })()",
+        )
+        .await?;
+        run_browser_script(
+            &page,
+            harness,
+            "scroll expanded diff to its bottom",
+            "const body=document.querySelector('[data-testid=\"file-change-diff-body\"]'); if (!body) throw new Error('missing diff body'); body.scrollTop=body.scrollHeight; body.dispatchEvent(new Event('scroll'));",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "expanded diff accepts bottom scroll",
+            "(() => { const body=document.querySelector('[data-testid=\"file-change-diff-body\"]'); return Boolean(body && body.scrollTop + body.clientHeight >= body.scrollHeight - 2); })()",
+        )
+        .await
+    }
+    .await;
+    close_case(browser, result, started, "file-change-diff-preview case").await
+}
+
+pub(crate) async fn run_visual_baselines(harness: &Harness) -> TestResult<()> {
+    let started = Instant::now();
+    let snapshot_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("screenshots");
+
+    for (index, case_name) in VISUAL_CASES.into_iter().enumerate() {
+        let isolated_harness = if index == 0 {
+            None
+        } else {
+            Some(Harness::start(&format!(
+                "chromiumoxide-visual-{case_name}"
+            ))?)
+        };
+        let case_harness = isolated_harness.as_ref().unwrap_or(harness);
+        seed_visual_case(case_harness, case_name).await?;
+        for (viewport_name, width, height, mobile) in VISUAL_VIEWPORTS {
+            capture_visual_case(
+                case_harness,
+                &snapshot_root,
+                case_name,
+                viewport_name,
+                width,
+                height,
+                mobile,
+            )
+            .await?;
+        }
+    }
+    normalize_visual_snapshots(&snapshot_root)?;
+
+    eprintln!(
+        "[chromiumoxide] visual baselines {:.2}s",
+        started.elapsed().as_secs_f64()
+    );
+    Ok(())
+}
+
+const VISUAL_CASES: [&str; 11] = [
+    "composer-sidebar",
+    "attachments",
+    "existing-thread",
+    "new-chat",
+    "thread-autoscroll",
+    "switch-during-generation",
+    "live-partial",
+    "terminal-autoscroll",
+    "file-change-preview",
+    "mobile-navigation",
+    "project-drag-targets",
+];
+
+const VISUAL_VIEWPORTS: [(&str, u32, u32, bool); 3] = [
+    ("desktop", 1440, 900, false),
+    ("tablet", 834, 1112, false),
+    ("mobile", 390, 844, true),
+];
+
+async fn seed_visual_case(harness: &Harness, case_name: &str) -> TestResult<()> {
+    match case_name {
+        "composer-sidebar" => run_composer_and_sidebar_controls(harness).await,
+        "attachments" => run_composer_attachments_upload_and_drop(harness).await,
+        "existing-thread" => run_existing_thread_submit(harness).await,
+        "new-chat" => run_new_chat_submit_and_append(harness).await,
+        "thread-autoscroll" => run_thread_switching_and_autoscroll(harness).await,
+        "switch-during-generation" => run_switch_during_generation(harness).await,
+        "live-partial" => run_live_partial_before_final(harness).await,
+        "terminal-autoscroll" => run_live_terminal_autoscroll(harness).await,
+        "file-change-preview" => run_file_change_diff_preview(harness).await,
+        "mobile-navigation" => run_mobile_navigation_and_thread_actions(harness).await,
+        "project-drag-targets" => run_thread_project_drag_targets(harness).await,
+        _ => Err(format!("unknown visual case: {case_name}").into()),
+    }
+}
+
+async fn capture_visual_case(
+    harness: &Harness,
+    snapshot_root: &std::path::Path,
+    case_name: &str,
+    viewport_name: &str,
+    width: u32,
+    height: u32,
+    mobile: bool,
+) -> TestResult<()> {
+    let (mut browser, page) = open_browser_with_viewport(harness, width, height, mobile).await?;
+    let result = async {
+        wait_for_visual_page(&page, harness).await?;
+        run_browser_script(
+            &page,
+            harness,
+            "freeze visual motion",
+            "const id='cfu-visual-freeze-motion'; let style=document.getElementById(id); if (!style) { style=document.createElement('style'); style.id=id; style.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-testid=\"sidebar-thread-select\"]>[data-testid=\"sidebar-thread-relative-time\"],[data-testid=\"sidebar-thread-select\"]>.cfu-delayed-spinner{visibility:hidden!important;width:2rem!important;height:.75rem!important;border-color:transparent!important}'; document.head.append(style); } document.documentElement.dataset.cfuVisualCapture='true';",
+        )
+        .await?;
+        assert_js_true(
+            &page,
+            harness,
+            "visual motion freeze disables spinner animation",
+            "(() => { const probe=document.createElement('div'); probe.className='animate-spin'; document.body.append(probe); const frozen=getComputedStyle(probe).animationName === 'none'; probe.remove(); return frozen; })()",
+        )
+        .await?;
+        prepare_visual_case(&page, harness, case_name, mobile).await?;
+        assert_js_true(
+            &page,
+            harness,
+            &format!("{case_name} {viewport_name} has no browser errors"),
+            "true",
+        )
+        .await?;
+        write_visual_snapshot(
+            &page,
+            &snapshot_root.join(format!("{case_name}-{viewport_name}.png")),
+        )
+        .await
+    }
+    .await;
+    let _ = browser.close().await;
+    let _ = browser.wait().await;
+    result
+}
+
+async fn wait_for_visual_page(page: &Page, harness: &Harness) -> TestResult<()> {
+    wait_for_body_text(page, &harness.artifact_dir, "Alpha long scroll", 120).await?;
+    wait_for_js_true(
+        page,
+        harness,
+        "visual sidebar background loads before capture",
+        "(() => { const image=document.querySelector('[data-testid=\"sidebar\"] img[src*=\"sidebar-smoked-glass-bg\"]'); return Boolean(image?.complete && image.naturalWidth > 0); })()",
+        30,
+    )
+    .await?;
+    wait_for_js_true(
+        page,
+        harness,
+        "visual page beta thread mounts",
+        "!!document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]')",
+        120,
+    )
+    .await?;
+    assert_js_true(
+        page,
+        harness,
+        "visual page composer mounts",
+        "document.querySelector('[data-testid=\"composer-prompt\"]')",
+    )
+    .await
+}
+
+async fn prepare_visual_case(
+    page: &Page,
+    harness: &Harness,
+    case_name: &str,
+    mobile: bool,
+) -> TestResult<()> {
+    match case_name {
+        "composer-sidebar" => Ok(()),
+        "attachments" => {
+            wait_for_body_text(
+                page,
+                &harness.artifact_dir,
+                "LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE",
+                30,
+            )
+            .await
+        }
+        "existing-thread" => {
+            click_thread_row(page, &harness.artifact_dir, "thread-beta-e2e").await?;
+            wait_for_body_text(
+                page,
+                &harness.artifact_dir,
+                "EXISTING_THREAD_PROMPT_VISIBLE",
+                30,
+            )
+            .await
+        }
+        "new-chat" => {
+            click_thread_row(page, &harness.artifact_dir, "thread-new-e2e").await?;
+            wait_for_body_text(
+                page,
+                &harness.artifact_dir,
+                "NEW_CHAT_SECOND_APPEND_VISIBLE",
+                30,
+            )
+            .await
+        }
+        "thread-autoscroll" => {
+            eval_void(
+                page,
+                "const el=document.getElementById('thread-scroll'); if (el) el.scrollTop=el.scrollHeight; true;",
+            )
+            .await
+        }
+        "switch-during-generation" => {
+            wait_for_body_text(
+                page,
+                &harness.artifact_dir,
+                "SWITCH_DURING_GENERATION_VISIBLE",
+                30,
+            )
+            .await
+        }
+        "live-partial" => {
+            wait_for_body_text(
+                page,
+                &harness.artifact_dir,
+                "LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE",
+                30,
+            )
+            .await
+        }
+        "terminal-autoscroll" => {
+            wait_for_body_text(
+                page,
+                &harness.artifact_dir,
+                "TERMINAL_AUTOSCROLL_E2E_ASSISTANT_VISIBLE",
+                30,
+            )
+            .await?;
+            run_browser_script(
+                page,
+                harness,
+                "open visual terminal",
+                "const output=document.querySelector('[data-testid=\"command-output\"]'); const terminal=output?.closest('details'); const work=terminal?.parentElement?.closest('details'); if (!terminal) throw new Error('missing visual terminal'); if (work && !work.open) work.querySelector(':scope > summary')?.click(); if (!terminal.open) terminal.querySelector(':scope > summary')?.click();",
+            )
+            .await
+        }
+        "file-change-preview" => {
+            wait_for_body_text(
+                page,
+                &harness.artifact_dir,
+                "FILE_CHANGE_DIFF_E2E_ASSISTANT_VISIBLE",
+                30,
+            )
+            .await?;
+            run_browser_script(
+                page,
+                harness,
+                "open visual diffs",
+                "const bodies=[...document.querySelectorAll('[data-testid=\"file-change-diff-body\"]')]; const first=bodies[0]; const file=first?.closest('details'); const work=file?.parentElement?.closest('details'); if (!first || !file) throw new Error('missing visual diff'); if (work && !work.open) work.querySelector(':scope > summary')?.click(); for (const body of bodies) { const details=body.closest('details'); if (details && !details.open) details.querySelector(':scope > summary')?.click(); }",
+            )
+            .await
+        }
+        "mobile-navigation" => {
+            click_thread_row(page, &harness.artifact_dir, "thread-beta-e2e").await?;
+            wait_for_selected_thread(page, &harness.artifact_dir, "thread-beta-e2e", 30).await?;
+            wait_for_body_text(page, &harness.artifact_dir, "BETA_THREAD_VISIBLE", 30).await?;
+            if mobile {
+                run_browser_script(
+                    page,
+                    harness,
+                    "open visual mobile drawer",
+                    "document.querySelector('[data-testid=\"mobile-sidebar-toggle\"]')?.click();",
+                )
+                .await?;
+            }
+            Ok(())
+        }
+        "project-drag-targets" => {
+            if mobile {
+                run_browser_script(
+                    page,
+                    harness,
+                    "open visual project drawer",
+                    "document.querySelector('[data-testid=\"mobile-sidebar-toggle\"]')?.click();",
+                )
+                .await?;
+            }
+            drag_thread_start(page, harness, "thread-alpha-e2e").await?;
+            run_browser_script(
+                page,
+                harness,
+                "show visual project drag target",
+                "const target=document.querySelector('[data-project-cwd=\"/workspace/jisp\"]'); if (!target) throw new Error('missing visual project target'); target.dispatchEvent(new DragEvent('dragover', { bubbles:true, cancelable:true, dataTransfer:new DataTransfer() }));",
+            )
+            .await
+        }
+        _ => Err(format!("unknown visual case: {case_name}").into()),
+    }
 }
 
 const FILE_DRAG_BRIDGE_SCRIPT: &str = r#"

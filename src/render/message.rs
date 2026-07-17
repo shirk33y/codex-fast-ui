@@ -11,8 +11,11 @@ static MARKDOWN_CACHE: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new(
 static SYNTAX_HIGHLIGHTER: OnceLock<comrak::plugins::syntect::SyntectAdapter> = OnceLock::new();
 pub(crate) const MARKDOWN_CLASS: &str =
     "markdown prose prose-neutral prose-invert prose-sm cfu-prose max-w-3xl text-[14px] leading-[22px]";
+const HOOK_PROMPT_MARKDOWN_CLASS: &str =
+    "markdown prose prose-neutral prose-invert prose-sm cfu-prose max-w-none text-[13px] leading-5 text-muted";
 const USER_PROMPT_COLLAPSE_CHARS: usize = 900;
 const USER_PROMPT_COLLAPSE_LINES: usize = 14;
+const SYNTAX_HIGHLIGHT_MAX_CODE_LINES: usize = 16;
 
 /// User message bubble (right-aligned, ChatGPT-style).
 #[component]
@@ -33,24 +36,23 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
     let mut copied = use_signal(|| false);
 
     rsx! {
-        article { class: "flex justify-end py-1.5 px-4", "data-role": "user", "data-testid": "user-message",
-            div { class: "cfu-user-message-shell flex max-w-[78%] flex-col items-end gap-2",
+        article { class: "flex w-full min-w-0 justify-end py-1.5 px-4", "data-role": "user", "data-testid": "user-message",
+            div { class: "cfu-user-message-shell flex min-w-0 max-w-[78%] flex-col items-end gap-2",
                 if !attachments.is_empty() {
                     div { class: "flex max-w-full flex-wrap justify-end gap-2", "data-testid": "user-attachments",
                         for (attachment_index, attachment) in attachments.into_iter().enumerate() {
-                            AttachmentThumb {
+                            UserMessageAttachmentThumb {
                                 key: "{attachment_key(&attachment, attachment_index)}",
                                 attachment,
-                                on_remove: None,
                                 on_preview: move |attachment| preview_attachment.set(Some(attachment)),
                             }
                         }
                     }
                 }
                 if !text.trim().is_empty() {
-                    div { class: "flex max-w-full flex-col items-end",
-                        div { class: "rounded-2xl bg-user-bubble px-3 py-1.5 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
-                            div { class: "whitespace-pre-wrap break-words", "{display_text}" }
+                    div { class: "flex min-w-0 max-w-full flex-col items-end",
+                        div { class: "min-w-0 max-w-full rounded-2xl bg-user-bubble px-3 py-1.5 text-[14px] leading-6 text-ink", "data-testid": "user-message-bubble",
+                            div { class: "cfu-user-message-text whitespace-pre-wrap", "{display_text}" }
                             if collapsible {
                                 button {
                                     class: "mt-1 inline-flex items-center gap-1 text-sm text-muted hover:text-ink",
@@ -105,9 +107,51 @@ pub fn UserMessageView(text: String, content: Vec<UserInput>) -> Element {
     }
 }
 
-fn attachment_key(attachment: &AttachmentPreview, index: usize) -> String {
-    let source = attachment.source.as_deref().unwrap_or_default();
-    format!("attachment:{index}:{}:{source}", attachment.label)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UserMessageAttachment {
+    pub preview: AttachmentPreview,
+    pub local_path: Option<String>,
+}
+
+#[component]
+fn UserMessageAttachmentThumb(
+    attachment: UserMessageAttachment,
+    on_preview: EventHandler<AttachmentPreview>,
+) -> Element {
+    let local_path = attachment.local_path.clone();
+    let local_image = use_resource(move || {
+        let local_path = local_path.clone();
+        async move {
+            match local_path {
+                Some(path) => crate::app_server::load_local_image(path)
+                    .await
+                    .ok()
+                    .flatten(),
+                None => None,
+            }
+        }
+    });
+    let mut preview = attachment.preview;
+    if preview.source.is_none() {
+        preview.source = local_image.read().clone().flatten();
+    }
+
+    rsx! {
+        AttachmentThumb {
+            attachment: preview,
+            on_remove: None,
+            on_preview,
+        }
+    }
+}
+
+fn attachment_key(attachment: &UserMessageAttachment, index: usize) -> String {
+    let source = attachment.preview.source.as_deref().unwrap_or_default();
+    let local_path = attachment.local_path.as_deref().unwrap_or_default();
+    format!(
+        "attachment:{index}:{}:{source}:{local_path}",
+        attachment.preview.label
+    )
 }
 
 #[component]
@@ -142,17 +186,23 @@ fn CopyGlyph(copied: bool) -> Element {
     }
 }
 
-pub fn user_message_attachments(content: &[UserInput]) -> Vec<AttachmentPreview> {
+pub fn user_message_attachments(content: &[UserInput]) -> Vec<UserMessageAttachment> {
     content
         .iter()
         .filter_map(|input| match input {
-            UserInput::Image { url, .. } => Some(AttachmentPreview {
-                label: attachment_label(url),
-                source: non_empty_image_source(url),
+            UserInput::Image { url, .. } => Some(UserMessageAttachment {
+                preview: AttachmentPreview {
+                    label: attachment_label(url),
+                    source: non_empty_image_source(url),
+                },
+                local_path: None,
             }),
-            UserInput::LocalImage { path, .. } => Some(AttachmentPreview {
-                label: attachment_label(path),
-                source: non_empty_image_source(path),
+            UserInput::LocalImage { path, .. } => Some(UserMessageAttachment {
+                preview: AttachmentPreview {
+                    label: attachment_label(path),
+                    source: non_empty_image_source(path),
+                },
+                local_path: Some(path.clone()),
             }),
             _ => None,
         })
@@ -197,11 +247,15 @@ pub fn HookPromptView(fragments: Vec<HookPromptFragment>) -> Element {
     if text.is_empty() {
         return rsx! {};
     }
+    let html = render_markdown_cached(&text);
 
     rsx! {
         article { class: "py-1.5 px-4",
             div { class: "max-w-3xl rounded-md border border-line-soft bg-panel/45 px-3 py-2 text-[13px] leading-5 text-muted",
-                pre { class: "whitespace-pre-wrap font-mono", "{text}" }
+                MarkdownHtmlView {
+                    html,
+                    class: HOOK_PROMPT_MARKDOWN_CLASS.to_string(),
+                }
             }
         }
     }
@@ -263,13 +317,34 @@ pub fn render_markdown(text: &str) -> String {
         parse: Parse::default(),
     };
 
-    let syntax_highlighter = SYNTAX_HIGHLIGHTER
-        .get_or_init(|| comrak::plugins::syntect::SyntectAdapter::new(Some("base16-ocean.dark")));
     let mut plugins = comrak::options::Plugins::default();
-    plugins.render.codefence_syntax_highlighter = Some(syntax_highlighter);
+    if syntax_highlighting_is_worthwhile(text) {
+        let syntax_highlighter = SYNTAX_HIGHLIGHTER.get_or_init(|| {
+            comrak::plugins::syntect::SyntectAdapter::new(Some("base16-ocean.dark"))
+        });
+        plugins.render.codefence_syntax_highlighter = Some(syntax_highlighter);
+    }
 
     let html = comrak::markdown_to_html_with_plugins(text, &options, &plugins);
     enhance_markdown_html(&html)
+}
+
+fn syntax_highlighting_is_worthwhile(text: &str) -> bool {
+    let mut code_lines = 0;
+    let mut in_code_fence = false;
+    for line in text.lines() {
+        if line.trim_start().starts_with("```") {
+            in_code_fence = !in_code_fence;
+            continue;
+        }
+        if in_code_fence {
+            code_lines += 1;
+            if code_lines > SYNTAX_HIGHLIGHT_MAX_CODE_LINES {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 fn enhance_markdown_html(html: &str) -> String {

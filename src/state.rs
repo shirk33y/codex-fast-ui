@@ -575,16 +575,32 @@ fn file_change_entries(payload: &serde_json::Value) -> Vec<FileChangeEntry> {
         .iter()
         .map(|(path, change)| {
             let content = change["content"].as_str().unwrap_or("");
-            let additions = content.lines().count();
+            let fallback_additions = content.lines().count();
+            let (additions, deletions) = change["diff"]
+                .as_str()
+                .map(diff_line_counts)
+                .unwrap_or((fallback_additions, 0));
             FileChangeEntry {
                 path: path.clone(),
                 change_type: change["type"].as_str().unwrap_or("edit").to_string(),
                 additions,
-                deletions: 0,
+                deletions,
                 diff: change["diff"].as_str().map(String::from),
             }
         })
         .collect()
+}
+
+fn diff_line_counts(diff: &str) -> (usize, usize) {
+    diff.lines().fold((0, 0), |(additions, deletions), line| {
+        if line.starts_with('+') && !line.starts_with("+++") {
+            (additions + 1, deletions)
+        } else if line.starts_with('-') && !line.starts_with("---") {
+            (additions, deletions + 1)
+        } else {
+            (additions, deletions)
+        }
+    })
 }
 
 fn human_function_name(name: &str, args: &serde_json::Value) -> String {

@@ -14,7 +14,7 @@ pub fn WorkSummaryView(duration_ms: Option<i64>, command_count: usize) -> Elemen
 
     rsx! {
         article { class: "px-2",
-            div { class: "flex items-center gap-2 border-t border-line-soft py-0.5 text-xs text-muted",
+            div { class: tool_class1_row_class(),
                 svg {
                     class: "size-4 shrink-0",
                     view_box: "0 0 20 20",
@@ -47,7 +47,7 @@ pub fn CommandExecView(
     }
 
     let mut show_full_output = use_signal(|| false);
-    let preview = raw_output.map(|output| terminal_preview(output, 12, 2400));
+    let preview = raw_output.map(|output| terminal_preview(output, 16, 3200));
     let output_is_full = show_full_output();
     let output_text =
         command_output_display_text(clean_output.as_deref(), preview.as_ref(), output_is_full);
@@ -63,11 +63,12 @@ pub fn CommandExecView(
     let dot_class = tool_dot_class(&status, exit_code);
     let default_open = matches!(status.as_str(), "running" | "in_progress");
     let output_class = command_output_class(output_is_full);
+    let has_body = !command.is_empty() || has_output || exit_code.is_some();
 
     rsx! {
         article { class: "cfu-live-chunk px-2 py-1",
-            details { class: "group rounded-md border border-line-soft bg-panel/55", open: default_open,
-                summary { class: "flex items-center gap-2 border-b border-line-soft px-2 py-1.5 text-xs text-muted transition-colors list-none hover:text-ink [-webkit-details-marker]:hidden",
+            details { class: "group", open: default_open,
+                summary { class: tool_class1_summary_class(),
                     span { class: "{dot_class}" }
                     span { class: "min-w-0 flex-1 truncate", "{label}" }
                     if let Some(d) = dur {
@@ -80,42 +81,47 @@ pub fn CommandExecView(
                         path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
                     }
                 }
-                div { class: "space-y-0",
-                    if !command.is_empty() {
-                        div { class: "border-b border-line-soft bg-code px-3 py-2 font-mono text-[12px] leading-5 text-ink",
-                            span { class: "select-none text-accent", "● " }
-                            span { class: "whitespace-pre-wrap break-words", "{command}" }
-                        }
-                    }
-                    if has_output {
-                        div { class: "relative",
-                            pre {
-                                class: "{output_class}",
-                                "data-scrollable": "true",
-                                "data-autoscroll-output": "true",
-                                "data-full-output": if output_is_full { "true" } else { "false" },
-                                "aria-label": "{output_text}",
-                                for span in output_spans {
-                                    span { class: "{span.class}", "{span.text}" }
-                                }
+                if has_body {
+                    div { class: tool_terminal_body_class(),
+                        if !command.is_empty() {
+                            div { class: "border-b border-line-soft px-3 py-2 text-ink",
+                                span { class: "select-none text-accent", "● " }
+                                span { class: "whitespace-pre-wrap break-words", "{command}" }
                             }
-                            if output_truncated {
-                                button {
-                                    class: "absolute inset-x-0 bottom-0 mx-auto flex h-7 w-12 items-center justify-center rounded-t-md bg-code/90 text-muted hover:text-ink",
-                                    aria_label: if output_is_full { "Collapse output" } else { "Expand full output" },
-                                    onclick: move |_| show_full_output.toggle(),
-                                    svg {
-                                        class: if output_is_full { "size-4 rotate-180" } else { "size-4" },
-                                        view_box: "0 0 20 20",
-                                        fill: "currentColor",
-                                        path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
+                        }
+                        if has_output {
+                            div { class: "relative group/terminal-output",
+                                pre {
+                                    class: "{output_class}",
+                                    "data-testid": "command-output",
+                                    "data-scrollable": "true",
+                                    "data-autoscroll-output": "true",
+                                    "data-full-output": if output_is_full { "true" } else { "false" },
+                                    "aria-label": "{output_text}",
+                                    for span in output_spans {
+                                        span { class: "{span.class}", "{span.text}" }
+                                    }
+                                }
+                                if output_truncated {
+                                    button {
+                                        class: tool_output_expand_class(),
+                                        type: "button",
+                                        "data-testid": "command-output-expand",
+                                        aria_label: if output_is_full { "Show compact output" } else { "Expand output" },
+                                        onclick: move |_| show_full_output.toggle(),
+                                        svg {
+                                            class: if output_is_full { "size-4 rotate-180 opacity-0 transition-opacity group-hover/terminal-output:opacity-100" } else { "size-4 opacity-0 transition-opacity group-hover/terminal-output:opacity-100" },
+                                            view_box: "0 0 20 20",
+                                            fill: "currentColor",
+                                            path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                    if let Some(code) = exit_code {
-                        div { class: "border-t border-line-soft px-3 py-1 text-[11px] text-muted", "exit {code}" }
+                        if let Some(code) = exit_code {
+                            div { class: "border-t border-line-soft px-3 py-1 text-[11px] text-muted", "exit {code}" }
+                        }
                     }
                 }
             }
@@ -129,17 +135,48 @@ fn command_status_label(
     exit_code: Option<i32>,
     active_elapsed_ms: Option<i64>,
 ) -> String {
-    let command = command.trim();
-    let command = if command.is_empty() {
-        "command"
-    } else {
-        command.lines().next().unwrap_or(command)
-    };
+    let activity = command_activity_label(command);
     match status {
-        "running" | "in_progress" => format_running_label("Running command", active_elapsed_ms),
-        "failed" | "error" => format!("Failed: {command}"),
-        _ if exit_code.unwrap_or(0) != 0 => format!("Failed: {command}"),
-        _ => format!("Ran: {command}"),
+        "running" | "in_progress" => {
+            format_running_label(command_activity_running_label(activity), active_elapsed_ms)
+        }
+        "failed" | "error" => format!("{activity} failed"),
+        _ if exit_code.unwrap_or(0) != 0 => format!("{activity} failed"),
+        _ => activity.to_string(),
+    }
+}
+
+fn command_activity_label(command: &str) -> &'static str {
+    let command = command.trim().to_ascii_lowercase();
+    if command.starts_with("cat ")
+        || command.starts_with("sed ")
+        || command.starts_with("rg ")
+        || command.starts_with("grep ")
+        || command.starts_with("fd ")
+        || command.starts_with("find ")
+        || command.starts_with("ls")
+        || command.contains("get_code_snippet")
+        || command.contains("search_graph")
+    {
+        "Read files"
+    } else if command.starts_with("cargo test") {
+        "Ran tests"
+    } else if command.starts_with("git status")
+        || command.starts_with("git diff")
+        || command.starts_with("git log")
+    {
+        "Checked repository"
+    } else {
+        "Ran command"
+    }
+}
+
+fn command_activity_running_label(activity: &str) -> &'static str {
+    match activity {
+        "Read files" => "Reading files",
+        "Ran tests" => "Running tests",
+        "Checked repository" => "Checking repository",
+        _ => "Running command",
     }
 }
 
@@ -169,10 +206,30 @@ fn command_output_display_source(
 
 fn command_output_class(output_is_full: bool) -> &'static str {
     if output_is_full {
-        "cfu-command-output overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
+        "cfu-command-output max-h-[20rem] overflow-auto px-3 py-2 font-mono text-[12px] leading-5 text-faint"
     } else {
-        "cfu-command-output max-h-[15rem] overflow-auto rounded-b-md bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint"
+        "cfu-command-output max-h-[7.5rem] overflow-auto px-3 py-2 font-mono text-[12px] leading-5 text-faint"
     }
+}
+
+pub(crate) fn tool_output_expand_class() -> &'static str {
+    "absolute inset-x-0 bottom-0 flex h-8 items-end justify-center bg-gradient-to-t from-code via-code/85 to-transparent pb-1 text-muted transition-colors duration-150 ease-out hover:via-code hover:to-code/50 hover:text-ink"
+}
+
+pub(crate) fn tool_class1_row_class() -> &'static str {
+    "flex items-center gap-2 px-2 py-1 text-xs leading-5 text-muted"
+}
+
+pub(crate) fn tool_class1_summary_class() -> &'static str {
+    "flex cursor-pointer items-center gap-2 px-2 py-1 text-xs leading-5 text-muted transition-colors list-none hover:text-ink [-webkit-details-marker]:hidden"
+}
+
+pub(crate) fn tool_terminal_body_class() -> &'static str {
+    "mt-1 overflow-hidden rounded-md border border-line-soft bg-code font-mono text-[12px] leading-5"
+}
+
+pub(crate) fn tool_code_body_class() -> &'static str {
+    "mt-1 overflow-hidden rounded-md border border-line-soft bg-surface font-mono text-[12px] leading-5"
 }
 
 fn tool_dot_class(status: &str, exit_code: Option<i32>) -> &'static str {
@@ -218,8 +275,8 @@ pub fn McpToolCallView(
     rsx! {
         article { class: "cfu-live-chunk px-2 py-0.5",
             if has_body {
-                details { class: "group rounded-md border border-line-soft bg-panel/45",
-                    summary { class: "flex items-center gap-2 px-2 py-1.5 text-xs text-muted hover:text-ink transition-colors list-none [-webkit-details-marker]:hidden",
+                details { class: "group",
+                    summary { class: tool_class1_summary_class(),
                         span { class: "{tool_dot_class(&status, None)}" }
                         span { class: "min-w-0 flex-1 truncate", "{label}" }
                         if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
@@ -227,14 +284,14 @@ pub fn McpToolCallView(
                             path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
                         }
                     }
-                    div { class: "border-t border-line-soft",
-                        if let Some(detail) = app_detail { pre { class: "max-h-[15rem] overflow-auto bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint", "data-scrollable": "true", "{detail}" } }
-                        if let Some(e) = error { pre { class: "max-h-[15rem] overflow-auto bg-code px-3 py-2 font-mono text-[12px] leading-5 text-bad", "data-scrollable": "true", "{e}" } }
-                        if let Some(r) = result { pre { class: "max-h-[15rem] overflow-auto bg-code px-3 py-2 font-mono text-[12px] leading-5 text-faint", "data-scrollable": "true", "{r}" } }
+                    div { class: tool_code_body_class(),
+                        if let Some(detail) = app_detail { pre { class: "max-h-[15rem] overflow-auto px-3 py-2 text-faint", "data-scrollable": "true", "{detail}" } }
+                        if let Some(e) = error { pre { class: "max-h-[15rem] overflow-auto px-3 py-2 text-bad", "data-scrollable": "true", "{e}" } }
+                        if let Some(r) = result { pre { class: "max-h-[15rem] overflow-auto px-3 py-2 text-faint", "data-scrollable": "true", "{r}" } }
                     }
                 }
             } else {
-                div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
+                div { class: tool_class1_row_class(),
                     span { class: "{tool_dot_class(&status, None)}" }
                     span { class: "min-w-0 truncate", "{label}" }
                     if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
@@ -411,7 +468,7 @@ pub fn DynamicToolCallView(
 
     rsx! {
         article { class: "cfu-live-chunk px-2 py-0.5",
-            div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
+            div { class: tool_class1_row_class(),
                 span { class: "{tool_dot_class(normalized_status, None)}" }
                 span { class: "min-w-0 truncate", "{label}" }
                 if let Some(d) = dur { span { class: "shrink-0 text-[11px] text-muted", "{d}" } }
@@ -470,7 +527,7 @@ pub fn WebSearchView(query: String, status: String, action: Option<serde_json::V
     }
     rsx! {
         article { class: "cfu-live-chunk px-2 py-0.5",
-            div { class: "flex items-center gap-2 rounded px-2 py-1 text-xs text-muted",
+            div { class: tool_class1_row_class(),
                 svg { class: "size-4", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2",
                     path { d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" }
                 }
@@ -536,7 +593,7 @@ pub fn SleepView(duration_ms: u64) -> Element {
     let display = crate::duration::fmt_elapsed_compact_ms_u64(duration_ms);
     rsx! {
         article { class: "px-2",
-            div { class: "flex items-center gap-2 rounded px-2 py-1.5 text-sm text-muted",
+            div { class: tool_class1_row_class(),
                 svg { class: "size-4", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2",
                     circle { cx: "12", cy: "12", r: "10" }
                     polyline { points: "12 6 12 12 16 14" }
@@ -552,22 +609,26 @@ mod tool_test {
     use super::{
         command_output_class, command_output_display_source, command_output_display_text,
         command_status_label, mcp_app_detail_text, mcp_error_display_text, mcp_invocation_label,
-        mcp_result_display_text, mcp_status_label_for, tool_status_label, web_search_detail,
-        web_search_header,
+        mcp_result_display_text, mcp_status_label_for, tool_output_expand_class, tool_status_label,
+        web_search_detail, web_search_header,
     };
     use crate::hooks::terminal::{strip_ansi, terminal_preview, terminal_styled_spans};
     use crate::types::McpToolCallAppContext;
     use serde_json::json;
 
     #[test]
-    fn command_status_label_uses_first_command_line() {
+    fn command_status_label_uses_generic_activity() {
         assert_eq!(
             command_status_label("cargo test\nnext", "running", None, Some(61_000)),
-            "Running command for 1m 01s"
+            "Running tests for 1m 01s"
         );
         assert_eq!(
             command_status_label("cargo test", "completed", Some(1), None),
-            "Failed: cargo test"
+            "Ran tests failed"
+        );
+        assert_eq!(
+            command_status_label("rg -n 'needle' src", "completed", Some(0), None),
+            "Read files"
         );
     }
 
@@ -625,6 +686,22 @@ mod tool_test {
         assert!(class.contains("cfu-command-output"));
         assert!(!class.contains("whitespace-pre-wrap"));
         assert!(!class.contains("break-words"));
+    }
+
+    #[test]
+    fn compact_command_output_is_limited_to_six_lines() {
+        let class = command_output_class(false);
+
+        assert!(class.contains("max-h-[7.5rem]"));
+        assert!(!class.contains("max-h-[20rem]"));
+    }
+
+    #[test]
+    fn full_command_output_is_limited_to_sixteen_lines_with_hover_fade() {
+        assert!(command_output_class(true).contains("max-h-[20rem]"));
+        let fade = tool_output_expand_class();
+        assert!(fade.contains("duration-150"));
+        assert!(fade.contains("hover:to-code/50"));
     }
 
     #[test]
@@ -835,3 +912,7 @@ pub fn RawFallbackView(label: String, data: serde_json::Value) -> Element {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "tool_test.rs"]
+mod tool_class_test;

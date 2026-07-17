@@ -67,7 +67,11 @@ pub fn render_item_with_timing(item: &ThreadItem, active_elapsed_ms: Option<i64>
         ThreadItem::FileChange {
             status, entries, ..
         } => {
-            rsx! { FileChangeView { status: status.clone(), entries: entries.clone() } }
+            rsx! { FileChangeView {
+                status: status.clone(),
+                entries: entries.clone(),
+                is_turn_active: active_elapsed_ms.is_some(),
+            } }
         }
         ThreadItem::McpToolCall {
             server,

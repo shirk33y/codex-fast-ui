@@ -5,6 +5,7 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
 use chromiumoxide::browser::{Browser, BrowserConfig};
@@ -20,9 +21,11 @@ pub(crate) const ALPHA_THREAD_ID: &str = "thread-alpha-e2e";
 const PROMPT: &str = "live submit e2e prompt";
 const PARTIAL: &str = "LIVE_SUBMIT";
 const FINAL: &str = "LIVE_SUBMIT_E2E_ASSISTANT_VISIBLE";
+static BROWSER_PROFILE_ID: AtomicUsize = AtomicUsize::new(0);
 
 pub struct Harness {
     pub(crate) artifact_dir: PathBuf,
+    browser_profile_dir: PathBuf,
     fake_log: PathBuf,
     ui_port: u16,
     fake_server: Child,
@@ -32,19 +35,28 @@ pub struct Harness {
 impl Harness {
     pub fn start(case_name: &str) -> TestResult<Self> {
         let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let run_id = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .map(|duration| duration.as_millis())
+            .unwrap_or_default();
         let artifact_dir = repo_root
             .join(".agents")
             .join("artifacts")
             .join("0153-chromiumoxide-live-submit-rust-test")
-            .join(case_name);
+            .join(format!("{case_name}-{run_id}"));
+        let browser_profile_dir = repo_root
+            .join("target")
+            .join("dx-test")
+            .join("chromiumoxide-profiles")
+            .join(format!("{case_name}-{run_id}"));
         let fake_log = artifact_dir.join("fake-app-server.log");
         let ui_log = artifact_dir.join("dioxus-server.log");
         let bundle_dir = resolve_bundle_dir(&repo_root)?;
         let server_bin = bundle_dir.join("server");
         let public_dir = bundle_dir.join("public");
 
-        remove_dir_if_exists(&artifact_dir)?;
         fs::create_dir_all(&artifact_dir)?;
+        fs::create_dir_all(&browser_profile_dir)?;
         File::create(&fake_log)?;
         File::create(&ui_log)?;
 
@@ -86,6 +98,7 @@ impl Harness {
 
         let harness = Self {
             artifact_dir,
+            browser_profile_dir,
             fake_log,
             ui_port,
             fake_server,
@@ -129,30 +142,51 @@ impl Drop for Harness {
         let _ = self.ui_server.wait();
         let _ = self.fake_server.kill();
         let _ = self.fake_server.wait();
+        let _ = fs::remove_dir_all(&self.browser_profile_dir);
     }
 }
 
 // --- Browser launch and page open ---
 
 pub(crate) async fn open_browser(harness: &Harness) -> TestResult<(Browser, Page)> {
+    open_browser_with_viewport(harness, 1280, 800, false).await
+}
+
+pub(crate) async fn open_mobile_browser(harness: &Harness) -> TestResult<(Browser, Page)> {
+    open_browser_with_viewport(harness, 390, 844, true).await
+}
+
+pub(crate) async fn open_browser_with_viewport(
+    harness: &Harness,
+    width: u32,
+    height: u32,
+    mobile: bool,
+) -> TestResult<(Browser, Page)> {
     let chrome = chrome_executable(&harness.artifact_dir).await?;
+    let profile_id = BROWSER_PROFILE_ID.fetch_add(1, Ordering::Relaxed);
     log_line(&harness.artifact_dir, "launching browser");
     let (browser, mut handler) = Browser::launch(
         BrowserConfig::builder()
             .chrome_executable(chrome)
             .no_sandbox()
-            .window_size(1280, 800)
+            .window_size(width, height)
             .viewport(Viewport {
-                width: 1280,
-                height: 800,
+                width,
+                height,
                 device_scale_factor: Some(1.0),
-                emulating_mobile: false,
-                is_landscape: true,
-                has_touch: false,
+                emulating_mobile: mobile,
+                is_landscape: !mobile,
+                has_touch: mobile,
             })
             .request_timeout(Duration::from_secs(30))
             .launch_timeout(Duration::from_secs(30))
-            .user_data_dir(harness.artifact_dir.join("chrome-profile"))
+            // A closed Chromium process can briefly retain its profile lock.
+            // Tests communicate through the fake app-server, not browser storage.
+            .user_data_dir(
+                harness
+                    .browser_profile_dir
+                    .join(format!("chrome-profile-{profile_id}")),
+            )
             .build()
             .map_err(test_error)?,
     )
@@ -275,6 +309,7 @@ pub(crate) async fn assert_js_true(
     label: &str,
     expression: &str,
 ) -> TestResult<()> {
+    assert_no_browser_errors(page, harness, label).await?;
     let script = format!("() => Boolean({expression})");
     let result: bool = timeout(Duration::from_secs(5), page.evaluate_function(script))
         .await
@@ -290,6 +325,32 @@ pub(crate) async fn assert_js_true(
         )
         .await
     }
+}
+
+pub(crate) async fn assert_no_browser_errors(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+) -> TestResult<()> {
+    let raw: String = timeout(
+        Duration::from_secs(5),
+        page.evaluate_function(
+            "() => JSON.stringify(window.__cfuJsErrors || [{ kind: 'bootstrap', message: 'missing browser error collector' }])",
+        ),
+    )
+    .await
+    .map_err(|_| test_error("timed out reading browser errors"))??
+    .into_value()?;
+    let errors: Vec<serde_json::Value> = serde_json::from_str(&raw)?;
+    if errors.is_empty() {
+        return Ok(());
+    }
+    fail_with_artifacts(
+        page,
+        &harness.artifact_dir,
+        &format!("browser errors before {label}: {errors:?}"),
+    )
+    .await
 }
 
 pub(crate) async fn eval_void(page: &Page, expression: &str) -> TestResult<()> {
@@ -435,6 +496,13 @@ pub(crate) async fn check_live_submit_partial_before_final(
     capture_snapshot(page, &harness.artifact_dir, "03-after-submit").await;
     if wait_for_partial_before_final_or_final(page, 30).await? {
         capture_snapshot(page, &harness.artifact_dir, "04-partial-before-final").await;
+        assert_js_true(
+            page,
+            harness,
+            "partial live content keeps the conversation at bottom",
+            "(() => { const el=document.getElementById('thread-scroll'); return el && (el.scrollHeight - el.scrollTop - el.clientHeight) < 16; })()",
+        )
+        .await?;
     }
     wait_for_body_text(page, &harness.artifact_dir, FINAL, 30).await?;
     capture_snapshot(page, &harness.artifact_dir, "05-final-visible").await;
@@ -642,29 +710,32 @@ pub(crate) async fn check_sidebar_thread_menu(page: &Page, harness: &Harness) ->
     assert_js_true(
         page,
         harness,
-        "sidebar thread menu opens to the right without clipping",
+        "sidebar thread menu opens to the right and every edge remains clickable",
         "(() => { \
             const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); \
             const trigger = row && row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); \
             const menu = row && row.querySelector('[data-testid=\"sidebar-thread-menu\"]'); \
-            if (!trigger || !menu || getComputedStyle(menu).display === 'none') return false; \
+            const sidebar = document.querySelector('[data-testid=\"sidebar\"]'); \
+            if (!trigger || !menu || !sidebar || getComputedStyle(menu).display === 'none') return false; \
             const triggerRect = trigger.getBoundingClientRect(); \
             const menuRect = menu.getBoundingClientRect(); \
-            const x = Math.min(menuRect.left + 8, menuRect.right - 1); \
-            const y = Math.min(menuRect.top + menuRect.height / 2, menuRect.bottom - 1); \
-            const topElement = document.elementFromPoint(x, y); \
+            const sidebarRect = sidebar.getBoundingClientRect(); \
+            const y = menuRect.top + menuRect.height / 2; \
+            const visibleAt = (x) => { const topElement = document.elementFromPoint(x, y); return Boolean(topElement && menu.contains(topElement)); }; \
             return menuRect.left >= triggerRect.right - 1 \
+                && menuRect.right > sidebarRect.right \
                 && menuRect.right <= window.innerWidth - 1 \
                 && menuRect.width <= 140 \
-                && Boolean(topElement && menu.contains(topElement)); \
+                && visibleAt(menuRect.left + 8) \
+                && visibleAt(menuRect.right - 8); \
         })()",
     )
     .await?;
     assert_js_true(
         page,
         harness,
-        "sidebar thread menu only shows working archive action",
-        "(() => { const menu = [...document.querySelectorAll('[data-testid=\"sidebar-thread-menu\"]')].find((candidate) => getComputedStyle(candidate).display !== 'none'); if (!menu) return false; const items = [...menu.querySelectorAll('[role=\"menuitem\"]')].map((item) => item.textContent.trim()); return items.length === 1 && items[0] === 'Archive chat'; })()",
+        "sidebar thread menu offers rename and archive actions",
+        "(() => { const menu = [...document.querySelectorAll('[data-testid=\"sidebar-thread-menu\"]')].find((candidate) => getComputedStyle(candidate).display !== 'none'); if (!menu) return false; const items = [...menu.querySelectorAll('[role=\"menuitem\"]')].map((item) => item.textContent.trim()); return items.length === 2 && items[0] === 'Rename chat' && items[1] === 'Archive chat'; })()",
     )
     .await?;
     run_browser_script(page, harness, "outside click close", "const target = document.querySelector('header'); if (!target) throw new Error('missing header'); target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));").await?;
@@ -676,11 +747,41 @@ pub(crate) async fn check_sidebar_thread_menu(page: &Page, harness: &Harness) ->
         "(() => { const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); const menu = row && row.querySelector('[data-testid=\"sidebar-thread-menu\"]'); return Boolean(menu && getComputedStyle(menu).display === 'none'); })()",
     )
     .await?;
-    run_browser_script(page, harness, "click beta sidebar archive action", "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); if (!row) throw new Error('missing beta sidebar thread row'); const trigger = row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (!trigger) throw new Error('missing beta sidebar menu trigger'); trigger.focus(); trigger.click(); const menu = row.querySelector('[data-testid=\"sidebar-thread-menu\"]'); const item = menu && menu.querySelector('[role=\"menuitem\"]'); if (!item) throw new Error('missing beta sidebar archive action'); item.click();").await?;
+    run_browser_script(page, harness, "click beta sidebar archive action", "const row = document.querySelector('[data-testid=\"sidebar-thread-row\"][data-thread-id=\"thread-beta-e2e\"]'); if (!row) throw new Error('missing beta sidebar thread row'); const trigger = row.querySelector('[data-testid=\"sidebar-thread-menu-trigger\"]'); if (!trigger) throw new Error('missing beta sidebar menu trigger'); trigger.focus(); trigger.click(); const menu = row.querySelector('[data-testid=\"sidebar-thread-menu\"]'); const item = menu && menu.querySelector('[data-testid=\"conversation-archive\"]'); if (!item) throw new Error('missing beta sidebar archive action'); item.click();").await?;
     wait_fake_log_contains_all(
         harness,
         "beta sidebar archive request",
         &["thread/archive", "thread-beta-e2e"],
+    )
+    .await
+}
+
+pub(crate) async fn assert_clickable_elements_in_viewport(
+    page: &Page,
+    harness: &Harness,
+    label: &str,
+    selector: &str,
+) -> TestResult<()> {
+    let selector = serde_json::to_string(selector)?;
+    assert_js_true(
+        page,
+        harness,
+        label,
+        &format!(
+            "(() => {{ \
+                const elements = [...document.querySelectorAll({selector})].filter((element) => getComputedStyle(element).display !== 'none'); \
+                return elements.length > 0 && elements.every((element) => {{ \
+                    const rect = element.getBoundingClientRect(); \
+                    const x = rect.left + rect.width / 2; \
+                    const y = rect.top + rect.height / 2; \
+                    const topElement = document.elementFromPoint(x, y); \
+                    return rect.width > 0 && rect.height > 0 \
+                        && rect.left >= 0 && rect.right <= window.innerWidth \
+                        && rect.top >= 0 && rect.bottom <= window.innerHeight \
+                        && Boolean(topElement && (topElement === element || element.contains(topElement))); \
+                }}); \
+            }})"
+        ),
     )
     .await
 }
@@ -706,7 +807,7 @@ pub(crate) fn assert_fake_log_contains_all(
     }
 }
 
-async fn wait_fake_log_contains_all(
+pub(crate) async fn wait_fake_log_contains_all(
     harness: &Harness,
     label: &str,
     needles: &[&str],
@@ -880,6 +981,49 @@ pub(crate) async fn capture_snapshot(page: &Page, artifact_dir: &Path, label: &s
     write_artifacts(page, artifact_dir, label).await;
 }
 
+pub(crate) async fn write_visual_snapshot(page: &Page, path: &Path) -> TestResult<()> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| test_error("visual snapshot has no parent directory"))?;
+    fs::create_dir_all(parent)?;
+    let png = timeout(
+        Duration::from_secs(10),
+        page.screenshot(chromiumoxide::page::ScreenshotParams::builder().build()),
+    )
+    .await
+    .map_err(|_| test_error("timed out capturing visual snapshot"))??;
+    fs::write(path, png)?;
+    Ok(())
+}
+
+pub(crate) fn normalize_visual_snapshots(path: &Path) -> TestResult<()> {
+    let mut snapshots = fs::read_dir(path)?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|entry| {
+            entry
+                .extension()
+                .is_some_and(|extension| extension == "png")
+        })
+        .collect::<Vec<_>>();
+    snapshots.sort();
+    if snapshots.is_empty() {
+        return Ok(());
+    }
+    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("scripts/visual-diff.py");
+    let mut command = Command::new("python3");
+    command
+        .arg(script)
+        .arg("--normalize-subpixel")
+        .args(snapshots);
+    let status = command.status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(test_error("visual snapshot normalization failed").into())
+    }
+}
+
 pub(crate) async fn fail_with_artifacts(
     page: &Page,
     artifact_dir: &Path,
@@ -901,6 +1045,21 @@ async fn write_artifacts(page: &Page, artifact_dir: &Path, label: &str) {
     }
     if let Ok(html) = page.content().await {
         let _ = fs::write(artifact_dir.join(format!("{label}.html")), html);
+    }
+    if let Ok(Ok(result)) = timeout(
+        Duration::from_secs(5),
+        page.evaluate_function("() => JSON.stringify(window.__cfuTerminalTrace || null)"),
+    )
+    .await
+    {
+        if let Ok(trace) = result.into_value::<String>() {
+            if trace != "null" {
+                let _ = fs::write(
+                    artifact_dir.join(format!("{label}-terminal-trace.json")),
+                    trace,
+                );
+            }
+        }
     }
     if let Ok(png) = timeout(
         Duration::from_secs(5),
@@ -1069,14 +1228,6 @@ fn count_alpha_thread_reads(fake_log: &Path) -> TestResult<usize> {
         .lines()
         .filter(|line| line.contains("thread/read") && line.contains(ALPHA_THREAD_ID))
         .count())
-}
-
-fn remove_dir_if_exists(path: &Path) -> TestResult<()> {
-    match fs::remove_dir_all(path) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error.into()),
-    }
 }
 
 fn process_exited(child: &Child) -> TestResult<bool> {

@@ -9,28 +9,28 @@ pub fn ReasoningView(summary: Vec<String>, content: Vec<String>) -> Element {
         return rsx! {};
     }
 
-    let html = crate::render::message::render_markdown_cached(&display_text);
     let label = reasoning_label(&summary);
-    let content_class = format!(
-        "mt-2 border-l border-line pl-3 text-faint {}",
-        crate::render::message::MARKDOWN_CLASS
+    let body_class = format!(
+        "{} max-h-[15rem] overflow-auto px-3 py-2 text-faint",
+        crate::render::tool_code_body_class()
     );
 
     rsx! {
-        article { class: "py-2 px-4",
+        article { class: "py-1 px-2",
             details { class: "group",
-                summary { class: "flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors rounded px-2 py-1 -ml-2",
+                summary { class: crate::render::tool_class1_summary_class(),
                     svg {
-                        class: "size-4 transition-transform group-open:rotate-90",
+                        class: "size-4 shrink-0 transition-transform group-open:rotate-90",
                         view_box: "0 0 20 20",
                         fill: "currentColor",
                         path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
                     }
                     span { "{label}" }
                 }
-                crate::render::message::MarkdownHtmlView {
-                    html,
-                    class: content_class,
+                pre {
+                    class: "{body_class}",
+                    "data-scrollable": "true",
+                    "{display_text}"
                 }
             }
         }
@@ -82,27 +82,26 @@ pub fn PlanView(text: String) -> Element {
     if text.trim().is_empty() {
         return rsx! {};
     }
-    let html = crate::render::message::render_markdown(&text);
-    let content_class = format!(
-        "mt-2 border-l border-line pl-3 text-faint {}",
-        crate::render::message::MARKDOWN_CLASS
+    let body_class = format!(
+        "{} max-h-[15rem] overflow-auto px-3 py-2 text-faint",
+        crate::render::tool_code_body_class()
     );
-
     rsx! {
-        article { class: "py-2 px-4",
+        article { class: "py-1 px-2",
             details { class: "group",
-                summary { class: "flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors rounded px-2 py-1 -ml-2",
+                summary { class: crate::render::tool_class1_summary_class(),
                     svg {
-                        class: "size-4 transition-transform group-open:rotate-90",
+                        class: "size-4 shrink-0 transition-transform group-open:rotate-90",
                         view_box: "0 0 20 20",
                         fill: "currentColor",
                         path { d: "M7.529 3.779a.625.625 0 01.942 0l5.75 5.75a.625.625 0 010 .942l-5.75 5.75a.625.625 0 01-.942-.942L12.808 10 7.529 4.72a.625.625 0 010-.942z" }
                     }
                     span { "Plan" }
                 }
-                crate::render::message::MarkdownHtmlView {
-                    html,
-                    class: content_class,
+                pre {
+                    class: "{body_class}",
+                    "data-scrollable": "true",
+                    "{text}"
                 }
             }
         }

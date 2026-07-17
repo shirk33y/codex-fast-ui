@@ -102,6 +102,8 @@ pub fn AppShell(
     on_new_chat: EventHandler<Option<String>>,
     on_select_thread: EventHandler<String>,
     on_archive_thread: EventHandler<String>,
+    on_rename_thread: EventHandler<(String, String)>,
+    on_move_thread: EventHandler<(String, String)>,
     on_sidebar_search: EventHandler<String>,
     on_retry_thread_list: EventHandler<()>,
     on_select_project: EventHandler<String>,
@@ -111,8 +113,9 @@ pub fn AppShell(
     on_submit_prompt: EventHandler<PromptSubmission>,
     on_stop_turn: EventHandler<StopTurnAction>,
     on_respond_pending_request: EventHandler<PendingRequestAction>,
+    mobile_sidebar_open: bool,
+    on_mobile_sidebar_open_change: EventHandler<bool>,
 ) -> Element {
-    // Filter out empty turns
     let visible_turns: Vec<&Turn> = turns
         .iter()
         .filter(|t| t.user_message.is_some() || !t.user_inputs.is_empty() || !t.items.is_empty())
@@ -134,6 +137,14 @@ pub fn AppShell(
         new_chat_active,
         selected_project_cwd.as_deref(),
     );
+    let selected_thread_loading = empty_thread_is_loading(
+        turns.is_empty(),
+        selected_thread_id.as_deref(),
+        thread_status.as_deref(),
+        list_error_for_empty.as_deref(),
+        conversations_empty,
+    );
+    let header_title = thread_header_title(title, selected_thread_loading);
     let stop_turn_for_escape = stop_turn.clone();
     let mut file_drag_visible = use_signal(|| false);
     let mut file_drag_canceled = use_signal(|| false);
@@ -211,6 +222,15 @@ pub fn AppShell(
                     }
                 }
             },
+                if mobile_sidebar_open {
+                    button {
+                        class: "fixed inset-0 z-30 bg-black/50 lg:hidden",
+                        type: "button",
+                        aria_label: "Close conversations",
+                        "data-testid": "mobile-sidebar-backdrop",
+                        onclick: move |_| on_mobile_sidebar_open_change.call(false),
+                    }
+                }
                 Sidebar {
                     conversations,
                     selected_thread_id: selected_thread_id.clone(),
@@ -221,8 +241,12 @@ pub fn AppShell(
                     on_new_chat,
                     on_select_thread,
                     on_archive_thread,
+                    on_rename_thread,
+                    on_move_thread,
                     on_search: on_sidebar_search,
                     on_retry_list: on_retry_thread_list,
+                    mobile_open: mobile_sidebar_open,
+                    on_mobile_close: move |_| on_mobile_sidebar_open_change.call(false),
                 }
 
             div { class: "relative flex flex-1 min-w-0 flex-col bg-conversation-shell",
@@ -234,13 +258,15 @@ pub fn AppShell(
                         "{notice.message}"
                     }
                 }
-                if let Some(title) = title {
+                if let Some(title) = header_title {
                     header { class: "border-b border-line-soft bg-conversation-shell/95 py-1.5",
                         HeaderConversationTitle {
                             title,
                             selected_thread_id: selected_thread_id.clone(),
                             thread_status: thread_status.clone(),
                             on_archive_thread,
+                            on_rename_thread,
+                            on_mobile_sidebar_open: move |_| on_mobile_sidebar_open_change.call(true),
                         }
                     }
                 }
@@ -297,13 +323,7 @@ pub fn AppShell(
                             }
                         } else if visible_turns.is_empty() {
                             div { class: "flex h-full items-center justify-center px-4 pb-44",
-                                if empty_thread_is_loading(
-                                    turns.is_empty(),
-                                    selected_thread_id.as_deref(),
-                                    thread_status.as_deref(),
-                                    list_error_for_empty.as_deref(),
-                                    conversations_empty,
-                                ) {
+                                if selected_thread_loading {
                                     div {
                                         class: "cfu-delayed-spinner size-4 rounded-full border-2 border-muted border-t-ink animate-spin",
                                         aria_label: "Loading thread",
@@ -322,16 +342,13 @@ pub fn AppShell(
                                 }
                             }
                         } else {
-                            div { class: "{conversation_content_class()}",
-                                for (turn_index, turn) in visible_turns.iter().copied().enumerate() {
-                                    TurnView {
-                                        key: "{turn_key(turn, turn_index)}",
-                                        turn: turn.clone(),
-                                        turn_index,
-                                        is_last: turn_index + 1 == visible_turns.len(),
-                                        thread_status: thread_status.clone(),
-                                        current_time_ms,
-                                    }
+                            div {
+                                class: "{conversation_content_class()}",
+                                "data-testid": "conversation-content",
+                                ThreadTurnsView {
+                                    turns: turns.clone(),
+                                    thread_status: thread_status.clone(),
+                                    current_time_ms,
                                 }
                             }
                         }
@@ -387,15 +404,40 @@ fn HeaderConversationTitle(
     selected_thread_id: Option<String>,
     thread_status: Option<String>,
     on_archive_thread: EventHandler<String>,
+    on_rename_thread: EventHandler<(String, String)>,
+    on_mobile_sidebar_open: EventHandler<()>,
 ) -> Element {
     let archive_thread_id = selected_thread_id
         .filter(|thread_id| !thread_id.trim().is_empty() && thread_id != "new-chat");
+    let header_thread_key = archive_thread_id
+        .as_deref()
+        .unwrap_or("new-chat")
+        .to_string();
 
     rsx! {
         div {
             class: "{header_bar_class()}",
             "data-testid": "thread-header-bar",
+            "data-thread-id": "{header_thread_key}",
             div { class: "flex min-w-0 items-center gap-2",
+                button {
+                    class: "flex size-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-panel hover:text-ink lg:hidden",
+                    type: "button",
+                    aria_label: "Open conversations",
+                    "data-testid": "mobile-sidebar-toggle",
+                    onclick: move |_| on_mobile_sidebar_open.call(()),
+                    svg {
+                        class: "size-4",
+                        view_box: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                        stroke_width: "2",
+                        stroke_linecap: "round",
+                        path { d: "M4 7h16" }
+                        path { d: "M4 12h16" }
+                        path { d: "M4 17h16" }
+                    }
+                }
                 HeaderThreadIcon {}
                 div {
                     class: "{header_title_class()}",
@@ -406,11 +448,13 @@ fn HeaderConversationTitle(
                     ConversationActionsMenu {
                         root_id: format!("header-thread-menu-{}", dom_id_suffix(&thread_id)),
                         thread_id,
+                        thread_title: title.clone(),
                         trigger_class: header_actions_trigger_class().to_string(),
                         trigger_test_id: "header-thread-menu-trigger".to_string(),
                         menu_test_id: "header-thread-menu".to_string(),
                         menu_position_class: header_actions_menu_position_class().to_string(),
                         on_archive_thread,
+                        on_rename_thread,
                     }
                 }
             }
@@ -468,7 +512,7 @@ fn conversation_scroll_class() -> &'static str {
 }
 
 fn conversation_content_class() -> &'static str {
-    "mx-auto max-w-[49.5rem] px-4 pb-56 pt-1.5"
+    "mx-auto w-full min-w-0 max-w-[49.5rem] px-4 pb-56 pt-1.5"
 }
 
 fn composer_overlay_class() -> &'static str {
@@ -485,6 +529,7 @@ fn ScrollToBottomButton() -> Element {
         button {
             id: "scroll-to-bottom",
             class: "{scroll_to_bottom_button_class()}",
+            style: "display: none",
             aria_label: "Scroll to bottom",
             "data-testid": "scroll-to-bottom",
             onclick: move |_| crate::platform::scroll_conversation_to_bottom(),
@@ -499,7 +544,7 @@ fn ScrollToBottomButton() -> Element {
 }
 
 fn scroll_to_bottom_button_class() -> &'static str {
-    "mx-auto mb-2 hidden size-8 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-lg hover:text-ink"
+    "mx-auto mb-2 flex size-8 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-lg hover:text-ink"
 }
 
 #[component]
@@ -908,9 +953,41 @@ fn empty_thread_is_loading(
         && !matches!(thread_status, Some("idle" | "system error"))
 }
 
+fn thread_header_title(title: Option<String>, selected_thread_loading: bool) -> Option<String> {
+    title.or_else(|| selected_thread_loading.then(|| "Loading thread".to_string()))
+}
+
 #[cfg(test)]
 #[path = "shell_test.rs"]
 mod shell_test;
+
+#[component]
+fn ThreadTurnsView(
+    turns: Vec<Turn>,
+    thread_status: Option<String>,
+    current_time_ms: i64,
+) -> Element {
+    let visible_turns: Vec<&Turn> = turns
+        .iter()
+        .filter(|turn| {
+            turn.user_message.is_some() || !turn.user_inputs.is_empty() || !turn.items.is_empty()
+        })
+        .collect();
+    let last_turn_index = visible_turns.len().saturating_sub(1);
+
+    rsx! {
+        for (turn_index, turn) in visible_turns.iter().copied().enumerate() {
+            TurnView {
+                key: "{turn_key(turn, turn_index)}",
+                turn: turn.clone(),
+                turn_index,
+                is_last: turn_index == last_turn_index,
+                thread_status: if turn_index == last_turn_index { thread_status.clone() } else { None },
+                current_time_ms: if turn_index == last_turn_index { current_time_ms } else { 0 },
+            }
+        }
+    }
+}
 
 /// Renders a single conversation turn: user message + all response items.
 #[component]
@@ -938,18 +1015,30 @@ fn TurnView(
     } else {
         None
     };
-    let status_line = turn_status_line(
-        is_last,
-        turn.status.as_deref(),
-        thread_status.as_deref(),
-        turn.work_duration_ms,
+    let is_turn_active = active_elapsed_ms.is_some()
+        || (is_last && thread_status.as_deref().is_some_and(is_progress_status));
+    let (work_items, response_items) = split_turn_work_items(turn_items);
+    let work_summary = turn_work_summary_label(
+        !work_items.is_empty(),
+        is_turn_active,
         active_elapsed_ms,
+        turn.work_duration_ms,
+    );
+    let status_line = suppress_duplicate_work_status(
+        turn_status_line(
+            is_last,
+            turn.status.as_deref(),
+            thread_status.as_deref(),
+            turn.work_duration_ms,
+            active_elapsed_ms,
+        ),
+        work_summary.is_some(),
     );
     rsx! {
         div {
-            class: "py-0.5",
-            style: "content-visibility: auto; contain-intrinsic-size: 280px;",
+            class: "{turn_container_class()}",
             "data-role": "turn",
+            "data-live-turn": if is_turn_active { "true" } else { "false" },
             "data-user-turn": "{has_user_turn}",
             "data-content-search-unit-key": "{navigation_key}",
             if (turn.user_message.is_some() || !turn.user_inputs.is_empty()) && !has_inline_user_message && !field_user_message_is_steering_followup(&turn) {
@@ -958,7 +1047,30 @@ fn TurnView(
                     content: turn.user_inputs.clone(),
                 }
             }
-            for (item_index, item) in turn_items.into_iter().enumerate() {
+            if let Some(label) = work_summary {
+                details { class: "cfu-live-chunk group px-2 py-1", open: is_turn_active,
+                    summary { class: crate::render::tool_class1_summary_class(),
+                        span { class: "size-2 shrink-0 rounded-full bg-muted/70" }
+                        span { class: "min-w-0 flex-1 truncate", "{label}" }
+                        svg {
+                            class: "size-4 shrink-0 transition-transform group-open:rotate-180",
+                            view_box: "0 0 20 20",
+                            fill: "currentColor",
+                            path { d: "M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" }
+                        }
+                    }
+                    div { "data-testid": "turn-work-activity",
+                        for (item_index, item) in work_items.into_iter().enumerate() {
+                            TurnItemView {
+                                key: "work-{thread_item_key(&item, item_index)}",
+                                item,
+                                active_elapsed_ms,
+                            }
+                        }
+                    }
+                }
+            }
+            for (item_index, item) in response_items.into_iter().enumerate() {
                 TurnItemView {
                     key: "{thread_item_key(&item, item_index)}",
                     item,
@@ -974,6 +1086,64 @@ fn TurnView(
             }
         }
     }
+}
+
+fn turn_container_class() -> &'static str {
+    "py-0.5"
+}
+
+fn split_turn_work_items(items: Vec<ThreadItem>) -> (Vec<ThreadItem>, Vec<ThreadItem>) {
+    items.into_iter().partition(is_turn_work_item)
+}
+
+fn is_turn_work_item(item: &ThreadItem) -> bool {
+    matches!(
+        item,
+        ThreadItem::Reasoning { .. }
+            | ThreadItem::Plan { .. }
+            | ThreadItem::CommandExecution { .. }
+            | ThreadItem::FileChange { .. }
+            | ThreadItem::McpToolCall { .. }
+            | ThreadItem::DynamicToolCall { .. }
+            | ThreadItem::WebSearch { .. }
+            | ThreadItem::Sleep { .. }
+            | ThreadItem::CollabAgentToolCall { .. }
+            | ThreadItem::SubAgentActivity { .. }
+    )
+}
+
+fn turn_work_summary_label(
+    has_work_items: bool,
+    is_active: bool,
+    active_elapsed_ms: Option<i64>,
+    work_duration_ms: Option<i64>,
+) -> Option<String> {
+    if !has_work_items {
+        return None;
+    }
+    if is_active {
+        return Some(progress_status_line("Working", active_elapsed_ms));
+    }
+    Some(
+        work_duration_ms
+            .map(|duration_ms| format!("Worked for {}", fmt_duration(duration_ms)))
+            .unwrap_or_else(|| "Worked".to_string()),
+    )
+}
+
+fn suppress_duplicate_work_status(
+    status_line: Option<String>,
+    has_work_summary: bool,
+) -> Option<String> {
+    if !has_work_summary {
+        return status_line;
+    }
+    status_line.filter(|label| {
+        !matches!(label.as_str(), "Working" | "Thinking" | "Worked")
+            && !label.starts_with("Working for ")
+            && !label.starts_with("Thinking for ")
+            && !label.starts_with("Worked for ")
+    })
 }
 
 fn turn_has_steering_message(turn: &Turn) -> bool {
