@@ -836,6 +836,21 @@ fn scroll_to_bottom_button_is_composer_aligned() {
 }
 
 #[test]
+fn scroll_to_bottom_button_leaves_visibility_to_the_browser_helper() {
+    let source = include_str!("shell.rs");
+    let start = source
+        .find("id: \"scroll-to-bottom\",")
+        .expect("scroll button should render");
+    let end = source[start..]
+        .find("aria_label")
+        .expect("scroll button should set an accessible label");
+    let button = &source[start..start + end];
+
+    assert!(!button.contains("style:"), "{button}");
+    assert!(!button.contains("hidden:"), "{button}");
+}
+
+#[test]
 fn conversation_scroll_uses_full_body_with_bottom_buffer() {
     let body_class = conversation_body_class();
     assert!(body_class.contains("flex-1"));

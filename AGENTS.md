@@ -200,6 +200,9 @@
   E2E bootstrap check runs after a nested `/c/<thread>` route, requires one
   stylesheet/helper tag each, fetches each URL with its expected MIME type, and
   verifies the error collector, autoscroll, and file-drag helpers initialized.
+- The browser helper solely owns scroll-bottom visibility. Do not render its
+  `hidden` attribute or inline `display` style from Dioxus; E2E must keep it
+  visible after user scroll plus an unrelated Dioxus rerender.
 - Repo-owned browser E2E now belongs in Rust tests plus the fake app-server
   under `scripts/e2e/`; use `agent-browser` only for one-off diagnostics.
 - The fake app-server for live E2E must read prompt text from

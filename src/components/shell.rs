@@ -529,7 +529,6 @@ fn ScrollToBottomButton() -> Element {
         button {
             id: "scroll-to-bottom",
             class: "{scroll_to_bottom_button_class()}",
-            style: "display: none",
             aria_label: "Scroll to bottom",
             "data-testid": "scroll-to-bottom",
             onclick: move |_| crate::platform::scroll_conversation_to_bottom(),
