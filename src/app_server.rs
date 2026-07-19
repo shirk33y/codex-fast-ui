@@ -660,33 +660,22 @@ async fn list_threads_via_app_server(
 ) -> Result<Vec<ConversationSummary>, String> {
     tracing::debug!(search_term = ?search_term, "app-server thread/list");
     let mut client = AppServerClient::connect(&app_server_url()).await?;
-    let mut conversations = Vec::new();
-    let mut cursor = None::<String>;
-    let mut seen_cursors = std::collections::BTreeSet::new();
-    loop {
-        let result = client
-            .request(
-                "thread/list",
-                thread_list_params(cursor.as_deref(), search_term),
-            )
-            .await?;
-        if let Some(threads) = result["data"].as_array() {
-            conversations.extend(threads.iter().map(summary_from_thread));
-        }
-        cursor = result
-            .get("nextCursor")
-            .and_then(|value| value.as_str())
-            .map(str::to_owned);
-        if let Some(next_cursor) = &cursor {
-            if !seen_cursors.insert(next_cursor.clone()) {
-                return Err("thread/list repeated a cursor".to_string());
-            }
-        } else {
-            break;
-        }
-    }
+    // The sidebar only needs the most recent page. Walking the entire cursor
+    // chain blocks the resource (and therefore leaves the sidebar spinner up)
+    // for accounts with a large conversation history. Search is applied by
+    // app-server, so a focused query still returns its first matching page.
+    let result = client
+        .request("thread/list", thread_list_params(None, search_term))
+        .await?;
+    let conversations: Vec<ConversationSummary> = result["data"]
+        .as_array()
+        .map(|threads| threads.iter().map(summary_from_thread).collect())
+        .unwrap_or_default();
     tracing::debug!(
         count = conversations.len(),
+        has_more = result
+            .get("nextCursor")
+            .is_some_and(|value| !value.is_null()),
         "app-server thread/list complete"
     );
     Ok(conversations)
@@ -2864,15 +2853,21 @@ fn nullable_text(value: Option<&str>) -> Value {
 }
 
 fn thread_list_params(cursor: Option<&str>, search_term: Option<&str>) -> Value {
-    serde_json::json!({
+    let mut params = serde_json::json!({
         "archived": false,
         "cursor": nullable_text(cursor),
         "limit": 200,
         "modelProviders": Value::Null,
         "sortKey": "updated_at",
-        "searchTerm": nullable_text(search_term),
         "useStateDbOnly": true,
-    })
+    });
+    if let Some(search_term) = search_term
+        .map(str::trim)
+        .filter(|search_term| !search_term.is_empty())
+    {
+        params["searchTerm"] = Value::String(search_term.to_string());
+    }
+    params
 }
 
 fn thread_archive_params(thread_id: &str) -> Value {

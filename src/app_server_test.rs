@@ -1755,7 +1755,7 @@ fn thread_list_params_null_empty_search_filter() {
     let params = thread_list_params(None, Some("  "));
 
     assert!(params["cursor"].is_null());
-    assert!(params["searchTerm"].is_null());
+    assert!(params.get("searchTerm").is_none());
     assert_eq!(params["useStateDbOnly"], true);
 }
 
