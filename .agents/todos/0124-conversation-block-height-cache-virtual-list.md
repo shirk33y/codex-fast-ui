@@ -7,7 +7,7 @@ preserving stable scroll position, bottom anchoring, and desktop-like
 conversation behavior.
 
 Detailed design decisions now live in
-`.agents/plans/0166-virtual-list-tool-block-policy.md`. This todo
+`.agents/plans/0167-long-conversations-performance.md`. This todo
 tracks the long-conversation performance goal; the plan is the current source
 for tool-block sizing, composer toggles, width buckets, IndexedDB persistence,
 and the multilevel height cache.
@@ -42,7 +42,7 @@ on every resize/scroll is not viable.
 ## Tracker scope
 
 This todo tracks the long-conversation performance work. Keep exact design
-rules in `.agents/plans/0166-virtual-list-tool-block-policy.md` so
+rules in `.agents/plans/0167-long-conversations-performance.md` so
 this file stays a stable task tracker instead of a second source of truth.
 
 High-level direction:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# DESCRIPTION: Reproduce long-thread switch stalls with agent-browser profiling.
-# USAGE: .agents/scripts/0138-thread-switch-perf-repro.py
+#DESCRIPTION: Reproduce long-thread switch stalls with agent-browser profiling.
+#USAGE: CODEX_FAST_UI_PERF_ARTIFACT_DIR=.agents/artifacts/NNNN-name .agents/scripts/0138-thread-switch-perf-repro.py
 
 import asyncio
 import base64
@@ -34,9 +34,13 @@ MARKDOWN_SECTIONS = int(os.environ.get("CODEX_FAST_UI_PERF_MARKDOWN_SECTIONS", "
 MARKDOWN_CODE_LINES = int(os.environ.get("CODEX_FAST_UI_PERF_MARKDOWN_CODE_LINES", "24"))
 SESSION = os.environ.get("CODEX_FAST_UI_PERF_BROWSER_SESSION", f"cfu-thread-switch-perf-{uuid.uuid4().hex}")
 DX_TARGET_DIR = REPO / "target/dx-test/thread-switch-perf-repro"
-DX_SESSION_CACHE = ARTIFACT_DIR / "dx-session-cache"
+DX_BUNDLE_DIR = ARTIFACT_DIR / "bundle"
 DX_PROFILE = os.environ.get("CODEX_FAST_UI_PERF_DX_PROFILE", "wasm-profiling").strip()
 KEEP_WASM_NAMES = os.environ.get("CODEX_FAST_UI_PERF_KEEP_WASM_NAMES", "1") != "0"
+BROWSER_READY_TIMEOUT_MS = int(os.environ.get("CODEX_FAST_UI_PERF_BROWSER_READY_TIMEOUT_MS", "180000"))
+BROWSER_COMMAND_TIMEOUT_SECONDS = int(
+    os.environ.get("CODEX_FAST_UI_PERF_BROWSER_COMMAND_TIMEOUT_SECONDS", "90")
+)
 
 THREAD_A = "thread-perf-alpha"
 THREAD_B = "thread-perf-beta"
@@ -67,7 +71,7 @@ def wait_for_http(url, proc, log_path):
     while time.monotonic() < deadline:
         if proc.poll() is not None:
             print(log_path.read_text(errors="replace")[-12000:], file=sys.stderr)
-            raise RuntimeError(f"dx serve exited before {url} became ready")
+            raise RuntimeError(f"UI server exited before {url} became ready")
         try:
             with urllib.request.urlopen(url, timeout=1) as response:
                 if response.status < 500:
@@ -297,10 +301,28 @@ def start_server_thread(log_path):
     time.sleep(0.5)
 
 
-def browser(args, log_path):
+def browser(args, log_path, timeout_seconds=BROWSER_COMMAND_TIMEOUT_SECONDS):
     command = ["agent-browser", "--session", SESSION, *args]
+    env = os.environ.copy()
+    env["AGENT_BROWSER_DEFAULT_TIMEOUT"] = str(BROWSER_READY_TIMEOUT_MS)
     with log_path.open("a") as log:
-        result = subprocess.run(command, cwd=REPO, text=True, stdout=subprocess.PIPE, stderr=log)
+        try:
+            result = subprocess.run(
+                command,
+                cwd=REPO,
+                env=env,
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=log,
+                timeout=timeout_seconds,
+            )
+        except subprocess.TimeoutExpired as error:
+            log.write(f"timed out after {timeout_seconds}s: {' '.join(command)}\n")
+            if error.stdout:
+                log.write(error.stdout)
+            raise RuntimeError(f"agent-browser timed out after {timeout_seconds}s") from error
+        if result.stdout:
+            log.write(result.stdout)
     if result.returncode != 0:
         raise RuntimeError(f"agent-browser failed: {' '.join(command)}")
     return result.stdout.strip()
@@ -386,16 +408,14 @@ def main():
     if not port_is_free(UI_PORT) or not port_is_free(APP_PORT):
         raise SystemExit(f"test ports must be free: ui={UI_PORT} app={APP_PORT}")
 
+    if ARTIFACT_DIR.exists() and any(ARTIFACT_DIR.iterdir()):
+        raise SystemExit(f"artifact directory must be empty: {ARTIFACT_DIR}")
     ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
     fake_log = ARTIFACT_DIR / "fake-app-server.log"
-    ui_log = ARTIFACT_DIR / "dx-serve.log"
+    ui_log = ARTIFACT_DIR / "dx-bundle.log"
     browser_log = ARTIFACT_DIR / "agent-browser.log"
     profile_path = ARTIFACT_DIR / "agent-browser-profile.json"
     summary_path = ARTIFACT_DIR / "summary.json"
-
-    for path in [fake_log, ui_log, browser_log, profile_path, summary_path]:
-        if path.exists():
-            path.unlink()
 
     start_server_thread(fake_log)
     run(["scripts/build-tailwind.sh"])
@@ -409,57 +429,68 @@ def main():
         }
     )
     DX_TARGET_DIR.mkdir(parents=True, exist_ok=True)
-    DX_SESSION_CACHE.mkdir(parents=True, exist_ok=True)
+    bundle_args = [
+        "dx",
+        "bundle",
+        "--web",
+        "--fullstack",
+        "true",
+        "--force-sequential",
+        "true",
+        "--debug-symbols",
+        "true",
+        "--out-dir",
+        str(DX_BUNDLE_DIR),
+        "--no-default-features",
+    ]
+    if DX_PROFILE:
+        bundle_args.extend(["--profile", DX_PROFILE])
+    else:
+        bundle_args.append("--release")
+    if KEEP_WASM_NAMES:
+        bundle_args.append("--keep-names")
     with ui_log.open("w") as log:
-        dx_args = [
-            "setsid",
-            "dx",
-            "serve",
-            "--web",
-            "--port",
-            str(UI_PORT),
-            "--addr",
-            "127.0.0.1",
-            "--open",
-            "false",
-            "--hot-reload",
-            "false",
-            "--hot-patch",
-            "false",
-            "--interactive",
-            "false",
-            "--fullstack",
-            "true",
-            "--force-sequential",
-            "true",
-            "--watch",
-            "true",
-            "--session-cache-dir",
-            str(DX_SESSION_CACHE),
-            "--no-default-features",
-        ]
-        if DX_PROFILE:
-            dx_args.extend(["--profile", DX_PROFILE])
-        if KEEP_WASM_NAMES:
-            dx_args.extend(["--debug-symbols", "true", "--keep-names"])
+        result = subprocess.run(bundle_args, cwd=REPO, env=env, text=True, stdout=log, stderr=log)
+        if result.returncode != 0:
+            raise RuntimeError(f"dx bundle failed; see {ui_log}")
+        server_path = (DX_BUNDLE_DIR / "server").resolve()
+        public_path = (DX_BUNDLE_DIR / "public").resolve()
         dx = subprocess.Popen(
-            dx_args,
-            cwd=REPO,
-            env=env,
+            ["setsid", str(server_path)],
+            cwd=DX_BUNDLE_DIR.resolve(),
+            env={
+                **env,
+                "IP": "127.0.0.1",
+                "PORT": str(UI_PORT),
+                "DIOXUS_PUBLIC_PATH": str(public_path),
+            },
             stdout=log,
             stderr=log,
             text=True,
         )
 
+    profiler_started = False
+    failure = None
+    summary = {
+        "uiPort": UI_PORT,
+        "appServerPort": APP_PORT,
+        "dxProfile": DX_PROFILE or None,
+        "keepWasmNames": KEEP_WASM_NAMES,
+        "turnCountPerThread": TURN_COUNT,
+        "switchCount": SWITCH_COUNT,
+        "markdownSectionsPerMessage": MARKDOWN_SECTIONS,
+        "markdownCodeLinesPerSection": MARKDOWN_CODE_LINES,
+    }
     try:
         wait_for_http(f"http://127.0.0.1:{UI_PORT}/", dx, ui_log)
         browser(["close"], browser_log)
         browser(["open", f"http://127.0.0.1:{UI_PORT}/"], browser_log)
         browser(["eval", "localStorage.clear(); sessionStorage.clear(); true"], browser_log)
         browser(["reload"], browser_log)
-        browser(["wait", "3000"], browser_log)
+        browser(["wait", f'[data-testid="sidebar-thread-row"][data-thread-id="{THREAD_A}"]'], browser_log)
         browser(["network", "requests", "--clear"], browser_log)
         browser(["profiler", "start"], browser_log)
+        profiler_started = True
         switch_result = browser(
             [
                 "eval",
@@ -512,27 +543,31 @@ def main():
             browser_log,
         )
         browser(["profiler", "stop", str(profile_path)], browser_log)
+        profiler_started = False
         requests = browser(["network", "requests"], browser_log)
         parsed_switch = json.loads(json.loads(switch_result))
-        summary = {
-            "uiPort": UI_PORT,
-            "appServerPort": APP_PORT,
-            "dxProfile": DX_PROFILE or None,
-            "keepWasmNames": KEEP_WASM_NAMES,
-            "turnCountPerThread": TURN_COUNT,
-            "switchCount": SWITCH_COUNT,
-            "markdownSectionsPerMessage": MARKDOWN_SECTIONS,
-            "markdownCodeLinesPerSection": MARKDOWN_CODE_LINES,
-            "switchResult": parsed_switch,
-            "traceSummary": summarize_trace(profile_path),
-            "networkRequests": requests.splitlines()[-200:],
-        }
+        summary.update(
+            outcome="completed",
+            switchResult=parsed_switch,
+            traceSummary=summarize_trace(profile_path),
+            networkRequests=requests.splitlines()[-200:],
+        )
+    except Exception as error:
+        failure = str(error)
+        summary.update(outcome="failed", error=failure)
+    finally:
+        if profiler_started:
+            try:
+                browser(["profiler", "stop", str(profile_path)], browser_log, timeout_seconds=15)
+            except Exception as error:
+                summary["profileStopError"] = str(error)
+        if profile_path.exists():
+            summary["traceSummary"] = summarize_trace(profile_path)
         summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         print(f"repro artifacts: {ARTIFACT_DIR}")
         print(json.dumps(summary, indent=2)[:8000])
-    finally:
         try:
-            browser(["close"], browser_log)
+            browser(["close"], browser_log, timeout_seconds=15)
         except Exception:
             pass
         if dx.poll() is None:
@@ -541,6 +576,8 @@ def main():
                 dx.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 os.killpg(dx.pid, signal.SIGKILL)
+    if failure:
+        raise SystemExit(failure)
 
 
 if __name__ == "__main__":

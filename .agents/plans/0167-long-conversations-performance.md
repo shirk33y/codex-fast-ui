@@ -17,10 +17,22 @@ This supersedes:
 
 ## Current Decisions
 
-- No `localStorage`.
+- The current conversation view is a static DOM list, not a virtual list.
+  Do not add a Fenwick tree or estimated-height virtualization to fix a visual
+  scrollbar jump before a measured scale problem requires it.
+- Historical turns must not use `content-visibility: auto` with an intrinsic
+  height: that makes the browser report placeholder scroll height while the
+  scrollbar is dragged, then jump when rows become visible.
+- Keep historical turn heights visually static. The only allowed intentional
+  height change is an explicit user expansion/collapse of a tool-like block.
+- Active terminal, diff, and markdown-code previews are six lines high and
+  internally follow new output. Their bottom fade has a 32px hover hit-area;
+  clicking it toggles the preview between six and sixteen lines.
+- `localStorage` is limited to bounded, non-content UI metadata such as the
+  explicit thread-to-project assignment. Do not use it for render or height
+  caches.
 - No OPFS, SQLite, or worker storage for this slice.
-- Do not add browser persistence as part of the current localStorage removal.
-- Future persistence, when needed, is IndexedDB only.
+- Future render/height persistence, when needed, is IndexedDB only.
 - In-memory render state remains the source of truth.
 - Assistant responses are unlimited by default and measured as variable-height
   rows.
@@ -30,14 +42,28 @@ This supersedes:
 - Virtualization must be paired with in-app thread search because browser
   Ctrl+F cannot find unmounted rows.
 
+## Regression Evidence (2026-07-16)
+
+- `.agents/scripts/0138-thread-switch-perf-repro.py` builds an isolated web
+  bundle with WASM debug symbols and names, then profiles synthetic thread
+  switches with `agent-browser`.
+- Before the syntax budget, the 180-turn fixture produced a 1.51s main-thread
+  task and six tasks above 500ms; symbols resolved the hotspot to
+  `syntect`/`comrak` syntax highlighting plus DOM replacement.
+- Long code fences now skip syntax highlighting once their combined code length
+  exceeds the 16-line expanded preview. The same fixture completed three
+  switches in 324-376ms, with no task above 500ms (longest 255ms).
+- This is intentionally not a virtualizer: historical DOM remains static and
+  its geometry is not replaced with estimated heights.
+
 ## Rendering Families
 
 ### Assistant responses
 
 - Unlimited by default.
-- Virtual-list rows with measured variable height.
+- Static DOM rows with measured variable height.
 - Not capped by tool-block size classes.
-- Heights can be cached and refined lazily after mount.
+- Do not defer their rendering or replace them with intrinsic-size placeholders.
 
 ### Tool-like blocks
 
@@ -51,7 +77,7 @@ Classes:
 
 - **Class 1:** one informative summary row.
 - **Class 2:** title row plus 3 content rows.
-- **Class 3:** manual per-block expansion, 12 content rows by default, with
+- **Class 3:** manual per-block expansion, 16 content rows by default, with
   internal scrolling.
 
 Class 1 must still show useful state: running/completed status, duration when
@@ -94,6 +120,13 @@ State:
 - A new thread may seed from the last-used in-memory config while the app is
   running.
 - Cross-reload persistence is deferred until the IndexedDB phase.
+
+## Deferred Virtualization Design
+
+The following sections are retained only as a future design if profiling proves
+that a static DOM list is the bottleneck. They are not an implementation plan
+for the current scrollbar-jump fix. Any future virtualizer must preserve the
+same static visual anchor invariant before replacing the current renderer.
 
 ## Width Buckets
 
@@ -148,7 +181,7 @@ Expansion rule:
   content.
 - Top-align only when the expanded block is taller than the viewport.
 
-## Virtual-list Core
+## Potential Virtual-list Core
 
 Add a pure Rust core before Dioxus/browser integration.
 

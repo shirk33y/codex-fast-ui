@@ -53,17 +53,20 @@ to `.agents/done/` as they ship.
 ## Behavior
 - [x] **Fix uploads.** Reproduce attachment add + submit; verify
   `params.input[].text`/image shape reaches the app-server on `turn/start`.
-- [ ] **"Worked/ed for ..." at the start of a turn, not the end.** Show working
+- [x] **"Working for ..." / "Worked for ..." belongs above the final answer.** Show working
   indicator on turn start; resolve to final duration on `turn/completed` via
-  `task_complete.duration_ms`.
+  `task_complete.duration_ms`, then collapse it after completion.
 - [ ] **Ensure status line is always there** (idle included) to avoid reflow.
 - [ ] **Response-ready indicator on thread sidebar** for freshly completed,
   unselected threads; clears on view.
-- [ ] **Fix jumping scrollbar while dragging** during a live streaming turn.
-  Check turn/item key stability and autoscroll fighting manual scroll.
+- [x] **Fix jumping scrollbar while dragging** during a live streaming turn.
+  The culprit was `content-visibility: auto` with an intrinsic placeholder
+  height; history is static DOM now, so scrollbar geometry no longer changes
+  while rows become visible.
 
 ## Performance
-- [ ] **Investigate wasm freeze on switching to short conversation.** Repro:
-  `http://localhost:10000/?thread=019f1586-42c0-76d1-8d62-5c89214c4687`.
-  Profile `thread/read`, snapshot seeding, and re-render cost; look for O(n^2)
-  over items or pathological markdown render.
+- [x] **Fix wasm freeze while loading a long conversation.** The reproducible
+  180-turn trace attributed the long task to `syntect`/`comrak` syntax
+  highlighting. Markdown still highlights compact blocks, while code beyond
+  the 16-line expanded viewport renders as plain, readable code. The regression
+  repro and traces are recorded in `.agents/plans/0191-thread-ui-regression-repro.md`.
