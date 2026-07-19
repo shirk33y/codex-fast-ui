@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "latest":"useless-python-article",
+  "replays": [
+    {
+      "name": "Useless Python Article",
+      "slug": "useless-python-article",
+      "threadId": "019f43f9-07f3-7930-be04-dd54e437b5f7",
+      "baseUrl": "/replay-data/useless-python-article",
+      "capture": "/replay-data/useless-python-article/capture.json",
+      "frames": "/replay-data/useless-python-article/frames.jsonl",
+      "tempFile": "/replay-data/useless-python-article/temp_python.py",
+      "incomingFrameCount": 559,
+      "turnIncomingFrameCount": 546,
+      "turnElapsedMs": 26997,
+      "methodCounts": {
+        "account/rateLimits/updated": 3,
+        "configWarning": 10,
+        "item/agentMessage/delta": 481,
+        "item/commandExecution/outputDelta": 4,
+        "item/completed": 9,
+        "item/started": 9,
+        "mcpServer/startupStatus/updated": 2,
+        "rawResponseItem/completed": 13,
+        "remoteControl/status/changed": 1,
+        "thread/settings/updated": 1,
+        "thread/started": 1,
+        "thread/status/changed": 2,
+        "thread/tokenUsage/updated": 3,
+        "turn/completed": 1,
+        "turn/diff/updated": 4,
+        "turn/started": 1,
+        "warning": 10
+      }
+    }
+  ]
+}
