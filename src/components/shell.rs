@@ -15,6 +15,8 @@ use gloo_timers::callback::Interval;
 #[cfg(target_arch = "wasm32")]
 use js_sys::Date;
 use std::collections::HashMap;
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+use std::hash::{DefaultHasher, Hash, Hasher};
 #[cfg(target_arch = "wasm32")]
 use std::rc::Rc;
 #[cfg(not(target_arch = "wasm32"))]
@@ -148,6 +150,7 @@ pub fn AppShell(
     let stop_turn_for_escape = stop_turn.clone();
     let mut file_drag_visible = use_signal(|| false);
     let mut file_drag_canceled = use_signal(|| false);
+    let mut native_scroll_button_visible = use_signal(|| false);
     let file_drag_visible_now = file_drag_visible();
     let status_now_ms = use_signal(now_millis);
     #[cfg(target_arch = "wasm32")]
@@ -164,6 +167,12 @@ pub fn AppShell(
         drop(_status_time_refresh);
     });
     let current_time_ms = status_now_ms();
+    let native_autoscroll_revision = native_autoscroll_revision(
+        selected_thread_id.as_deref(),
+        thread_status.as_deref(),
+        &turns,
+    );
+    let native_autoscroll_thread = selected_thread_id.clone().unwrap_or_default();
 
     rsx! {
         div {
@@ -278,6 +287,17 @@ pub fn AppShell(
                         aria_label: "Conversation",
                         "data-testid": "conversation-scroll",
                         "data-thread-id": selected_thread_id.as_deref().unwrap_or("new-chat"),
+                        onmounted: move |event| {
+                            crate::platform::mount_conversation_scroll(
+                                event,
+                                EventHandler::new(move |visible| {
+                                    native_scroll_button_visible.set(visible)
+                                }),
+                            );
+                        },
+                        onscroll: move |_| {
+                            crate::platform::record_conversation_scroll();
+                        },
                         if let Some(err) = error {
                             div { class: "flex h-full items-center justify-center",
                                 div { class: "text-sm text-bad bg-panel rounded-lg p-4", "{err}" }
@@ -350,13 +370,27 @@ pub fn AppShell(
                                     thread_status: thread_status.clone(),
                                     current_time_ms,
                                 }
+                                div {
+                                    key: "native-autoscroll-{native_autoscroll_revision}",
+                                    class: "h-0 overflow-hidden",
+                                    aria_hidden: "true",
+                                    onmounted: move |_| {
+                                        crate::platform::native_conversation_content_changed(
+                                            native_autoscroll_thread.clone(),
+                                        );
+                                    },
+                                }
                             }
                         }
                     }
                     if !show_centered_composer {
                         div { class: "{composer_overlay_class()}",
                             div { class: "{composer_shell_class()}",
-                                ScrollToBottomButton {}
+                                if scroll_to_bottom_button_should_render(native_scroll_button_visible()) {
+                                    ScrollToBottomButton {
+                                        on_scrolled: move |_| native_scroll_button_visible.set(false),
+                                    }
+                                }
                                 if !pending_requests.is_empty() {
                                     PendingRequestsView {
                                         requests: pending_requests,
@@ -396,6 +430,30 @@ pub fn AppShell(
             }
         }
     }
+}
+
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+fn native_autoscroll_revision(
+    thread_id: Option<&str>,
+    thread_status: Option<&str>,
+    turns: &[Turn],
+) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    thread_id.hash(&mut hasher);
+    thread_status.hash(&mut hasher);
+    serde_json::to_string(turns)
+        .unwrap_or_default()
+        .hash(&mut hasher);
+    hasher.finish()
+}
+
+#[cfg(not(all(feature = "native", not(target_arch = "wasm32"))))]
+fn native_autoscroll_revision(
+    _thread_id: Option<&str>,
+    _thread_status: Option<&str>,
+    _turns: &[Turn],
+) -> u64 {
+    0
 }
 
 #[component]
@@ -524,14 +582,17 @@ fn composer_shell_class() -> &'static str {
 }
 
 #[component]
-fn ScrollToBottomButton() -> Element {
+fn ScrollToBottomButton(on_scrolled: EventHandler<()>) -> Element {
     rsx! {
         button {
             id: "scroll-to-bottom",
             class: "{scroll_to_bottom_button_class()}",
             aria_label: "Scroll to bottom",
             "data-testid": "scroll-to-bottom",
-            onclick: move |_| crate::platform::scroll_conversation_to_bottom(),
+            onclick: move |_| {
+                crate::platform::scroll_conversation_to_bottom();
+                on_scrolled.call(());
+            },
             svg {
                 class: "size-4",
                 view_box: "0 0 20 20",
@@ -540,6 +601,10 @@ fn ScrollToBottomButton() -> Element {
             }
         }
     }
+}
+
+fn scroll_to_bottom_button_should_render(native_visible: bool) -> bool {
+    !cfg!(all(feature = "native", not(target_arch = "wasm32"))) || native_visible
 }
 
 fn scroll_to_bottom_button_class() -> &'static str {

@@ -3,17 +3,24 @@ use super::{
     conversation_content_class, conversation_scroll_class, empty_thread_is_loading,
     empty_thread_message, header_actions_menu_position_class, header_actions_trigger_class,
     header_bar_class, header_title_class, notice_class, pending_request_has_fallback_action,
-    scroll_to_bottom_button_class, selected_project_label, show_centered_composer,
-    split_turn_work_items, status_dot_class, stop_turn_action, suppress_duplicate_work_status,
-    thread_header_title, thread_item_key, turn_active_elapsed_ms, turn_container_class,
-    turn_display_items, turn_has_inline_user_message, turn_has_steering_message, turn_key,
-    turn_navigation_key, turn_status_line, turn_work_summary_label, visible_header_thread_status,
-    AppNoticeTone,
+    scroll_to_bottom_button_class, scroll_to_bottom_button_should_render, selected_project_label,
+    show_centered_composer, split_turn_work_items, status_dot_class, stop_turn_action,
+    suppress_duplicate_work_status, thread_header_title, thread_item_key, turn_active_elapsed_ms,
+    turn_container_class, turn_display_items, turn_has_inline_user_message,
+    turn_has_steering_message, turn_key, turn_navigation_key, turn_status_line,
+    turn_work_summary_label, visible_header_thread_status, AppNoticeTone,
 };
 use crate::components::composer::SelectChoice;
 use crate::types::{PendingAppRequest, PendingAppRequestKind, ThreadItem, Turn, UserInput};
 use dioxus::prelude::*;
 use serde_json::{json, Value};
+
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+#[test]
+fn native_scroll_button_follows_native_visibility_state() {
+    assert!(scroll_to_bottom_button_should_render(true));
+    assert!(!scroll_to_bottom_button_should_render(false));
+}
 
 fn render_turn_html(turn: Turn) -> String {
     render_turn_html_with_thread_status(turn, "running")
@@ -848,6 +855,17 @@ fn scroll_to_bottom_button_leaves_visibility_to_the_browser_helper() {
 
     assert!(!button.contains("style:"), "{button}");
     assert!(!button.contains("hidden:"), "{button}");
+}
+
+#[test]
+fn scroll_to_bottom_button_is_only_conditional_in_the_native_renderer() {
+    if cfg!(all(feature = "native", not(target_arch = "wasm32"))) {
+        assert!(!scroll_to_bottom_button_should_render(false));
+        assert!(scroll_to_bottom_button_should_render(true));
+    } else {
+        assert!(scroll_to_bottom_button_should_render(false));
+        assert!(scroll_to_bottom_button_should_render(true));
+    }
 }
 
 #[test]

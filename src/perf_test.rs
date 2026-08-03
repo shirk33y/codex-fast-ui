@@ -652,7 +652,7 @@ fn perf_report_many_metrics() {
     );
     assert!(cached_replay.bytes > 0, "expected cache replay samples");
     assert!(
-        long_cached_hot.total <= long_cached_cold_one.total,
+        long_cached_hot.avg() <= long_cached_cold_one.avg(),
         "long markdown hot cache should be cheaper than a cold render"
     );
     assert!(

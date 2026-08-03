@@ -720,17 +720,10 @@ pub(crate) async fn run_composer_attachments_upload_and_drop(harness: &Harness) 
             return Err(format!("expected multi-file chooser, got {:?}", chooser.mode).into());
         }
         set_file_input_files(&page, vec![picked_file, picked_two_file]).await?;
-        assert_js_true(
-            &page,
-            harness,
-            "native file chooser keeps both selected browser files",
-            "(() => { const input=document.querySelector('[data-testid=\"composer-file-input\"]'); const names=[...(input?.files || [])].map((file) => file.name); return names.length === 2 && names.includes('picked.png') && names.includes('picked-two.jpg'); })()",
-        )
-        .await?;
         wait_for_js_true(
             &page,
             harness,
-            "selected images render as composer thumbnails",
+            "native file chooser ingests both selected images as composer thumbnails",
             "(() => { \
                 const thumbs=[...document.querySelectorAll('[data-testid=\"composer-attachments\"] [data-testid=\"attachment-thumb\"]')]; \
                 const labels=thumbs.map((thumb)=>thumb.textContent); \

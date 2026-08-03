@@ -7,7 +7,7 @@ codebase." That changes the answer.
 
 ## Decision
 
-Use **Dioxus 0.8.0-alpha.0** for `codex-fast-ui`.
+Use **Dioxus 0.8.0-alpha.1** for `codex-fast-ui`.
 
 The project previously used Dioxus 0.7.9. Do not downgrade back to 0.7.9 as a
 general troubleshooting step: the 0.8 alpha upgrade fixed issues in the current
@@ -37,7 +37,7 @@ on framework magic.
 | Bridge backend | separate Axum bridge | Dioxus server functions can host bridge logic |
 | Tailwind | normal web setup | project-managed Tailwind CLI |
 | Component library | external ports / custom | official Dioxus Primitives |
-| Virtual list | third-party crate | official `VirtualList` primitive |
+| Virtual list | third-party crate | official `VirtualList`, currently 0.7/browser-only |
 | Fork base | `wasm-knowledge-chatbot-rs` | `kalosm-chat` |
 | Risk | Tauri mobile maturity | Dioxus mobile/native maturity |
 
@@ -45,9 +45,9 @@ on framework magic.
 
 - One framework and one CLI for web, desktop, iOS, and Android.
 - Dioxus Fullstack server functions can replace the standalone Axum bridge.
-- Official `dioxus-primitives` has the hard UI primitives we need:
-  `VirtualList`, `ScrollArea`, `Collapsible`, `Dialog`, `Toast`, `Tooltip`,
-  `Tabs`, `Toolbar`, `DropdownMenu`, and more.
+- Official `dioxus-primitives` has the hard UI primitives we need, but its
+  current `VirtualList` targets Dioxus 0.7 and uses a JavaScript DOM bridge. It
+  is useful for the web renderer, not a drop-in Blitz/native optimization.
 - `dx components add <name>` gives shadcn-style styled components that can be
   copied into the app and restyled for Codex.
 - Dioxus Native / Blitz gives a future escape hatch away from webviews.
@@ -68,6 +68,20 @@ on framework magic.
   behavior. Do not assume those interactions exist just because the renderer
   launches.
 
+## Native performance packages
+
+- Keep `dioxus-native` and `dioxus-native-dom` on the same Dioxus version. The
+  current `incremental`, Vello, system-font, and frame-time features are the
+  relevant native performance controls already in use.
+- Do not add `dioxus-nox-virtualize` to the 0.8 app: version 0.13.2 pins Dioxus
+  0.7.4.
+- Do not use `dioxus-recycle-list` for Blitz/native: version 0.1.0 depends on
+  `dioxus-web`, `web-sys`, and browser DOM geometry.
+- Re-evaluate the official `dioxus-primitives::VirtualList` after it supports
+  Dioxus 0.8 and exposes a native measurement/scroll adapter. Until then, native
+  long-thread virtualization needs a project-owned adapter around Blitz node
+  metrics rather than a package install.
+
 See [blitz-caveats.md](blitz-caveats.md) for the current fallback plan.
 
 ## Leptos + Tauri pros
@@ -87,7 +101,11 @@ See [blitz-caveats.md](blitz-caveats.md) for the current fallback plan.
 
 ## Evidence checked
 
-- This repo currently pins Dioxus `0.8.0-alpha.0` in `Cargo.toml`.
+- This repo currently pins Dioxus `0.8.0-alpha.1` in `Cargo.toml`.
+- Dioxus `0.8.0-alpha.1` synchronizes Dioxus Native with Blitz
+  `0.3.0-beta.1` and updates `anyrender_vello_hybrid`, fixing the incompatible
+  native dependency graph from `0.8.0-alpha.0`. See the
+  [release notes](https://github.com/DioxusLabs/dioxus/releases/tag/v0.8.0-alpha.1).
 - Earlier research found Dioxus 0.7.9 as the stable release line, but 0.7.9
   caused problems in this project and should not be restored without a targeted
   regression proving 0.8 is the cause.

@@ -2,6 +2,8 @@ mod app_server;
 mod components;
 mod duration;
 mod hooks;
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+mod native_scroll;
 mod platform;
 mod render;
 mod state;
@@ -131,13 +133,21 @@ fn main() {
     );
 
     #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
-    dioxus_native::launch_cfg(
-        app,
-        vec![],
-        vec![Box::new(Config::new().with_window_attributes(
-            WindowAttributes::default().with_surface_size(LogicalSize::new(1280.0, 800.0)),
-        ))],
-    );
+    {
+        let window_title = std::env::var("CODEX_FAST_UI_WINDOW_TITLE")
+            .unwrap_or_else(|_| "codex-fast-ui".to_string());
+        dioxus_native::launch_cfg(
+            app,
+            vec![],
+            vec![Box::new(
+                Config::new().with_window_attributes(
+                    WindowAttributes::default()
+                        .with_title(window_title)
+                        .with_surface_size(LogicalSize::new(1280.0, 800.0)),
+                ),
+            )],
+        );
+    }
 
     #[cfg(not(feature = "native"))]
     dioxus::launch(app);

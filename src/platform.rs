@@ -417,5 +417,126 @@ pub fn scroll_conversation_to_bottom() {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-#[allow(dead_code)]
-pub fn scroll_conversation_to_bottom() {}
+pub fn scroll_conversation_to_bottom() {
+    #[cfg(feature = "native")]
+    crate::native_scroll::scroll_to_bottom();
+}
+
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+pub fn mount_conversation_scroll(
+    event: dioxus::prelude::MountedEvent,
+    on_visibility_change: dioxus::prelude::EventHandler<bool>,
+) {
+    crate::native_scroll::mount(event.clone(), on_visibility_change);
+    start_native_e2e_scroll_driver(event);
+}
+
+#[cfg(not(all(feature = "native", not(target_arch = "wasm32"))))]
+pub fn mount_conversation_scroll(
+    _event: dioxus::prelude::MountedEvent,
+    _on_visibility_change: dioxus::prelude::EventHandler<bool>,
+) {
+}
+
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+pub fn native_conversation_content_changed(thread_id: String) {
+    crate::native_scroll::content_changed(thread_id);
+}
+
+#[cfg(not(all(feature = "native", not(target_arch = "wasm32"))))]
+pub fn native_conversation_content_changed(_thread_id: String) {}
+
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+pub fn record_conversation_scroll() {
+    static SEEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+    crate::native_scroll::record_user_scroll();
+
+    let armed = std::env::var_os("CODEX_FAST_UI_NATIVE_E2E_SCROLL_MARKER")
+        .map(std::path::PathBuf::from)
+        .is_some_and(|path| path.is_file());
+    if armed && !SEEN.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        tracing::warn!("native e2e scroll observed");
+    }
+}
+
+#[cfg(not(all(feature = "native", not(target_arch = "wasm32"))))]
+pub fn record_conversation_scroll() {}
+
+#[cfg(all(feature = "native-fps-e2e", not(target_arch = "wasm32")))]
+pub fn start_native_e2e_scroll_driver(event: dioxus::prelude::MountedEvent) {
+    let Some(handle) = crate::native_scroll::handle_from_event(&event) else {
+        tracing::warn!("native e2e scroll node unavailable");
+        return;
+    };
+
+    dioxus::prelude::spawn(async move {
+        let Some(marker) = std::env::var_os("CODEX_FAST_UI_NATIVE_E2E_SCROLL_MARKER")
+            .map(std::path::PathBuf::from)
+        else {
+            return;
+        };
+
+        while !marker.is_file() {
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+
+        crate::native_scroll::scroll_handle_to_bottom(&handle);
+        let bottom_offset = crate::native_scroll::metrics(&handle).map(|metrics| metrics.offset);
+        tracing::warn!(?bottom_offset, "native e2e autoscroll initial bottom");
+
+        crate::native_scroll::scroll_handle_by(&handle, 0.0, 480.0);
+        let user_offset = crate::native_scroll::metrics(&handle).map(|metrics| metrics.offset);
+        crate::native_scroll::record_user_scroll();
+        crate::native_scroll::content_changed("thread-alpha-e2e".to_string());
+        tokio::time::sleep(std::time::Duration::from_millis(40)).await;
+        let held_offset = crate::native_scroll::metrics(&handle).map(|metrics| metrics.offset);
+        if user_offset != held_offset {
+            tracing::error!(
+                ?user_offset,
+                ?held_offset,
+                "native e2e autoscroll user position changed"
+            );
+            return;
+        }
+        tracing::warn!(?held_offset, "native e2e autoscroll held user position");
+
+        crate::native_scroll::scroll_to_bottom();
+        let restored = crate::native_scroll::metrics(&handle);
+        if !restored.is_some_and(|metrics| metrics.at_bottom()) {
+            tracing::error!(?restored, "native e2e autoscroll failed to restore bottom");
+            return;
+        }
+        tracing::warn!(?restored, "native e2e autoscroll restored bottom");
+
+        let Some(screenshot_done_marker) =
+            std::env::var_os("CODEX_FAST_UI_NATIVE_E2E_SCREENSHOT_DONE_MARKER")
+                .map(std::path::PathBuf::from)
+        else {
+            return;
+        };
+        while !screenshot_done_marker.is_file() {
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+
+        let mut delta_y = 48.0;
+        loop {
+            let changed = crate::native_scroll::scroll_handle_by(&handle, 0.0, delta_y);
+
+            if changed {
+                record_conversation_scroll();
+            } else {
+                delta_y = -delta_y;
+            }
+
+            tokio::time::sleep(std::time::Duration::from_millis(8)).await;
+        }
+    });
+}
+
+#[cfg(all(
+    feature = "native",
+    not(feature = "native-fps-e2e"),
+    not(target_arch = "wasm32")
+))]
+pub fn start_native_e2e_scroll_driver(_event: dioxus::prelude::MountedEvent) {}
