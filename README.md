@@ -1,3 +1,5 @@
+<!-- project-index-summary: A fast, native Dioxus-based UI for Codex conversations. -->
+
 # Codex Fast UI
 
 A fast, native Dioxus-based UI for Codex conversations.
